@@ -73,6 +73,14 @@ const channels = [
     cta: 'Explorar →',
   },
   {
+    eyebrow: 'Artigos',
+    label: 'DEV Community',
+    href: 'https://dev.to/cafeinadesign',
+    description: 'Artigos da Cafeína Design sobre desenvolvimento de software.',
+    ariaLabel: 'Abrir perfil da Cafeína Design no DEV Community',
+    cta: 'Ler →',
+  },
+  {
     eyebrow: 'Ensaios',
     label: 'Medium',
     href: 'https://thiagoprazeres.medium.com/',
