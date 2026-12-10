@@ -29,7 +29,6 @@
 .atmosphere__glow {
   position: absolute;
   border-radius: 50%;
-  filter: blur(90px);
 }
 
 .atmosphere__glow--a {
@@ -233,8 +232,6 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(253, 218, 13, 0.34), transparent 62%);
-  filter: blur(40px);
-  opacity: 0;
 }
 
 /* linha de órbita sutil */
@@ -248,20 +245,6 @@
   box-shadow:
     0 0 24px -8px rgba(253, 218, 13, 0.25),
     inset 0 0 24px -10px rgba(253, 218, 13, 0.2);
-  opacity: 0;
-}
-
-/* raio branco central — pula na tela e some */
-.hero__spark {
-  position: absolute;
-  z-index: 3;
-  width: clamp(3.25rem, 6vw, 4.75rem);
-  filter: brightness(0) invert(1) drop-shadow(0 0 18px rgba(255, 255, 255, 0.85));
-  opacity: 0;
-}
-
-.hero__spark img {
-  width: 100%;
 }
 
 /* símbolo amarelo */
@@ -270,9 +253,7 @@
   z-index: 1;
   display: block;
   width: clamp(8rem, 16vw, 10.5rem);
-  filter: drop-shadow(0 0 26px rgba(253, 218, 13, 0.55));
   animation: hero-float 7s ease-in-out infinite alternate;
-  opacity: 0;
 }
 
 .hero__hex img {
@@ -284,7 +265,6 @@
   position: absolute;
   z-index: 2;
   inset: 0;
-  opacity: 0;
 }
 
 .hero__orbiter {
@@ -303,7 +283,6 @@
   display: block;
   width: 0.75rem;
   transform: translateY(calc(var(--orbit-radius) * -1));
-  filter: drop-shadow(0 0 6px rgba(253, 218, 13, 0.95));
   animation: orbit-counter var(--orbit-dur, 16s) linear infinite reverse;
   animation-delay: var(--orbit-delay, 0s);
 }
@@ -375,17 +354,6 @@
   .hero__orbiter,
   .hero__orbiter-raio {
     animation: none;
-  }
-
-  .hero__hex,
-  .hero__glow,
-  .hero__orbit-line,
-  .hero__orbit {
-    opacity: 1;
-  }
-
-  .hero__spark {
-    opacity: 0;
   }
 }
 

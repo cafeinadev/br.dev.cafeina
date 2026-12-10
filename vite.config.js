@@ -8,6 +8,7 @@ export default defineConfig({
   root: resolve(root, 'src', app),
   publicDir: resolve(root, 'public'),
   base: '/',
+  appType: 'mpa',
   build: {
     outDir: resolve(root, 'dist', app),
     emptyOutDir: true,

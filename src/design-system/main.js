@@ -1,13 +1,6 @@
 import './design-system.css';
-import { playBrandMotion } from '../shared/brand-motion.js';
 
 /* ============ Dados ============ */
-const principles = [
-  { title: 'Impulso', copy: 'Formas angulares e contraste alto traduzem energia e capacidade de execução.' },
-  { title: 'Clareza', copy: 'Hierarquia objetiva, espaço negativo generoso e tipografia direta.' },
-  { title: 'Conexão', copy: 'O símbolo nasce da ideia de fluxo — peças que se encaixam sem ruído.' },
-];
-
 const brandColors = [
   { name: 'Amarelo Energia', token: '--cd-color-brand-energy', hex: '#fdda0d', rgb: 'rgb(253, 218, 7)', cmyk: 'C0 M13 Y94 K70', darkText: true },
   { name: 'Grafite', token: '--cd-color-brand-graphite', hex: '#333530', rgb: 'rgb(51, 53, 48)', cmyk: 'C3 M0 Y9 K79', darkText: false },
@@ -103,13 +96,6 @@ function setHtml(sel, html) {
 }
 
 setHtml(
-  '[data-principles]',
-  principles
-    .map((p) => `<article class="ds__card"><h3>${p.title}</h3><p>${p.copy}</p></article>`)
-    .join(''),
-);
-
-setHtml(
   '[data-brand-colors]',
   brandColors
     .map(
@@ -179,7 +165,7 @@ function logoCard(logo, kind) {
   return `
     <article class="ds__logo-card">
       <div class="${preview}" data-bg="${logo.background}">
-        <img src="/brand/logos/${logo.file}.svg" alt="${label}" loading="lazy" />
+        <img src="/brand/logos/${logo.file}.svg" alt="${label}" width="500" height="500" loading="lazy" />
       </div>
       <div class="ds__logo-info">
         <h4>${logo.name}</h4>
@@ -301,21 +287,25 @@ const motionRoot = $('[data-brand-motion]');
 const motionStage = $('.ds__motion-stage');
 let motionTimeline;
 
-if (motionRoot && motionStage && 'IntersectionObserver' in window) {
-  const motionObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          motionTimeline?.kill();
-          motionTimeline = playBrandMotion(motionRoot);
-        }
-      }
-    },
-    { threshold: 0.55 },
-  );
-  motionObserver.observe(motionStage);
-} else {
-  playBrandMotion(motionRoot);
+async function animateBrand() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const { playBrandMotion } = await import('../shared/brand-motion.js');
+  motionTimeline?.kill();
+  motionTimeline = playBrandMotion(motionRoot);
+}
+
+if (motionRoot && motionStage) {
+  if ('IntersectionObserver' in window) {
+    const motionObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) void animateBrand();
+      },
+      { threshold: 0.55 },
+    );
+    motionObserver.observe(motionStage);
+  } else {
+    void animateBrand();
+  }
 }
 
 /* ============ Drawer da sidebar ============ */

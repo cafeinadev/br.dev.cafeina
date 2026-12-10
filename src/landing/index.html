@@ -38,7 +38,8 @@
     />
     <link rel="icon" type="image/png" href="/brand/icone-amarelo.png" />
     <link rel="apple-touch-icon" href="/brand/icone-amarelo.png" />
-    <script type="module" src="/main.js"></script>
+    <link rel="preload" href="/brand/fonts/Friends-UltraBold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/landing.css" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -53,7 +54,17 @@
       <header class="header">
         <div class="header__inner">
           <a class="header__brand" href="/" aria-label="Cafeína Dev, início">
-            <img src="/brand/logo-horizontal-branco.png" alt="Cafeína Dev" width="170" height="26" />
+            <img
+              src="/brand/logo-horizontal-branco-168.webp"
+              srcset="
+                /brand/logo-horizontal-branco-168.webp 1x,
+                /brand/logo-horizontal-branco-336.webp 2x,
+                /brand/logo-horizontal-branco-504.webp 3x
+              "
+              alt="Cafeína Dev"
+              width="168"
+              height="26"
+            />
           </a>
           <nav class="nav" aria-label="Seções da página">
             <a href="#metodo">Como trabalho</a>
@@ -95,16 +106,13 @@
             </div>
           </div>
 
-          <div class="hero__visual" data-hero-visual aria-hidden="true">
-            <span class="hero__glow" data-hero-glow></span>
-            <span class="hero__orbit-line" data-hero-orbit-line></span>
-            <span class="hero__spark" data-hero-spark>
-              <img src="/brand/logos/raio.png" alt="" width="74" height="104" />
-            </span>
-            <span class="hero__hex" data-hero-hex>
+          <div class="hero__visual" aria-hidden="true">
+            <span class="hero__glow"></span>
+            <span class="hero__orbit-line"></span>
+            <span class="hero__hex">
               <img src="/brand/logos/simbolo-amarelo.svg" alt="" width="280" height="280" />
             </span>
-            <span class="hero__orbit" data-hero-orbit>
+            <span class="hero__orbit">
               <span class="hero__orbiter hero__orbiter--1">
                 <span class="hero__orbiter-raio">
                   <img src="/brand/logos/raio.png" alt="" width="74" height="104" />
@@ -175,13 +183,124 @@
           <div class="section__head">
             <h2 id="canais-title">Onde me encontrar</h2>
           </div>
-          <div class="channel-grid" data-channels></div>
+          <div class="channel-grid">
+            <a
+              class="channel card"
+              href="https://www.linkedin.com/in/thbezerra/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <strong>LinkedIn</strong>
+              <p>Contato profissional com Thiago Prazeres.</p>
+              <span class="channel__cta" aria-hidden="true">Conectar →</span>
+            </a>
+            <a
+              class="channel card"
+              href="https://www.instagram.com/cafeina_dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <strong>Instagram</strong>
+              <p>Publicações e bastidores da Cafeína Dev.</p>
+              <span class="channel__cta" aria-hidden="true">Seguir →</span>
+            </a>
+            <a
+              class="channel card"
+              href="https://github.com/cafeinadesign"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <strong>GitHub</strong>
+              <p>Repositórios públicos da Cafeína.</p>
+              <span class="channel__cta" aria-hidden="true">Explorar →</span>
+            </a>
+            <a
+              class="channel card"
+              href="https://dev.to/cafeinadesign"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <strong>DEV Community</strong>
+              <p>Artigos da Cafeína Design.</p>
+              <span class="channel__cta" aria-hidden="true">Ler →</span>
+            </a>
+            <a
+              class="channel card"
+              href="https://thiagoprazeres.medium.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <strong>Medium</strong>
+              <p>Textos de Thiago Prazeres.</p>
+              <span class="channel__cta" aria-hidden="true">Ler →</span>
+            </a>
+            <a
+              class="channel card"
+              href="https://www.youtube.com/@cafeina_dev"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <strong>YouTube</strong>
+              <p>Vídeos da Cafeína Dev.</p>
+              <span class="channel__cta" aria-hidden="true">Assistir →</span>
+            </a>
+          </div>
         </section>
       </main>
 
       <footer class="footer">
         <p>© 2026 Cafeína Dev</p>
-        <ul class="footer__links" data-footer-links aria-label="Canais da Cafeína Dev"></ul>
+        <ul class="footer__links" aria-label="Canais da Cafeína Dev">
+          <li>
+            <a
+              href="https://www.linkedin.com/in/thbezerra/"
+              aria-label="Conectar com Thiago Prazeres no LinkedIn"
+              target="_blank"
+              rel="noopener noreferrer"
+            >LinkedIn</a>
+          </li>
+          <li>
+            <a
+              href="https://www.instagram.com/cafeina_dev/"
+              aria-label="Abrir Instagram da Cafeína Dev"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Instagram</a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/cafeinadesign"
+              aria-label="Abrir organização Cafeína no GitHub"
+              target="_blank"
+              rel="noopener noreferrer"
+            >GitHub</a>
+          </li>
+          <li>
+            <a
+              href="https://dev.to/cafeinadesign"
+              aria-label="Abrir perfil da Cafeína Design no DEV Community"
+              target="_blank"
+              rel="noopener noreferrer"
+            >DEV Community</a>
+          </li>
+          <li>
+            <a
+              href="https://thiagoprazeres.medium.com/"
+              aria-label="Abrir Medium de Thiago Prazeres"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Medium</a>
+          </li>
+          <li>
+            <a
+              href="https://www.youtube.com/@cafeina_dev"
+              aria-label="Abrir YouTube da Cafeína Dev"
+              target="_blank"
+              rel="noopener noreferrer"
+            >YouTube</a>
+          </li>
+          <li><a href="https://design-system.cafeina.dev.br/">Design system</a></li>
+        </ul>
       </footer>
     </div>
   </body>

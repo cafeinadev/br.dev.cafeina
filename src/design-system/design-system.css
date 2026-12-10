@@ -30,6 +30,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--cd-space-24);
+  width: 16rem;
   height: 100vh;
   flex-shrink: 0;
   padding: var(--cd-space-24) var(--cd-space-16);
@@ -38,10 +39,6 @@
   overflow-x: hidden;
   overflow-y: auto;
   transition: width 0.22s ease;
-}
-
-.ds__sidebar.is-drawer-open {
-  width: 16rem;
 }
 
 .ds__sidebar.is-drawer-close {
@@ -799,12 +796,14 @@ section:last-of-type {
   border-radius: 50%;
   background: radial-gradient(circle, rgba(253, 218, 13, 0.42), transparent 65%);
   filter: blur(28px);
+  opacity: 0.55;
 }
 
 .ds-motion__raio {
   z-index: 2;
   width: 2.6rem;
   filter: drop-shadow(0 0 12px rgba(253, 218, 13, 0.9));
+  opacity: 0;
 }
 
 .ds-motion__logo {
@@ -991,6 +990,30 @@ section:last-of-type {
     position: fixed;
     top: 0;
     left: 0;
+  }
+
+  /* O estado inicial acompanha o padrão do controle antes de o JavaScript carregar. */
+  .ds__sidebar:not(.is-drawer-open) {
+    width: 4.75rem;
+  }
+
+  .ds__sidebar:not(.is-drawer-open) :is(.ds__brand-text, .ds__nav-label) {
+    display: none;
+  }
+
+  .ds__sidebar:not(.is-drawer-open) .ds__sidebar-top {
+    flex-direction: column;
+  }
+
+  .ds__sidebar:not(.is-drawer-open) .ds__brand {
+    flex: none;
+    justify-content: center;
+  }
+
+  .ds__sidebar:not(.is-drawer-open) :is(.ds__nav a, .ds__back) {
+    justify-content: center;
+    border-left-width: 0;
+    padding-inline: 0;
   }
 
   .ds__main {

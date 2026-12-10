@@ -1,7 +1,7 @@
 /* ---- Friends — tipografia da marca ---- */
 @font-face {
   font-family: 'Friends';
-  src: url('/brand/fonts/Friends-Regular.ttf') format('truetype');
+  src: url('/brand/fonts/Friends-Regular.woff2') format('woff2');
   font-display: swap;
   font-style: normal;
   font-weight: 400;
@@ -9,7 +9,7 @@
 
 @font-face {
   font-family: 'Friends';
-  src: url('/brand/fonts/Friends-SemiBold.ttf') format('truetype');
+  src: url('/brand/fonts/Friends-SemiBold.woff2') format('woff2');
   font-display: swap;
   font-style: normal;
   font-weight: 600;
@@ -17,7 +17,7 @@
 
 @font-face {
   font-family: 'Friends';
-  src: url('/brand/fonts/Friends-UltraBold.ttf') format('truetype');
+  src: url('/brand/fonts/Friends-UltraBold.woff2') format('woff2');
   font-display: swap;
   font-style: normal;
   font-weight: 800;
