@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "landing",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 4200
+    },
+    {
+      "name": "design-system",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:design-system"],
+      "port": 4300
+    }
+  ]
+}

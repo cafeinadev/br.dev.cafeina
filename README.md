@@ -1,59 +1,18 @@
-# BrDevCafeina
+# Cafeína Dev
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.0.0-rc.0.
+A landing e o design system são sites estáticos construídos com Vite e JavaScript.
 
-## Development server
+## Desenvolvimento
 
-To start a local development server, run:
+Instale as dependências com `npm ci`.
 
-```bash
-ng serve
-```
+| Site | Desenvolvimento | Build |
+| --- | --- | --- |
+| Landing | `npm run dev` (porta 4200) | `npm run build` → `dist/landing` |
+| Design system | `npm run dev:design-system` (porta 4300) | `npm run build:design-system` → `dist/design-system` |
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+O código fica em `src/landing/` e `src/design-system/`. Os tokens e as animações compartilhadas ficam em `src/shared/`, e os assets da marca em `public/brand/`.
 
-## Code scaffolding
+## Publicação
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+A Netlify publica a landing em [cafeina.dev.br](https://cafeina.dev.br) e o design system em [design-system.cafeina.dev.br](https://design-system.cafeina.dev.br). Os comandos de build e os diretórios de publicação são configurados por site na Netlify.
