@@ -952,6 +952,10 @@ section:last-of-type {
   grid-template-columns: repeat(2, 1fr);
 }
 
+.ds__shots--profile {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
 .ds__shot {
   background: var(--cd-color-surface-elevated-dark);
   border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
@@ -965,6 +969,41 @@ section:last-of-type {
   height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
+}
+
+.ds__profile-preview {
+  display: grid;
+  place-items: center;
+  height: 10rem;
+  background: var(--cd-color-background-deep);
+}
+
+.ds__profile-preview img {
+  max-height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+.ds__profile-preview--avatar img {
+  width: min(100%, 10rem);
+}
+
+.ds__shots--profile :is(.ds__shot, .ds__shot-info) {
+  display: flex;
+  flex-direction: column;
+}
+
+.ds__shots--profile .ds__shot-info {
+  flex: 1;
+}
+
+.ds__shots--profile .ds__logo-actions {
+  margin-top: auto;
+  padding-top: var(--cd-space-8);
+}
+
+#capa-e-avatar {
+  scroll-margin-top: var(--cd-space-24);
 }
 
 .ds__shot-info {
@@ -1040,7 +1079,8 @@ section:last-of-type {
   .ds__logo-grid--symbol,
   .ds__dont-list,
   .ds__shots,
-  .ds__shots--wide {
+  .ds__shots--wide,
+  .ds__shots--profile {
     grid-template-columns: 1fr;
   }
 
