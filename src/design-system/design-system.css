@@ -1026,6 +1026,14 @@ section:last-of-type {
     align-items: flex-start;
     gap: var(--cd-space-16);
   }
+
+  .ds__type-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .ds__scale-list li {
+    flex-wrap: wrap;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
