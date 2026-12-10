@@ -1,5 +1,3 @@
-import './design-system.css';
-
 /* ============ Dados ============ */
 const brandColors = [
   { name: 'Amarelo Energia', token: '--cd-color-brand-energy', hex: '#fdda0d', rgb: 'rgb(253, 218, 7)', cmyk: 'C0 M13 Y94 K70', darkText: true },
