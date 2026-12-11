@@ -1,0 +1,9 @@
+{
+  "name": "cafeina-hub",
+  "pages_build_output_dir": "./dist/hub/browser",
+  "compatibility_date": "2026-12-10",
+  "vars": {
+    "SUPABASE_URL": "https://jlkaujuqsqjmnhztndbz.supabase.co",
+    "HUB_PAGES_ORIGIN": "https://cafeina-hub.pages.dev"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/auth/github", "/auth/github/callback", "/auth/logout", "/api/session"],
+  "exclude": []
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "cafeina-hub",
+  "db": {
+    "seed": {
+      "enabled": false
+    }
+  },
+  "auth": {
+    "site_url": "http://127.0.0.1:4200/",
+    "additional_redirect_urls": ["http://127.0.0.1:4200/auth/github/callback"],
+    "enable_anonymous_sign_ins": false
+  }
+}

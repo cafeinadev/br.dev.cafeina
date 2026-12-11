@@ -1,0 +1,46 @@
+name: Deploy Cafeína HUB
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'hub/**'
+      - '.github/workflows/hub-production.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hub-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: hub-production
+      url: https://hub.cafeina.dev.br
+    defaults:
+      run:
+        working-directory: hub
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: hub/package-lock.json
+      - run: npm ci
+      - run: npm test -- --watch=false
+      - run: npm run build
+      - name: Deploy to Cloudflare Pages
+        run: npx --no-install wrangler pages deploy --branch main --commit-hash "$GITHUB_SHA"
+        env:
+          CLOUDFLARE_ACCOUNT_ID: f23363d5cce0c819224ddbc8615e3690
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Verify production session endpoint
+        run: |
+          curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 15 \
+            https://hub.cafeina.dev.br/api/session | jq -e 'has("login") and .login == null'

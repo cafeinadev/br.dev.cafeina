@@ -15,4 +15,6 @@ O código fica em `src/landing/` e `src/design-system/`. Os tokens e as animaç�
 
 ## Publicação
 
+A Cloudflare é a plataforma padrão para novos projetos e migrações de hospedagem da Cafeína Dev.
+
 A Netlify publica a landing em [cafeina.dev.br](https://cafeina.dev.br) e o design system em [design-system.cafeina.dev.br](https://design-system.cafeina.dev.br). Os comandos de build e os diretórios de publicação são configurados por site na Netlify.

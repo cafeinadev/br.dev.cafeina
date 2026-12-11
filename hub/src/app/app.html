@@ -1,0 +1,22 @@
+<main>
+  <section aria-labelledby="hub-title">
+    <p class="project">cafeinadesign</p>
+    <h1 id="hub-title">Cafeína HUB<span>.</span></h1>
+    @if (loading()) {
+      <p role="status">Verificando sessão…</p>
+    } @else if (login(); as username) {
+      <p>
+        Você entrou como <strong>{{ username }}</strong>.
+      </p>
+      <form method="post" action="/auth/logout">
+        <button type="submit">Sair</button>
+      </form>
+    } @else {
+      <p>Entre com sua conta do GitHub para acessar seu espaço.</p>
+      @if (feedback()) {
+        <p role="alert">{{ feedback() }}</p>
+      }
+      <a href="/auth/github">Entrar com GitHub</a>
+    }
+  </section>
+</main>
