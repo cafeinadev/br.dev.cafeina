@@ -391,7 +391,8 @@
   margin-bottom: var(--cd-space-48);
 }
 
-.section__head h2 {
+.section__head h2,
+.about__copy h2 {
   margin: 0;
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: var(--cd-font-weight-ultrabold);
@@ -433,6 +434,42 @@
   margin: var(--cd-space-12) 0 0;
   color: var(--cd-color-text-muted-on-dark);
   line-height: var(--cd-line-height-relaxed);
+}
+
+/* ============ Sobre mim ============ */
+.about__cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 1;
+  object-fit: cover;
+  object-position: 65% 60%;
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  border-radius: var(--cd-radius-lg);
+  background: var(--cd-color-surface-elevated-dark);
+}
+
+.about__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--cd-space-32);
+  padding: var(--cd-space-24) var(--cd-space-32) 0;
+}
+
+.about__copy > p:not(.eyebrow) {
+  max-width: 62ch;
+  margin: var(--cd-space-16) 0 0;
+  color: var(--cd-color-text-muted-on-dark);
+  line-height: var(--cd-line-height-relaxed);
+}
+
+.about__portrait {
+  position: relative;
+  width: 11rem;
+  margin-top: calc(-1 * var(--cd-space-64));
+  border: var(--cd-space-4) solid var(--cd-color-background-page);
+  border-radius: var(--cd-radius-pill);
+  background: var(--cd-color-surface-elevated-dark);
 }
 
 /* ============ Contact ============ */
@@ -572,6 +609,21 @@
 
   .header__cta {
     display: none;
+  }
+
+  .about__cover {
+    aspect-ratio: 2 / 1;
+    object-position: 73% center;
+  }
+
+  .about__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cd-space-16);
+    padding-inline: var(--cd-space-16);
+  }
+
+  .about__portrait {
+    width: 7.5rem;
   }
 
   .capability-grid,
