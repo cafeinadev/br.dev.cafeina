@@ -72,6 +72,19 @@
   --cd-stroke-hairline: 1px;
   --cd-stroke-focus: 2px;
   --page-max: 1180px;
+
+  /* Movimento — durações em ms, escala e posições relativas de 0 a 1 */
+  --cd-motion-duration-feedback: 160ms;
+  --cd-motion-duration-transition: 240ms;
+  --cd-motion-duration-entrance: 450ms;
+  --cd-motion-duration-emphasis: 700ms;
+  --cd-motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --cd-motion-easing-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+  --cd-motion-easing-accelerate: cubic-bezier(0.4, 0, 1, 1);
+  --cd-motion-scale-subtle: 1.06;
+  --cd-motion-scale-expressive: 1.12;
+  --cd-motion-phase-travel: 0.82;
+  --cd-motion-phase-accent: 0.92;
 }
 
 * {
@@ -91,7 +104,6 @@ html {
 
 body {
   margin: 0;
-  min-width: 320px;
   background: var(--cd-color-background-page);
   color: var(--cd-color-text-primary);
   text-rendering: optimizeLegibility;

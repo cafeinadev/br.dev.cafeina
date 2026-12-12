@@ -8,14 +8,14 @@
     "dev": "APP=landing vite --port 4200",
     "dev:design-system": "APP=design-system vite --port 4300",
     "build": "APP=landing vite build && cp src/landing/_redirects dist/landing/_redirects && cp src/landing/sitemap.xml dist/landing/sitemap.xml",
-    "build:design-system": "APP=design-system vite build && cp src/design-system/sitemap.xml dist/design-system/sitemap.xml",
-    "preview": "APP=landing vite preview"
-  },
-  "dependencies": {
-    "gsap": "^3.15.1"
+    "build:design-system": "node scripts/sync-design.mjs --check && npm run typecheck:design-system && APP=design-system vite build && cp src/design-system/sitemap.xml dist/design-system/sitemap.xml",
+    "sync:design": "node scripts/sync-design.mjs",
+    "preview": "APP=landing vite preview",
+    "typecheck:design-system": "tsc -p tsconfig.design-system.json"
   },
   "devDependencies": {
     "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "wrangler": "^4.173.1"
   }

@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Experimentos da Cafeína Dev em movimento, cinema, código criativo, espaço e rolagem."
+    />
+    <meta name="theme-color" content="#191b16" />
+    <meta name="color-scheme" content="dark" />
+    <title>Creative Lab | Cafeína Dev Design System</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <style>
+      @import '../experience.css';
+    </style>
+    <script type="module" src="./lab.ts"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <header class="experience-header">
+      <div class="experience-wrap experience-header__inner">
+        <a class="experience-brand" href="/" aria-label="Design System da Cafeína Dev">
+          <img
+            src="/brand/logo-horizontal-branco-336.webp"
+            width="168"
+            height="26"
+            alt="Cafeína Dev"
+          />
+        </a>
+        <nav aria-label="Áreas do Design System">
+          <a href="/" lang="en">Foundations</a>
+          <a href="/lab/" aria-current="page" lang="en">Creative Lab</a>
+          <a href="/engineering/" lang="en">Engineering</a>
+        </nav>
+      </div>
+    </header>
+    <main id="conteudo" class="experience-wrap" tabindex="-1">
+      <header class="lab-hero">
+        <div class="lab-hero__copy">
+          <p class="experience-kicker">Design System 2.0</p>
+          <h1 lang="en">Creative Lab<span aria-hidden="true">.</span></h1>
+          <p>
+            Experimente como tempo, luz, código, perspectiva e rolagem mudam a mesma linguagem
+            visual.
+          </p>
+          <a class="experience-action" href="#movimento">Explorar experimentos</a>
+        </div>
+        <figure class="lab-hero__image">
+          <img
+            src="./media/aneis.webp"
+            width="1280"
+            height="720"
+            fetchpriority="high"
+            alt="Escultura de anéis amarelos iluminada sobre fundo escuro"
+          />
+        </figure>
+      </header>
+      <nav class="experience-index" aria-label="Experimentos">
+        <a href="#movimento" lang="en">Motion</a>
+        <a href="#cinematography" lang="en">Cinematography</a>
+        <a href="#creative-coding" lang="en">Creative Coding</a>
+        <a href="#spatial-design" lang="en">Spatial Design</a>
+        <a href="#scroll-experiences" lang="en">Scroll Experiences</a>
+        <a href="/engineering/#performance-accessibility" lang="en"
+          >Performance &amp; Accessibility</a
+        >
+      </nav>
+      <noscript
+        ><p>
+          As descrições e o vídeo funcionam sem JavaScript. Ative-o para usar os controles das
+          outras demonstrações.
+        </p></noscript
+      >
+
+      <section class="experiment" id="movimento" aria-labelledby="motion-title">
+        <div class="experiment__intro">
+          <h2 id="motion-title" lang="en">Motion</h2>
+          <p>
+            Compare a mesma transição com velocidade constante e com aceleração. A coreografia
+            encadeia o deslocamento e o destaque final.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Duração</dt>
+            <dd>
+              Use Feedback para respostas imediatas e Entrada para revelar um bloco. Reserve Ênfase
+              para destaques maiores.
+            </dd>
+            <dt>Easing</dt>
+            <dd>
+              A curva de entrada desacelera na chegada. Use a curva padrão nas mudanças de estado e
+              aceleração em saídas.
+            </dd>
+            <dt>Intensidade e coreografia</dt>
+            <dd>
+              Desloque, destaque em escala e retorne ao tamanho original. Use o destaque expressivo
+              apenas quando a peça for o centro da atenção.
+            </dd>
+          </dl>
+          <details>
+            <summary>Equivalente em GSAP</summary>
+            <p>
+              Em um projeto que já usa GSAP, encadeie as etapas em uma timeline. Aqui a demo usa a
+              API de animações do navegador.
+            </p>
+            <pre><code>gsap.timeline()
+  .to(marca, { x: distancia, duration: segundos * fimDeslocamento, ease: 'power3.out' })
+  .to(marca, { scale: intensidade, duration: segundos * (pico - fimDeslocamento) })
+  .to(marca, { scale: 1, duration: segundos * (1 - pico) });</code></pre>
+          </details>
+        </div>
+        <div class="experiment__panel">
+          <div class="motion-demo" aria-hidden="true">
+            <div>
+              <span>Linear</span>
+              <div class="motion-track"><i data-motion="linear"></i></div>
+            </div>
+            <div>
+              <span>Easing</span>
+              <div class="motion-track"><i data-motion="chosen"></i></div>
+            </div>
+          </div>
+          <fieldset
+            class="experiment__controls"
+            id="motion-controls"
+            aria-label="Ajustes de movimento"
+            disabled
+          >
+            <label>
+              Duração
+              <select id="motion-duration">
+                <option value="feedback">Feedback</option>
+                <option value="transition">Transição</option>
+                <option value="entrance" selected>Entrada</option>
+                <option value="emphasis">Ênfase</option>
+              </select>
+            </label>
+            <label>
+              Easing
+              <select id="motion-easing">
+                <option value="entrance">Entrada</option>
+                <option value="standard">Padrão</option>
+                <option value="accelerate">Aceleração</option>
+              </select>
+            </label>
+            <label>
+              Intensidade
+              <select id="motion-intensity">
+                <option value="subtle">Sutil</option>
+                <option value="expressive" selected>Expressivo</option>
+              </select>
+            </label>
+            <button type="button" id="motion-play">Comparar curvas</button>
+          </fieldset>
+          <p class="experiment__note" id="motion-status" role="status">A cena começa em repouso.</p>
+        </div>
+      </section>
+
+      <section class="experiment" id="cinematography" aria-labelledby="cinematography-title">
+        <div class="experiment__intro">
+          <h2 id="cinematography-title" lang="en">Cinematography</h2>
+          <p>
+            Uma volta da escultura de anéis. O amarelo recorta a forma, e a iluminação lateral
+            revela o volume sobre fundo escuro.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Enquadramento</dt>
+            <dd>Plano aberto para mostrar a silhueta, detalhe para destacar o material.</dd>
+            <dt>Tratamento</dt>
+            <dd>Preserve o preto e limite o brilho para manter textura e contraste.</dd>
+            <dt>Loop</dt>
+            <dd>
+              Combine o fim e o início do movimento e deixe a repetição a cargo de quem assiste.
+            </dd>
+          </dl>
+        </div>
+        <div class="experiment__panel">
+          <div class="experiment__stage film-stage">
+            <video
+              id="film"
+              controls
+              muted
+              playsinline
+              preload="none"
+              width="1280"
+              height="720"
+              poster="./media/aneis.webp"
+              src="./media/aneis.mp4"
+              aria-label="Uma volta da escultura de anéis, sem áudio"
+            >
+              <a href="./media/aneis.mp4">Abrir o vídeo da escultura</a>
+            </video>
+          </div>
+          <div class="experiment__controls">
+            <label
+              >Enquadramento
+              <select id="film-frame">
+                <option value="wide">Plano aberto</option>
+                <option value="detail">Detalhe</option>
+              </select>
+            </label>
+            <label class="experiment__check"
+              ><input type="checkbox" id="film-loop" /> Repetir vídeo</label
+            >
+          </div>
+          <p class="experiment__note">
+            Vídeo de 6 s, 1280 × 720, sem áudio. Os anéis giram juntos e retornam à pose inicial.
+          </p>
+        </div>
+      </section>
+
+      <section class="experiment" id="creative-coding" aria-labelledby="coding-title">
+        <div class="experiment__intro">
+          <h2 id="coding-title" lang="en">Creative Coding</h2>
+          <p>
+            O mesmo campo de partículas é desenhado em Canvas ou SVG. A semente permite repetir um
+            resultado e a densidade ajusta quantos pontos entram na composição.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Canvas</dt>
+            <dd>Redesenhe um quadro em uma única superfície.</dd>
+            <dt>SVG</dt>
+            <dd>Use pontos vetoriais para preservar a nitidez em qualquer escala.</dd>
+          </dl>
+        </div>
+        <div class="experiment__panel">
+          <div
+            class="experiment__stage generative-stage"
+            role="img"
+            aria-label="Campo de partículas amarelas distribuídas em braços espirais"
+          >
+            <img
+              class="experiment__fallback"
+              src="./media/particulas.svg"
+              width="640"
+              height="360"
+              loading="lazy"
+              alt=""
+            />
+            <canvas id="particles-canvas" width="640" height="360" hidden></canvas>
+            <svg id="particles-svg" viewBox="0 0 640 360" aria-hidden="true" hidden></svg>
+          </div>
+          <div class="experiment__controls">
+            <label
+              >Renderização
+              <select id="particles-medium">
+                <option>Canvas</option>
+                <option>SVG</option>
+              </select>
+            </label>
+            <label
+              >Densidade
+              <input type="range" id="particles-density" min="40" max="160" step="20" value="100"
+            /></label>
+            <button type="button" id="particles-seed">Nova composição</button>
+          </div>
+          <p id="particles-status" class="experiment__note" role="status">
+            Semente 01 · 100 partículas
+          </p>
+        </div>
+      </section>
+
+      <section class="experiment" id="spatial-design" aria-labelledby="spatial-title">
+        <div class="experiment__intro">
+          <h2 id="spatial-title" lang="en">Spatial Design</h2>
+          <p>
+            Rotacione a escultura ou ajuste a lente para ver como perspectiva, materiais e luz
+            alteram a percepção de profundidade.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Câmera</dt>
+            <dd>A distância focal ajusta a ampliação e o ângulo de visão.</dd>
+            <dt>Material</dt>
+            <dd>
+              Cores por face indicam onde a luz incide. O acabamento metálico acrescenta um brilho
+              especular.
+            </dd>
+            <dt>Projeção</dt>
+            <dd>
+              Rotação, perspectiva e ordenação por profundidade calculadas em TypeScript e
+              desenhadas em Canvas 2D.
+            </dd>
+          </dl>
+        </div>
+        <div class="experiment__panel">
+          <div
+            class="experiment__stage spatial-stage"
+            role="img"
+            aria-label="Três anéis dourados inclinados com iluminação lateral e perspectiva"
+          >
+            <img
+              class="experiment__fallback"
+              src="./media/aneis.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              alt=""
+            />
+            <canvas id="spatial-canvas" width="640" height="360" hidden></canvas>
+          </div>
+          <div class="experiment__controls">
+            <label
+              >Rotação <input type="range" id="spatial-angle" min="0" max="360" value="28"
+            /></label>
+            <label
+              >Lente <input type="range" id="spatial-lens" min="260" max="570" value="420"
+            /></label>
+            <label
+              >Luz <input type="range" id="spatial-light" min="-100" max="100" value="-55"
+            /></label>
+            <label
+              >Material
+              <select id="spatial-material">
+                <option value="metal">Metálico</option>
+                <option value="matte">Fosco</option>
+              </select>
+            </label>
+          </div>
+          <p class="experiment__note">
+            A cena redesenha ao ajustar os controles. A rotação responde ao teclado.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="experiment experiment--scroll"
+        id="scroll-experiences"
+        aria-labelledby="scroll-title"
+      >
+        <div class="experiment__intro">
+          <h2 id="scroll-title" lang="en">Scroll Experiences</h2>
+          <p>
+            Três quadros conduzem a leitura. Quando ativado, o parallax move o fundo mais devagar
+            que a peça, acompanhando a rolagem nativa.
+          </p>
+          <button type="button" id="scroll-toggle" aria-pressed="false">Ativar parallax</button>
+          <p class="experiment__note" id="scroll-status" role="status">
+            Quadros estáticos. A leitura está disponível desde o início.
+          </p>
+        </div>
+        <div class="scroll-story" id="scroll-story">
+          <figure>
+            <div class="scroll-frame scroll-frame--light" aria-hidden="true"></div>
+            <figcaption><strong>Entrada</strong><span>A luz revela a silhueta.</span></figcaption>
+          </figure>
+          <figure>
+            <div class="scroll-frame scroll-frame--detail" aria-hidden="true"></div>
+            <figcaption>
+              <strong>Detalhe</strong><span>As bordas iluminadas dão escala ao volume.</span>
+            </figcaption>
+          </figure>
+          <figure>
+            <div class="scroll-frame scroll-frame--wide" aria-hidden="true"></div>
+            <figcaption>
+              <strong>Composição</strong><span>O plano aberto reúne os anéis.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+    <footer class="experience-wrap experience-footer">
+      <a href="/engineering/#performance-accessibility"
+        >Limites e alternativas de cada experiência</a
+      >
+    </footer>
+  </body>
+</html>

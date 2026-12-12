@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Critérios de performance, acessibilidade e qualidade do Design System da Cafeína Dev."
+    />
+    <meta name="theme-color" content="#191b16" />
+    <meta name="color-scheme" content="dark" />
+    <title>Engineering | Cafeína Dev Design System</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <style>
+      @import '../experience.css';
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <header class="experience-header">
+      <div class="experience-wrap experience-header__inner">
+        <a class="experience-brand" href="/" aria-label="Design System da Cafeína Dev">
+          <img
+            src="/brand/logo-horizontal-branco-336.webp"
+            width="168"
+            height="26"
+            alt="Cafeína Dev"
+          />
+        </a>
+        <nav aria-label="Áreas do Design System">
+          <a href="/" lang="en">Foundations</a>
+          <a href="/lab/" lang="en">Creative Lab</a>
+          <a href="/engineering/" aria-current="page" lang="en">Engineering</a>
+        </nav>
+      </div>
+    </header>
+    <main id="conteudo" class="experience-wrap" tabindex="-1">
+      <header class="engineering-hero">
+        <p class="experience-kicker">Design System 2.0</p>
+        <h1 lang="en">Engineering<span aria-hidden="true">.</span></h1>
+        <p>
+          Critérios de desempenho, acessibilidade e validação para levar os experimentos à produção.
+        </p>
+      </header>
+      <section
+        class="engineering-section"
+        id="performance-accessibility"
+        aria-labelledby="policy-title"
+      >
+        <h2 id="policy-title" lang="en">Performance &amp; Accessibility</h2>
+        <p>
+          O conteúdo e os controles precisam funcionar desde a primeira renderização. Cada
+          experiência deve ter uma alternativa que preserve sua informação.
+        </p>
+        <ul class="policy-list" role="list">
+          <li>
+            <h3><a href="/lab/#movimento" lang="en">Motion</a></h3>
+            <p>
+              Use a duração de Feedback para respostas imediatas e a de Ênfase como limite para a
+              coreografia completa. Com movimento reduzido, mostre o estado final e aguarde nova
+              ação se a preferência mudar.
+            </p>
+          </li>
+          <li>
+            <h3><a href="/lab/#cinematography" lang="en">Cinematography</a></h3>
+            <p>
+              Até 2 MB por clipe demonstrativo. Reserve o quadro, exiba um pôster, use controles
+              nativos e carregue o vídeo sob demanda. Descreva cenas silenciosas e legende conteúdo
+              falado.
+            </p>
+          </li>
+          <li>
+            <h3><a href="/lab/#creative-coding" lang="en">Creative Coding</a></h3>
+            <p>
+              Até 160 partículas por composição e um redesenho por ajuste. Ofereça uma imagem
+              estática quando Canvas estiver indisponível ou JavaScript estiver desativado.
+            </p>
+          </li>
+          <li>
+            <h3><a href="/lab/#spatial-design" lang="en">Spatial Design</a></h3>
+            <p>
+              Até 600 faces por quadro, resolução de renderização de 640 × 360 e redesenho sob
+              demanda. Use controles nativos de câmera e luz e inclua um quadro estático.
+            </p>
+          </li>
+          <li>
+            <h3><a href="/lab/#scroll-experiences" lang="en">Scroll Experiences</a></h3>
+            <p>
+              Atualize o efeito no máximo uma vez por quadro e só quando a história estiver visível.
+              Use rolagem nativa. O efeito é opcional e os quadros estáticos mantêm a narrativa
+              completa.
+            </p>
+          </li>
+        </ul>
+      </section>
+      <section class="engineering-section" id="qualidade" aria-labelledby="quality-title">
+        <h2 id="quality-title">Automação e qualidade</h2>
+        <ul class="engineering-checks">
+          <li>
+            O build do Design System verifica o TypeScript em modo estrito e gera as três páginas.
+          </li>
+          <li>
+            Confira os builds com <code>npm run build</code> e
+            <code>npm run build:design-system</code> após alterar código compartilhado.
+          </li>
+          <li>
+            Rode axe e percorra os controles por teclado. Confira o foco visível, a ordem de leitura
+            e o contraste WCAG AA.
+          </li>
+          <li>
+            Compare mobile e desktop com Lighthouse e confira na rede se o vídeo fica fora da carga
+            inicial.
+          </li>
+          <li>
+            Teste com movimento reduzido e sem JavaScript para conferir os quadros estáticos, links
+            e conteúdo.
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="experience-wrap experience-footer">
+      <a href="/lab/">Voltar ao Creative Lab</a>
+    </footer>
+  </body>
+</html>

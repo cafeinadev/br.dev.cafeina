@@ -2,21 +2,21 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <title>Design System | Cafeína Dev</title>
+    <title>Design System 2.0 | Cafeína Dev</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Design System da Cafeína Dev: cores, tipografia, logotipo, símbolo, grid, movimento e componentes da identidade da marca."
+      content="Design System da Cafeína Dev: cores, tipografia, logotipo, símbolo, grid, componentes, experimentos e critérios de qualidade."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#191b16" />
     <meta name="color-scheme" content="dark" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://design-system.cafeina.dev.br/" />
-    <meta property="og:title" content="Design System | Cafeína Dev" />
+    <meta property="og:title" content="Design System 2.0 | Cafeína Dev" />
     <meta
       property="og:description"
-      content="Referência viva da identidade visual da Cafeína Dev — handoff entre design e engenharia."
+      content="Identidade visual, componentes e experimentos criativos da Cafeína Dev."
     />
     <meta
       property="og:image"
@@ -25,10 +25,10 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="900" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Design System | Cafeína Dev" />
+    <meta name="twitter:title" content="Design System 2.0 | Cafeína Dev" />
     <meta
       name="twitter:description"
-      content="Referência viva da identidade visual da Cafeína Dev — handoff entre design e engenharia."
+      content="Identidade visual, componentes e experimentos criativos da Cafeína Dev."
     />
     <meta
       name="twitter:image"
@@ -43,30 +43,21 @@
     <style>
       @import './design-system.css';
     </style>
-    <script type="module" src="/main.js"></script>
+    <script type="module" src="/main.ts"></script>
   </head>
   <body>
     <a class="ds-skip" href="#ds-content">Pular para o conteúdo</a>
 
     <div class="ds">
-      <button
-        class="ds__scrim"
-        type="button"
-        data-drawer-scrim
-        aria-label="Fechar menu"
-        tabindex="-1"
-        hidden
-      ></button>
-
       <aside class="ds__sidebar" data-sidebar>
         <div class="ds__sidebar-top">
           <div class="ds__brand">
             <img
               class="ds__brand-symbol"
-              src="/brand/logos/simbolo-amarelo.svg"
-              alt=""
-              width="30"
-              height="30"
+              src="/brand/icone-amarelo.png"
+              alt="Cafeína Dev"
+              width="311"
+              height="272"
             />
             <span class="ds__brand-text">
               <img
@@ -85,7 +76,8 @@
             class="ds__drawer-toggle"
             type="button"
             data-drawer-toggle
-            aria-label="Alternar menu"
+            aria-controls="ds-menu"
+            hidden
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -94,105 +86,113 @@
           </button>
         </div>
 
-        <nav class="ds__nav" aria-label="Seções do design system">
-          <ul>
-            <li>
-              <a href="#overview" aria-label="Visão geral" title="Visão geral">
-                <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <rect x="3" y="3" width="8" height="8" rx="1" /><rect x="13" y="3" width="8" height="8" rx="1" />
-                  <rect x="3" y="13" width="8" height="8" rx="1" /><rect x="13" y="13" width="8" height="8" rx="1" />
-                </svg>
-                <span class="ds__nav-label">Visão geral</span>
-              </a>
-            </li>
-            <li>
-              <a href="#cores" aria-label="Cores" title="Cores">
-                <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M12 3c4 4.5 6 7.5 6 10a6 6 0 1 1-12 0c0-2.5 2-5.5 6-10z" />
-                </svg>
-                <span class="ds__nav-label">Cores</span>
-              </a>
-            </li>
-            <li>
-              <a href="#tipografia" aria-label="Tipografia" title="Tipografia">
-                <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M4 6V5h16v1" /><path d="M12 5v14" /><path d="M9 19h6" />
-                </svg>
-                <span class="ds__nav-label">Tipografia</span>
-              </a>
-            </li>
-            <li>
-              <a href="#logotipo" aria-label="Logotipo" title="Logotipo">
-                <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z" />
-                </svg>
-                <span class="ds__nav-label">Logotipo</span>
-              </a>
-            </li>
-            <li>
-              <a href="#simbolo" aria-label="Símbolo" title="Símbolo">
-                <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M12 3l2.2 6.3 6.3 2.7-6.3 2.7L12 21l-2.2-6.3L3.5 12l6.3-2.7z" />
-                </svg>
-                <span class="ds__nav-label">Símbolo</span>
-              </a>
-            </li>
-            <li>
-              <a href="#grid" aria-label="Grid e espaçamento" title="Grid e espaçamento">
-                <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="18" rx="1" /><path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
-                </svg>
-                <span class="ds__nav-label">Grid e espaçamento</span>
-              </a>
-            </li>
-            <li>
-              <a href="#movimento" aria-label="Movimento" title="Movimento">
-                <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M3 12h4l3 8 4-16 3 8h4" />
-                </svg>
-                <span class="ds__nav-label">Movimento</span>
-              </a>
-            </li>
-            <li>
-              <a href="#componentes" aria-label="Componentes" title="Componentes">
-                <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <rect x="4" y="4" width="7" height="7" rx="1" /><rect x="13" y="4" width="7" height="7" rx="1" />
-                  <rect x="4" y="13" width="7" height="7" rx="1" /><circle cx="16.5" cy="16.5" r="3.6" />
-                </svg>
-                <span class="ds__nav-label">Componentes</span>
-              </a>
-            </li>
-            <li>
-              <a href="#aplicacoes" aria-label="Aplicações" title="Aplicações">
-                <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.8" />
-                  <path d="M21 16l-5-5L5 21" />
-                </svg>
-                <span class="ds__nav-label">Aplicações</span>
-              </a>
-            </li>
-          </ul>
-        </nav>
+        <div class="ds__menu" id="ds-menu">
+          <nav class="ds__nav" aria-label="Seções do design system">
+            <ul>
+              <li>
+                <a href="#overview" aria-label="Visão geral" title="Visão geral">
+                  <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="3" y="3" width="8" height="8" rx="1" /><rect x="13" y="3" width="8" height="8" rx="1" />
+                    <rect x="3" y="13" width="8" height="8" rx="1" /><rect x="13" y="13" width="8" height="8" rx="1" />
+                  </svg>
+                  <span class="ds__nav-label">Visão geral</span>
+                </a>
+              </li>
+              <li>
+                <a href="#cores" aria-label="Cores" title="Cores">
+                  <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M12 3c4 4.5 6 7.5 6 10a6 6 0 1 1-12 0c0-2.5 2-5.5 6-10z" />
+                  </svg>
+                  <span class="ds__nav-label">Cores</span>
+                </a>
+              </li>
+              <li>
+                <a href="#tipografia" aria-label="Tipografia" title="Tipografia">
+                  <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M4 6V5h16v1" /><path d="M12 5v14" /><path d="M9 19h6" />
+                  </svg>
+                  <span class="ds__nav-label">Tipografia</span>
+                </a>
+              </li>
+              <li>
+                <a href="#logotipo" aria-label="Logotipo" title="Logotipo">
+                  <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z" />
+                  </svg>
+                  <span class="ds__nav-label">Logotipo</span>
+                </a>
+              </li>
+              <li>
+                <a href="#simbolo" aria-label="Símbolo" title="Símbolo">
+                  <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M12 3l2.2 6.3 6.3 2.7-6.3 2.7L12 21l-2.2-6.3L3.5 12l6.3-2.7z" />
+                  </svg>
+                  <span class="ds__nav-label">Símbolo</span>
+                </a>
+              </li>
+              <li>
+                <a href="#grid" aria-label="Grid e espaçamento" title="Grid e espaçamento">
+                  <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="1" /><path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+                  </svg>
+                  <span class="ds__nav-label">Grid e espaçamento</span>
+                </a>
+              </li>
+              <li>
+                <a href="#componentes" aria-label="Componentes" title="Componentes">
+                  <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="4" y="4" width="7" height="7" rx="1" /><rect x="13" y="4" width="7" height="7" rx="1" />
+                    <rect x="4" y="13" width="7" height="7" rx="1" /><circle cx="16.5" cy="16.5" r="3.6" />
+                  </svg>
+                  <span class="ds__nav-label">Componentes</span>
+                </a>
+              </li>
+              <li>
+                <a href="#aplicacoes" aria-label="Aplicações" title="Aplicações">
+                  <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.8" />
+                    <path d="M21 16l-5-5L5 21" />
+                  </svg>
+                  <span class="ds__nav-label">Aplicações</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
 
-        <a class="ds__back" href="https://cafeina.dev.br/" aria-label="Voltar ao site" title="Voltar ao site">
-          <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M11 5l-7 7 7 7" /><path d="M4 12h16" />
-          </svg>
-          <span class="ds__nav-label">Voltar ao site</span>
-        </a>
+          <a class="ds__back" href="https://cafeina.dev.br/" aria-label="Voltar ao site" title="Voltar ao site">
+            <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5l-7 7 7 7" /><path d="M4 12h16" />
+            </svg>
+            <span class="ds__nav-label">Voltar ao site</span>
+          </a>
+        </div>
       </aside>
 
       <main class="ds__main" id="ds-content" tabindex="-1">
         <header class="ds__hero">
-          <p class="ds__eyebrow">Identidade da marca</p>
-          <h1>Cafeína Dev — Design System</h1>
+          <p class="ds__eyebrow">Cafeína Dev</p>
+          <h1>Design System 2.0</h1>
           <p class="ds__lead">
-            Referência viva da identidade visual: cores, tipografia, marca, espaçamento,
-            movimento e componentes. Use esta página como handoff entre design e engenharia.
+            Consulte os fundamentos da marca, experimente novas formas de aplicá-los e
+            verifique os critérios para levar uma experiência à produção.
           </p>
+          <nav class="ds__areas" aria-label="Áreas do Design System">
+            <a class="ds__card" href="#overview">
+              <strong lang="en">Foundations</strong>
+              <span>Identidade, tokens e componentes.</span>
+            </a>
+            <a class="ds__card" href="/lab/" id="movimento">
+              <strong lang="en">Creative Lab</strong>
+              <span>Movimento, vídeo, 2D, 3D e rolagem.</span>
+            </a>
+            <a class="ds__card" href="/engineering/">
+              <strong lang="en">Engineering</strong>
+              <span>Desempenho, acessibilidade e qualidade.</span>
+            </a>
+          </nav>
         </header>
 
-        <section id="overview" aria-labelledby="overview-title">
+        <section id="overview" aria-labelledby="overview-title" tabindex="-1">
           <div class="ds__section-head">
             <p class="ds__kicker">01 — Fundamentos</p>
             <h2 id="overview-title">Visão geral</h2>
@@ -218,22 +218,22 @@
           </div>
         </section>
 
-        <section id="cores" aria-labelledby="cores-title">
+        <section id="cores" aria-labelledby="cores-title" tabindex="-1">
           <div class="ds__section-head">
             <p class="ds__kicker">02 — Fundamentos</p>
             <h2 id="cores-title">Cores</h2>
           </div>
           <p class="ds__section-intro">
-            Quatro cores de marca formam a base. O amarelo é cor de destaque — nunca de
-            fundo extenso. Clique em qualquer valor para copiar.
+            Use o amarelo em ações, foco e destaques. Selecione um valor para copiá-lo.
           </p>
           <h3 class="ds__subhead">Cores de marca</h3>
           <div class="ds__swatches" data-brand-colors></div>
+          <p class="ds__section-intro">Para impressão, converta a paleta com o perfil ICC da gráfica e valide em uma prova de cor.</p>
           <h3 class="ds__subhead">Tokens de superfície e apoio</h3>
           <ul class="ds__token-list" data-surface-colors role="list"></ul>
         </section>
 
-        <section id="tipografia" aria-labelledby="tipografia-title">
+        <section id="tipografia" aria-labelledby="tipografia-title" tabindex="-1">
           <div class="ds__section-head">
             <p class="ds__kicker">03 — Fundamentos</p>
             <h2 id="tipografia-title">Tipografia</h2>
@@ -253,7 +253,7 @@
           <div class="ds__type-scale" data-type-scale></div>
         </section>
 
-        <section id="logotipo" aria-labelledby="logotipo-title">
+        <section id="logotipo" aria-labelledby="logotipo-title" tabindex="-1">
           <div class="ds__section-head">
             <p class="ds__kicker">04 — Marca</p>
             <h2 id="logotipo-title">Logotipo</h2>
@@ -270,7 +270,7 @@
           <ul class="ds__dont-list" data-donts role="list"></ul>
         </section>
 
-        <section id="simbolo" aria-labelledby="simbolo-title">
+        <section id="simbolo" aria-labelledby="simbolo-title" tabindex="-1">
           <div class="ds__section-head">
             <p class="ds__kicker">05 — Marca</p>
             <h2 id="simbolo-title">Símbolo</h2>
@@ -301,7 +301,7 @@
           </article>
         </section>
 
-        <section id="grid" aria-labelledby="grid-title">
+        <section id="grid" aria-labelledby="grid-title" tabindex="-1">
           <div class="ds__section-head">
             <p class="ds__kicker">06 — Fundamentos</p>
             <h2 id="grid-title">Grid e espaçamento</h2>
@@ -332,44 +332,7 @@
           <ul class="ds__radius-list" data-radius role="list"></ul>
         </section>
 
-        <section id="movimento" aria-labelledby="movimento-title">
-          <div class="ds__section-head">
-            <p class="ds__kicker">07 — Expressão</p>
-            <h2 id="movimento-title">Movimento</h2>
-          </div>
-          <p class="ds__section-intro">
-            A animação de marca trata o raio como faísca de abertura: ele entra, assenta e
-            some por completo antes de a marca surgir. Respeita
-            <code>prefers-reduced-motion</code>.
-          </p>
-          <div class="ds__motion-stage">
-            <span class="ds-motion" data-brand-motion aria-label="Animação da marca Cafeína Dev" role="img">
-              <span class="ds-motion__glow" data-bm-glow></span>
-              <span class="ds-motion__raio" data-bm-raio>
-                <img src="/brand/logos/raio.png" alt="" width="46" height="64" loading="lazy" />
-              </span>
-              <span class="ds-motion__logo" data-bm-logo>
-                <img
-                  src="/brand/logo-horizontal-branco-336.webp"
-                  srcset="/brand/logo-horizontal-branco-168.webp 168w, /brand/logo-horizontal-branco-336.webp 336w, /brand/logo-horizontal-branco-504.webp 504w"
-                  sizes="15rem"
-                  alt=""
-                  width="240"
-                  height="37"
-                  loading="lazy"
-                />
-              </span>
-            </span>
-          </div>
-          <ol class="ds__motion-steps">
-            <li><strong>Faísca</strong> — o raio entra com over-shoot e glow forte.</li>
-            <li><strong>Assenta</strong> — o raio estabiliza e o glow se suaviza.</li>
-            <li><strong>Some</strong> — o raio desaparece por completo.</li>
-            <li><strong>Marca</strong> — o logotipo surge e permanece.</li>
-          </ol>
-        </section>
-
-        <section id="componentes" aria-labelledby="componentes-title">
+        <section id="componentes" aria-labelledby="componentes-title" tabindex="-1">
           <div class="ds__section-head">
             <p class="ds__kicker">08 — Componentes</p>
             <h2 id="componentes-title">Componentes</h2>
@@ -380,35 +343,35 @@
           <h3 class="ds__subhead">Botões</h3>
           <div class="ds__demo">
             <div class="ds__demo-stage">
-              <button type="button" class="ds-btn ds-btn--primary">Chama no direct</button>
-              <button type="button" class="ds-btn ds-btn--secondary">Saiba mais</button>
+              <button type="button" class="ds-btn ds-btn--primary">Ver experimentos</button>
+              <button type="button" class="ds-btn ds-btn--secondary">Explorar o processo</button>
             </div>
             <p class="ds__demo-note">
-              Primário: amarelo sobre texto preto. Secundário: contorno sobre fundo escuro.
+              Ação principal em amarelo com texto preto. Ação secundária com contorno.
             </p>
           </div>
           <h3 class="ds__subhead">Tags</h3>
           <div class="ds__demo">
             <ul class="ds-tags" role="list">
-              <li>Arquitetura</li>
-              <li>Produto</li>
-              <li>Operação</li>
-              <li>Engenharia</li>
+              <li>Motion</li>
+              <li>Canvas</li>
+              <li>Vídeo</li>
+              <li>3D</li>
             </ul>
-            <p class="ds__demo-note">Listas de temas — caixa alta, contorno sutil.</p>
+            <p class="ds__demo-note">Use tags para indicar técnicas ou materiais.</p>
           </div>
           <h3 class="ds__subhead">Card</h3>
           <div class="ds__demo">
             <article class="ds-demo-card">
-              <h4>Entender a operação</h4>
-              <p>Identificar onde estão os gargalos e o que vale resolver primeiro.</p>
+              <h4>Prototipar o movimento</h4>
+              <p>Ajustar ritmo, pausa e intensidade em um protótipo interativo.</p>
             </article>
           </div>
         </section>
 
-        <section id="aplicacoes" aria-labelledby="aplicacoes-title">
+        <section id="aplicacoes" aria-labelledby="aplicacoes-title" tabindex="-1">
           <div class="ds__section-head">
-            <p class="ds__kicker">09 — Aplicações</p>
+            <p class="ds__kicker">08 — Aplicações</p>
             <h2 id="aplicacoes-title">Aplicações</h2>
           </div>
           <p class="ds__section-intro">

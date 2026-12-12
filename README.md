@@ -1,6 +1,6 @@
 # Cafeína Dev
 
-A landing e o design system são sites estáticos construídos com Vite e JavaScript.
+A landing e o Design System são sites estáticos construídos com Vite. O Design System usa TypeScript em modo estrito, sem dependências de produção.
 
 ## Desenvolvimento
 
@@ -11,7 +11,9 @@ Instale as dependências com `npm ci`.
 | Landing | `npm run dev` (porta 4200) | `npm run build` → `dist/landing` |
 | Design system | `npm run dev:design-system` (porta 4300) | `npm run build:design-system` → `dist/design-system` |
 
-O código fica em `src/landing/` e `src/design-system/`. Os tokens e as animações compartilhadas ficam em `src/shared/`, e os assets da marca em `public/brand/`.
+O código fica em `src/landing/` e `src/design-system/`. Os tokens ficam em `src/shared/` e os assets da marca em `public/brand/`. O Design System tem três entradas: Foundations em `/`, Creative Lab em `/lab/` e Engineering em `/engineering/`.
+
+Ao editar os tokens compartilhados, execute `npm run sync:design` para atualizar os valores do `DESIGN.md`. O build do Design System verifica a sincronização.
 
 ## Publicação
 

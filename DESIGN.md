@@ -11,14 +11,14 @@ colors:
   on-primary: '#000000'
 typography:
   body:
-    fontFamily: Friends
+    fontFamily: 'Friends'
     fontWeight: 400
     lineHeight: 1.45
   label:
-    fontFamily: Friends
+    fontFamily: 'Friends'
     fontWeight: 600
   heading:
-    fontFamily: Friends
+    fontFamily: 'Friends'
     fontWeight: 800
     lineHeight: 1.05
 spacing:
@@ -49,29 +49,33 @@ components:
 
 ## Overview
 
-A identidade combina fundos escuros, tipografia firme e amarelo de alto contraste. A landing apresenta o trabalho de Thiago Prazeres em Forward Deployed Engineering. O [Design System](https://design-system.cafeina.dev.br/) reúne os exemplos visuais e os arquivos da marca.
+A identidade combina fundos escuros, tipografia firme e amarelo de alto contraste. A landing apresenta Thiago Prazeres como Creative Developer e mostra seu trabalho com movimento, código criativo e interação na web. O Design System 2.0 reúne [Foundations](https://design-system.cafeina.dev.br/) para identidade e componentes, [Creative Lab](https://design-system.cafeina.dev.br/lab/) para experimentos e [Engineering](https://design-system.cafeina.dev.br/engineering/) para critérios de produção.
 
-Os valores acima resumem os [tokens CSS](src/shared/tokens.css). Na implementação, use as variáveis `--cd-*` e atualize este resumo quando um valor documentado mudar.
+Os [tokens CSS](src/shared/tokens.css) são a fonte dos valores da interface. Ao editar um token, execute `npm run sync:design` para atualizar o resumo acima. A página Foundations lê as amostras diretamente do CSS.
 
 ## Colors
 
-Use **Amarelo Energia** na ação principal, no foco sobre fundos escuros e em destaques curtos. Use texto preto sobre o amarelo. Reserve o grafite para a identidade da marca e use os tokens de fundo e superfície da interface para distinguir página e cards. O texto principal é branco, com o token de texto secundário para descrições.
+Use **Amarelo Energia** na ação principal, no foco sobre fundos escuros e em destaques curtos. Use texto preto sobre o amarelo. Reserve o grafite para a identidade da marca e use os tokens de fundo e superfície da interface para distinguir página e cards. O texto principal é branco. Use o token de texto secundário para descrições. Para impressão, converta a paleta com o perfil ICC indicado pela gráfica e valide as cores em uma prova. [Conversão para o perfil de destino](https://helpx.adobe.com/indesign/desktop/save-export-and-publish/save-and-export/adobe-pdf-export-options.html)
 
 ## Typography
 
-Use Friends em WOFF2, com Arial e sans-serif como fallback. Use Regular (400) para parágrafos, SemiBold (600) para rótulos e controles e UltraBold (800) para títulos. Use entrelinha compacta em títulos e relaxada em texto corrido.
+Use Friends em WOFF2, com Arial e sans-serif como fallback. Use Regular para parágrafos, SemiBold para rótulos e controles e UltraBold para títulos. Use entrelinha compacta em títulos e relaxada em texto corrido.
 
 ## Layout
 
-Use a escala de 4 px dos tokens de espaçamento. Em telas estreitas, empilhe os blocos mantendo a ordem de leitura e deixe o conteúdo principal e a ação visíveis antes de elementos decorativos. No desktop, alinhe seções pelo mesmo contêiner e use o espaço extra para dar respiro ao conteúdo.
+Use a escala dos tokens de espaçamento. Em telas estreitas, empilhe os blocos mantendo a ordem de leitura e deixe o conteúdo principal e a ação visíveis antes de elementos decorativos. No desktop, alinhe seções pelo mesmo contêiner e use o espaço extra para dar respiro ao conteúdo.
 
 ## Motion
 
-Use movimento para dar retorno a uma ação ou demonstrar a identidade. Mantenha o conteúdo legível desde a primeira renderização e ofereça uma versão estática quando `prefers-reduced-motion` estiver ativo. Na demonstração do Design System, carregue o GSAP quando a área da animação entrar na tela.
+Use os tokens `--cd-motion-duration-*` para distinguir feedback, transição, entrada e ênfase. Aplique a curva padrão a mudanças de estado, a curva de entrada para desacelerar na chegada e a de aceleração para saídas.
+
+Em uma coreografia de destaque, mova a peça até `--cd-motion-phase-travel`, amplie até `--cd-motion-phase-accent` e retorne à escala original no fim. Use `--cd-motion-scale-subtle` por padrão e `--cd-motion-scale-expressive` para uma peça em foco.
+
+Com `prefers-reduced-motion` ativo, exiba o estado final imediatamente. Se a preferência mudar durante a reprodução, cancele o efeito e preserve esse estado. Quando o movimento voltar a ser permitido, aguarde nova ação. As demos usam TypeScript e APIs nativas. O Creative Lab documenta o equivalente em GSAP e carrega os módulos de Canvas sob demanda. [Performance & Accessibility](https://design-system.cafeina.dev.br/engineering/#performance-accessibility)
 
 ## Voice & Content Strategy
 
-Na landing, escreva em primeira pessoa e use exemplos concretos do trabalho junto ao cliente. Explique Forward Deployed Engineering pela rotina de entender a operação, testar soluções no fluxo real e acompanhar a adoção. Dê aos botões rótulos que indiquem a ação e o destino, como “Fale comigo no LinkedIn”.
+Na landing, escreva em primeira pessoa e descreva o trabalho de Creative Developer com exemplos que a pessoa possa explorar. Mostre como direção visual, prototipagem, movimento e interação afetam a experiência. Use rótulos de ação específicos, como “Ver portfólio” ou “Fale comigo no LinkedIn”.
 
 ## Components
 
