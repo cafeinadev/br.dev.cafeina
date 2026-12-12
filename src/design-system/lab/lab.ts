@@ -111,6 +111,107 @@ reducedMotion.addEventListener('change', ({ matches }) => {
   if (matches) videos.forEach((video) => video.pause());
 });
 
+const lampToggle = document.querySelector<HTMLButtonElement>('#lamp-scroll-toggle');
+const lampStage = document.querySelector<HTMLElement>('#lamp-scroll-stage');
+const lampTrack = document.querySelector<HTMLElement>('#lamp-scroll-track');
+const lampPin = document.querySelector<HTMLElement>('#lamp-scroll-pin');
+const lampVideo = document.querySelector<HTMLVideoElement>('#lamp-scroll-video');
+const lampDefaultVideo = document.querySelector<HTMLVideoElement>('#lamp-default-video');
+const lampCaptionTitle = document.querySelector<HTMLElement>('#lamp-scroll-caption-title');
+const lampCaptionText = document.querySelector<HTMLElement>('#lamp-scroll-caption-text');
+const lampTime = document.querySelector<HTMLElement>('#lamp-scroll-time');
+const lampStatus = document.querySelector<HTMLElement>('#lamp-scroll-status');
+
+if (
+  lampToggle &&
+  lampStage &&
+  lampTrack &&
+  lampPin &&
+  lampVideo &&
+  lampCaptionTitle &&
+  lampCaptionText &&
+  lampTime &&
+  lampStatus
+) {
+  const chapterButtons = Array.from(
+    lampStage.querySelectorAll<HTMLButtonElement>('[data-lamp-chapter]'),
+  );
+  let activeHandle: { destroy: () => void } | undefined;
+  let busy = false;
+
+  const deactivateLampScroll = () => {
+    activeHandle?.destroy();
+    activeHandle = undefined;
+    lampStage.hidden = true;
+    lampToggle.setAttribute('aria-pressed', 'false');
+    lampToggle.textContent = 'Explorar pela rolagem';
+  };
+
+  const syncLampPolicy = () => {
+    if (reducedMotion.matches) {
+      deactivateLampScroll();
+      lampToggle.disabled = true;
+      lampStatus.textContent =
+        'Movimento reduzido ativo. Use o player manual e as duas fotografias de referência.';
+      return;
+    }
+    lampToggle.disabled = false;
+    if (!activeHandle) {
+      lampStatus.textContent =
+        'Player manual ativo. Ative Explorar pela rolagem para conduzir o filme quadro a quadro.';
+    }
+  };
+
+  lampToggle.addEventListener('click', async () => {
+    if (busy || reducedMotion.matches) return;
+    if (activeHandle) {
+      deactivateLampScroll();
+      lampStatus.textContent = 'Modo de rolagem encerrado. Player manual disponível acima.';
+      return;
+    }
+
+    busy = true;
+    lampToggle.disabled = true;
+    lampStatus.textContent = 'Carregando GSAP + ScrollTrigger...';
+
+    try {
+      lampDefaultVideo?.pause();
+      lampStage.hidden = false;
+      const { mountLampScrollVideo } = await import('./scroll-video');
+      if (reducedMotion.matches) {
+        deactivateLampScroll();
+        syncLampPolicy();
+        return;
+      }
+      activeHandle = await mountLampScrollVideo({
+        stageEl: lampStage,
+        trackEl: lampTrack,
+        pinEl: lampPin,
+        videoEl: lampVideo,
+        captionTitleEl: lampCaptionTitle,
+        captionTextEl: lampCaptionText,
+        timeEl: lampTime,
+        chapterButtons,
+      });
+      lampToggle.setAttribute('aria-pressed', 'true');
+      lampToggle.textContent = 'Sair da rolagem';
+      lampStatus.textContent =
+        'Modo rolagem ativo. Role para conduzir o filme ou use os três capítulos no teclado.';
+      lampStage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch {
+      deactivateLampScroll();
+      lampStatus.textContent =
+        'Não foi possível iniciar o modo de rolagem. O player manual continua disponível.';
+    } finally {
+      busy = false;
+      lampToggle.disabled = reducedMotion.matches;
+    }
+  });
+
+  reducedMotion.addEventListener('change', syncLampPolicy);
+  syncLampPolicy();
+}
+
 const scrollSection = document.querySelector<HTMLElement>('#scroll-experiences');
 const story = document.querySelector<HTMLElement>('#scroll-story');
 const scrollToggle = document.querySelector<HTMLButtonElement>('#scroll-toggle');

@@ -41,7 +41,7 @@
     <main id="conteudo" class="experience-wrap" tabindex="-1">
       <header class="lab-hero">
         <div class="lab-hero__copy">
-          <p class="experience-kicker">Design System 2.2</p>
+          <p class="experience-kicker">Design System 2.3</p>
           <h1 lang="en">Creative Lab<span aria-hidden="true">.</span></h1>
           <p>
             Experimente como tempo, luz, código, perspectiva e rolagem mudam a mesma linguagem
@@ -231,6 +231,7 @@
         <div class="cinema-studio__comparison">
           <figure>
             <video
+              id="lamp-default-video"
               controls
               playsinline
               preload="none"
@@ -288,6 +289,58 @@
               </a>
               <figcaption><strong>Detalhe</strong>Referência final · Nano Banana Pro</figcaption>
             </figure>
+          </div>
+        </div>
+        <div class="cinema-studio__actions">
+          <button
+            type="button"
+            id="lamp-scroll-toggle"
+            aria-pressed="false"
+            aria-controls="lamp-scroll-stage"
+          >
+            Explorar pela rolagem
+          </button>
+          <p class="experiment__note" id="lamp-scroll-status" role="status">
+            Player manual ativo. Ative Explorar pela rolagem para conduzir o filme quadro a quadro.
+          </p>
+        </div>
+        <div class="lamp-scroll" id="lamp-scroll-stage" hidden>
+          <div class="lamp-scroll__track" id="lamp-scroll-track">
+            <div class="lamp-scroll__pin" id="lamp-scroll-pin">
+              <div class="lamp-scroll__stage">
+                <video
+                  id="lamp-scroll-video"
+                  muted
+                  playsinline
+                  preload="metadata"
+                  width="1280"
+                  height="720"
+                  poster="./media/luz-de-estudio-poster.webp"
+                  src="./media/luz-de-estudio.mp4"
+                  aria-label="Luz de estúdio conduzido pela rolagem, sem áudio"
+                >
+                  <a href="./media/luz-de-estudio.mp4">Abrir o filme Luz de estúdio</a>
+                </video>
+                <div class="lamp-scroll__progress" aria-hidden="true"><span></span></div>
+              </div>
+              <aside class="lamp-scroll__hud" aria-label="Capítulos da tomada Luz de estúdio">
+                <p class="lamp-scroll__eyebrow">Scroll-driven Video · GSAP + ScrollTrigger</p>
+                <h4 id="lamp-scroll-caption-title">Silhueta</h4>
+                <p id="lamp-scroll-caption-text">
+                  A luz lateral desenha o contorno inteiro da luminária sobre a mesa texturizada.
+                </p>
+                <nav class="lamp-scroll__chapters" aria-label="Enquadramentos do filme">
+                  <button type="button" data-lamp-chapter="0" aria-current="step">
+                    <span>01</span> Silhueta
+                  </button>
+                  <button type="button" data-lamp-chapter="1"><span>02</span> Vidro âmbar</button>
+                  <button type="button" data-lamp-chapter="2">
+                    <span>03</span> Encaixe da base
+                  </button>
+                </nav>
+                <p class="experiment__note" id="lamp-scroll-time" role="status">0.0 s / 8.0 s</p>
+              </aside>
+            </div>
           </div>
         </div>
       </section>
