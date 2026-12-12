@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "APP=landing vite --port 4200",
     "dev:design-system": "APP=design-system vite --port 4300",
-    "build": "APP=landing vite build",
+    "build": "APP=landing vite build && cp src/landing/_redirects dist/landing/_redirects",
     "build:design-system": "APP=design-system vite build",
     "preview": "APP=landing vite preview"
   },

@@ -1,0 +1,48 @@
+name: Deploy Cafeína Landing & Design System
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.js'
+      - '.github/workflows/site-production.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: hub-production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c81273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run build:design-system
+      - name: Deploy landing to Cloudflare Pages
+        run: npx --yes wrangler@4 pages deploy dist/landing --project-name=cafeina-landing --branch=main --commit-hash="$GITHUB_SHA"
+        env:
+          CLOUDFLARE_ACCOUNT_ID: f23363d5cce0c819224ddbc8615e3690
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Deploy design system to Cloudflare Pages
+        run: npx --yes wrangler@4 pages deploy dist/design-system --project-name=cafeina-design-system --branch=main --commit-hash="$GITHUB_SHA"
+        env:
+          CLOUDFLARE_ACCOUNT_ID: f23363d5cce0c819224ddbc8615e3690
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
