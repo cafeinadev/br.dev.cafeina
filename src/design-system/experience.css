@@ -304,12 +304,6 @@ fieldset.experiment__controls {
   background: var(--cd-color-brand-energy);
 }
 
-.experiment--scroll:not([data-sticky='false']) .experiment__intro {
-  position: sticky;
-  top: var(--cd-space-24);
-  align-self: start;
-}
-
 .scroll-meter {
   display: grid;
   gap: var(--cd-space-12);
@@ -380,12 +374,6 @@ fieldset.experiment__controls {
   border-radius: var(--cd-radius-md);
   background: var(--cd-color-surface-elevated-dark);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-}
-
-.experiment--scroll:not([data-sticky='false']) .scroll-story figure {
-  position: sticky;
-  top: calc(var(--cd-space-24) + var(--step-index, 0) * var(--cd-space-24));
-  z-index: calc(1 + var(--step-index, 0));
 }
 
 .scroll-story figure[data-active='true'] {
@@ -519,12 +507,6 @@ fieldset.experiment__controls {
   .lab-hero {
     padding-top: var(--cd-space-48);
   }
-  .experiment--scroll:not([data-sticky='false']) .experiment__intro {
-    position: static;
-  }
-  .experiment--scroll:not([data-sticky='false']) .scroll-story figure {
-    top: calc(var(--cd-space-12) + var(--step-index, 0) * var(--cd-space-12));
-  }
 }
 
 @media (max-width: 460px) {
@@ -547,13 +529,38 @@ fieldset.experiment__controls {
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .experiment--scroll:not([data-sticky='false']):not(:has(#scroll-sticky:not(:checked)))
+    .experiment__intro {
+    position: sticky;
+    top: var(--cd-space-24);
+    align-self: start;
+  }
+
+  .experiment--scroll:not([data-sticky='false']):not(:has(#scroll-sticky:not(:checked)))
+    .scroll-story
+    figure {
+    position: sticky;
+    top: calc(var(--cd-space-24) + var(--step-index, 0) * var(--cd-space-24));
+    z-index: calc(1 + var(--step-index, 0));
+  }
+
+  @media (max-width: 760px) {
+    .experiment--scroll:not([data-sticky='false']):not(:has(#scroll-sticky:not(:checked)))
+      .experiment__intro {
+      position: static;
+    }
+    .experiment--scroll:not([data-sticky='false']):not(:has(#scroll-sticky:not(:checked)))
+      .scroll-story
+      figure {
+      top: calc(var(--cd-space-12) + var(--step-index, 0) * var(--cd-space-12));
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scroll-frame::before,
   .scroll-frame::after {
     transform: none !important;
-  }
-  .experiment--scroll .experiment__intro,
-  .experiment--scroll .scroll-story figure {
-    position: static;
   }
 }

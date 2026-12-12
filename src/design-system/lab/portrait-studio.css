@@ -4,11 +4,13 @@
 }
 
 .portrait-studio {
+  min-width: 0;
   display: grid;
   gap: var(--cd-space-32);
 }
 
 .portrait-studio__top {
+  min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   gap: var(--cd-space-24);
@@ -435,7 +437,15 @@
   font-weight: var(--cd-font-weight-semibold);
 }
 
+.portrait-studio [data-model-comparison] {
+  min-width: 0;
+  display: grid;
+  gap: var(--cd-space-16);
+}
+
 .portrait-model-table-wrap {
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
 }
 
@@ -457,6 +467,7 @@
   padding: var(--cd-space-8) var(--cd-space-12);
   border-bottom: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
   text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .portrait-model-table thead th {
@@ -499,6 +510,17 @@
   }
   .portrait-gallery {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 460px) {
+  .portrait-studio__panel {
+    padding: var(--cd-space-12);
+  }
+  .portrait-model-table th,
+  .portrait-model-table td {
+    padding: var(--cd-space-8);
+    font-size: 0.8rem;
   }
 }
 

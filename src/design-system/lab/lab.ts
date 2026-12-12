@@ -131,15 +131,16 @@ if (scrollSection && story && scrollToggle && scrollStatus) {
     );
     scrollSection.style.setProperty('--story-progress', storyProgress.toFixed(4));
 
+    const slotHeight = Math.max(1, storyRect.height / Math.max(1, cards.length));
     let activeIndex = 0;
-    cards.forEach((card, index) => {
-      const rect = card.getBoundingClientRect();
-      if (rect.top <= innerHeight * 0.48) activeIndex = index;
+    cards.forEach((_, index) => {
+      const flowTop = storyRect.top + index * slotHeight;
+      if (flowTop <= innerHeight * 0.45) activeIndex = index;
 
       const frameEl = frames[index];
       if (!frameEl) return;
       if (parallaxEnabled) {
-        const p = Math.min(1, Math.max(0, (innerHeight - rect.top) / (innerHeight + rect.height)));
+        const p = Math.min(1, Math.max(0, (innerHeight - flowTop) / (innerHeight + slotHeight)));
         const offset = (p - 0.5) * 110;
         frameEl.style.setProperty('--frame-offset', offset.toFixed(1));
       } else {
@@ -170,7 +171,10 @@ if (scrollSection && story && scrollToggle && scrollStatus) {
     scrollToggle.setAttribute('aria-pressed', String(parallaxEnabled));
     scrollToggle.textContent = parallaxEnabled ? 'Pausar parallax' : 'Ativar parallax';
     scrollSection.dataset.sticky = String(stickyEnabled);
-    if (scrollSticky) scrollSticky.checked = stickyEnabled;
+    if (scrollSticky) {
+      scrollSticky.disabled = reducedMotion.matches;
+      scrollSticky.checked = stickyEnabled;
+    }
 
     if (reducedMotion.matches && !parallaxEnabled && !stickyEnabled) {
       scrollStatus.textContent =
