@@ -510,15 +510,41 @@
 }
 
 /* ============ Sobre mim ============ */
-.about__cover {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 1;
-  object-fit: cover;
-  object-position: 65% 60%;
+.about__cover-frame {
+  display: block;
+  aspect-ratio: 2 / 1;
+  overflow: clip;
   border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
   border-radius: var(--cd-radius-lg);
   background: var(--cd-color-surface-elevated-dark);
+}
+
+.about__cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@supports (animation-timeline: view()) and (view-timeline-name: --workspace-cover) {
+  @media (prefers-reduced-motion: no-preference) {
+    .about__cover-frame {
+      view-timeline-name: --workspace-cover;
+    }
+
+    .about__cover {
+      animation: workspace-parallax 1ms linear both;
+      animation-timeline: --workspace-cover;
+    }
+  }
+}
+
+@keyframes workspace-parallax {
+  from {
+    transform: translateY(-3%) scale(1.08);
+  }
+  to {
+    transform: translateY(3%) scale(1.08);
+  }
 }
 
 .about__body {
@@ -689,9 +715,8 @@
     display: none;
   }
 
-  .about__cover {
-    aspect-ratio: 2 / 1;
-    object-position: 73% center;
+  .about__cover-frame {
+    aspect-ratio: 16 / 10;
   }
 
   .about__body {

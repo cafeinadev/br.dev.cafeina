@@ -513,13 +513,17 @@
         </section>
 
         <section class="section" id="sobre" aria-labelledby="sobre-title">
-          <picture>
-            <source media="(max-width: 560px)" srcset="/brand/workspace-cafeina-720.webp" />
+          <picture class="about__cover-frame">
             <img
               class="about__cover"
-              src="/brand/workspace-cafeina.webp"
-              width="1600"
-              height="400"
+              src="/brand/workspace-cafeina-realista-1344.webp"
+              srcset="
+                /brand/workspace-cafeina-realista-672.webp 672w,
+                /brand/workspace-cafeina-realista-1344.webp 1344w
+              "
+              sizes="(max-width: 560px) calc(100vw - 32px), (max-width: 1180px) calc(100vw - 48px), 1132px"
+              width="1344"
+              height="756"
               alt=""
               loading="lazy"
               decoding="async"
