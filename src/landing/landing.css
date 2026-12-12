@@ -172,6 +172,21 @@
   outline-color: var(--cd-color-brand-graphite);
 }
 
+.btn--contact-ghost {
+  align-self: flex-start;
+  background: transparent;
+  border-color: var(--cd-color-brand-graphite);
+  color: var(--cd-color-brand-graphite);
+}
+
+.btn--contact-ghost:hover {
+  background: rgba(51, 53, 48, 0.1);
+}
+
+.btn--contact-ghost:focus-visible {
+  outline-color: var(--cd-color-brand-graphite);
+}
+
 /* ============ Hero ============ */
 .hero {
   display: grid;
@@ -594,6 +609,12 @@
   font-weight: var(--cd-font-weight-ultrabold);
   line-height: var(--cd-line-height-tight);
   letter-spacing: -0.015em;
+}
+
+.contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-12);
 }
 
 /* ============ Channels ============ */
