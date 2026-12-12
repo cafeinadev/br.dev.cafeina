@@ -1,21 +1,21 @@
 # Cafeína Dev
 
-> Prática de Forward Deployed Engineering liderada por Thiago Prazeres.
+> Cafeína Dev é o trabalho de Thiago Prazeres como Creative Developer.
 
-Atuamos lado a lado com as equipes do cliente para entender o que trava a operação, validar soluções no fluxo real de trabalho e acompanhar a adoção no dia a dia.
+Criação de sites e landing pages com direção de arte e movimento. A fotografia com IA pode compor páginas de produto e campanhas.
 
 ## Serviços
-- Forward Deployed Engineering
-- Plataformas web sob medida
-- Aplicativos mobile
-- Integrações e automações
+- Criação de sites
+- Criação de landing pages
+- Fotografia com IA
 
 ## Área de atuação
 - Jaboatão dos Guararapes, Recife, Caruaru e Região Metropolitana do Recife (Pernambuco, Brasil), com atendimento presencial, híbrido e remoto.
 
 ## Páginas principais
 - [Landing principal](https://cafeina.dev.br/): apresentação, método de trabalho e portfólio.
-- [Portfólio](https://cafeina.dev.br/#portfolio): projetos em plataformas web e aplicativos.
+- [Portfólio](https://cafeina.dev.br/#portfolio): sites, landing pages e estudos de fotografia com IA.
+- [Creative Lab](https://design-system.cafeina.dev.br/lab/): experimentos de motion, código criativo, 3D e rolagem.
 - [Design System](https://design-system.cafeina.dev.br/): identidade visual, tokens e ativos da marca.
 
 ## Contato e canais oficiais

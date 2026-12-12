@@ -77,6 +77,8 @@ Com `prefers-reduced-motion` ativo, exiba o estado final imediatamente. Se a pre
 
 Na landing, escreva em primeira pessoa e descreva o trabalho de Creative Developer com exemplos que a pessoa possa explorar. Mostre como direção visual, prototipagem, movimento e interação afetam a experiência. Use rótulos de ação específicos, como “Ver portfólio” ou “Fale comigo no LinkedIn”.
 
+Nomeie a oferta de sites, landing pages e fotografia com IA na abertura. No portfólio, indique o objetivo da página e o contexto da imagem. Identifique estudos autorais e imagens geradas com IA.
+
 ## Components
 
 - Use o botão amarelo em pílula para a ação principal de cada bloco. Em ações secundárias, use a versão contornada ou um link.
