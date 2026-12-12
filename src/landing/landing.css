@@ -96,6 +96,7 @@
 }
 
 .nav a {
+  white-space: nowrap;
   padding: var(--cd-space-8) var(--cd-space-16);
   border-radius: var(--cd-radius-pill);
   color: var(--cd-color-text-muted-on-dark);
@@ -436,6 +437,78 @@
   line-height: var(--cd-line-height-relaxed);
 }
 
+/* ============ Portfólio ============ */
+.portfolio__intro,
+.portfolio__project p {
+  margin: var(--cd-space-8) 0 0;
+  color: var(--cd-color-text-muted-on-dark);
+}
+
+.portfolio__group {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr);
+  gap: var(--cd-space-24);
+  padding-block: var(--cd-space-24);
+  border-top: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+}
+
+.portfolio__group h3,
+.portfolio__project h4 {
+  margin: 0;
+  font-weight: var(--cd-font-weight-ultrabold);
+}
+
+.portfolio__list {
+  display: grid;
+  gap: var(--cd-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portfolio__project {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cd-space-8) var(--cd-space-24);
+  padding: var(--cd-space-16);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-surface-elevated-dark);
+}
+
+.portfolio__summary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cd-space-12);
+  min-width: 0;
+}
+
+.portfolio__icon {
+  flex: none;
+  box-sizing: content-box;
+  padding: var(--cd-space-4);
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-surface-muted);
+  object-fit: contain;
+}
+
+.portfolio__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-4) var(--cd-space-16);
+}
+
+.portfolio__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cd-space-4);
+  min-height: 2.75rem;
+  color: var(--cd-color-brand-energy);
+  text-underline-offset: var(--cd-space-4);
+}
+
 /* ============ Sobre mim ============ */
 .about__cover {
   width: 100%;
@@ -599,6 +672,11 @@
 }
 
 @media (max-width: 560px) {
+  .portfolio__group {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cd-space-12);
+  }
+
   .header__inner,
   .hero,
   .section,
