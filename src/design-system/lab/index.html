@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Experimentos da Cafeína Dev em movimento, cinema, código criativo, espaço e rolagem."
+      content="Experimentos da Cafeína Dev em movimento, cinema, código criativo, espaço, rolagem, CSS nativo e Portrait Studio."
     />
     <meta name="theme-color" content="#191b16" />
     <meta name="color-scheme" content="dark" />
@@ -13,8 +13,11 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <style>
       @import '../experience.css';
+      @import './native-css.css';
+      @import './portrait-studio.css';
     </style>
     <script type="module" src="./lab.ts"></script>
+    <script type="module" src="./native-css.ts"></script>
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -38,7 +41,7 @@
     <main id="conteudo" class="experience-wrap" tabindex="-1">
       <header class="lab-hero">
         <div class="lab-hero__copy">
-          <p class="experience-kicker">Design System 2.0</p>
+          <p class="experience-kicker">Design System 2.1</p>
           <h1 lang="en">Creative Lab<span aria-hidden="true">.</span></h1>
           <p>
             Experimente como tempo, luz, código, perspectiva e rolagem mudam a mesma linguagem
@@ -62,14 +65,16 @@
         <a href="#creative-coding" lang="en">Creative Coding</a>
         <a href="#spatial-design" lang="en">Spatial Design</a>
         <a href="#scroll-experiences" lang="en">Scroll Experiences</a>
+        <a href="#css-nativo">CSS nativo</a>
+        <a href="#portrait-studio" lang="en">Portrait Studio</a>
         <a href="/engineering/#performance-accessibility" lang="en"
           >Performance &amp; Accessibility</a
         >
       </nav>
       <noscript
         ><p>
-          As descrições e o vídeo funcionam sem JavaScript. Ative-o para usar os controles das
-          outras demonstrações.
+          As descrições, o vídeo e as cenas estáticas funcionam sem JavaScript. Ative-o para
+          interagir com as demos que usam controles por script.
         </p></noscript
       >
 
@@ -330,31 +335,519 @@
         <div class="experiment__intro">
           <h2 id="scroll-title" lang="en">Scroll Experiences</h2>
           <p>
-            Três quadros conduzem a leitura. Quando ativado, o parallax move o fundo mais devagar
-            que a peça, acompanhando a rolagem nativa.
+            Três quadros conduzem a leitura. Enquanto o painel acompanha a rolagem, cada quadro se
+            fixa em pilha (<strong>sticky</strong>) e o fundo desliza com <strong>parallax</strong>
+            nativo.
           </p>
-          <button type="button" id="scroll-toggle" aria-pressed="false">Ativar parallax</button>
+          <div class="scroll-meter">
+            <ol class="scroll-chapters" id="scroll-chapters">
+              <li data-chapter="0" aria-current="step"><span>01</span> Entrada</li>
+              <li data-chapter="1"><span>02</span> Detalhe</li>
+              <li data-chapter="2"><span>03</span> Composição</li>
+            </ol>
+            <div class="scroll-progress" aria-hidden="true">
+              <span id="scroll-progress-bar"></span>
+            </div>
+          </div>
+          <div class="experiment__controls">
+            <button type="button" id="scroll-toggle" aria-pressed="true">Pausar parallax</button>
+            <label class="experiment__check"
+              ><input type="checkbox" id="scroll-sticky" checked /> Fixar quadros (sticky)</label
+            >
+          </div>
           <p class="experiment__note" id="scroll-status" role="status">
-            Quadros estáticos. A leitura está disponível desde o início.
+            Parallax e fixação sticky ativos. Role para acompanhar os três quadros.
           </p>
         </div>
         <div class="scroll-story" id="scroll-story">
-          <figure>
+          <figure data-step="0" data-active="true" style="--step-index: 0">
             <div class="scroll-frame scroll-frame--light" aria-hidden="true"></div>
-            <figcaption><strong>Entrada</strong><span>A luz revela a silhueta.</span></figcaption>
+            <figcaption>
+              <span class="scroll-step">01</span>
+              <strong>Entrada</strong>
+              <span>A luz revela a silhueta.</span>
+            </figcaption>
           </figure>
-          <figure>
+          <figure data-step="1" data-active="false" style="--step-index: 1">
             <div class="scroll-frame scroll-frame--detail" aria-hidden="true"></div>
             <figcaption>
-              <strong>Detalhe</strong><span>As bordas iluminadas dão escala ao volume.</span>
+              <span class="scroll-step">02</span>
+              <strong>Detalhe</strong>
+              <span>As bordas iluminadas dão escala ao volume.</span>
             </figcaption>
           </figure>
-          <figure>
+          <figure data-step="2" data-active="false" style="--step-index: 2">
             <div class="scroll-frame scroll-frame--wide" aria-hidden="true"></div>
             <figcaption>
-              <strong>Composição</strong><span>O plano aberto reúne os anéis.</span>
+              <span class="scroll-step">03</span>
+              <strong>Composição</strong>
+              <span>O plano aberto reúne os anéis.</span>
             </figcaption>
           </figure>
+        </div>
+      </section>
+      <section class="css-native" id="css-nativo" aria-labelledby="css-native-title">
+        <header class="css-native__intro">
+          <h2 id="css-native-title">CSS nativo</h2>
+          <p>
+            Gire uma cena em camadas, altere a largura de um componente, ajuste cores em
+            <code>oklch()</code> e acompanhe animações conduzidas pela rolagem.
+          </p>
+          <ul class="native-tags" role="list">
+            <li>CSS 3D &amp; Perspective</li>
+            <li>Pointer Events API</li>
+            <li>Container Queries</li>
+            <li>CSS Nesting</li>
+            <li>@layer</li>
+            <li>View Transitions</li>
+            <li>Scroll-driven</li>
+            <li>Anchor Positioning</li>
+            <li>:has()</li>
+            <li>clamp()</li>
+            <li>oklch()</li>
+            <li>@property</li>
+          </ul>
+        </header>
+        <div class="css-native__grid">
+          <article class="css-native__card">
+            <div>
+              <h3>Perspectiva em camadas</h3>
+              <p>
+                Arraste a cena ou use os dois controles para inclinar as placas. O CSS projeta cada
+                plano com uma distância diferente.
+              </p>
+            </div>
+            <div class="native-perspective" id="native-perspective" aria-hidden="true">
+              <div class="native-scene">
+                <span class="native-plane native-plane--back"></span>
+                <span class="native-plane native-plane--middle"></span>
+                <span class="native-plane native-plane--front">
+                  <img
+                    src="/brand/icone-amarelo.png"
+                    width="311"
+                    height="272"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </span>
+              </div>
+            </div>
+            <fieldset
+              class="experiment__controls"
+              id="native-angle-controls"
+              aria-label="Inclinação, profundidade e perspectiva da cena"
+              disabled
+            >
+              <label
+                >Horizontal <input type="range" id="native-yaw" min="-35" max="35" value="-18"
+              /></label>
+              <label
+                >Vertical <input type="range" id="native-pitch" min="-35" max="35" value="-14"
+              /></label>
+              <label
+                >Profundidade <input type="range" id="native-depth" min="12" max="64" value="36"
+              /></label>
+              <label
+                >Perspectiva <input type="range" id="native-fov" min="18" max="60" value="38"
+              /></label>
+              <button type="button" class="native-btn--ghost" id="native-angle-reset">
+                Centralizar
+              </button>
+            </fieldset>
+            <p class="experiment__note" id="native-angle-readout" role="status">
+              Horizontal -18° · Vertical -14° · Profundidade 36 px · Perspectiva 38 rem
+            </p>
+            <details>
+              <summary>Ver CSS da perspectiva</summary>
+              <pre><code>.cena { perspective: var(--native-fov, 38rem); }
+.pilha { transform-style: preserve-3d; }
+.frente { transform: translateZ(var(--native-depth, 36px)); }</code></pre>
+            </details>
+          </article>
+
+          <article class="css-native__card native-layout">
+            <div>
+              <h3>Layout pelo contêiner</h3>
+              <p>
+                Estreite o componente sem mudar a janela. A largura do contêiner decide quando a
+                amostra troca de duas colunas para uma.
+              </p>
+            </div>
+            <div class="native-layout__frame">
+              <div class="native-layout__sample">
+                <span class="native-layout__art" aria-hidden="true"></span>
+                <p>
+                  <strong>Formato da amostra</strong
+                  ><span class="native-layout__stack">Uma coluna</span
+                  ><span class="native-layout__columns">Duas colunas</span>
+                </p>
+              </div>
+            </div>
+            <div class="experiment__controls native-layout__actions">
+              <button type="button" id="native-layout-toggle" aria-pressed="false" disabled>
+                Contêiner estreito
+              </button>
+              <button type="button" class="native-anchor" popovertarget="native-anchor-note">
+                Sobre a posição
+              </button>
+              <aside popover id="native-anchor-note" class="native-popover">
+                <p>
+                  Com CSS Anchor Positioning, este balão acompanha o botão e troca de lado quando
+                  falta espaço.
+                </p>
+              </aside>
+            </div>
+            <details>
+              <summary>Ver CSS do layout</summary>
+              <pre><code>.contêiner { container-type: inline-size; }
+@container (min-width: 22rem) {
+  .amostra { grid-template-columns: 1fr 1fr; }
+}</code></pre>
+            </details>
+          </article>
+
+          <article class="css-native__card native-color" id="native-color">
+            <div class="native-color__copy">
+              <div>
+                <h3>Cor perceptual (oklch) e camadas (@layer)</h3>
+                <p>
+                  Variáveis tipadas com <code>@property</code> derivam superfícies harmônicas a
+                  partir do Amarelo Energia. A camada <code>@layer lab-native-override</code> usa
+                  <code>:has()</code> para destacar o bloco sem <code>!important</code>.
+                </p>
+              </div>
+              <fieldset
+                class="experiment__controls"
+                id="native-color-controls"
+                aria-label="Controles de cor perceptual oklch"
+                disabled
+              >
+                <label
+                  >Luminosidade
+                  <input
+                    type="range"
+                    id="native-oklch-l"
+                    min="0.45"
+                    max="0.94"
+                    step="0.01"
+                    value="0.88"
+                /></label>
+                <label
+                  >Croma
+                  <input
+                    type="range"
+                    id="native-oklch-c"
+                    min="0.04"
+                    max="0.24"
+                    step="0.01"
+                    value="0.18"
+                /></label>
+                <label
+                  >Matiz
+                  <input type="range" id="native-oklch-h" min="-180" max="180" step="1" value="0"
+                /></label>
+                <label class="experiment__check"
+                  ><input type="checkbox" id="native-layer-override" /> Ativar camada
+                  <code>@layer</code> + <code>:has()</code></label
+                >
+              </fieldset>
+              <p class="experiment__note" id="native-color-readout" role="status">
+                oklch(0.88 0.18 99deg) · deslocamento +0°
+              </p>
+              <details>
+                <summary>Ver CSS de @layer, @property e oklch()</summary>
+                <pre><code>@layer lab-native, lab-native-override;
+@property --native-oklch-l { syntax: '&lt;number&gt;'; inherits: true; initial-value: 0.88; }
+.amostra { background: oklch(var(--native-oklch-l) var(--native-oklch-c) calc(99deg + var(--native-oklch-h))); }
+@layer lab-native-override {
+  .native-color:has(#native-layer-override:checked) { border-color: var(--cd-color-brand-energy); }
+}</code></pre>
+              </details>
+            </div>
+            <div class="native-color__stage" aria-label="Amostras derivadas em oklch">
+              <div class="native-color__chip native-color__chip--accent">
+                <span><strong>Destaque</strong>oklch(L C H)</span>
+              </div>
+              <div class="native-color__chip native-color__chip--surface">
+                <span><strong>Superfície</strong>L×0.28 · C×0.35</span>
+              </div>
+              <div class="native-color__chip native-color__chip--glow">
+                <span><strong>Brilho relativo</strong>oklch(from … / 0.32)</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="css-native__card native-scroll">
+            <div>
+              <h3>Revelação pela rolagem</h3>
+              <p>
+                Role para revelar a malha. O andamento acompanha a entrada do quadro na tela. Com
+                movimento reduzido, a composição aparece completa.
+              </p>
+              <details>
+                <summary>Ver CSS da rolagem</summary>
+                <pre><code>@property --native-reveal {
+  syntax: '&lt;percentage&gt;';
+  inherits: false;
+  initial-value: 100%;
+}
+.revelação { animation-timeline: view(); }</code></pre>
+              </details>
+            </div>
+            <div class="native-scroll__art" aria-hidden="true"></div>
+          </article>
+        </div>
+      </section>
+
+      <section
+        class="experiment experiment--portrait"
+        id="portrait-studio"
+        aria-labelledby="portrait-title"
+      >
+        <div class="experiment__intro">
+          <p class="experience-kicker">Photography &amp; AI Imaging · Personal Branding</p>
+          <h2 id="portrait-title" lang="en">Portrait Studio</h2>
+          <p>
+            Série de 8 direções fotográficas de Thiago Prazeres guiadas pela análise de coloração
+            pessoal <strong>Outono Profundo</strong> — calibrando figurino, iluminação, lente e
+            enquadramento sem perder geometria facial, textura real de pele, barba e cabelo.
+          </p>
+        </div>
+
+        <div class="portrait-studio">
+          <div class="portrait-studio__top">
+            <div class="portrait-studio__panel">
+              <h3 class="portrait-studio__subhead">Comparador interativo: Antes e Depois</h3>
+              <div class="portrait-compare" id="portrait-compare-stage">
+                <figure class="portrait-compare__layer portrait-compare__layer--before">
+                  <img
+                    id="portrait-before-img"
+                    src="./media/portraits/baseline.webp"
+                    alt="Retrato base de Thiago Prazeres com camiseta verde-oliva sobre fundo neutro"
+                    width="800"
+                    height="1000"
+                    loading="lazy"
+                  />
+                  <figcaption class="portrait-compare__badge">Antes · Referência Base</figcaption>
+                </figure>
+                <figure class="portrait-compare__layer portrait-compare__layer--after">
+                  <img
+                    id="portrait-after-img"
+                    src="./media/portraits/creative-developer.webp"
+                    alt="Retrato de Thiago Prazeres com sobrecamisa Deep Olive e recorte de luz âmbar sobre fundo grafite escuro"
+                    width="800"
+                    height="1000"
+                    loading="lazy"
+                  />
+                  <figcaption class="portrait-compare__badge" id="portrait-after-badge">
+                    Creative Developer · 50mm
+                  </figcaption>
+                </figure>
+                <span class="portrait-compare__divider" aria-hidden="true"></span>
+              </div>
+
+              <div class="portrait-compare__controls">
+                <label class="portrait-compare__slider-wrap">
+                  Posição do comparador
+                  <input
+                    type="range"
+                    id="portrait-compare-range"
+                    min="0"
+                    max="100"
+                    value="50"
+                  />
+                </label>
+                <div class="portrait-compare__presets" role="group" aria-label="Atalhos de comparação">
+                  <button type="button" class="portrait-btn--ghost" data-compare-preset="0">
+                    Antes (0%)
+                  </button>
+                  <button type="button" class="portrait-btn--ghost" data-compare-preset="50">
+                    Dividido (50%)
+                  </button>
+                  <button type="button" class="portrait-btn--ghost" data-compare-preset="100">
+                    Depois (100%)
+                  </button>
+                </div>
+              </div>
+              <p class="experiment__note" id="portrait-compare-status" role="status">
+                Comparador em 50% · Antes: Referência Base · Depois: Creative Developer.
+              </p>
+            </div>
+
+            <div class="portrait-studio__panel">
+              <h3 class="portrait-studio__subhead">Parâmetros ópticos e avaliação de fidelidade</h3>
+              <dl class="portrait-specs" data-portrait-specs>
+                <div>
+                  <dt>Direção</dt>
+                  <dd>Creative Developer</dd>
+                </div>
+                <div>
+                  <dt>Aplicação</dt>
+                  <dd>Landing da Cafeína Dev</dd>
+                </div>
+                <div>
+                  <dt>Iluminação</dt>
+                  <dd>Key light suave + recorte âmbar (#fdda0d) à esquerda</dd>
+                </div>
+                <div>
+                  <dt>Lente simulada</dt>
+                  <dd>50mm (f/1.8)</dd>
+                </div>
+                <div>
+                  <dt>Enquadramento</dt>
+                  <dd>Meio-busto · 4:5</dd>
+                </div>
+                <div>
+                  <dt>Figurino</dt>
+                  <dd>Sobrecamisa Deep Olive (#3E4B26) aberta sobre camiseta grafite</dd>
+                </div>
+              </dl>
+
+              <p class="experiment__note" id="portrait-fidelity-summary" role="status">
+                Avaliação nos 8 critérios de fidelidade visual (sem óculos neste set de referência).
+              </p>
+              <ul class="portrait-fidelity" data-portrait-fidelity role="list">
+                <li class="portrait-fidelity__item">
+                  <div class="portrait-fidelity__head">
+                    <strong>Geometria facial</strong><span>5/5</span>
+                  </div>
+                  <p>Distância interpupilar, ponte nasal, sobrancelhas e maxilar preservados.</p>
+                </li>
+                <li class="portrait-fidelity__item">
+                  <div class="portrait-fidelity__head">
+                    <strong>Textura natural da pele</strong><span>5/5</span>
+                  </div>
+                  <p>Poros e sardas sutis mantidos sem suavização artificial.</p>
+                </li>
+                <li class="portrait-fidelity__item">
+                  <div class="portrait-fidelity__head">
+                    <strong>Barba, cabelo e óculos</strong><span>5/5</span>
+                  </div>
+                  <p>Sem óculos na referência; fios grisalhos na barba e topete preservados.</p>
+                </li>
+                <li class="portrait-fidelity__item">
+                  <div class="portrait-fidelity__head">
+                    <strong>Proporções anatômicas</strong><span>5/5</span>
+                  </div>
+                  <p>Escala coerente entre cabeça, pescoço e ombros.</p>
+                </li>
+                <li class="portrait-fidelity__item">
+                  <div class="portrait-fidelity__head">
+                    <strong>Iluminação plausível</strong><span>5/5</span>
+                  </div>
+                  <p>Direção de luz e recorte consistentes com a cena.</p>
+                </li>
+                <li class="portrait-fidelity__item">
+                  <div class="portrait-fidelity__head">
+                    <strong>Naturalidade das expressões</strong><span>5/5</span>
+                  </div>
+                  <p>Olhar direto e postura relaxada sem rigidez.</p>
+                </li>
+                <li class="portrait-fidelity__item">
+                  <div class="portrait-fidelity__head">
+                    <strong>Consistência entre retratos</strong><span>5/5</span>
+                  </div>
+                  <p>Reconhecimento imediato em todas as 8 direções.</p>
+                </li>
+                <li class="portrait-fidelity__item">
+                  <div class="portrait-fidelity__head">
+                    <strong>Ausência de aspecto artificial</strong><span>5/5</span>
+                  </div>
+                  <p>Sem halos de HDR ou textura sintética.</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="portrait-studio__panel">
+            <h3 class="portrait-studio__subhead">Referência cromática · Outono Profundo</h3>
+            <p class="experiment__note">
+              Tons terrosos profundos e quentes orientam figurino e luz; cores frias ou pastéis
+              ficam marcadas para evitar perda de contraste facial.
+            </p>
+            <ul class="portrait-palette" data-palette-list role="list"></ul>
+          </div>
+
+          <div class="portrait-studio__panel">
+            <h3 class="portrait-studio__subhead">Galeria de direções fotográficas</h3>
+            <div class="experiment__controls">
+              <label>
+                Iluminação
+                <select id="portrait-filter-lighting">
+                  <option value="all">Todas</option>
+                  <option value="studio-soft">Estúdio suave (Rembrandt)</option>
+                  <option value="rim-warm">Recorte âmbar / quente</option>
+                  <option value="natural">Luz natural direcional</option>
+                  <option value="monochrome">Monocromático alto contraste</option>
+                  <option value="stylized">Volumétrica espacial 3D</option>
+                </select>
+              </label>
+              <label>
+                Lente simulada
+                <select id="portrait-filter-lens">
+                  <option value="all">Todas</option>
+                  <option value="35mm">35 mm</option>
+                  <option value="50mm">50 mm</option>
+                  <option value="85mm">85 mm</option>
+                </select>
+              </label>
+              <label>
+                Enquadramento
+                <select id="portrait-filter-framing">
+                  <option value="all">Todos</option>
+                  <option value="close-up">Close-up</option>
+                  <option value="meio-busto">Meio-busto</option>
+                  <option value="plano-medio">Plano médio</option>
+                </select>
+              </label>
+              <button type="button" class="portrait-btn--ghost" id="portrait-filter-reset">
+                Limpar filtros
+              </button>
+            </div>
+            <p class="experiment__note" id="portrait-filter-status" role="status">
+              8 direções fotográficas disponíveis.
+            </p>
+            <div class="portrait-gallery" data-portrait-gallery></div>
+          </div>
+
+          <div class="portrait-studio__panel">
+            <h3 class="portrait-studio__subhead">Comparação entre modelos e passagens</h3>
+            <div class="experiment__controls">
+              <label>
+                Passagem A
+                <select id="portrait-compare-a"></select>
+              </label>
+              <label>
+                Passagem B
+                <select id="portrait-compare-b"></select>
+              </label>
+            </div>
+            <div data-model-comparison></div>
+          </div>
+
+          <div class="portrait-studio__panel">
+            <details open>
+              <summary>Registro de prompts e parâmetros utilizados</summary>
+              <div class="portrait-prompt-box">
+                <p class="experiment__note">
+                  <strong>Modelo / origem:</strong>
+                  <span data-portrait-model>Nano Banana · Passagem DS 2.1 (3:4 → 4:5)</span>
+                </p>
+                <p class="experiment__note">
+                  <strong>Parâmetros:</strong>
+                  <code data-portrait-params
+                    >aspect_ratio=3:4→4:5 · lens=50mm · aperture=f/1.8 · rim=#fdda0d</code
+                  >
+                </p>
+                <pre><code data-portrait-prompt>Editorial developer portrait of Thiago Prazeres in a matte Deep Olive (#3E4B26) cotton overshirt over charcoal tee. 50mm f/1.8, deep matte graphite studio (#191b16) with directional warm amber / Energy Yellow (#fdda0d) rim light on left hair and shoulder, authentic skin texture, no glasses.</code></pre>
+                <div class="portrait-prompt-box__actions">
+                  <button type="button" id="portrait-copy-prompt">Copiar prompt</button>
+                  <span class="experiment__note" id="portrait-copy-status" role="status"></span>
+                </div>
+              </div>
+            </details>
+          </div>
         </div>
       </section>
     </main>

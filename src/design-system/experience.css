@@ -304,9 +304,73 @@ fieldset.experiment__controls {
   background: var(--cd-color-brand-energy);
 }
 
+.experiment--scroll:not([data-sticky='false']) .experiment__intro {
+  position: sticky;
+  top: var(--cd-space-24);
+  align-self: start;
+}
+
+.scroll-meter {
+  display: grid;
+  gap: var(--cd-space-12);
+  margin-block: var(--cd-space-16);
+}
+
+.scroll-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scroll-chapters li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cd-space-4);
+  padding: var(--cd-space-4) var(--cd-space-12);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  border-radius: var(--cd-radius-pill);
+  background: var(--cd-color-surface-elevated-dark);
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.82rem;
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.scroll-chapters li span {
+  color: var(--cd-color-text-faint-on-dark);
+}
+
+.scroll-chapters li[aria-current='step'] {
+  border-color: var(--cd-color-brand-energy);
+  color: var(--cd-color-text-primary);
+}
+
+.scroll-chapters li[aria-current='step'] span {
+  color: var(--cd-color-brand-energy);
+}
+
+.scroll-progress {
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: var(--cd-radius-pill);
+  background: var(--cd-color-surface-elevated-dark-hover);
+}
+
+.scroll-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--cd-color-brand-energy);
+  transform: scaleX(var(--story-progress, 0));
+  transform-origin: left;
+}
+
 .scroll-story {
   display: grid;
-  gap: var(--cd-space-16);
+  gap: var(--cd-space-48);
+  padding-bottom: var(--cd-space-32);
 }
 
 .scroll-story figure {
@@ -315,12 +379,23 @@ fieldset.experiment__controls {
   border: 1px solid var(--cd-color-border-on-dark);
   border-radius: var(--cd-radius-md);
   background: var(--cd-color-surface-elevated-dark);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.experiment--scroll:not([data-sticky='false']) .scroll-story figure {
+  position: sticky;
+  top: calc(var(--cd-space-24) + var(--step-index, 0) * var(--cd-space-24));
+  z-index: calc(1 + var(--step-index, 0));
+}
+
+.scroll-story figure[data-active='true'] {
+  border-color: var(--cd-color-brand-energy);
 }
 
 .scroll-frame {
   position: relative;
   display: grid;
-  min-height: 11rem;
+  min-height: clamp(15rem, 32vw, 22rem);
   overflow: hidden;
   background: var(--cd-color-background-deep);
 }
@@ -328,38 +403,58 @@ fieldset.experiment__controls {
 .scroll-frame::before,
 .scroll-frame::after {
   content: '';
-  grid-area: 1 / 1;
-  transform: translateY(calc(var(--story-offset, 0) * 1px));
+  position: absolute;
+  inset: -26% 0;
+  will-change: transform;
 }
 
 .scroll-frame::before {
-  background: radial-gradient(ellipse at 70% 60%, #a087172b, transparent 70%);
-  transform: translateY(calc(var(--story-offset, 0) * -0.6px));
+  background: radial-gradient(ellipse at 68% 55%, rgba(253, 218, 13, 0.28), transparent 68%);
+  transform: translateY(calc(var(--frame-offset, 0) * -0.75px));
 }
 
 .scroll-frame::after {
-  background: url('./lab/media/aneis.webp') center / cover;
+  background: url('./lab/media/aneis.webp') center / cover no-repeat;
   mix-blend-mode: screen;
+  transform: translateY(calc(var(--frame-offset, 0) * 1px)) scale(var(--frame-scale, 1.06));
 }
 
 .scroll-frame--light::after {
-  background-position: center 38%;
+  background-position: center 32%;
+  --frame-scale: 1.08;
 }
 .scroll-frame--detail::after {
-  background-size: 145%;
+  background-size: 155%;
+  background-position: center 52%;
+  --frame-scale: 1.12;
 }
 .scroll-frame--wide::after {
-  background-size: contain;
-  background-repeat: no-repeat;
+  background-size: 115%;
+  background-position: center 50%;
+  --frame-scale: 1.04;
 }
 
 .scroll-story figcaption {
   display: grid;
-  gap: var(--cd-space-4);
-  padding: var(--cd-space-12) var(--cd-space-16);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--cd-space-12);
+  row-gap: var(--cd-space-4);
+  padding: var(--cd-space-16);
 }
 
-.scroll-story figcaption span {
+.scroll-step {
+  grid-row: 1 / 3;
+  align-self: center;
+  padding: var(--cd-space-4) var(--cd-space-8);
+  border-radius: var(--cd-radius-sm);
+  background: var(--cd-color-background-deep);
+  color: var(--cd-color-brand-energy);
+  font-size: 0.78rem;
+  font-weight: var(--cd-font-weight-ultrabold);
+}
+
+.scroll-story figcaption span:not(.scroll-step) {
   color: var(--cd-color-text-muted-on-dark);
 }
 .experiment,
@@ -424,6 +519,12 @@ fieldset.experiment__controls {
   .lab-hero {
     padding-top: var(--cd-space-48);
   }
+  .experiment--scroll:not([data-sticky='false']) .experiment__intro {
+    position: static;
+  }
+  .experiment--scroll:not([data-sticky='false']) .scroll-story figure {
+    top: calc(var(--cd-space-12) + var(--step-index, 0) * var(--cd-space-12));
+  }
 }
 
 @media (max-width: 460px) {
@@ -449,6 +550,10 @@ fieldset.experiment__controls {
 @media (prefers-reduced-motion: reduce) {
   .scroll-frame::before,
   .scroll-frame::after {
-    transform: none;
+    transform: none !important;
+  }
+  .experiment--scroll .experiment__intro,
+  .experiment--scroll .scroll-story figure {
+    position: static;
   }
 }

@@ -2,6 +2,13 @@ import { readToken } from '../token-values';
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const motionToken = (name: string) => readToken(`--cd-motion-${name}`);
+
+function motionDurationMs(name: string) {
+  const value = motionToken(`duration-${name}`);
+  const time = Number.parseFloat(value);
+  return value.endsWith('ms') ? time : time * 1000;
+}
+
 const duration = document.querySelector<HTMLSelectElement>('#motion-duration');
 const easing = document.querySelector<HTMLSelectElement>('#motion-easing');
 const intensity = document.querySelector<HTMLSelectElement>('#motion-intensity');
@@ -17,7 +24,7 @@ if (duration && easing && intensity && motionControls && motionStatus) {
   let animations: Animation[] = [];
 
   for (const option of duration.options) {
-    option.textContent += ` · ${Number.parseFloat(motionToken(`duration-${option.value}`))} ms`;
+    option.textContent += ` · ${motionDurationMs(option.value)} ms`;
   }
   motionControls.disabled = false;
 
@@ -39,7 +46,7 @@ if (duration && easing && intensity && motionControls && motionStatus) {
     }
 
     stopAnimations();
-    const total = Number.parseFloat(motionToken(`duration-${duration.value}`));
+    const total = motionDurationMs(duration.value);
     const curve = motionToken(`easing-${easing.value}`);
     const scale = motionToken(`scale-${intensity.value}`);
     animations = Array.from(markers, (marker) => {
@@ -97,65 +104,133 @@ if (film && frame && loop) {
   }
 }
 
+const scrollSection = document.querySelector<HTMLElement>('#scroll-experiences');
 const story = document.querySelector<HTMLElement>('#scroll-story');
 const scrollToggle = document.querySelector<HTMLButtonElement>('#scroll-toggle');
+const scrollSticky = document.querySelector<HTMLInputElement>('#scroll-sticky');
 const scrollStatus = document.querySelector('#scroll-status');
 
-if (story && scrollToggle && scrollStatus) {
-  let enabled = false;
-  let visible = false;
-  let frame = 0;
+if (scrollSection && story && scrollToggle && scrollStatus) {
+  const cards = Array.from(story.querySelectorAll<HTMLElement>('figure[data-step]'));
+  const frames = cards.map((card) => card.querySelector<HTMLElement>('.scroll-frame'));
+  const chapters = Array.from(
+    scrollSection.querySelectorAll<HTMLElement>('#scroll-chapters [data-chapter]'),
+  );
+
+  let parallaxEnabled = !reducedMotion.matches;
+  let stickyEnabled = !reducedMotion.matches;
+  let visible = true;
+  let rafId = 0;
 
   const render = () => {
-    frame = 0;
-    const rect = story.getBoundingClientRect();
-    const progress = (innerHeight - rect.top) / (innerHeight + rect.height);
-    const clamped = Math.min(1, Math.max(0, progress));
-    story.style.setProperty('--story-offset', String((clamped - 0.5) * 48));
+    rafId = 0;
+    const storyRect = story.getBoundingClientRect();
+    const storyProgress = Math.min(
+      1,
+      Math.max(0, (innerHeight * 0.65 - storyRect.top) / Math.max(1, storyRect.height)),
+    );
+    scrollSection.style.setProperty('--story-progress', storyProgress.toFixed(4));
+
+    let activeIndex = 0;
+    cards.forEach((card, index) => {
+      const rect = card.getBoundingClientRect();
+      if (rect.top <= innerHeight * 0.48) activeIndex = index;
+
+      const frameEl = frames[index];
+      if (!frameEl) return;
+      if (parallaxEnabled) {
+        const p = Math.min(1, Math.max(0, (innerHeight - rect.top) / (innerHeight + rect.height)));
+        const offset = (p - 0.5) * 110;
+        frameEl.style.setProperty('--frame-offset', offset.toFixed(1));
+      } else {
+        frameEl.style.removeProperty('--frame-offset');
+      }
+    });
+
+    cards.forEach((card, index) => {
+      card.dataset.active = String(index === activeIndex);
+    });
+    chapters.forEach((chapter, index) => {
+      if (index === activeIndex) chapter.setAttribute('aria-current', 'step');
+      else chapter.removeAttribute('aria-current');
+    });
   };
+
   const schedule = () => {
-    if (enabled && visible && !frame) frame = requestAnimationFrame(render);
+    if (visible && !rafId) rafId = requestAnimationFrame(render);
   };
-  const reset = () => {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    story.style.removeProperty('--story-offset');
+
+  const resetParallax = () => {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+    frames.forEach((frameEl) => frameEl?.style.removeProperty('--frame-offset'));
   };
+
   const update = () => {
-    scrollToggle.setAttribute('aria-pressed', String(enabled));
-    scrollToggle.textContent = enabled ? 'Desativar parallax' : 'Ativar parallax';
-    scrollStatus.textContent = reducedMotion.matches
-      ? 'Movimento reduzido ativo. Os três quadros continuam estáticos.'
-      : enabled
-        ? 'Parallax ativo. Role para acompanhar os quadros.'
-        : 'Quadros estáticos.';
-    if (enabled) schedule();
-    else reset();
+    scrollToggle.setAttribute('aria-pressed', String(parallaxEnabled));
+    scrollToggle.textContent = parallaxEnabled ? 'Pausar parallax' : 'Ativar parallax';
+    scrollSection.dataset.sticky = String(stickyEnabled);
+    if (scrollSticky) scrollSticky.checked = stickyEnabled;
+
+    if (reducedMotion.matches && !parallaxEnabled && !stickyEnabled) {
+      scrollStatus.textContent =
+        'Movimento reduzido ativo. Os três quadros ficam estáticos na leitura.';
+    } else if (parallaxEnabled && stickyEnabled) {
+      scrollStatus.textContent = 'Parallax e fixação sticky ativos. Role para acompanhar.';
+    } else if (parallaxEnabled) {
+      scrollStatus.textContent = 'Parallax ativo com quadros soltos (sticky desativado).';
+    } else if (stickyEnabled) {
+      scrollStatus.textContent = 'Fixação sticky ativa com parallax pausado.';
+    } else {
+      scrollStatus.textContent = 'Quadros estáticos.';
+    }
+
+    if (!parallaxEnabled) resetParallax();
+    render();
   };
 
   scrollToggle.addEventListener('click', () => {
-    enabled = !enabled && !reducedMotion.matches;
+    parallaxEnabled = !parallaxEnabled && !reducedMotion.matches;
     update();
   });
+
+  scrollSticky?.addEventListener('change', () => {
+    stickyEnabled = scrollSticky.checked && !reducedMotion.matches;
+    update();
+  });
+
   reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) enabled = false;
+    if (reducedMotion.matches) {
+      parallaxEnabled = false;
+      stickyEnabled = false;
+    }
     update();
   });
+
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry?.isIntersecting ?? false;
-      schedule();
-    }).observe(story);
-  } else {
-    visible = true;
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry?.isIntersecting ?? true;
+        if (visible) schedule();
+      },
+      { rootMargin: '200px 0px' },
+    ).observe(scrollSection);
   }
+
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', schedule);
   update();
 }
 
-const graphics = document.querySelectorAll<HTMLElement>('#creative-coding, #spatial-design');
+const graphics = document.querySelectorAll<HTMLElement>(
+  '#creative-coding, #spatial-design, #portrait-studio',
+);
 const loadGraphic = async (section: HTMLElement) => {
+  if (section.id === 'portrait-studio') {
+    const { mountPortraitStudio } = await import('./portrait-studio');
+    mountPortraitStudio(section);
+    return;
+  }
   const { mountParticles, mountSpatial } = await import('./graphics');
   if (section.id === 'creative-coding') mountParticles(section);
   else mountSpatial(section);

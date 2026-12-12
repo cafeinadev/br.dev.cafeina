@@ -35,3 +35,6 @@ Thumbs.db
 
 # Local Netlify folder
 .netlify
+
+# Private reference inputs
+/inputs
