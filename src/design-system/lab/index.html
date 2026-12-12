@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Experimentos da Cafeína Dev em movimento, cinema, código criativo, espaço, rolagem, CSS nativo e Portrait Studio."
+      content="Experimentos da Cafeína Dev em movimento, cinematografia generativa, código criativo, espaço, rolagem, CSS nativo e fotografia com IA."
     />
     <meta name="theme-color" content="#191b16" />
     <meta name="color-scheme" content="dark" />
@@ -41,7 +41,7 @@
     <main id="conteudo" class="experience-wrap" tabindex="-1">
       <header class="lab-hero">
         <div class="lab-hero__copy">
-          <p class="experience-kicker">Design System 2.1</p>
+          <p class="experience-kicker">Design System 2.2</p>
           <h1 lang="en">Creative Lab<span aria-hidden="true">.</span></h1>
           <p>
             Experimente como tempo, luz, código, perspectiva e rolagem mudam a mesma linguagem
@@ -62,6 +62,7 @@
       <nav class="experience-index" aria-label="Experimentos">
         <a href="#movimento" lang="en">Motion</a>
         <a href="#cinematography" lang="en">Cinematography</a>
+        <a href="#cinematography-studio" lang="en">Cinematography Studio</a>
         <a href="#creative-coding" lang="en">Creative Coding</a>
         <a href="#spatial-design" lang="en">Spatial Design</a>
         <a href="#scroll-experiences" lang="en">Scroll Experiences</a>
@@ -211,6 +212,83 @@
           <p class="experiment__note">
             Vídeo de 6 s, 1280 × 720, sem áudio. Os anéis giram juntos e retornam à pose inicial.
           </p>
+        </div>
+      </section>
+
+      <section
+        class="experiment cinema-studio"
+        id="cinematography-studio"
+        aria-labelledby="cinema-studio-title"
+      >
+        <header class="experiment__intro">
+          <h2 id="cinema-studio-title" lang="en">Cinematography Studio</h2>
+          <h3>Luz de estúdio</h3>
+          <p id="lamp-shot">
+            A câmera parte da luminária inteira e se aproxima do encontro entre o vidro âmbar e a
+            base de metal. Compare a luz e os materiais com as duas fotografias do estudo.
+          </p>
+        </header>
+        <div class="cinema-studio__comparison">
+          <figure>
+            <video
+              controls
+              playsinline
+              preload="none"
+              width="1280"
+              height="720"
+              poster="./media/luz-de-estudio-poster.webp"
+              src="./media/luz-de-estudio.mp4"
+              aria-label="Luz de estúdio, filme de produto sem áudio"
+              aria-describedby="lamp-shot"
+            >
+              <a href="./media/luz-de-estudio.mp4">Abrir o filme Luz de estúdio</a>
+            </video>
+            <figcaption><strong>Filme de produto</strong>Veo 3.1 Lite · 8 s · sem áudio</figcaption>
+          </figure>
+          <div class="cinema-studio__references">
+            <figure>
+              <a
+                href="/brand/portfolio/luz-de-estudio-1056.webp"
+                aria-label="Ampliar a fotografia de plano aberto"
+              >
+                <img
+                  src="/brand/portfolio/luz-de-estudio-528.webp"
+                  srcset="
+                    /brand/portfolio/luz-de-estudio-528.webp   528w,
+                    /brand/portfolio/luz-de-estudio-1056.webp 1056w
+                  "
+                  sizes="(min-width: 1230px) 320px, (min-width: 620px) 28vw, (min-width: 368px) 47vw, 92vw"
+                  width="1056"
+                  height="704"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Luminária com alça fina e cúpula de vidro âmbar, acesa sobre a mesa."
+                />
+              </a>
+              <figcaption><strong>Plano aberto</strong>Referência inicial · ImageGen</figcaption>
+            </figure>
+            <figure>
+              <a
+                href="/brand/portfolio/luz-de-estudio-detalhe-1056.webp"
+                aria-label="Ampliar a fotografia de detalhe"
+              >
+                <img
+                  src="/brand/portfolio/luz-de-estudio-detalhe-528.webp"
+                  srcset="
+                    /brand/portfolio/luz-de-estudio-detalhe-528.webp   528w,
+                    /brand/portfolio/luz-de-estudio-detalhe-1056.webp 1056w
+                  "
+                  sizes="(min-width: 1230px) 320px, (min-width: 620px) 28vw, (min-width: 368px) 47vw, 92vw"
+                  width="1056"
+                  height="704"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Detalhe do vidro âmbar liso e do difusor aceso junto à base grafite."
+                />
+              </a>
+              <figcaption><strong>Detalhe</strong>Referência final · Nano Banana Pro</figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 

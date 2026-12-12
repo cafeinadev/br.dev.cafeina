@@ -49,7 +49,7 @@ components:
 
 ## Overview
 
-A identidade combina fundos escuros, tipografia firme e amarelo de alto contraste. A landing apresenta Thiago Prazeres como Creative Developer e mostra seu trabalho com movimento, código criativo e interação na web. O Design System 2.0 reúne [Foundations](https://design-system.cafeina.dev.br/) para identidade e componentes, [Creative Lab](https://design-system.cafeina.dev.br/lab/) para experimentos e [Engineering](https://design-system.cafeina.dev.br/engineering/) para critérios de produção.
+A identidade combina fundos escuros, tipografia firme e amarelo de alto contraste. A landing apresenta Thiago Prazeres como Creative Developer e mostra seu trabalho com movimento, código criativo e interação na web. O Design System reúne [Foundations](https://design-system.cafeina.dev.br/) para identidade e componentes, [Creative Lab](https://design-system.cafeina.dev.br/lab/) para experimentos e [Engineering](https://design-system.cafeina.dev.br/engineering/) para critérios de produção.
 
 Os [tokens CSS](src/shared/tokens.css) são a fonte dos valores da interface. Ao editar um token, execute `npm run sync:design` para atualizar o resumo acima. A página Foundations lê as amostras diretamente do CSS.
 

@@ -96,13 +96,20 @@ if (film && frame && loop) {
   };
   reducedMotion.addEventListener('change', updateLoopPolicy);
   updateLoopPolicy();
-
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      if (entry && !entry.isIntersecting && !film.paused) film.pause();
-    }).observe(film);
-  }
 }
+
+const videos = document.querySelectorAll('video');
+if ('IntersectionObserver' in window) {
+  const pauseOffscreen = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting && target instanceof HTMLVideoElement) target.pause();
+    }
+  });
+  videos.forEach((video) => pauseOffscreen.observe(video));
+}
+reducedMotion.addEventListener('change', ({ matches }) => {
+  if (matches) videos.forEach((video) => video.pause());
+});
 
 const scrollSection = document.querySelector<HTMLElement>('#scroll-experiences');
 const story = document.querySelector<HTMLElement>('#scroll-story');
