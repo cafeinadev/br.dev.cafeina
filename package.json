@@ -7,8 +7,8 @@
   "scripts": {
     "dev": "APP=landing vite --port 4200",
     "dev:design-system": "APP=design-system vite --port 4300",
-    "build": "APP=landing vite build && cp src/landing/_redirects dist/landing/_redirects",
-    "build:design-system": "APP=design-system vite build",
+    "build": "APP=landing vite build && cp src/landing/_redirects dist/landing/_redirects && cp src/landing/sitemap.xml dist/landing/sitemap.xml",
+    "build:design-system": "APP=design-system vite build && cp src/design-system/sitemap.xml dist/design-system/sitemap.xml",
     "preview": "APP=landing vite preview"
   },
   "dependencies": {
@@ -16,6 +16,7 @@
   },
   "devDependencies": {
     "prettier": "^3.10.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "wrangler": "^4.173.1"
   }
 }

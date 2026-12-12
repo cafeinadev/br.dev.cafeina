@@ -1,0 +1,29 @@
+# Cafeína Dev
+
+> Prática de Forward Deployed Engineering liderada por Thiago Prazeres.
+
+Atuamos lado a lado com as equipes do cliente para entender o que trava a operação, validar soluções no fluxo real de trabalho e acompanhar a adoção no dia a dia.
+
+## Serviços
+- Forward Deployed Engineering
+- Plataformas web sob medida
+- Aplicativos mobile
+- Integrações e automações
+
+## Área de atuação
+- Jaboatão dos Guararapes, Recife, Caruaru e Região Metropolitana do Recife (Pernambuco, Brasil), com atendimento presencial, híbrido e remoto.
+
+## Páginas principais
+- [Landing principal](https://cafeina.dev.br/): apresentação, método de trabalho e portfólio.
+- [Portfólio](https://cafeina.dev.br/#portfolio): projetos em plataformas web e aplicativos.
+- [Design System](https://design-system.cafeina.dev.br/): identidade visual, tokens e ativos da marca.
+
+## Contato e canais oficiais
+- E-mail: contato@cafeina.dev.br | thiago@cafeina.dev.br
+- WhatsApp: https://wa.me/5581997070825
+- LinkedIn: https://www.linkedin.com/in/thbezerra/
+- GitHub: https://github.com/cafeinadesign
+- Instagram: https://www.instagram.com/cafeina_dev/
+- YouTube: https://www.youtube.com/@cafeina_dev
+- DEV Community: https://dev.to/cafeinadesign
+- Medium: https://thiagoprazeres.medium.com/
