@@ -38,7 +38,7 @@ jobs:
       - name: Deploy to Cloudflare Pages
         run: npx --no-install wrangler pages deploy --branch main --commit-hash "$GITHUB_SHA"
         env:
-          CLOUDFLARE_ACCOUNT_ID: f23363d5cce0c819224ddbc8615e3690
+          CLOUDFLARE_ACCOUNT_ID: 8cf70581cea03a8db5c88433fd948bd0
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - name: Verify production session endpoint
         run: |
