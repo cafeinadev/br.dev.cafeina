@@ -155,15 +155,29 @@ function getThemeColors(theme: ThemeId, palette: Palette): ThemeColors {
   };
 }
 
-function parseHexRgb(hex: string): [number, number, number] {
-  const match = hex.trim().match(/^#([0-9a-f]{6})$/i);
-  if (!match) return [25, 27, 22];
-  const int = Number.parseInt(match[1], 16);
-  return [(int >> 16) & 255, (int >> 8) & 255, int & 255];
+function parseColorRgb(color: string): [number, number, number] {
+  const trimmed = color.trim();
+  const hex6 = trimmed.match(/^#([0-9a-f]{6})$/i);
+  if (hex6) {
+    const int = Number.parseInt(hex6[1], 16);
+    return [(int >> 16) & 255, (int >> 8) & 255, int & 255];
+  }
+  const hex3 = trimmed.match(/^#([0-9a-f]{3})$/i);
+  if (hex3) {
+    const [r, g, b] = hex3[1].split('').map((ch) => Number.parseInt(ch + ch, 16));
+    return [r, g, b];
+  }
+  const rgb = trimmed.match(
+    /^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)/i,
+  );
+  if (rgb) {
+    return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+  }
+  return [25, 27, 22];
 }
 
-function luminance(hex: string): number {
-  const [r, g, b] = parseHexRgb(hex).map((c) => {
+function luminance(color: string): number {
+  const [r, g, b] = parseColorRgb(color).map((c) => {
     const srgb = c / 255;
     return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
   });
@@ -576,11 +590,26 @@ export function mountAutomationStudio(section: HTMLElement) {
     renderBatch(state);
   };
 
-  for (const input of [formatSelect, templateSelect, themeSelect]) {
-    input.addEventListener('change', () => renderAll());
+  const clearActivePreset = () => {
+    for (const item of presetButtons) {
+      item.setAttribute('aria-pressed', 'false');
+    }
+  };
+
+  section.querySelector('form')?.addEventListener('submit', (event) => event.preventDefault());
+
+  formatSelect.addEventListener('change', () => renderAll());
+  for (const input of [templateSelect, themeSelect]) {
+    input.addEventListener('change', () => {
+      clearActivePreset();
+      renderAll();
+    });
   }
   for (const input of [seedInput, kickerInput, headlineInput, sublineInput]) {
-    input.addEventListener('input', () => renderAll());
+    input.addEventListener('input', () => {
+      clearActivePreset();
+      renderAll();
+    });
   }
 
   for (const button of presetButtons) {

@@ -240,6 +240,7 @@
 .automation-audit small {
   color: var(--cd-color-text-muted-on-dark);
   font-size: 0.8125rem;
+  overflow-wrap: anywhere;
 }
 
 .automation-panel__footer {

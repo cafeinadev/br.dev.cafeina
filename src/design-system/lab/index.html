@@ -235,6 +235,7 @@
             <video
               id="lamp-default-video"
               controls
+              muted
               playsinline
               preload="none"
               width="1280"
@@ -293,58 +294,6 @@
             </figure>
           </div>
         </div>
-        <div class="cinema-studio__actions">
-          <button
-            type="button"
-            id="lamp-scroll-toggle"
-            aria-pressed="false"
-            aria-controls="lamp-scroll-stage"
-          >
-            Explorar pela rolagem
-          </button>
-          <p class="experiment__note" id="lamp-scroll-status" role="status">
-            Player manual ativo. Ative Explorar pela rolagem para conduzir o filme quadro a quadro.
-          </p>
-        </div>
-        <div class="lamp-scroll" id="lamp-scroll-stage" hidden>
-          <div class="lamp-scroll__track" id="lamp-scroll-track">
-            <div class="lamp-scroll__pin" id="lamp-scroll-pin">
-              <div class="lamp-scroll__stage">
-                <video
-                  id="lamp-scroll-video"
-                  muted
-                  playsinline
-                  preload="metadata"
-                  width="1280"
-                  height="720"
-                  poster="./media/luz-de-estudio-poster.webp"
-                  src="./media/luz-de-estudio.mp4"
-                  aria-label="Luz de estúdio conduzido pela rolagem, sem áudio"
-                >
-                  <a href="./media/luz-de-estudio.mp4">Abrir o filme Luz de estúdio</a>
-                </video>
-                <div class="lamp-scroll__progress" aria-hidden="true"><span></span></div>
-              </div>
-              <aside class="lamp-scroll__hud" aria-label="Capítulos da tomada Luz de estúdio">
-                <p class="lamp-scroll__eyebrow">Scroll-driven Video · GSAP + ScrollTrigger</p>
-                <h4 id="lamp-scroll-caption-title">Silhueta</h4>
-                <p id="lamp-scroll-caption-text">
-                  A luz lateral desenha o contorno inteiro da luminária sobre a mesa texturizada.
-                </p>
-                <nav class="lamp-scroll__chapters" aria-label="Enquadramentos do filme">
-                  <button type="button" data-lamp-chapter="0" aria-current="step">
-                    <span>01</span> Silhueta
-                  </button>
-                  <button type="button" data-lamp-chapter="1"><span>02</span> Vidro âmbar</button>
-                  <button type="button" data-lamp-chapter="2">
-                    <span>03</span> Encaixe da base
-                  </button>
-                </nav>
-                <p class="experiment__note" id="lamp-scroll-time" role="status">0.0 s / 8.0 s</p>
-              </aside>
-            </div>
-          </div>
-        </div>
       </section>
 
       <section class="experiment" id="creative-coding" aria-labelledby="coding-title">
@@ -375,7 +324,13 @@
               loading="lazy"
               alt=""
             />
-            <canvas id="particles-canvas" width="640" height="360" hidden></canvas>
+            <canvas
+              id="particles-canvas"
+              width="640"
+              height="360"
+              aria-hidden="true"
+              hidden
+            ></canvas>
             <svg id="particles-svg" viewBox="0 0 640 360" aria-hidden="true" hidden></svg>
           </div>
           <div class="experiment__controls">
@@ -445,8 +400,14 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
               loading="lazy"
               alt=""
             />
-            <canvas id="spatial-webgl-canvas" width="640" height="360" hidden></canvas>
-            <canvas id="spatial-canvas" width="640" height="360" hidden></canvas>
+            <canvas
+              id="spatial-webgl-canvas"
+              width="640"
+              height="360"
+              aria-hidden="true"
+              hidden
+            ></canvas>
+            <canvas id="spatial-canvas" width="640" height="360" aria-hidden="true" hidden></canvas>
           </div>
           <div class="experiment__controls">
             <label
@@ -1172,14 +1133,24 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
                 >
                   Release DS 2.5
                 </button>
-                <button type="button" class="automation-btn--ghost" data-auto-preset="lamp">
+                <button
+                  type="button"
+                  class="automation-btn--ghost"
+                  data-auto-preset="lamp"
+                  aria-pressed="false"
+                >
                   Case Luz de estúdio
                 </button>
-                <button type="button" class="automation-btn--ghost" data-auto-preset="fde">
+                <button
+                  type="button"
+                  class="automation-btn--ghost"
+                  data-auto-preset="fde"
+                  aria-pressed="false"
+                >
                   Posicionamento B2B
                 </button>
               </div>
-              <form class="automation-form" onsubmit="return false;">
+              <form class="automation-form">
                 <div class="automation-form__row">
                   <label>
                     Formato

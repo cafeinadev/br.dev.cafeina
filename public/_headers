@@ -5,3 +5,7 @@
 
 /brand/*
   Cache-Control: public, max-age=31536000, immutable
+
+/brand/tokens.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
