@@ -1,6 +1,6 @@
 # Cafeína Dev
 
-A landing e o Design System são sites estáticos construídos com Vite. O Design System usa TypeScript em modo estrito, sem dependências de produção.
+A landing e o Design System são sites estáticos construídos com Vite. O Design System usa TypeScript em modo estrito. O filme Luz de estúdio carrega GSAP e ScrollTrigger ao ativar a exploração pela rolagem.
 
 ## Desenvolvimento
 
