@@ -2,7 +2,7 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <title>Design System 2.3 | Cafeína Dev</title>
+    <title>Design System 2.4 | Cafeína Dev</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
@@ -13,7 +13,7 @@
     <meta name="color-scheme" content="dark" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://design-system.cafeina.dev.br/" />
-    <meta property="og:title" content="Design System 2.3 | Cafeína Dev" />
+    <meta property="og:title" content="Design System 2.4 | Cafeína Dev" />
     <meta
       property="og:description"
       content="Identidade visual, componentes e experimentos criativos da Cafeína Dev."
@@ -25,7 +25,7 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="900" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Design System 2.3 | Cafeína Dev" />
+    <meta name="twitter:title" content="Design System 2.4 | Cafeína Dev" />
     <meta
       name="twitter:description"
       content="Identidade visual, componentes e experimentos criativos da Cafeína Dev."
@@ -37,9 +37,27 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="/brand/icone-amarelo.png" />
     <link rel="apple-touch-icon" href="/brand/icone-amarelo.png" />
-    <link rel="preload" href="/brand/fonts/Friends-Regular.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/brand/fonts/Friends-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/brand/fonts/Friends-UltraBold.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-SemiBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-UltraBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <style>
       @import './design-system.css';
     </style>
@@ -62,7 +80,11 @@
             <span class="ds__brand-text">
               <img
                 src="/brand/logo-horizontal-branco-168.webp"
-                srcset="/brand/logo-horizontal-branco-168.webp 168w, /brand/logo-horizontal-branco-336.webp 336w, /brand/logo-horizontal-branco-504.webp 504w"
+                srcset="
+                  /brand/logo-horizontal-branco-168.webp 168w,
+                  /brand/logo-horizontal-branco-336.webp 336w,
+                  /brand/logo-horizontal-branco-504.webp 504w
+                "
                 sizes="8.75rem"
                 alt="Cafeína Dev"
                 width="150"
@@ -79,7 +101,13 @@
             aria-controls="ds-menu"
             hidden
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
               <rect x="3" y="4" width="18" height="16" rx="2" />
               <path d="M9 4v16" />
             </svg>
@@ -91,16 +119,32 @@
             <ul>
               <li>
                 <a href="#overview" aria-label="Visão geral" title="Visão geral">
-                  <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <rect x="3" y="3" width="8" height="8" rx="1" /><rect x="13" y="3" width="8" height="8" rx="1" />
-                    <rect x="3" y="13" width="8" height="8" rx="1" /><rect x="13" y="13" width="8" height="8" rx="1" />
+                  <svg
+                    class="ds__nav-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="3" width="8" height="8" rx="1" />
+                    <rect x="13" y="3" width="8" height="8" rx="1" />
+                    <rect x="3" y="13" width="8" height="8" rx="1" />
+                    <rect x="13" y="13" width="8" height="8" rx="1" />
                   </svg>
                   <span class="ds__nav-label">Visão geral</span>
                 </a>
               </li>
               <li>
                 <a href="#cores" aria-label="Cores" title="Cores">
-                  <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <svg
+                    class="ds__nav-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                  >
                     <path d="M12 3c4 4.5 6 7.5 6 10a6 6 0 1 1-12 0c0-2.5 2-5.5 6-10z" />
                   </svg>
                   <span class="ds__nav-label">Cores</span>
@@ -108,15 +152,31 @@
               </li>
               <li>
                 <a href="#tipografia" aria-label="Tipografia" title="Tipografia">
-                  <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path d="M4 6V5h16v1" /><path d="M12 5v14" /><path d="M9 19h6" />
+                  <svg
+                    class="ds__nav-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 6V5h16v1" />
+                    <path d="M12 5v14" />
+                    <path d="M9 19h6" />
                   </svg>
                   <span class="ds__nav-label">Tipografia</span>
                 </a>
               </li>
               <li>
                 <a href="#logotipo" aria-label="Logotipo" title="Logotipo">
-                  <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <svg
+                    class="ds__nav-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                  >
                     <path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z" />
                   </svg>
                   <span class="ds__nav-label">Logotipo</span>
@@ -124,7 +184,14 @@
               </li>
               <li>
                 <a href="#simbolo" aria-label="Símbolo" title="Símbolo">
-                  <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <svg
+                    class="ds__nav-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                  >
                     <path d="M12 3l2.2 6.3 6.3 2.7-6.3 2.7L12 21l-2.2-6.3L3.5 12l6.3-2.7z" />
                   </svg>
                   <span class="ds__nav-label">Símbolo</span>
@@ -132,25 +199,51 @@
               </li>
               <li>
                 <a href="#grid" aria-label="Grid e espaçamento" title="Grid e espaçamento">
-                  <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <rect x="3" y="3" width="18" height="18" rx="1" /><path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+                  <svg
+                    class="ds__nav-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="3" width="18" height="18" rx="1" />
+                    <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
                   </svg>
                   <span class="ds__nav-label">Grid e espaçamento</span>
                 </a>
               </li>
               <li>
                 <a href="#componentes" aria-label="Componentes" title="Componentes">
-                  <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <rect x="4" y="4" width="7" height="7" rx="1" /><rect x="13" y="4" width="7" height="7" rx="1" />
-                    <rect x="4" y="13" width="7" height="7" rx="1" /><circle cx="16.5" cy="16.5" r="3.6" />
+                  <svg
+                    class="ds__nav-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                  >
+                    <rect x="4" y="4" width="7" height="7" rx="1" />
+                    <rect x="13" y="4" width="7" height="7" rx="1" />
+                    <rect x="4" y="13" width="7" height="7" rx="1" />
+                    <circle cx="16.5" cy="16.5" r="3.6" />
                   </svg>
                   <span class="ds__nav-label">Componentes</span>
                 </a>
               </li>
               <li>
                 <a href="#aplicacoes" aria-label="Aplicações" title="Aplicações">
-                  <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.8" />
+                  <svg
+                    class="ds__nav-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <circle cx="8.5" cy="9.5" r="1.8" />
                     <path d="M21 16l-5-5L5 21" />
                   </svg>
                   <span class="ds__nav-label">Aplicações</span>
@@ -159,9 +252,24 @@
             </ul>
           </nav>
 
-          <a class="ds__back" href="https://cafeina.dev.br/" aria-label="Voltar ao site" title="Voltar ao site">
-            <svg class="ds__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M11 5l-7 7 7 7" /><path d="M4 12h16" />
+          <a
+            class="ds__back"
+            href="https://cafeina.dev.br/"
+            aria-label="Voltar ao site"
+            title="Voltar ao site"
+          >
+            <svg
+              class="ds__nav-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M11 5l-7 7 7 7" />
+              <path d="M4 12h16" />
             </svg>
             <span class="ds__nav-label">Voltar ao site</span>
           </a>
@@ -171,10 +279,10 @@
       <main class="ds__main" id="ds-content" tabindex="-1">
         <header class="ds__hero">
           <p class="ds__eyebrow">Cafeína Dev</p>
-          <h1>Design System 2.3</h1>
+          <h1>Design System 2.4</h1>
           <p class="ds__lead">
-            Consulte os fundamentos da marca, experimente novas formas de aplicá-los e
-            verifique os critérios para levar uma experiência à produção.
+            Consulte os fundamentos da marca, experimente novas formas de aplicá-los e verifique os
+            critérios para levar uma experiência à produção.
           </p>
           <nav class="ds__areas" aria-label="Áreas do Design System">
             <a class="ds__card" href="#overview">
@@ -183,7 +291,7 @@
             </a>
             <a class="ds__card" href="/lab/" id="movimento">
               <strong lang="en">Creative Lab</strong>
-              <span>Movimento, vídeo, 2D, 3D, rolagem e retratos.</span>
+              <span>Movimento, vídeo, 2D, 3D WebGL, rolagem e retratos.</span>
             </a>
             <a class="ds__card" href="/engineering/">
               <strong lang="en">Engineering</strong>
@@ -198,9 +306,9 @@
             <h2 id="overview-title">Visão geral</h2>
           </div>
           <p class="ds__section-intro">
-            A identidade da Cafeína Dev representa uma marca de tecnologia com energia,
-            clareza e capacidade de execução. A paleta combina tons escuros e neutros com o
-            amarelo vibrante — contraste entre solidez e energia.
+            A identidade da Cafeína Dev representa uma marca de tecnologia com energia, clareza e
+            capacidade de execução. A paleta combina tons escuros e neutros com o amarelo vibrante —
+            contraste entre solidez e energia.
           </p>
           <div class="ds__cards">
             <article class="ds__card">
@@ -228,7 +336,10 @@
           </p>
           <h3 class="ds__subhead">Cores de marca</h3>
           <div class="ds__swatches" data-brand-colors></div>
-          <p class="ds__section-intro">Para impressão, converta a paleta com o perfil ICC da gráfica e valide em uma prova de cor.</p>
+          <p class="ds__section-intro">
+            Para impressão, converta a paleta com o perfil ICC da gráfica e valide em uma prova de
+            cor.
+          </p>
           <h3 class="ds__subhead">Tokens de superfície e apoio</h3>
           <ul class="ds__token-list" data-surface-colors role="list"></ul>
         </section>
@@ -239,8 +350,8 @@
             <h2 id="tipografia-title">Tipografia</h2>
           </div>
           <p class="ds__section-intro">
-            A família <strong>Friends</strong> é a tipografia da marca. UltraBold e
-            SemiBold para títulos de impacto; Regular para textos corridos.
+            A família <strong>Friends</strong> é a tipografia da marca. UltraBold e SemiBold para
+            títulos de impacto; Regular para textos corridos.
           </p>
           <div class="ds__type-specimen" aria-hidden="true">
             <span class="ds__type-aa">Aa</span>
@@ -259,8 +370,8 @@
             <h2 id="logotipo-title">Logotipo</h2>
           </div>
           <p class="ds__section-intro">
-            A versão horizontal é a aplicação prioritária. A vertical atende formatos
-            compactos. Baixe os arquivos em SVG (vetor) ou PNG.
+            A versão horizontal é a aplicação prioritária. A vertical atende formatos compactos.
+            Baixe os arquivos em SVG (vetor) ou PNG.
           </p>
           <h3 class="ds__subhead">Versão horizontal — prioritária</h3>
           <div class="ds__logo-grid" data-logos="horizontal"></div>
@@ -276,8 +387,8 @@
             <h2 id="simbolo-title">Símbolo</h2>
           </div>
           <p class="ds__section-intro">
-            O símbolo é a versão reduzida da marca — favicons, avatares, selos e elementos
-            de interface. O raio ocupa o espaço negativo do hexágono.
+            O símbolo é a versão reduzida da marca — favicons, avatares, selos e elementos de
+            interface. O raio ocupa o espaço negativo do hexágono.
           </p>
           <h3 class="ds__subhead">Versões e elementos de apoio</h3>
           <div class="ds__logo-grid ds__logo-grid--symbol" data-logos="symbol"></div>
@@ -307,22 +418,22 @@
             <h2 id="grid-title">Grid e espaçamento</h2>
           </div>
           <p class="ds__section-intro">
-            A construção da marca segue uma malha de 27×4 unidades "X". Layouts digitais
-            usam a escala de espaçamento em múltiplos de 4.
+            A construção da marca segue uma malha de 27×4 unidades "X". Layouts digitais usam a
+            escala de espaçamento em múltiplos de 4.
           </p>
           <div class="ds__cards ds__cards--two">
             <article class="ds__card">
               <h3>Malha construtiva</h3>
               <p>
-                A marca ocupa 27 unidades de largura por 4 de altura. A unidade "X"
-                garante proporção e simetria.
+                A marca ocupa 27 unidades de largura por 4 de altura. A unidade "X" garante
+                proporção e simetria.
               </p>
             </article>
             <article class="ds__card">
               <h3>Área de proteção</h3>
               <p>
-                Margem livre de 2x ao redor da marca. Nenhum elemento deve invadir esse
-                limite. Altura mínima de 20 mm em impressos.
+                Margem livre de 2x ao redor da marca. Nenhum elemento deve invadir esse limite.
+                Altura mínima de 20 mm em impressos.
               </p>
             </article>
           </div>
@@ -375,8 +486,8 @@
             <h2 id="aplicacoes-title">Aplicações</h2>
           </div>
           <p class="ds__section-intro">
-            A identidade aplicada em superfícies reais — do digital ao objeto físico — e
-            nas peças gráficas de comunicação.
+            A identidade aplicada em superfícies reais — do digital ao objeto físico — e nas peças
+            gráficas de comunicação.
           </p>
           <h3 class="ds__subhead" id="capa-e-avatar">Capa e avatar</h3>
           <ul class="ds__shots ds__shots--profile" role="list">

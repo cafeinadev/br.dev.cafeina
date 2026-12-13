@@ -343,9 +343,13 @@ const loadGraphic = async (section: HTMLElement) => {
     mountPortraitStudio(section);
     return;
   }
-  const { mountParticles, mountSpatial } = await import('./graphics');
-  if (section.id === 'creative-coding') mountParticles(section);
-  else mountSpatial(section);
+  if (section.id === 'spatial-design') {
+    const { mountSpatial } = await import('./spatial-studio');
+    mountSpatial(section);
+    return;
+  }
+  const { mountParticles } = await import('./graphics');
+  mountParticles(section);
 };
 
 if ('IntersectionObserver' in window) {

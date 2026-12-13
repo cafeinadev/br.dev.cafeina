@@ -41,7 +41,7 @@
     <main id="conteudo" class="experience-wrap" tabindex="-1">
       <header class="lab-hero">
         <div class="lab-hero__copy">
-          <p class="experience-kicker">Design System 2.3</p>
+          <p class="experience-kicker">Design System 2.4</p>
           <h1 lang="en">Creative Lab<span aria-hidden="true">.</span></h1>
           <p>
             Experimente como tempo, luz, código, perspectiva e rolagem mudam a mesma linguagem
@@ -64,7 +64,7 @@
         <a href="#cinematography" lang="en">Cinematography</a>
         <a href="#cinematography-studio" lang="en">Cinematography Studio</a>
         <a href="#creative-coding" lang="en">Creative Coding</a>
-        <a href="#spatial-design" lang="en">Spatial Design</a>
+        <a href="#spatial-design" lang="en">Spatial Design &amp; WebGL</a>
         <a href="#scroll-experiences" lang="en">Scroll Experiences</a>
         <a href="#css-nativo">CSS nativo</a>
         <a href="#portrait-studio" lang="en">Portrait Studio</a>
@@ -398,31 +398,42 @@
 
       <section class="experiment" id="spatial-design" aria-labelledby="spatial-title">
         <div class="experiment__intro">
-          <h2 id="spatial-title" lang="en">Spatial Design</h2>
+          <h2 id="spatial-title" lang="en">Spatial Design &amp; WebGL</h2>
           <p>
-            Rotacione a escultura ou ajuste a lente para ver como perspectiva, materiais e luz
-            alteram a percepção de profundidade.
+            Rotacione a escultura ou o case Luz de estúdio em tempo real para testar perspectiva,
+            iluminação direcional e materiais físicos direto na GPU.
           </p>
           <dl class="experiment__notes">
-            <dt>Câmera</dt>
-            <dd>A distância focal ajusta a ampliação e o ângulo de visão.</dd>
-            <dt>Material</dt>
+            <dt>Câmera e Pointer</dt>
             <dd>
-              Cores por face indicam onde a luz incide. O acabamento metálico acrescenta um brilho
-              especular.
+              Arraste sobre o palco com mouse ou toque via <code>Pointer Events</code> ou ajuste
+              rotação, inclinação e distância focal pelo teclado.
             </dd>
-            <dt>Projeção</dt>
+            <dt>Shaders e materiais</dt>
             <dd>
-              Rotação, perspectiva e ordenação por profundidade calculadas em TypeScript e
-              desenhadas em Canvas 2D.
+              Shaders GLSL nativos calculam luz difusa, brilho especular Blinn-Phong e borda Fresnel
+              nos modos metálico, fosco e vidro âmbar translúcido.
+            </dd>
+            <dt>Motor e fallback</dt>
+            <dd>
+              Renderizado em <code>WebGL2 / WebGL</code> sem bibliotecas externas, com comparativo
+              direto para <code>Canvas 2D</code> e imagem estática quando necessário.
             </dd>
           </dl>
+          <details>
+            <summary>Fragment shader GLSL (iluminação, especular e Fresnel)</summary>
+            <pre><code>float ndotl = max(dot(normal, lightDir), 0.0);
+float spec = pow(max(dot(normal, halfVec), 0.0), uShininess) * uSpecStrength;
+float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 2.6) * uFresnelStrength;
+vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
+  + vec3(1.0, 0.96, 0.84) * spec + uRimColor * fresnel;</code></pre>
+          </details>
         </div>
         <div class="experiment__panel">
           <div
             class="experiment__stage spatial-stage"
             role="img"
-            aria-label="Três anéis dourados inclinados com iluminação lateral e perspectiva"
+            aria-label="Três anéis dourados inclinados em 3D com iluminação lateral e perspectiva"
           >
             <img
               class="experiment__fallback"
@@ -432,11 +443,29 @@
               loading="lazy"
               alt=""
             />
+            <canvas id="spatial-webgl-canvas" width="640" height="360" hidden></canvas>
             <canvas id="spatial-canvas" width="640" height="360" hidden></canvas>
           </div>
           <div class="experiment__controls">
             <label
+              >Cena
+              <select id="spatial-scene">
+                <option value="rings">Escultura de anéis</option>
+                <option value="lamp">Luz de estúdio 3D</option>
+              </select>
+            </label>
+            <label
+              >Motor
+              <select id="spatial-engine">
+                <option value="webgl">WebGL + GLSL</option>
+                <option value="canvas2d">Canvas 2D</option>
+              </select>
+            </label>
+            <label
               >Rotação <input type="range" id="spatial-angle" min="0" max="360" value="28"
+            /></label>
+            <label
+              >Inclinação <input type="range" id="spatial-pitch" min="-55" max="55" value="14"
             /></label>
             <label
               >Lente <input type="range" id="spatial-lens" min="260" max="570" value="420"
@@ -449,11 +478,17 @@
               <select id="spatial-material">
                 <option value="metal">Metálico</option>
                 <option value="matte">Fosco</option>
+                <option value="glass">Vidro âmbar</option>
               </select>
             </label>
+            <button type="button" class="spatial-btn" id="spatial-orbit" aria-pressed="false">
+              Órbita suave
+            </button>
+            <button type="button" class="spatial-btn" id="spatial-reset">Resetar câmera</button>
           </div>
-          <p class="experiment__note">
-            A cena redesenha ao ajustar os controles. A rotação responde ao teclado.
+          <p class="experiment__note" id="spatial-status" role="status" aria-live="polite">
+            Arraste o palco para orbitar ou ajuste os controles. Renderização em WebGL com fallback
+            para Canvas 2D.
           </p>
         </div>
       </section>
@@ -781,15 +816,13 @@
               <div class="portrait-compare__controls">
                 <label class="portrait-compare__slider-wrap">
                   Posição do comparador
-                  <input
-                    type="range"
-                    id="portrait-compare-range"
-                    min="0"
-                    max="100"
-                    value="50"
-                  />
+                  <input type="range" id="portrait-compare-range" min="0" max="100" value="50" />
                 </label>
-                <div class="portrait-compare__presets" role="group" aria-label="Atalhos de comparação">
+                <div
+                  class="portrait-compare__presets"
+                  role="group"
+                  aria-label="Atalhos de comparação"
+                >
                   <button type="button" class="portrait-btn--ghost" data-compare-preset="0">
                     Antes (0%)
                   </button>
