@@ -160,7 +160,7 @@ for (const [fullName] of rawTokens) {
 
 const payload = {
   $description: 'Cafeína Dev Design System tokens in W3C DTCG format with WCAG 2.1 contrast audit.',
-  version: '2.5',
+  version: '2.6',
   source: 'src/shared/tokens.css',
   ...groups,
   $extensions: {

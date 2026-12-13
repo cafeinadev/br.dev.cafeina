@@ -15,7 +15,7 @@ Criação de sites e landing pages com direção de arte e movimento. A fotograf
 ## Páginas principais
 - [Landing principal](https://cafeina.dev.br/): apresentação, método de trabalho e portfólio.
 - [Portfólio](https://cafeina.dev.br/#portfolio): sites, landing pages e estudos de fotografia com IA.
-- [Creative Lab](https://design-system.cafeina.dev.br/lab/): experimentos de motion, código criativo, 3D WebGL, rolagem, retratos e automação criativa.
+- [Creative Lab](https://design-system.cafeina.dev.br/lab/): experimentos de motion, Motion Branding em SVG, código criativo, 3D WebGL, rolagem, retratos e automação criativa.
 - [Design System](https://design-system.cafeina.dev.br/): identidade visual, tokens e ativos da marca.
 - [Tokens DTCG (JSON)](https://design-system.cafeina.dev.br/brand/tokens.json): tokens exportados com auditoria automática de contraste WCAG.
 
