@@ -36,7 +36,7 @@
     </header>
     <main id="conteudo" class="experience-wrap" tabindex="-1">
       <header class="engineering-hero">
-        <p class="experience-kicker">Design System 2.4</p>
+        <p class="experience-kicker">Design System 2.5</p>
         <h1 lang="en">Engineering<span aria-hidden="true">.</span></h1>
         <p>
           Critérios de desempenho, acessibilidade e validação para levar os experimentos à produção.
@@ -115,6 +115,15 @@
               Antes/Depois, especificações e critérios de fidelidade seguem legíveis.
             </p>
           </li>
+          <li>
+            <h3><a href="/lab/#creative-automation" lang="en">Creative Automation</a></h3>
+            <p>
+              Pipeline em Node sem dependências externas gera <code>public/brand/tokens.json</code>
+              no padrão W3C DTCG e bloqueia o build se qualquer par auditado ficar abaixo de WCAG AA
+              (4.5:1). No Lab, o gerador de peças é carregado sob demanda com exportação SVG e PNG
+              no navegador e prévia vetorial estática sem JavaScript.
+            </p>
+          </li>
         </ul>
       </section>
       <section class="engineering-section" id="qualidade" aria-labelledby="quality-title">
@@ -124,8 +133,9 @@
             O build do Design System verifica o TypeScript em modo estrito e gera as três páginas.
           </li>
           <li>
-            Confira os builds com <code>npm run build</code> e
-            <code>npm run build:design-system</code> após alterar código compartilhado.
+            Confira os builds com <code>npm run build</code>, <code>npm run tokens:export</code> e
+            <code>npm run build:design-system</code> (que valida <code>sync:design --check</code>,
+            <code>export-tokens.mjs --check</code> e TypeScript estrito antes de publicar).
           </li>
           <li>
             Rode axe e percorra os controles por teclado. Confira o foco visível, a ordem de leitura

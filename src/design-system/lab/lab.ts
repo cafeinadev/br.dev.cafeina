@@ -335,7 +335,7 @@ if (scrollSection && story && scrollToggle && scrollStatus) {
 }
 
 const graphics = document.querySelectorAll<HTMLElement>(
-  '#creative-coding, #spatial-design, #portrait-studio',
+  '#creative-coding, #spatial-design, #portrait-studio, #creative-automation',
 );
 const loadGraphic = async (section: HTMLElement) => {
   if (section.id === 'portrait-studio') {
@@ -346,6 +346,11 @@ const loadGraphic = async (section: HTMLElement) => {
   if (section.id === 'spatial-design') {
     const { mountSpatial } = await import('./spatial-studio');
     mountSpatial(section);
+    return;
+  }
+  if (section.id === 'creative-automation') {
+    const { mountAutomationStudio } = await import('./automation-studio');
+    mountAutomationStudio(section);
     return;
   }
   const { mountParticles } = await import('./graphics');
