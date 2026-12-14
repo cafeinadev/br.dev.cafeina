@@ -18,10 +18,11 @@
   initial-value: 0.18;
 }
 
+/* A plain number (degrees): relative colors expose `h` as a number, so `h + <angle>` is invalid. */
 @property --native-oklch-h {
-  syntax: '<angle>';
+  syntax: '<number>';
   inherits: true;
-  initial-value: 0deg;
+  initial-value: 0;
 }
 
 @layer lab-native {
@@ -90,7 +91,8 @@
     }
 
     & .native-btn--ghost,
-    & .native-anchor {
+    & .native-anchor,
+    & #native-layout-toggle[aria-pressed='false'] {
       background: transparent;
       border-color: var(--cd-color-border-on-dark-strong);
       color: var(--cd-color-text-primary);
@@ -222,7 +224,7 @@
 
   .native-layout {
     &:has(#native-layout-toggle[aria-pressed='true']) .native-layout__frame {
-      inline-size: min(75%, 17rem);
+      inline-size: min(55%, 12rem);
     }
   }
 
@@ -262,7 +264,8 @@
       var(--cd-color-surface-elevated-dark-hover);
   }
 
-  @container (min-width: 22rem) {
+  /* 15rem: below the narrowest card (320 px viewport), above the narrow state (12rem). */
+  @container (min-width: 15rem) {
     .native-layout__sample {
       grid-template-columns: repeat(2, minmax(0, 1fr));
 
@@ -274,6 +277,21 @@
         display: block;
       }
     }
+  }
+
+  #native-layout-toggle[aria-pressed='true']::before {
+    content: '✓' / '';
+    margin-inline-end: var(--cd-space-8);
+  }
+
+  .native-value {
+    color: var(--cd-color-brand-energy);
+    font-variant-numeric: tabular-nums;
+    margin-inline-start: var(--cd-space-4);
+  }
+
+  .native-popover p + p {
+    margin-block-start: var(--cd-space-8);
   }
 
   .native-popover {
@@ -373,14 +391,14 @@
   @supports (color: oklch(0.88 0.18 99deg)) {
     .native-color__chip--accent {
       background: oklch(
-        var(--native-oklch-l) var(--native-oklch-c) calc(99deg + var(--native-oklch-h))
+        var(--native-oklch-l) var(--native-oklch-c) calc(99deg + var(--native-oklch-h) * 1deg)
       );
     }
 
     .native-color__chip--surface {
       background: oklch(
         calc(var(--native-oklch-l) * 0.28) calc(var(--native-oklch-c) * 0.35)
-          calc(99deg + var(--native-oklch-h))
+          calc(99deg + var(--native-oklch-h) * 1deg)
       );
     }
   }
@@ -419,9 +437,39 @@
   @media (max-width: 760px) {
     .css-native__grid,
     .native-color,
-    .native-scroll,
-    .native-color__stage {
+    .native-scroll {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Keep the swatches next to the sliders that drive them. */
+    .native-color__copy {
+      display: contents;
+    }
+
+    .native-color__stage {
+      order: 1;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--cd-space-8);
+      padding: var(--cd-space-8);
+    }
+
+    .native-color__copy > :not(:first-child) {
+      order: 2;
+    }
+
+    /* Compact swatch strips so all three stay on screen while a slider moves. */
+    .native-color__chip {
+      align-items: center;
+      min-block-size: 3.5rem;
+      padding: var(--cd-space-4);
+
+      & span {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--cd-space-4) var(--cd-space-8);
+      }
     }
   }
 

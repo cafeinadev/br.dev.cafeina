@@ -22,7 +22,6 @@
       @import './product-studio.css';
     </style>
     <script type="module" src="./lab.ts"></script>
-    <script type="module" src="./native-css.ts"></script>
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -771,17 +770,15 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
           </p>
           <ul class="native-tags" role="list">
             <li>CSS 3D &amp; Perspective</li>
-            <li>Pointer Events API</li>
             <li>Container Queries</li>
-            <li>CSS Nesting</li>
-            <li>@layer</li>
             <li>View Transitions</li>
-            <li>Scroll-driven</li>
             <li>Anchor Positioning</li>
             <li>:has()</li>
-            <li>clamp()</li>
-            <li>oklch()</li>
+            <li>@layer</li>
             <li>@property</li>
+            <li>oklch()</li>
+            <li>Cor relativa</li>
+            <li>Scroll-driven</li>
           </ul>
         </header>
         <div class="css-native__grid">
@@ -816,23 +813,27 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
               disabled
             >
               <label
-                >Horizontal <input type="range" id="native-yaw" min="-35" max="35" value="-18"
+                >Horizontal<span class="native-value" aria-hidden="true"></span>
+                <input type="range" id="native-yaw" min="-35" max="35" value="-18"
               /></label>
               <label
-                >Vertical <input type="range" id="native-pitch" min="-35" max="35" value="-14"
+                >Vertical<span class="native-value" aria-hidden="true"></span>
+                <input type="range" id="native-pitch" min="-35" max="35" value="-14"
               /></label>
               <label
-                >Profundidade <input type="range" id="native-depth" min="12" max="64" value="36"
+                >Profundidade<span class="native-value" aria-hidden="true"></span>
+                <input type="range" id="native-depth" min="12" max="64" value="36"
               /></label>
               <label
-                >Perspectiva <input type="range" id="native-fov" min="18" max="60" value="38"
+                >Perspectiva<span class="native-value" aria-hidden="true"></span>
+                <input type="range" id="native-fov" min="18" max="60" value="38"
               /></label>
               <button type="button" class="native-btn--ghost" id="native-angle-reset">
                 Centralizar
               </button>
             </fieldset>
-            <p class="experiment__note" id="native-angle-readout" role="status">
-              Horizontal -18° · Vertical -14° · Profundidade 36 px · Perspectiva 38 rem
+            <p class="experiment__note" id="native-angle-readout">
+              rotateY(-18deg) rotateX(-14deg) · translateZ(±36px) · perspective: 38rem
             </p>
             <details>
               <summary>Ver CSS da perspectiva</summary>
@@ -846,8 +847,8 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
             <div>
               <h3>Layout pelo contêiner</h3>
               <p>
-                Estreite o componente sem mudar a janela. A largura do contêiner decide quando a
-                amostra troca de duas colunas para uma.
+                Estreite o componente sem mudar a janela. A largura do contêiner, e não a da tela,
+                decide quando a amostra troca de duas colunas para uma.
               </p>
             </div>
             <div class="native-layout__frame">
@@ -865,11 +866,15 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
                 Contêiner estreito
               </button>
               <button type="button" class="native-anchor" popovertarget="native-anchor-note">
-                Sobre a posição
+                Medir contêiner
               </button>
               <aside popover id="native-anchor-note" class="native-popover">
                 <p>
-                  Com CSS Anchor Positioning, este balão acompanha o botão e troca de lado quando
+                  O contêiner tem <strong id="native-layout-width">—</strong>, que fica
+                  <span id="native-layout-state">comparado ao limite de 15rem</span>.
+                </p>
+                <p>
+                  Este balão usa CSS Anchor Positioning: acompanha o botão e troca de lado quando
                   falta espaço.
                 </p>
               </aside>
@@ -877,7 +882,7 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
             <details>
               <summary>Ver CSS do layout</summary>
               <pre><code>.contêiner { container-type: inline-size; }
-@container (min-width: 22rem) {
+@container (min-width: 15rem) {
   .amostra { grid-template-columns: 1fr 1fr; }
 }</code></pre>
             </details>
@@ -900,7 +905,7 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
                 disabled
               >
                 <label
-                  >Luminosidade
+                  >Luminosidade<span class="native-value" aria-hidden="true"></span>
                   <input
                     type="range"
                     id="native-oklch-l"
@@ -910,7 +915,7 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
                     value="0.88"
                 /></label>
                 <label
-                  >Croma
+                  >Croma<span class="native-value" aria-hidden="true"></span>
                   <input
                     type="range"
                     id="native-oklch-c"
@@ -920,7 +925,7 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
                     value="0.18"
                 /></label>
                 <label
-                  >Matiz
+                  >Matiz<span class="native-value" aria-hidden="true"></span>
                   <input type="range" id="native-oklch-h" min="-180" max="180" step="1" value="0"
                 /></label>
                 <label class="experiment__check"
@@ -928,14 +933,17 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
                   <code>@layer</code> + <code>:has()</code></label
                 >
               </fieldset>
-              <p class="experiment__note" id="native-color-readout" role="status">
+              <p class="experiment__note" id="native-color-readout">
                 oklch(0.88 0.18 99deg) · deslocamento +0°
               </p>
               <details>
                 <summary>Ver CSS de @layer, @property e oklch()</summary>
                 <pre><code>@layer lab-native, lab-native-override;
 @property --native-oklch-l { syntax: '&lt;number&gt;'; inherits: true; initial-value: 0.88; }
-.amostra { background: oklch(var(--native-oklch-l) var(--native-oklch-c) calc(99deg + var(--native-oklch-h))); }
+@property --native-oklch-h { syntax: '&lt;number&gt;'; inherits: true; initial-value: 0; }
+.destaque { background: oklch(var(--native-oklch-l) var(--native-oklch-c) calc(99deg + var(--native-oklch-h) * 1deg)); }
+/* Na cor relativa, h é um número: some números, não ângulos. */
+.brilho { background: oklch(from var(--cd-color-brand-energy) var(--native-oklch-l) c calc(h + var(--native-oklch-h)) / 0.32); }
 @layer lab-native-override {
   .native-color:has(#native-layer-override:checked) { border-color: var(--cd-color-brand-energy); }
 }</code></pre>

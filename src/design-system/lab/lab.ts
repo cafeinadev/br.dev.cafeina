@@ -245,9 +245,14 @@ if (scrollSection && story && scrollToggle && scrollStatus) {
 }
 
 const graphics = document.querySelectorAll<HTMLElement>(
-  '#cinematography-studio, #creative-coding, #spatial-design, #portrait-studio, #creative-automation, #motion-branding, #kinetic-typography, #art-direction',
+  '#css-nativo, #cinematography-studio, #creative-coding, #spatial-design, #portrait-studio, #creative-automation, #motion-branding, #kinetic-typography, #art-direction',
 );
 const loadGraphic = async (section: HTMLElement) => {
+  if (section.id === 'css-nativo') {
+    const { mountNativeCss } = await import('./native-css');
+    mountNativeCss(section);
+    return;
+  }
   if (section.id === 'cinematography-studio') {
     const { mountProductStudio } = await import('./product-studio');
     mountProductStudio(section);

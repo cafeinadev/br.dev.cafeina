@@ -1,20 +1,44 @@
-const perspective = document.querySelector<HTMLElement>('#native-perspective');
-const angleControls = document.querySelector<HTMLFieldSetElement>('#native-angle-controls');
-const yaw = document.querySelector<HTMLInputElement>('#native-yaw');
-const pitch = document.querySelector<HTMLInputElement>('#native-pitch');
-const depth = document.querySelector<HTMLInputElement>('#native-depth');
-const fov = document.querySelector<HTMLInputElement>('#native-fov');
-const angleReset = document.querySelector<HTMLButtonElement>('#native-angle-reset');
-const angleReadout = document.querySelector<HTMLElement>('#native-angle-readout');
+/** Container width (px) from which the layout sample switches to two columns: 15rem. */
+const LAYOUT_BREAKPOINT_REM = 15;
 
-if (perspective && angleControls && yaw && pitch) {
+const signed = (value: number) => (value > 0 ? `+${value}` : String(value));
+
+/**
+ * Shows a slider's value next to its label and gives assistive tech the same text,
+ * instead of announcing a live summary on every step of a drag.
+ */
+const syncValue = (input: HTMLInputElement, text: string) => {
+  input.setAttribute('aria-valuetext', text);
+  const out = input.closest('label')?.querySelector<HTMLElement>('.native-value');
+  if (out) out.textContent = text;
+};
+
+function mountPerspective(section: HTMLElement) {
+  const perspective = section.querySelector<HTMLElement>('#native-perspective');
+  const angleControls = section.querySelector<HTMLFieldSetElement>('#native-angle-controls');
+  const yaw = section.querySelector<HTMLInputElement>('#native-yaw');
+  const pitch = section.querySelector<HTMLInputElement>('#native-pitch');
+  const depth = section.querySelector<HTMLInputElement>('#native-depth');
+  const fov = section.querySelector<HTMLInputElement>('#native-fov');
+  const angleReset = section.querySelector<HTMLButtonElement>('#native-angle-reset');
+  const angleReadout = section.querySelector<HTMLElement>('#native-angle-readout');
+  if (!perspective || !angleControls || !yaw || !pitch) return;
+
   const render = () => {
     perspective.style.setProperty('--native-yaw', `${yaw.value}deg`);
     perspective.style.setProperty('--native-pitch', `${pitch.value}deg`);
-    if (depth) perspective.style.setProperty('--native-depth', `${depth.value}px`);
-    if (fov) perspective.style.setProperty('--native-fov', `${fov.value}rem`);
+    syncValue(yaw, `${yaw.value}°`);
+    syncValue(pitch, `${pitch.value}°`);
+    if (depth) {
+      perspective.style.setProperty('--native-depth', `${depth.value}px`);
+      syncValue(depth, `${depth.value} px`);
+    }
+    if (fov) {
+      perspective.style.setProperty('--native-fov', `${fov.value}rem`);
+      syncValue(fov, `${fov.value} rem`);
+    }
     if (angleReadout) {
-      angleReadout.textContent = `Horizontal ${yaw.value}° · Vertical ${pitch.value}° · Profundidade ${depth?.value ?? '36'} px · Perspectiva ${fov?.value ?? '38'} rem`;
+      angleReadout.textContent = `rotateY(${yaw.value}deg) rotateX(${pitch.value}deg) · translateZ(±${depth?.value ?? '36'}px) · perspective: ${fov?.value ?? '38'}rem`;
     }
   };
 
@@ -65,8 +89,13 @@ if (perspective && angleControls && yaw && pitch) {
   }
 }
 
-const layoutToggle = document.querySelector<HTMLButtonElement>('#native-layout-toggle');
-if (layoutToggle) {
+function mountLayout(section: HTMLElement) {
+  const layoutToggle = section.querySelector<HTMLButtonElement>('#native-layout-toggle');
+  const frame = section.querySelector<HTMLElement>('.native-layout__frame');
+  const widthEl = section.querySelector<HTMLElement>('#native-layout-width');
+  const stateEl = section.querySelector<HTMLElement>('#native-layout-state');
+  if (!layoutToggle) return;
+
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let transition: ViewTransition | undefined;
 
@@ -91,16 +120,33 @@ if (layoutToggle) {
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) transition?.skipTransition();
   });
+
+  // The anchored note explains the live container width against the breakpoint.
+  if (frame && widthEl && 'ResizeObserver' in window) {
+    const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    new ResizeObserver(([entry]) => {
+      const width = Math.round(entry?.borderBoxSize?.[0]?.inlineSize ?? frame.clientWidth);
+      const breakpoint = Math.round(LAYOUT_BREAKPOINT_REM * rem());
+      widthEl.textContent = `${width} px`;
+      if (stateEl) {
+        stateEl.textContent =
+          width >= breakpoint
+            ? `acima de ${breakpoint} px (15rem): duas colunas`
+            : `abaixo de ${breakpoint} px (15rem): uma coluna`;
+      }
+    }).observe(frame);
+  }
 }
 
-const colorCard = document.querySelector<HTMLElement>('#native-color');
-const colorControls = document.querySelector<HTMLFieldSetElement>('#native-color-controls');
-const oklchL = document.querySelector<HTMLInputElement>('#native-oklch-l');
-const oklchC = document.querySelector<HTMLInputElement>('#native-oklch-c');
-const oklchH = document.querySelector<HTMLInputElement>('#native-oklch-h');
-const colorReadout = document.querySelector<HTMLElement>('#native-color-readout');
+function mountColor(section: HTMLElement) {
+  const colorCard = section.querySelector<HTMLElement>('#native-color');
+  const colorControls = section.querySelector<HTMLFieldSetElement>('#native-color-controls');
+  const oklchL = section.querySelector<HTMLInputElement>('#native-oklch-l');
+  const oklchC = section.querySelector<HTMLInputElement>('#native-oklch-c');
+  const oklchH = section.querySelector<HTMLInputElement>('#native-oklch-h');
+  const colorReadout = section.querySelector<HTMLElement>('#native-color-readout');
+  if (!colorCard || !colorControls || !oklchL || !oklchC || !oklchH) return;
 
-if (colorCard && colorControls && oklchL && oklchC && oklchH) {
   const renderColor = () => {
     const l = Number(oklchL.value).toFixed(2);
     const c = Number(oklchC.value).toFixed(2);
@@ -109,14 +155,25 @@ if (colorCard && colorControls && oklchL && oklchC && oklchH) {
 
     colorCard.style.setProperty('--native-oklch-l', l);
     colorCard.style.setProperty('--native-oklch-c', c);
-    colorCard.style.setProperty('--native-oklch-h', `${hueOffset}deg`);
+    // Registered as <number>: relative colors read `h` as a number, so an angle would be invalid.
+    colorCard.style.setProperty('--native-oklch-h', String(hueOffset));
+
+    syncValue(oklchL, l);
+    syncValue(oklchC, c);
+    syncValue(oklchH, `${signed(hueOffset)}°`);
 
     if (colorReadout) {
-      colorReadout.textContent = `oklch(${l} ${c} ${totalHue}deg) · deslocamento ${hueOffset >= 0 ? `+${hueOffset}` : hueOffset}°`;
+      colorReadout.textContent = `oklch(${l} ${c} ${totalHue}deg) · deslocamento ${signed(hueOffset)}°`;
     }
   };
 
   colorControls.disabled = false;
   colorControls.addEventListener('input', renderColor);
   renderColor();
+}
+
+export function mountNativeCss(section: HTMLElement) {
+  mountPerspective(section);
+  mountLayout(section);
+  mountColor(section);
 }
