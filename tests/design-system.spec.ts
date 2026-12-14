@@ -231,12 +231,55 @@ test.describe('Creative Lab & Accessibility (#17)', () => {
     await expect(page.locator('[data-mb-stage]')).toHaveAttribute('data-mode', 'spatial');
   });
 
+  test('maintains a centered 2x crop and respects reduced motion (#24)', async ({ page }) => {
+    await page.goto('/lab/#cinematography');
+    const film = page.locator('#film');
+    const loop = page.locator('#film-loop');
+    await loop.check();
+    await expect(film).toHaveJSProperty('loop', true);
+    await page.selectOption('#film-frame', 'detail');
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(film).toHaveCSS('object-fit', 'cover');
+      await expect(film).toHaveCSS('object-position', '50% 50%');
+      const crop = await film.evaluate((video) => {
+        const css = getComputedStyle(video);
+        return css.getPropertyValue('object-view-box') === 'inset(25%)'
+          ? 2
+          : new DOMMatrixReadOnly(css.transform).a;
+      });
+      expect(crop).toBe(2);
+      await expect(page.locator('.film-frames figure')).toHaveCount(2);
+      expect((await loop.locator('..').boundingBox())?.height).toBeGreaterThanOrEqual(44);
+      await assertNoHorizontalOverflow(page);
+      const audit = await new AxeBuilder({ page }).include('#cinematography').analyze();
+      expect(audit.violations).toEqual([]);
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(loop).toBeDisabled();
+    await expect(loop).not.toBeChecked();
+    await expect(film).toHaveJSProperty('loop', false);
+  });
+
   test('passes axe-core and 320px/1280px overflow checks on /lab/ with all sections mounted', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/lab/');
     await scrollLazyLabSections(page);
+    await page.locator('#spatial-reset').click();
+    for (const [id, initial, updated] of [
+      ['angle', '28 graus', '29 graus'],
+      ['pitch', '14 graus', '15 graus'],
+      ['lens', '420, campo vertical de 46 graus', '421, campo vertical de 46 graus'],
+      ['light', '55% à esquerda', '54% à esquerda'],
+    ]) {
+      const slider = page.locator('#spatial-' + id);
+      await expect(slider).toHaveAttribute('aria-valuetext', initial);
+      await slider.press('ArrowRight');
+      await expect(slider).toHaveAttribute('aria-valuetext', updated);
+    }
+    await expect(page.locator('#cinematography-studio')).not.toContainText(/DS 2\./);
     await page.locator('#auto-grid-toggle').click();
     await expect(page.locator('#auto-batch')).toBeVisible();
 

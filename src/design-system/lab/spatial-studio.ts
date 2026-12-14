@@ -337,6 +337,9 @@ export function mountSpatial(section: HTMLElement) {
     }
   };
 
+  const describeAngle = (degrees: number) =>
+    `${degrees} ${Math.abs(degrees) === 1 ? 'grau' : 'graus'}`;
+
   const renderFrame = () => {
     const scene = (sceneSelect.value === 'lamp' ? 'lamp' : 'rings') as SpatialSceneId;
     const material = (materialSelect.value || 'metal') as SpatialMaterialId;
@@ -344,6 +347,19 @@ export function mountSpatial(section: HTMLElement) {
     const pitchDeg = pitchInput.valueAsNumber;
     const focal = lensInput.valueAsNumber;
     const lightPercent = lightInput.valueAsNumber;
+
+    angleInput.setAttribute('aria-valuetext', describeAngle(yawDeg));
+    pitchInput.setAttribute('aria-valuetext', describeAngle(pitchDeg));
+    const fieldOfView = Math.round((2 * Math.atan(180 / focal) * 180) / Math.PI);
+    lensInput.setAttribute(
+      'aria-valuetext',
+      `${focal}, campo vertical de ${describeAngle(fieldOfView)}`,
+    );
+    const direction = lightPercent < 0 ? 'à esquerda' : 'à direita';
+    lightInput.setAttribute(
+      'aria-valuetext',
+      lightPercent === 0 ? 'Centralizada' : `${Math.abs(lightPercent)}% ${direction}`,
+    );
 
     syncActiveCanvas();
 
