@@ -6,6 +6,7 @@
 .portrait-studio {
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--cd-space-32);
 }
 
@@ -20,6 +21,7 @@
 .portrait-studio__panel {
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--cd-space-16);
   padding: var(--cd-space-16);
   border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
@@ -443,6 +445,7 @@
 .portrait-studio [data-model-comparison] {
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--cd-space-16);
 }
 
@@ -480,7 +483,9 @@
 
 /* ============ Registro de Prompts ============ */
 .portrait-prompt-box {
+  min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--cd-space-12);
 }
 

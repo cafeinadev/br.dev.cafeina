@@ -187,6 +187,7 @@
 .experiment__panel {
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--cd-space-16);
   padding: var(--cd-space-16);
   border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
@@ -438,6 +439,8 @@
 }
 
 .experiment__controls {
+  min-width: 0;
+  max-width: 100%;
   align-items: end;
 }
 
@@ -450,13 +453,17 @@ fieldset.experiment__controls {
 
 .experiment__controls label {
   min-width: 0;
+  max-width: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--cd-space-4);
   font-size: 0.875rem;
   font-weight: var(--cd-font-weight-semibold);
 }
 
 .experiment__controls select {
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
   min-height: 2.75rem;
   padding: var(--cd-space-8);
