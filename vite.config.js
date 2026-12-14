@@ -16,7 +16,7 @@ export default defineConfig({
     target: 'es2022',
     rolldownOptions: {
       input: (app === 'design-system'
-        ? ['index.html', 'lab/index.html', 'engineering/index.html']
+        ? ['index.html', 'lab/index.html', 'lab/typography/index.html', 'engineering/index.html']
         : ['index.html']
       ).map((entry) => resolve(appRoot, entry)),
     },

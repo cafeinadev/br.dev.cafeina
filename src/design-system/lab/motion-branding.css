@@ -130,7 +130,7 @@
   color: var(--cd-color-text-primary);
 }
 
-.experiment .mb-btn--ghost:hover:not(:disabled) {
+.experiment .mb-btn--ghost:hover:not(:disabled):not([aria-pressed='true']) {
   border-color: var(--cd-color-brand-energy);
   background: var(--cd-color-surface-elevated-dark-hover);
 }

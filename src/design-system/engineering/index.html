@@ -67,10 +67,12 @@
               Até 2 MB por clipe demonstrativo. Reserve o quadro, exiba um pôster, use controles
               nativos e carregue o vídeo sob demanda. Descreva cenas silenciosas e legende conteúdo
               falado. No <a href="/lab/#cinematography-studio" lang="en">Cinematography Studio</a>,
-              confira a continuidade do produto comparando a tomada com as fotografias de
-              referência; o modo <em>Explorar pela rolagem</em> carrega
-              <code>GSAP + ScrollTrigger</code> apenas ao ser ativado e fica desabilitado com
-              movimento reduzido.
+              confira a composição completa do produto <em>Luz de estúdio</em> (headline com
+              estêncil em vídeo sob demanda, fotografias de plano aberto e detalhe, salto direto por
+              capítulo no player nativo, atalho para a cena 3D em
+              <a href="/lab/#spatial-design">WebGL</a> e componentes comerciais nativos); o modo
+              opcional <em>Explorar pela rolagem</em> carrega <code>GSAP + ScrollTrigger</code>
+              apenas ao ser ativado e fica desabilitado com movimento reduzido.
             </p>
           </li>
           <li>
@@ -185,6 +187,41 @@
             <code>390 px</code> e <code>1440 px</code> após <code>document.fonts.ready</code> e
             estabilização de animações, foco visível garantido por teclado e <code>0 px</code> de
             overflow horizontal em <code>320 px</code>.
+          </li>
+        </ul>
+      </section>
+      <section class="engineering-section" id="rotas-lab" aria-labelledby="routes-title">
+        <h2 id="routes-title">
+          Rota única (<code>/lab/</code>) vs. rota isolada (<code>/lab/typography/</code>)
+        </h2>
+        <p>
+          Na Sprint 2.7 (#16), além de reorganizar o índice do <a href="/lab/">Creative Lab</a> em
+          cinco especialidades preservando todas as âncoras existentes, medimos uma entrada MPA
+          independente em <a href="/lab/typography/"><code>/lab/typography/</code></a> com apenas o
+          estúdio tipográfico e seus estilos próprios:
+        </p>
+        <ul class="engineering-checks">
+          <li>
+            <strong>Hub integrado (<code>/lab/</code>)</strong>: <code>193 kB</code> de HTML + CSS
+            inline (<code>36,3 kB</code> gzip) e <code>12,3 kB</code> de JS inicial (<code
+              >4,9 kB</code
+            >
+            gzip) para coordenar todos os estúdios sob demanda via
+            <code>IntersectionObserver</code>.
+          </li>
+          <li>
+            <strong>Rota isolada (<code>/lab/typography/</code>)</strong>: <code>48,1 kB</code> de
+            HTML + CSS inline (<code>9,8 kB</code> gzip) e <code>3,0 kB</code> de JS inicial (<code
+              >1,6 kB</code
+            >
+            gzip) — redução de cerca de <code>75%</code> na carga inicial antes da interação.
+          </li>
+          <li>
+            <strong>Decisão arquitetural</strong>: manter <code>/lab/</code> como vitrine unificada
+            compatível com as âncoras da landing e de Engineering, consolidar
+            <code>/lab/typography/</code> no build (<code>vite.config.js</code>) e no
+            <code>sitemap.xml</code> como piloto MPA, e extrair parciais de cabeçalho/layout na 3.0
+            antes de desmembrar os demais estúdios em rotas próprias.
           </li>
         </ul>
       </section>

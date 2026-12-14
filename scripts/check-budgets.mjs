@@ -22,6 +22,7 @@ const FORBIDDEN_INITIAL_MODULES = [
   'kinetic-snippets',
   'kinetic-spatial',
   'art-direction',
+  'product-studio',
   'graphics',
   'scroll-video',
 ];
@@ -37,8 +38,48 @@ function getInitialJsHrefs(html) {
   return Array.from(matches, (m) => m[1]);
 }
 
-const labHtml = readFileSync(LAB_HTML, 'utf8');
-const initialLabRefs = getInitialJsHrefs(labHtml);
+function getInitialCssHrefs(html) {
+  const matches = html.matchAll(/<link\s+rel="stylesheet"[^>]+href="([^"]+\.css)"/g);
+  return Array.from(matches, (m) => m[1]);
+}
+
+function measurePageInitial(pagePath) {
+  const html = readFileSync(resolve(DIST_ROOT, pagePath), 'utf8');
+  const htmlBuf = Buffer.from(html, 'utf8');
+  const cssHrefs = getInitialCssHrefs(html);
+  const jsHrefs = getInitialJsHrefs(html);
+
+  let cssRaw = 0;
+  let cssGzip = 0;
+  for (const href of cssHrefs) {
+    const buf = readFileSync(resolve(DIST_ROOT, href.replace(/^\//, '')));
+    cssRaw += buf.length;
+    cssGzip += gzipSync(buf).length;
+  }
+
+  let jsRaw = 0;
+  let jsGzip = 0;
+  for (const href of jsHrefs) {
+    const buf = readFileSync(resolve(DIST_ROOT, href.replace(/^\//, '')));
+    jsRaw += buf.length;
+    jsGzip += gzipSync(buf).length;
+  }
+
+  return {
+    htmlRaw: htmlBuf.length,
+    htmlGzip: gzipSync(htmlBuf).length,
+    cssRaw,
+    cssGzip,
+    jsRaw,
+    jsGzip,
+    jsHrefs,
+    totalRaw: htmlBuf.length + cssRaw + jsRaw,
+    totalGzip: gzipSync(htmlBuf).length + cssGzip + jsGzip,
+  };
+}
+const labMetrics = measurePageInitial('lab/index.html');
+const typoMetrics = measurePageInitial('lab/typography/index.html');
+const initialLabRefs = labMetrics.jsHrefs;
 
 if (initialLabRefs.length === 0) {
   console.error(
@@ -72,7 +113,7 @@ if (initialRawSum > MAX_INITIAL_LAB_RAW || initialGzipSum > MAX_INITIAL_LAB_GZIP
   process.exit(1);
 }
 
-for (const pagePath of ['index.html', 'engineering/index.html']) {
+for (const pagePath of ['index.html', 'engineering/index.html', 'lab/typography/index.html']) {
   const html = readFileSync(resolve(DIST_ROOT, pagePath), 'utf8');
   for (const href of getInitialJsHrefs(html)) {
     const forbidden = FORBIDDEN_INITIAL_MODULES.find((name) => href.includes(name));
@@ -88,6 +129,7 @@ for (const pagePath of ['index.html', 'engineering/index.html']) {
 const jsFiles = readdirSync(ASSETS_DIR).filter((file) => file.endsWith('.js'));
 const reportLines = [
   `Initial /lab/ JS (${initialLabRefs.length} files): ${formatKb(initialRawSum)} raw | ${formatKb(initialGzipSum)} gzip`,
+  `Route comparison /lab/ -> /lab/typography/: HTML+CSS+initJS ${formatKb(labMetrics.totalRaw)} (${formatKb(labMetrics.totalGzip)} gzip) -> ${formatKb(typoMetrics.totalRaw)} (${formatKb(typoMetrics.totalGzip)} gzip) | HTML ${formatKb(labMetrics.htmlRaw)} -> ${formatKb(typoMetrics.htmlRaw)} | CSS ${formatKb(labMetrics.cssRaw)} -> ${formatKb(typoMetrics.cssRaw)} | initJS ${formatKb(labMetrics.jsRaw)} -> ${formatKb(typoMetrics.jsRaw)}`,
 ];
 
 for (const file of jsFiles) {

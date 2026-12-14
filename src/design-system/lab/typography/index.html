@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Rota dedicada do Kinetic Typography Studio (Design System 2.7): dez tratamentos tipográficos em Friends com código reutilizável sem dependências."
+    />
+    <meta name="theme-color" content="#191b16" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://design-system.cafeina.dev.br/lab/typography/" />
+    <title>Kinetic Typography | Cafeína Dev Design System</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <style>
+      @import '../../experience.css';
+      @import '../kinetic-typography.css';
+    </style>
+    <script type="module" src="./typography.ts"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <header class="experience-header">
+      <div class="experience-wrap experience-header__inner">
+        <a class="experience-brand" href="/" aria-label="Design System da Cafeína Dev">
+          <img
+            src="/brand/logo-horizontal-branco-336.webp"
+            width="168"
+            height="26"
+            alt="Cafeína Dev"
+          />
+        </a>
+        <nav aria-label="Áreas do Design System">
+          <a href="/" lang="en">Foundations</a>
+          <a href="/lab/" aria-current="page" lang="en">Creative Lab</a>
+          <a href="/engineering/" lang="en">Engineering</a>
+        </nav>
+      </div>
+    </header>
+    <main id="conteudo" class="experience-wrap" tabindex="-1">
+      <header class="engineering-hero">
+        <p class="experience-kicker">Design System 2.7 · Brand &amp; Typography</p>
+        <h1 lang="en">Kinetic Typography<span aria-hidden="true">.</span></h1>
+        <p>
+          Rota independente para testar o estúdio tipográfico isolado do catálogo completo de
+          experimentos do <code>/lab/</code>.
+        </p>
+      </header>
+      <nav class="experience-index" aria-label="Navegação da especialidade Brand & Typography">
+        <div class="experience-index__group" role="group" aria-labelledby="typo-nav-hub">
+          <p class="experience-index__label" id="typo-nav-hub" lang="en">Brand &amp; Typography</p>
+          <div class="experience-index__links">
+            <a href="/lab/">← Todos os estúdios (/lab/)</a>
+            <a href="/lab/#motion-branding" lang="en">SVG &amp; Motion Branding</a>
+            <a href="/lab/#art-direction" lang="en">Art Direction Studio</a>
+          </div>
+        </div>
+        <div class="experience-index__group" role="group" aria-labelledby="typo-nav-eng">
+          <p class="experience-index__label" id="typo-nav-eng" lang="en">Architecture</p>
+          <div class="experience-index__links">
+            <a href="/engineering/#rotas-lab">Comparativo de rotas em Engineering</a>
+            <a href="/engineering/#orcamentos">Orçamentos de JavaScript</a>
+          </div>
+        </div>
+      </nav>
+      <noscript>
+        <p>
+          A frase base, as especificações e os links permanecem disponíveis sem JavaScript. Ative-o
+          para testar os dez tratamentos interativos.
+        </p>
+      </noscript>
+
+      <section
+        class="experiment experiment--kinetic"
+        id="kinetic-typography"
+        aria-labelledby="kinetic-title"
+      >
+        <div class="experiment__intro">
+          <h2 id="kinetic-title" lang="en">Kinetic Typography Studio</h2>
+          <p>
+            Edite a frase ao vivo e compare dez tratamentos tipográficos em <strong>Friends</strong>
+            com APIs 100% nativas e exportação segura para produção.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Segmentação e fluidez</dt>
+            <dd>
+              <code>Intl.Segmenter</code> em <code>pt-BR</code> preserva acentos e emojis; linhas
+              recalculam após fonte pronta e <code>Fluid Typography</code> usa
+              <code>clamp()</code> com unidades <code>cqi</code>.
+            </dd>
+            <dt>Máscaras, 3D e acessibilidade</dt>
+            <dd>
+              <code>Image Mask</code> (<code>background-clip: text</code>) e
+              <code>Video Mask</code> (estêncil tipográfico sob demanda) mantêm alinhamento exato no
+              layout; spans fragmentados ficam em <code>aria-hidden="true"</code> sobre um nó único
+              e congelam com <code>prefers-reduced-motion</code>.
+            </dd>
+            <dt>Código reutilizável</dt>
+            <dd>
+              Cada tratamento gera HTML/CSS/JS autossuficiente com <code>0</code> dependências,
+              lista de tokens <code>--cd-*</code> e escape de strings para cópia direta.
+            </dd>
+          </dl>
+        </div>
+
+        <div class="kt-studio">
+          <div class="kt-panel">
+            <div class="kt-panel__head">
+              <h3 class="kt-panel__subhead">Palco editorial · Friends UltraBold</h3>
+              <span class="kt-badge" id="kt-count-badge">4 palavras</span>
+            </div>
+            <div class="kt-effects" role="group" aria-label="Tratamentos tipográficos">
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="split"
+                aria-pressed="true"
+                lang="en"
+              >
+                Split Text
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="mask-reveal"
+                aria-pressed="false"
+                lang="en"
+              >
+                Mask Reveal
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="scramble"
+                aria-pressed="false"
+                lang="en"
+              >
+                Text Scramble
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="marquee"
+                aria-pressed="false"
+                lang="en"
+              >
+                Marquee
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="fluid"
+                aria-pressed="false"
+                lang="en"
+              >
+                Fluid Typography
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="image-mask"
+                aria-pressed="false"
+                lang="en"
+              >
+                Image Mask
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="video-mask"
+                aria-pressed="false"
+                lang="en"
+              >
+                Video Mask
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="3d"
+                aria-pressed="false"
+                lang="en"
+              >
+                3D Typography
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="scroll"
+                aria-pressed="false"
+                lang="en"
+              >
+                Scroll Typography
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="interactive"
+                aria-pressed="false"
+                lang="en"
+              >
+                Interactive Typography
+              </button>
+            </div>
+            <div
+              class="kt-stage"
+              data-kt-stage
+              role="region"
+              aria-label="Palco interativo de tipografia cinética"
+              tabindex="0"
+            >
+              <p class="kt-phrase" data-kt-fallback>Código que ganha movimento.</p>
+              <p class="kt-sr-only" data-kt-sr>Código que ganha movimento.</p>
+              <div class="kt-visual kt-phrase" data-kt-visual aria-hidden="true" hidden></div>
+            </div>
+            <div class="kt-actions">
+              <button type="button" id="kt-play">Reproduzir</button>
+              <button type="button" class="kt-btn--ghost" id="kt-pause" aria-pressed="false">
+                Pausar
+              </button>
+              <button type="button" class="kt-btn--ghost" id="kt-restart">Reiniciar</button>
+              <button type="button" class="kt-btn--ghost" id="kt-reset">Restaurar padrões</button>
+            </div>
+            <p class="experiment__note" id="kt-status" role="status" aria-live="polite">
+              4 unidades por palavra · 450 ms · stagger 40 ms · direção up · curva entrance.
+            </p>
+          </div>
+
+          <div class="kt-panel">
+            <h3 class="kt-panel__subhead">Texto e parâmetros de movimento</h3>
+            <form class="kt-form" id="kt-form">
+              <label for="kt-text">
+                Texto editável (aceita quebras de linha e emojis)
+                <textarea id="kt-text" rows="2" maxlength="160">
+Código que ganha movimento.</textarea>
+              </label>
+              <div class="kt-form__row">
+                <label for="kt-unit">
+                  Divisão
+                  <select id="kt-unit">
+                    <option value="word" selected>Palavra</option>
+                    <option value="grapheme">Grafema</option>
+                    <option value="line">Linha</option>
+                  </select>
+                </label>
+                <label for="kt-easing">
+                  Curva (easing)
+                  <select id="kt-easing">
+                    <option value="entrance" selected>Entrada</option>
+                    <option value="standard">Padrão</option>
+                    <option value="accelerate">Aceleração</option>
+                    <option value="linear">Linear</option>
+                  </select>
+                </label>
+              </div>
+              <div class="kt-form__row">
+                <label for="kt-direction">
+                  Direção
+                  <select id="kt-direction">
+                    <option value="up" selected>De baixo para cima</option>
+                    <option value="down">De cima para baixo</option>
+                    <option value="left">Da direita para a esquerda</option>
+                    <option value="right">Da esquerda para a direita</option>
+                  </select>
+                </label>
+                <label for="kt-intensity">
+                  Intensidade
+                  <select id="kt-intensity">
+                    <option value="subtle">Sutil (12 px)</option>
+                    <option value="standard" selected>Média (24 px)</option>
+                    <option value="expressive">Expressiva (44 px)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="kt-form__row">
+                <label for="kt-duration">
+                  <span class="kt-form__label-head"
+                    >Duração <span id="kt-duration-value">450 ms</span></span
+                  >
+                  <input type="range" id="kt-duration" min="200" max="1200" step="50" value="450" />
+                </label>
+                <label for="kt-stagger">
+                  <span class="kt-form__label-head"
+                    >Intervalo (stagger) <span id="kt-stagger-value">40 ms</span></span
+                  >
+                  <input type="range" id="kt-stagger" min="0" max="120" step="10" value="40" />
+                </label>
+              </div>
+              <div class="kt-form__contextual" id="kt-media-row" hidden>
+                <label for="kt-image-fill" id="kt-image-fill-wrap">
+                  Preenchimento fotográfico
+                  <select id="kt-image-fill">
+                    <option value="cinematic" selected>Cinematic Portrait · Hero</option>
+                    <option value="creative-developer">Creative Developer · Landing</option>
+                    <option value="editorial">Editorial · Outono Profundo</option>
+                    <option value="experimental-3d">Experimental 3D · Lab</option>
+                    <option value="studio-lamp">Luz de estúdio · Âmbar</option>
+                  </select>
+                </label>
+                <p class="experiment__note" id="kt-video-note" hidden>
+                  Filme Luz de estúdio (Veo 3.1 · 720p MP4 sem áudio), carregado sob demanda e
+                  pausado fora da tela.
+                </p>
+              </div>
+              <div class="kt-form__contextual" id="kt-fluid-row" hidden>
+                <label for="kt-fluid-width">
+                  <span class="kt-form__label-head"
+                    >Largura do contêiner fluido <span id="kt-fluid-width-value">100%</span></span
+                  >
+                  <input type="range" id="kt-fluid-width" min="40" max="100" step="5" value="100" />
+                </label>
+              </div>
+              <div class="kt-form__contextual" id="kt-scrub-row" hidden>
+                <label for="kt-scrub">
+                  <span class="kt-form__label-head"
+                    >Controle manual por teclado/toque <span id="kt-scrub-value">50%</span></span
+                  >
+                  <input type="range" id="kt-scrub" min="0" max="100" step="1" value="50" />
+                </label>
+              </div>
+            </form>
+          </div>
+
+          <div class="kt-panel kt-code-panel" id="kt-code-panel">
+            <div class="kt-panel__head">
+              <h3 class="kt-panel__subhead">Código reutilizável do tratamento</h3>
+              <span class="kt-badge" id="kt-code-deps"
+                >0 dependências · HTML + CSS + Web APIs nativas</span
+              >
+            </div>
+            <div class="kt-code-meta">
+              <span class="kt-code-meta__label">Tokens necessários:</span>
+              <ul class="kt-token-pills" id="kt-code-tokens" role="list"></ul>
+            </div>
+            <div class="kt-actions">
+              <button type="button" id="kt-copy-code">Copiar código</button>
+              <button type="button" class="kt-btn--ghost" id="kt-select-code">
+                Selecionar código
+              </button>
+              <span
+                class="experiment__note"
+                id="kt-copy-status"
+                role="status"
+                aria-live="polite"
+              ></span>
+            </div>
+            <pre
+              class="kt-code-pre"
+              id="kt-code-pre"
+              tabindex="0"
+            ><code id="kt-code-output"></code></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="experience-wrap experience-footer">
+      <a href="/lab/">Voltar ao Creative Lab completo</a>
+    </footer>
+  </body>
+</html>

@@ -19,6 +19,7 @@
       @import './motion-branding.css';
       @import './kinetic-typography.css';
       @import './art-direction.css';
+      @import './product-studio.css';
     </style>
     <script type="module" src="./lab.ts"></script>
     <script type="module" src="./native-css.ts"></script>
@@ -63,22 +64,56 @@
           />
         </figure>
       </header>
-      <nav class="experience-index" aria-label="Experimentos">
-        <a href="#movimento" lang="en">Motion</a>
-        <a href="#cinematography" lang="en">Cinematography</a>
-        <a href="#cinematography-studio" lang="en">Cinematography Studio</a>
-        <a href="#creative-coding" lang="en">Creative Coding</a>
-        <a href="#spatial-design" lang="en">Spatial Design &amp; WebGL</a>
-        <a href="#scroll-experiences" lang="en">Scroll Experiences</a>
-        <a href="#css-nativo">CSS nativo</a>
-        <a href="#portrait-studio" lang="en">Portrait Studio</a>
-        <a href="#creative-automation" lang="en">Creative Automation</a>
-        <a href="#motion-branding" lang="en">Motion Branding</a>
-        <a href="#kinetic-typography" lang="en">Kinetic Typography</a>
-        <a href="#art-direction" lang="en">Art Direction Studio</a>
-        <a href="/engineering/#performance-accessibility" lang="en"
-          >Performance &amp; Accessibility</a
-        >
+      <nav class="experience-index" aria-label="Experimentos por especialidade">
+        <div class="experience-index__group" role="group" aria-labelledby="nav-spec-motion">
+          <p class="experience-index__label" id="nav-spec-motion" lang="en">
+            Motion &amp; Interaction
+          </p>
+          <div class="experience-index__links">
+            <a href="#movimento" lang="en">Motion</a>
+            <a href="#scroll-experiences" lang="en">Scroll Experiences</a>
+            <a href="#css-nativo">CSS nativo</a>
+          </div>
+        </div>
+        <div class="experience-index__group" role="group" aria-labelledby="nav-spec-photo">
+          <p class="experience-index__label" id="nav-spec-photo" lang="en">
+            Photography &amp; Film
+          </p>
+          <div class="experience-index__links">
+            <a href="#portrait-studio" lang="en">Portrait Studio</a>
+            <a href="#cinematography" lang="en">Cinematography</a>
+            <a href="#cinematography-studio" lang="en">Cinematography Studio</a>
+          </div>
+        </div>
+        <div class="experience-index__group" role="group" aria-labelledby="nav-spec-3d">
+          <p class="experience-index__label" id="nav-spec-3d" lang="en">Creative Coding &amp; 3D</p>
+          <div class="experience-index__links">
+            <a href="#creative-coding" lang="en">Creative Coding</a>
+            <a href="#spatial-design" lang="en">Spatial Design &amp; WebGL</a>
+          </div>
+        </div>
+        <div class="experience-index__group" role="group" aria-labelledby="nav-spec-brand">
+          <p class="experience-index__label" id="nav-spec-brand" lang="en">
+            Brand &amp; Typography
+          </p>
+          <div class="experience-index__links">
+            <a href="#motion-branding" lang="en">SVG &amp; Motion Branding</a>
+            <a href="#kinetic-typography" lang="en">Kinetic Typography</a>
+            <a href="#art-direction" lang="en">Art Direction Studio</a>
+            <a class="experience-index__route" href="/lab/typography/" lang="en">
+              Rota isolada: Typography ↗
+            </a>
+          </div>
+        </div>
+        <div class="experience-index__group" role="group" aria-labelledby="nav-spec-auto">
+          <p class="experience-index__label" id="nav-spec-auto" lang="en">Creative Automation</p>
+          <div class="experience-index__links">
+            <a href="#creative-automation" lang="en">Creative Automation</a>
+            <a href="/engineering/#performance-accessibility" lang="en">
+              Performance &amp; Accessibility
+            </a>
+          </div>
+        </div>
       </nav>
       <noscript
         ><p>
@@ -230,12 +265,64 @@
       >
         <header class="experiment__intro">
           <h2 id="cinema-studio-title" lang="en">Cinematography Studio</h2>
-          <h3>Luz de estúdio</h3>
           <p id="lamp-shot">
-            A câmera parte da luminária inteira e se aproxima do encontro entre o vidro âmbar e a
-            base de metal. Compare a luz e os materiais com as duas fotografias do estudo.
+            Composição de produto <strong>Luz de estúdio</strong> integrando headline com máscara de
+            vídeo, fotografias inicial e final, capítulos de câmera, modo opcional guiado por
+            rolagem e cena 3D em WebGL.
           </p>
         </header>
+
+        <div class="lamp-hero-card">
+          <div class="lamp-hero-card__meta">
+            <span class="ad-badge">Composição de Produto · Multimodelo (DS 2.7)</span>
+            <span class="kt-badge" id="lamp-chapter-readout">01 · Silhueta — 0.0 s</span>
+          </div>
+
+          <h3 class="lamp-sr-only">Luz de estúdio — Vidro âmbar e metal grafite</h3>
+          <div
+            class="lamp-mask-visual"
+            id="lamp-mask-stage"
+            data-video-active="false"
+            aria-hidden="true"
+          >
+            <div class="lamp-mask-visual__media">
+              <video
+                id="lamp-mask-video"
+                muted
+                playsinline
+                preload="none"
+                loop
+                tabindex="-1"
+                width="1280"
+                height="720"
+                poster="./media/luz-de-estudio-poster.webp"
+                src="./media/luz-de-estudio.mp4"
+              ></video>
+            </div>
+            <p class="lamp-mask-visual__stencil">Luz de estúdio.</p>
+            <div class="lamp-mask-visual__bg"></div>
+          </div>
+
+          <div class="lamp-mask-toolbar">
+            <button
+              type="button"
+              id="lamp-mask-toggle"
+              disabled
+              aria-pressed="false"
+              aria-controls="lamp-mask-video"
+            >
+              Ativar vídeo na máscara
+            </button>
+            <a class="ad-link" id="lamp-webgl-link" href="#spatial-design">
+              Inspecionar geometria 3D em WebGL (DS 2.4)
+            </a>
+          </div>
+          <p class="experiment__note" id="lamp-manual-status" role="status" aria-live="polite">
+            Headline em máscara estática (0 requests de vídeo na carga inicial). Ative a máscara ou
+            navegue pelos capítulos do player manual.
+          </p>
+        </div>
+
         <div class="cinema-studio__comparison">
           <figure>
             <video
@@ -253,7 +340,46 @@
             >
               <a href="./media/luz-de-estudio.mp4">Abrir o filme Luz de estúdio</a>
             </video>
-            <figcaption><strong>Filme de produto</strong>Veo 3.1 Lite · 8 s · sem áudio</figcaption>
+            <div
+              class="lamp-chapters-bar"
+              role="group"
+              aria-label="Salto rápido por capítulo no player manual"
+            >
+              <button
+                type="button"
+                class="ad-btn--ghost"
+                data-lamp-jump="0"
+                data-lamp-time="0"
+                aria-pressed="true"
+                disabled
+              >
+                01 · Silhueta (0.0 s)
+              </button>
+              <button
+                type="button"
+                class="ad-btn--ghost"
+                data-lamp-jump="1"
+                data-lamp-time="4"
+                aria-pressed="false"
+                disabled
+              >
+                02 · Vidro âmbar (4.0 s)
+              </button>
+              <button
+                type="button"
+                class="ad-btn--ghost"
+                data-lamp-jump="2"
+                data-lamp-time="7.4"
+                aria-pressed="false"
+                disabled
+              >
+                03 · Encaixe da base (7.4 s)
+              </button>
+            </div>
+            <figcaption>
+              <strong>Filme de produto</strong>Veo 3.1 Lite · 8 s · sem áudio · salto direto por
+              capítulo
+            </figcaption>
           </figure>
           <div class="cinema-studio__references">
             <figure>
@@ -311,7 +437,8 @@
             Explorar pela rolagem
           </button>
           <p class="experiment__note" id="lamp-scroll-status" role="status">
-            Player manual ativo. Ative Explorar pela rolagem para conduzir o filme quadro a quadro.
+            Player manual ativo. Use os capítulos acima ou ative Explorar pela rolagem para conduzir
+            o filme.
           </p>
         </div>
         <div class="lamp-scroll" id="lamp-scroll-stage" hidden>
@@ -353,6 +480,66 @@
               </aside>
             </div>
           </div>
+        </div>
+
+        <div class="lamp-commercial">
+          <ul class="ad-proof" role="list">
+            <li>
+              <strong>0 MB na carga</strong>
+              <span>Vídeos com preload="none" e warm-up só por intenção.</span>
+            </li>
+            <li>
+              <strong>4 modelos/APIs</strong>
+              <span>ImageGen, Nano Banana Pro, Veo 3.1 Lite e WebGL2.</span>
+            </li>
+            <li>
+              <strong>GSAP sob demanda</strong>
+              <span>Carregado apenas ao clicar em Explorar pela rolagem.</span>
+            </li>
+          </ul>
+          <div class="ad-offers" aria-label="Pipeline multimodelo de produto">
+            <details class="ad-offers__item" name="lamp-pipeline" open>
+              <summary>01 · Direção fotográfica e continuidade de produto</summary>
+              <p>
+                Plano aberto e plano de detalhe três quartos mantendo geometria, vidro âmbar liso e
+                base cilíndrica grafite entre stills e vídeo.
+              </p>
+            </details>
+            <details class="ad-offers__item" name="lamp-pipeline">
+              <summary>02 · Estêncil tipográfico, player manual e cena 3D WebGL</summary>
+              <p>
+                Máscara de vídeo em estêncil nativo (#10), salto direto aos capítulos no player e
+                inspeção orbital em shaders GLSL no módulo 3D.
+              </p>
+            </details>
+          </div>
+          <div class="ad-ctas">
+            <button type="button" id="lamp-open-dialog">Solicitar produção de produto</button>
+            <a class="ad-link" href="/#componentes">Briefing em Foundations</a>
+            <a class="ad-link" href="#spatial-design">Cena 3D WebGL</a>
+          </div>
+          <dialog class="ad-dialog" id="lamp-product-dialog" aria-labelledby="lamp-dialog-title">
+            <div class="ad-dialog__head">
+              <h4 id="lamp-dialog-title">Escopo de produto · Luz de estúdio</h4>
+              <button
+                type="button"
+                class="ad-dialog__close"
+                data-lamp-dialog-close
+                aria-label="Fechar janela"
+              >
+                ✕
+              </button>
+            </div>
+            <ul class="ad-dialog__list">
+              <li>Ensaio inicial e plano de detalhe consistentes entre câmera e IA.</li>
+              <li>Filme em MP4 leve com player acessível, capítulos e máscara tipográfica.</li>
+              <li>Cena interativa WebGL + componentes comerciais nativos sem dependência extra.</li>
+            </ul>
+            <form method="dialog" class="ad-dialog__actions">
+              <a class="ad-link" href="/#componentes">Abrir formulário em Foundations</a>
+              <button type="submit">Fechar resumo</button>
+            </form>
+          </dialog>
         </div>
       </section>
 

@@ -11,7 +11,7 @@ Instale as dependências com `npm ci`.
 | Landing       | `npm run dev` (porta 4200)               | `npm run build` → `dist/landing`                     |
 | Design system | `npm run dev:design-system` (porta 4300) | `npm run build:design-system` → `dist/design-system` |
 
-O código fica em `src/landing/` e `src/design-system/`. Os tokens ficam em `src/shared/` e os assets da marca em `public/brand/`. O Design System tem três entradas: Foundations em `/`, Creative Lab em `/lab/` e Engineering em `/engineering/`.
+O código fica em `src/landing/` e `src/design-system/`. Os tokens ficam em `src/shared/` e os assets da marca em `public/brand/`. O Design System tem quatro entradas: Foundations em `/`, Creative Lab em `/lab/`, rota isolada de tipografia em `/lab/typography/` e Engineering em `/engineering/`.
 
 Ao editar os tokens compartilhados, execute `npm run sync:design` e `npm run tokens:export` para atualizar o `DESIGN.md` e `public/brand/tokens.json`. O build do Design System verifica ambos (`--check`), executa TypeScript estrito e valida os orçamentos de JavaScript com `npm run budgets:check`. Os testes de interação e acessibilidade rodam com `npm run test:e2e` (Playwright + `axe-core`).
 

@@ -4,6 +4,7 @@ import { mkdirSync, statSync } from 'node:fs';
 
 async function scrollLazyLabSections(page: Page) {
   const sectionIds = [
+    '#cinematography-studio',
     '#creative-coding',
     '#spatial-design',
     '#portrait-studio',
@@ -560,6 +561,7 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
       'kinetic-snippets',
       'kinetic-spatial',
       'art-direction',
+      'product-studio',
       'graphics',
       'scroll-video',
       '.mp4',
@@ -592,7 +594,7 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
     ) => {
       await page.setViewportSize({ width, height });
       await page.goto(route);
-      if (route.startsWith('/lab')) {
+      if (route === '/lab/' || route.startsWith('/lab/#')) {
         await scrollLazyLabSections(page);
       }
       if (anchor) {
@@ -612,10 +614,167 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
 
     await captureRef('/', 1440, 900, 'foundations-1440.png');
     await captureRef('/', 390, 844, 'foundations-390.png');
+    await captureRef('/lab/', 1440, 900, 'lab-product-1440.png', '#cinematography-studio');
+    await captureRef('/lab/', 390, 844, 'lab-product-390.png', '#cinematography-studio');
     await captureRef('/lab/', 1440, 900, 'lab-art-direction-1440.png', '#art-direction');
     await captureRef('/lab/', 390, 844, 'lab-art-direction-390.png', '#art-direction');
     await captureRef('/lab/', 1440, 900, 'lab-kinetic-1440.png', '#kinetic-typography');
+    await captureRef('/lab/typography/', 1440, 900, 'lab-typography-1440.png');
+    await captureRef('/lab/typography/', 390, 844, 'lab-typography-390.png');
     await captureRef('/engineering/', 1440, 900, 'engineering-1440.png', '#orcamentos');
     await captureRef('/engineering/', 390, 844, 'engineering-390.png', '#orcamentos');
+  });
+});
+
+test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)', () => {
+  test('renders static product composition without JS and handles video mask, chapter jumps, dialog, and reduced motion (#14)', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 1440, height: 900 },
+    });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/#cinematography-studio');
+    await expect(noJsPage.locator('#lamp-mask-stage')).toHaveAttribute(
+      'data-video-active',
+      'false',
+    );
+    await expect(noJsPage.locator('.lamp-mask-visual__stencil')).toContainText('Luz de estúdio.');
+    await expect(noJsPage.locator('#lamp-webgl-link')).toHaveAttribute('href', '#spatial-design');
+    await noJsPage.setViewportSize({ width: 390, height: 844 });
+    await assertNoHorizontalOverflow(noJsPage);
+    await noJsContext.close();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/');
+    const studioSection = page.locator('#cinematography-studio');
+    const maskStage = page.locator('#lamp-mask-stage');
+    await maskStage.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+
+    const maskToggle = page.locator('#lamp-mask-toggle');
+    await expect(maskToggle).toBeEnabled();
+    await maskToggle.focus();
+    await expect(maskToggle).toHaveAttribute('data-warmed', 'true');
+    await maskToggle.click();
+    await expect(maskToggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(maskStage).toHaveAttribute('data-video-active', 'true');
+    await expect(page.locator('#lamp-mask-video')).toHaveJSProperty('paused', false);
+
+    // Offscreen IntersectionObserver pauses mask video and resets toggle
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(250);
+    await expect(page.locator('#lamp-mask-video')).toHaveJSProperty('paused', true);
+    await expect(maskToggle).toHaveAttribute('aria-pressed', 'false');
+
+    // Return to section, jump directly to chapter 2 in manual player, test dialog & pipeline <details>
+    await studioSection.evaluate((el) =>
+      el.scrollIntoView({ behavior: 'instant', block: 'center' }),
+    );
+    const chapter2Btn = page.locator('[data-lamp-jump="1"]');
+    await chapter2Btn.click();
+    await expect(chapter2Btn).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#lamp-chapter-readout')).toContainText('02 · Vidro âmbar');
+    await expect
+      .poll(async () =>
+        page.locator('#lamp-default-video').evaluate((v: HTMLVideoElement) => v.currentTime),
+      )
+      .toBeGreaterThan(3.5);
+
+    const pipelineItems = page.locator('#cinematography-studio .ad-offers__item');
+    await expect(pipelineItems.nth(0)).toHaveAttribute('open', '');
+    await pipelineItems.nth(1).locator('summary').click();
+    await expect(pipelineItems.nth(1)).toHaveAttribute('open', '');
+    await expect(pipelineItems.nth(0)).not.toHaveAttribute('open', '');
+
+    await page.locator('#lamp-open-dialog').click();
+    await expect(page.locator('#lamp-product-dialog')).toHaveJSProperty('open', true);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#lamp-product-dialog')).toHaveJSProperty('open', false);
+
+    // Reduced motion disables video mask and scroll-video triggers
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForTimeout(100);
+    await expect(maskToggle).toBeDisabled();
+    await expect(page.locator('#lamp-scroll-toggle')).toBeDisabled();
+
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.waitForTimeout(120);
+    await assertNoHorizontalOverflow(page);
+    const productAxe = await new AxeBuilder({ page }).include('#cinematography-studio').analyze();
+    expect(productAxe.violations).toEqual([]);
+  });
+
+  test('groups Lab navigation into 5 specialties and validates standalone /lab/typography/ route (#16)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/');
+
+    const groups = page.locator('.experience-index__group');
+    await expect(groups).toHaveCount(5);
+    const groupLabels = await page.locator('.experience-index__label').allTextContents();
+    expect(groupLabels.map((s) => s.trim())).toEqual([
+      'Motion & Interaction',
+      'Photography & Film',
+      'Creative Coding & 3D',
+      'Brand & Typography',
+      'Creative Automation',
+    ]);
+
+    const expectedHrefs = [
+      '#movimento',
+      '#scroll-experiences',
+      '#css-nativo',
+      '#portrait-studio',
+      '#cinematography',
+      '#cinematography-studio',
+      '#creative-coding',
+      '#spatial-design',
+      '#motion-branding',
+      '#kinetic-typography',
+      '#art-direction',
+      '/lab/typography/',
+      '#creative-automation',
+      '/engineering/#performance-accessibility',
+    ];
+    for (const href of expectedHrefs) {
+      await expect(page.locator(`.experience-index a[href="${href}"]`)).toBeVisible();
+    }
+
+    // Check standalone route /lab/typography/
+    const requestedUrls: string[] = [];
+    page.on('request', (req) => requestedUrls.push(req.url()));
+    await page.goto('/lab/typography/');
+    await expect(page.locator('[data-kt-sr]')).toHaveText('Código que ganha movimento.');
+    await expect(page.locator('.kt-split-token').first()).toBeVisible();
+
+    for (const unrelated of [
+      'portrait-studio',
+      'spatial-studio',
+      'automation-studio',
+      'motion-branding',
+      'art-direction',
+      'product-studio',
+      'gsap',
+      'ScrollTrigger',
+      '.mp4',
+    ]) {
+      expect(requestedUrls.some((url) => url.includes(unrelated))).toBe(false);
+    }
+
+    await page.locator('[data-kt-effect="mask-reveal"]').click();
+    await expect(page.locator('.kt-mask-bar').first()).toBeVisible();
+
+    await assertNoHorizontalOverflow(page);
+    const desktopAxe = await new AxeBuilder({ page }).analyze();
+    expect(desktopAxe.violations).toEqual([]);
+
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.waitForTimeout(120);
+    await assertNoHorizontalOverflow(page);
+    const mobileAxe = await new AxeBuilder({ page }).analyze();
+    expect(mobileAxe.violations).toEqual([]);
   });
 });

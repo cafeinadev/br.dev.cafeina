@@ -66,7 +66,7 @@
   font-size: 0.8125rem;
 }
 
-.experiment .kt-effect-btn:hover:not(:disabled) {
+.experiment .kt-effect-btn:hover:not(:disabled):not([aria-pressed='true']) {
   border-color: var(--cd-color-brand-energy);
   background: var(--cd-color-surface-elevated-dark-hover);
 }
@@ -565,7 +565,7 @@
   color: var(--cd-color-text-primary);
 }
 
-.experiment .kt-btn--ghost:hover:not(:disabled) {
+.experiment .kt-btn--ghost:hover:not(:disabled):not([aria-pressed='true']) {
   border-color: var(--cd-color-brand-energy);
   background: var(--cd-color-surface-elevated-dark-hover);
 }

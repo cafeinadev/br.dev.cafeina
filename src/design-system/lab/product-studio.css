@@ -1,0 +1,169 @@
+.lamp-hero-card {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cd-space-16);
+  padding: clamp(var(--cd-space-16), 2.5vw, var(--cd-space-24));
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-lg);
+  background: var(--cd-color-background-deep);
+}
+
+.lamp-hero-card__meta {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cd-space-8);
+}
+
+.lamp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  color: var(--cd-color-text-primary);
+  background: var(--cd-color-background-deep);
+}
+
+.lamp-mask-visual {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--cd-radius-sm);
+  isolation: isolate;
+  background: var(--cd-color-background-deep);
+}
+
+.lamp-mask-visual__media {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(253, 218, 13, 0.28), rgba(180, 95, 12, 0.14));
+}
+
+.lamp-mask-visual__bg {
+  display: none;
+}
+
+.lamp-mask-visual__stencil {
+  margin: 0;
+  padding: var(--cd-space-12) var(--cd-space-4);
+  font-family: var(--cd-font-family-brand);
+  font-size: clamp(1.85rem, 5.2vw, 4.25rem);
+  font-weight: var(--cd-font-weight-ultrabold);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  color: var(--cd-color-brand-energy);
+  background-image: url('./media/luz-de-estudio-poster.webp');
+  background-position: 50% 44%;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .lamp-mask-visual[data-video-active='false'] .lamp-mask-visual__stencil {
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(253, 218, 13, 0.34);
+  }
+}
+
+.lamp-mask-visual[data-video-active='true'] {
+  background: #000;
+}
+
+.lamp-mask-visual[data-video-active='true'] .lamp-mask-visual__media {
+  opacity: 1;
+  visibility: visible;
+}
+
+.cinema-studio .lamp-mask-visual__media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 46%;
+  border-radius: 0;
+  transform: scale(1.28);
+  filter: brightness(1.35) contrast(1.12) saturate(1.18);
+}
+
+.lamp-mask-visual[data-video-active='true'] .lamp-mask-visual__stencil {
+  position: relative;
+  z-index: 1;
+  background: #000;
+  background-image: none;
+  color: #fff;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-stroke: 0;
+  mix-blend-mode: multiply;
+}
+
+.lamp-mask-visual[data-video-active='true'] .lamp-mask-visual__bg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--cd-color-background-deep);
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+
+.lamp-mask-toolbar,
+.lamp-chapters-bar {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cd-space-8);
+}
+
+.lamp-chapters-bar {
+  margin-top: var(--cd-space-12);
+}
+
+.cinema-studio .lamp-chapters-bar button[aria-pressed='true'] {
+  border-color: var(--cd-color-brand-energy);
+  background: var(--cd-color-brand-energy);
+  color: var(--cd-color-neutral-black);
+}
+
+.lamp-commercial {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cd-space-16);
+  padding-top: var(--cd-space-16);
+  border-top: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp-mask-visual__media,
+  .lamp-mask-visual__bg {
+    display: none !important;
+  }
+
+  .lamp-mask-visual[data-video-active] {
+    background: var(--cd-color-background-deep);
+  }
+
+  .lamp-mask-visual[data-video-active] .lamp-mask-visual__stencil {
+    background-color: transparent;
+    background-image: url('./media/luz-de-estudio-poster.webp');
+    background-position: 50% 44%;
+    background-size: cover;
+    mix-blend-mode: normal;
+  }
+}
