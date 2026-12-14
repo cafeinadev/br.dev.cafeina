@@ -19,13 +19,18 @@ void main() {
 }`;
 
 const FS = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 varying vec2 vUv;
 uniform sampler2D uTex;
 uniform vec2 uTilt;
 uniform vec2 uFocus;
 uniform float uStrength;
 uniform float uShowDepth;
+uniform vec4 uCover;
 
 float estimateDepth(vec2 uv) {
   vec4 c = texture2D(uTex, clamp(uv, 0.0, 1.0));
@@ -35,15 +40,16 @@ float estimateDepth(vec2 uv) {
 }
 
 void main() {
-  float d = estimateDepth(vUv);
+  // Recorte em cover: preserva a proporção da foto com margem para o deslocamento.
+  vec2 uv = uCover.xy + vUv * uCover.zw;
+  float d = estimateDepth(uv);
   if (uShowDepth > 0.5) {
     vec3 heat = mix(vec3(0.1, 0.12, 0.18), vec3(0.992, 0.855, 0.051), d);
     gl_FragColor = vec4(heat, 1.0);
     return;
   }
-  vec2 shifted = vUv + uTilt * (d - 0.42) * uStrength;
-  vec2 safeUv = clamp(shifted, 0.015, 0.985);
-  gl_FragColor = texture2D(uTex, safeUv);
+  vec2 shifted = uv + uTilt * (d - 0.42) * uStrength;
+  gl_FragColor = texture2D(uTex, clamp(shifted, 0.0, 1.0));
 }`;
 
 export function mountDepthParallax(section: HTMLElement): void {
@@ -68,6 +74,10 @@ export function mountDepthParallax(section: HTMLElement): void {
   let buf: WebGLBuffer | null = null;
   let tex: WebGLTexture | null = null;
   let imageReady = false;
+  let imageAspect = 16 / 9;
+  let loadToken = 0;
+  const OVERSCAN = 0.92;
+  const MAX_SHIFT = 0.1;
 
   if (gl) {
     const mk = (type: number, src: string) => {
@@ -105,6 +115,20 @@ export function mountDepthParallax(section: HTMLElement): void {
     }
   }
 
+  const updateStatus = () => {
+    const tx = Number(tiltXIn?.value ?? 0);
+    const ty = Number(tiltYIn?.value ?? 0);
+    const photo = PHOTOS[(photoSelect?.value as PhotoId) || 'luz'] ?? PHOTOS.luz;
+    if (!statusEl) return;
+    if (gl && !prog) {
+      statusEl.textContent = `Shader indisponível neste dispositivo: fotografia estática (${photo.label}).`;
+      return;
+    }
+    statusEl.textContent = reduced.matches
+      ? `Movimento reduzido: fotografia estática (${photo.label}).`
+      : `${photo.label} · Parallax ${tx}% / ${ty}%${depthCheck?.checked ? ' · Inspetor de profundidade estimada' : ''}`;
+  };
+
   const draw = () => {
     const tx = Number(tiltXIn?.value ?? 0);
     const ty = Number(tiltYIn?.value ?? 0);
@@ -138,24 +162,35 @@ export function mountDepthParallax(section: HTMLElement): void {
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.uniform1i(gl.getUniformLocation(prog, 'uTex'), 0);
       gl.uniform2f(gl.getUniformLocation(prog, 'uTilt'), tx / 100, ty / 100);
-      gl.uniform2f(gl.getUniformLocation(prog, 'uFocus'), photo.centerX, photo.centerY);
-      gl.uniform1f(gl.getUniformLocation(prog, 'uStrength'), (str / 100) * 0.055);
+      gl.uniform2f(gl.getUniformLocation(prog, 'uFocus'), photo.centerX, 1 - photo.centerY);
+      gl.uniform1f(gl.getUniformLocation(prog, 'uStrength'), (str / 100) * MAX_SHIFT);
+      // Escala do recorte em UV: o eixo que sobra é cortado, nunca esticado.
+      const stageAspect = w / h;
+      let sx = OVERSCAN;
+      let sy = OVERSCAN;
+      if (imageAspect > stageAspect) sx *= stageAspect / imageAspect;
+      else sy *= imageAspect / stageAspect;
+      gl.uniform4f(
+        gl.getUniformLocation(prog, 'uCover'),
+        photo.centerX - sx * photo.centerX,
+        1 - photo.centerY - sy * (1 - photo.centerY),
+        sx,
+        sy,
+      );
       gl.uniform1f(gl.getUniformLocation(prog, 'uShowDepth'), showDepth ? 1 : 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    }
-
-    if (statusEl) {
-      statusEl.textContent = reduced.matches
-        ? `Movimento reduzido: fotografia estática (${photo.label}).`
-        : `${photo.label} · Parallax ${tx}% / ${ty}%${showDepth ? ' · Inspetor de profundidade' : ''}`;
     }
   };
 
   const loadPhoto = (id: PhotoId) => {
     const spec = PHOTOS[id] ?? PHOTOS.luz;
     imageReady = false;
+    const token = ++loadToken;
     const loader = new Image();
     loader.onload = () => {
+      // Ignora uma foto anterior que termine de carregar depois da escolha atual.
+      if (token !== loadToken) return;
+      imageAspect = loader.naturalWidth / Math.max(1, loader.naturalHeight);
       if (gl && tex) {
         gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, loader);
@@ -164,12 +199,17 @@ export function mountDepthParallax(section: HTMLElement): void {
       img.alt = spec.label;
       imageReady = true;
       draw();
+      updateStatus();
     };
     loader.src = spec.url;
   };
 
   photoSelect?.addEventListener('change', () => loadPhoto((photoSelect.value as PhotoId) || 'luz'));
-  [tiltXIn, tiltYIn, strengthIn, depthCheck].forEach((el) => el?.addEventListener('input', draw));
+  // O desenho acompanha cada ajuste; o status (aria-live) só muda quando o ajuste termina.
+  [tiltXIn, tiltYIn, strengthIn, depthCheck].forEach((el) => {
+    el?.addEventListener('input', draw);
+    el?.addEventListener('change', updateStatus);
+  });
 
   stage.addEventListener('pointermove', (e) => {
     if (reduced.matches || !tiltXIn || !tiltYIn) return;
@@ -181,13 +221,20 @@ export function mountDepthParallax(section: HTMLElement): void {
     draw();
   });
 
+  stage.addEventListener('pointerleave', updateStatus);
+
   resetBtn?.addEventListener('click', () => {
     if (tiltXIn) tiltXIn.value = '0';
     if (tiltYIn) tiltYIn.value = '0';
     if (depthCheck) depthCheck.checked = false;
     draw();
+    updateStatus();
   });
 
-  reduced.addEventListener('change', draw);
+  if ('ResizeObserver' in window) new ResizeObserver(() => draw()).observe(stage);
+  reduced.addEventListener('change', () => {
+    draw();
+    updateStatus();
+  });
   loadPhoto((photoSelect?.value as PhotoId) || 'luz');
 }

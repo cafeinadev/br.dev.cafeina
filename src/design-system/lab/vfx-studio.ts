@@ -8,7 +8,11 @@ void main() {
   gl_Position = vec4(aPos, 0.0, 1.0);
 }`;
 
-const HEADER = `precision mediump float;
+const HEADER = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 varying vec2 vUv;
 uniform vec2 uRes;
 uniform float uTime;
@@ -45,10 +49,10 @@ const FRAG_BODIES: Record<ShaderId, { name: string; body: string }> = {
     body: `void main() {
   float flutes = max(6.0, uFreq * 5.0);
   float phase = sin(vUv.x * flutes * 6.283 + uTime * 1.4 + uPointer.x * 4.0);
-  float disp = (0.014 * uIntensity) * phase;
-  float r = texture2D(uTex, clamp(vec2(vUv.x + disp * 1.3, vUv.y + phase * 0.005), 0.0, 1.0)).r;
+  float disp = (0.006 * uIntensity) * phase;
+  float r = texture2D(uTex, clamp(vec2(vUv.x + disp * 1.3, vUv.y + phase * 0.002), 0.0, 1.0)).r;
   float g = texture2D(uTex, clamp(vec2(vUv.x + disp, vUv.y), 0.0, 1.0)).g;
-  float b = texture2D(uTex, clamp(vec2(vUv.x + disp * 0.7, vUv.y - phase * 0.005), 0.0, 1.0)).b;
+  float b = texture2D(uTex, clamp(vec2(vUv.x + disp * 0.7, vUv.y - phase * 0.002), 0.0, 1.0)).b;
   float ridge = pow(max(0.0, phase), 5.0) * 0.18 * uIntensity;
   gl_FragColor = vec4(clamp(vec3(r, g, b) + ridge * vec3(1.0, 0.9, 0.55), 0.0, 1.0), 1.0);
 }`,
@@ -79,22 +83,31 @@ void main() {
 }
 void main() {
   vec2 p = (vUv - 0.5 - uPointer * 0.25) * vec2(uRes.x / max(uRes.y, 1.0), 1.0);
-  float shift = 0.012 * uIntensity * (0.6 + 0.4 * sin(uTime * 1.7));
-  vec3 halo = vec3(ringLum(p, shift), ringLum(p, 0.0) * 0.86, ringLum(p, -shift) * 0.14);
-  vec3 base = vec3(0.067, 0.071, 0.035) + halo * vec3(1.0, 0.88, 0.3);
-  gl_FragColor = vec4(clamp(base, 0.0, 1.0), 1.0);
+  vec2 dir = normalize(p + vec2(0.0001));
+  float shift = 0.035 * uIntensity * (0.6 + 0.4 * sin(uTime * 1.7));
+  float core = ringLum(p, 0.0);
+  float warm = ringLum(p + dir * shift, 0.0);
+  float cool = ringLum(p - dir * shift, 0.0);
+  float glow = exp(-abs(length(p) - 0.28) * 3.5) * 0.1 * uIntensity;
+  vec3 col = vec3(0.067, 0.071, 0.035);
+  col += vec3(0.992, 0.855, 0.051) * (core * 0.8 + glow);
+  col += vec3(0.95, 0.2, 0.05) * max(0.0, warm - core) * 1.4;
+  col += vec3(0.2, 0.5, 1.0) * max(0.0, cool - core) * 1.4;
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`,
   },
 };
 
 function buildTypeTextureCanvas(): HTMLCanvasElement {
   const c = document.createElement('canvas');
-  c.width = 640;
-  c.height = 360;
+  // 1920×1080: nítida no palco em dpr 2 e na exportação Full HD.
+  c.width = 1920;
+  c.height = 1080;
   const ctx = c.getContext('2d');
   if (!ctx) return c;
+  ctx.scale(3, 3);
   ctx.fillStyle = '#111209';
-  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillRect(0, 0, 640, 360);
   ctx.fillStyle = '#fdda0d';
   ctx.fillRect(48, 86, 120, 8);
   ctx.fillStyle = '#ffffff';
@@ -207,6 +220,7 @@ export function mountVfxBench(section: HTMLElement): void {
   let lastMs = 0;
   let ptrX = 0.08;
   let ptrY = 0.04;
+  let compileFailed = false;
 
   if (gl) {
     quadBuf = gl.createBuffer();
@@ -220,6 +234,17 @@ export function mountVfxBench(section: HTMLElement): void {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, buildTypeTextureCanvas());
   }
+
+  // Redesenha a textura tipográfica quando as fontes da marca terminarem de carregar.
+  const typeFonts = ['800 56px "Friends"', '700 32px "Barlow Condensed"'];
+  void Promise.all(typeFonts.map((f) => document.fonts.load(f)))
+    .catch(() => undefined)
+    .then(() => {
+      if (!gl || !tex) return;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, buildTypeTextureCanvas());
+      renderViewport();
+    });
 
   const getSource = (id: ShaderId) => `${HEADER}\n${FRAG_BODIES[id].body}`;
 
@@ -263,6 +288,7 @@ export function mountVfxBench(section: HTMLElement): void {
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         return;
       }
+      compileFailed = true;
     }
 
     if (ctx2d) drawFallback2D(ctx2d, w, h, activeShader, elapsed, freq, intensity);
@@ -276,6 +302,10 @@ export function mountVfxBench(section: HTMLElement): void {
   };
 
   const updateStatus = (extra = '') => {
+    if (compileFailed && statusEl) {
+      statusEl.textContent = `${FRAG_BODIES[activeShader].name} não compilou nesta GPU. Escolha outro shader.`;
+      return;
+    }
     const api = gl ? (gl instanceof WebGL2RenderingContext ? 'WebGL2' : 'WebGL1') : 'Canvas 2D';
     if (statusEl) {
       statusEl.textContent = `${api} · ${FRAG_BODIES[activeShader].name} · Seed ${seedIn?.value ?? 42}${reduced.matches ? ' · Quadro estático (movimento reduzido)' : ''}${extra ? ` · ${extra}` : ''}`;
@@ -284,6 +314,7 @@ export function mountVfxBench(section: HTMLElement): void {
 
   const selectShader = (id: ShaderId) => {
     activeShader = id;
+    compileFailed = false;
     presetBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vfxShader === id)));
     if (codeOut) codeOut.textContent = getSource(id);
     renderViewport();
@@ -323,12 +354,11 @@ export function mountVfxBench(section: HTMLElement): void {
   presetBtns.forEach((btn) =>
     btn.addEventListener('click', () => selectShader(btn.dataset.vfxShader as ShaderId)),
   );
-  [seedIn, freqIn, speedIn, intIn].forEach((el) =>
-    el?.addEventListener('input', () => {
-      renderViewport();
-      updateStatus();
-    }),
-  );
+  // O quadro acompanha cada ajuste; o status (aria-live) só muda quando o ajuste termina.
+  [seedIn, freqIn, speedIn, intIn].forEach((el) => {
+    el?.addEventListener('input', () => renderViewport());
+    el?.addEventListener('change', () => updateStatus());
+  });
 
   stage.addEventListener('pointermove', (e) => {
     if (reduced.matches) return;
@@ -368,7 +398,8 @@ export function mountVfxBench(section: HTMLElement): void {
 
   copyBtn?.addEventListener('click', async () => {
     try {
-      await navigator.clipboard?.writeText(getSource(activeShader));
+      if (!navigator.clipboard) throw new Error('Clipboard API indisponível');
+      await navigator.clipboard.writeText(getSource(activeShader));
       if (copyStatus) copyStatus.textContent = `GLSL de ${FRAG_BODIES[activeShader].name} copiado.`;
     } catch {
       if (copyStatus) copyStatus.textContent = 'Selecione o código acima para copiar.';
@@ -383,6 +414,12 @@ export function mountVfxBench(section: HTMLElement): void {
       },
       { threshold: 0.05 },
     ).observe(section);
+  }
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => {
+      if (!rafId) renderViewport();
+    }).observe(stage);
   }
 
   reduced.addEventListener('change', () => {
