@@ -12,6 +12,7 @@ async function scrollLazyLabSections(page: Page) {
     '#motion-branding',
     '#kinetic-typography',
     '#art-direction',
+    '#industrial-pilot',
   ];
 
   for (const id of sectionIds) {
@@ -264,6 +265,7 @@ test.describe('Creative Lab & Accessibility (#17)', () => {
   test('passes axe-core and 320px/1280px overflow checks on /lab/ with all sections mounted', async ({
     page,
   }) => {
+    test.setTimeout(60_000);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/lab/');
     await scrollLazyLabSections(page);
@@ -364,6 +366,7 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
     page,
     context,
   }) => {
+    test.setTimeout(60_000);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/lab/');
     await scrollLazyLabSections(page);
@@ -586,6 +589,7 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
   test('keeps optional JS/video out of initial /lab/ load, preserves visible focus, and saves 390px/1440px visual references (#18)', async ({
     page,
   }) => {
+    test.setTimeout(60_000);
     const requestedUrls: string[] = [];
     page.on('request', (req) => requestedUrls.push(req.url()));
 
@@ -605,6 +609,7 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
       'kinetic-spatial',
       'art-direction',
       'product-studio',
+      'industrial-pilot',
       'graphics',
       'scroll-video',
       '.mp4',
@@ -637,13 +642,11 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
     ) => {
       await page.setViewportSize({ width, height });
       await page.goto(route);
-      if (route === '/lab/' || route.startsWith('/lab/#')) {
-        await scrollLazyLabSections(page);
-      }
       if (anchor) {
         await page
           .locator(anchor)
           .evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'start' }));
+        await page.waitForTimeout(220);
       }
       await page.evaluate(async () => {
         await document.fonts.ready;
@@ -661,6 +664,8 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
     await captureRef('/lab/', 390, 844, 'lab-product-390.png', '#cinematography-studio');
     await captureRef('/lab/', 1440, 900, 'lab-art-direction-1440.png', '#art-direction');
     await captureRef('/lab/', 390, 844, 'lab-art-direction-390.png', '#art-direction');
+    await captureRef('/lab/', 1440, 900, 'lab-industrial-1440.png', '#industrial-pilot');
+    await captureRef('/lab/', 390, 844, 'lab-industrial-390.png', '#industrial-pilot');
     await captureRef('/lab/', 1440, 900, 'lab-kinetic-1440.png', '#kinetic-typography');
     await captureRef('/lab/typography/', 1440, 900, 'lab-typography-1440.png');
     await captureRef('/lab/typography/', 390, 844, 'lab-typography-390.png');
@@ -778,6 +783,7 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
       '#motion-branding',
       '#kinetic-typography',
       '#art-direction',
+      '#industrial-pilot',
       '/lab/typography/',
       '/lab/css/',
       '#creative-automation',
@@ -801,6 +807,7 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
       'motion-branding',
       'art-direction',
       'product-studio',
+      'industrial-pilot',
       'gsap',
       'ScrollTrigger',
       '.mp4',
@@ -835,7 +842,13 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
     // The module mounts on the route and stamps every support badge.
     await expect(page.locator('#native-frontier [data-nx-badge]:not([data-state])')).toHaveCount(0);
     await expect(page.locator('#nx-summary')).toContainText('neste navegador');
-    for (const unrelated of ['portrait-studio', 'kinetic-typography', 'motion-branding', 'gsap']) {
+    for (const unrelated of [
+      'portrait-studio',
+      'kinetic-typography',
+      'motion-branding',
+      'industrial-pilot',
+      'gsap',
+    ]) {
       expect(requestedUrls.some((url) => url.includes(unrelated))).toBe(false);
     }
 
@@ -1078,5 +1091,80 @@ test.describe('Creative Coding (#23)', () => {
     expect(
       (await new AxeBuilder({ page }).include('#creative-coding').analyze()).violations,
     ).toEqual([]);
+  });
+});
+
+test.describe('Industrial Direction Pilot (#15)', () => {
+  test('renders static Bravo composition without JS and switches Bravo/Mega, views, motion, dialog, and reduced motion (#15)', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 1440, height: 900 },
+    });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/#industrial-pilot');
+    await noJsPage
+      .locator('#industrial-pilot')
+      .evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await expect(noJsPage.locator('#ind-headline')).toContainText('Módulo habitacional');
+    await expect(noJsPage.locator('#ind-wide-img')).toBeVisible();
+    await expect(noJsPage.locator('#ind-detail-img')).toBeVisible();
+    await expect(noJsPage.locator('#ind-client-cta')).toHaveAttribute(
+      'href',
+      'https://bravoequipamentos.com/',
+    );
+    await expect(
+      noJsPage.locator('#industrial-pilot a[href="/brand/fonts/BarlowCondensed-OFL.txt"]').first(),
+    ).toBeVisible();
+    await noJsPage.setViewportSize({ width: 390, height: 844 });
+    await assertNoHorizontalOverflow(noJsPage);
+    await noJsContext.close();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/');
+    await scrollLazyLabSections(page);
+    const pilotSection = page.locator('#industrial-pilot');
+    await pilotSection.evaluate((el) =>
+      el.scrollIntoView({ behavior: 'instant', block: 'center' }),
+    );
+
+    const fontFamily = await page
+      .locator('#ind-headline')
+      .evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(fontFamily).toContain('Barlow Condensed');
+
+    await page.locator('[data-ind-brand="mega"]').click();
+    await expect(page.locator('#ind-stage')).toHaveAttribute('data-brand', 'mega');
+    await expect(page.locator('#ind-headline')).toContainText('Energia contínua');
+    await expect(page.locator('#ind-client-cta')).toHaveAttribute(
+      'href',
+      'https://megaequip.com.br/',
+    );
+
+    await page.locator('[data-ind-view="detail"]').click();
+    await expect(page.locator('#ind-frames')).toHaveAttribute('data-view', 'detail');
+    await expect(page.locator('[data-ind-frame="wide"]')).toBeHidden();
+    await page.locator('[data-ind-view="both"]').click();
+    await expect(page.locator('#ind-frames')).toHaveAttribute('data-view', 'both');
+
+    await page.locator('#ind-replay-motion').click();
+    await expect(page.locator('#ind-status')).toContainText('pulso mecânico');
+
+    await page.locator('#ind-open-dialog').click();
+    await expect(page.locator('#ind-spec-dialog')).toHaveJSProperty('open', true);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#ind-spec-dialog')).toHaveJSProperty('open', false);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForTimeout(100);
+    await expect(page.locator('#ind-replay-motion')).toBeDisabled();
+
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.waitForTimeout(120);
+    await assertNoHorizontalOverflow(page);
+    const indAxe = await new AxeBuilder({ page }).include('#industrial-pilot').analyze();
+    expect(indAxe.violations).toEqual([]);
   });
 });

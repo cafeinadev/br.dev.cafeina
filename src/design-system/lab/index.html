@@ -24,6 +24,7 @@
       @import './kinetic-typography.css';
       @import './art-direction.css';
       @import './product-studio.css';
+      @import './industrial-pilot.css';
     </style>
     <script type="module" src="./lab.ts"></script>
   </head>
@@ -106,6 +107,7 @@
             <a href="#motion-branding" lang="en">SVG &amp; Motion Branding</a>
             <a href="#kinetic-typography" lang="en">Kinetic Typography</a>
             <a href="#art-direction" lang="en">Art Direction Studio</a>
+            <a href="#industrial-pilot" lang="en">Industrial Pilot</a>
             <a class="experience-index__route" href="/lab/typography/" lang="en">
               Rota isolada: Typography ↗
             </a>
@@ -302,11 +304,25 @@
           </div>
           <div class="film-frames">
             <figure>
-              <div><img src="./media/aneis.webp" width="1280" height="720" alt="Escultura inteira de anéis amarelos sobre fundo escuro" /></div>
+              <div>
+                <img
+                  src="./media/aneis.webp"
+                  width="1280"
+                  height="720"
+                  alt="Escultura inteira de anéis amarelos sobre fundo escuro"
+                />
+              </div>
               <figcaption>Plano aberto</figcaption>
             </figure>
             <figure>
-              <div><img src="./media/aneis.webp" width="1280" height="720" alt="Encontro dos anéis no centro da escultura" /></div>
+              <div>
+                <img
+                  src="./media/aneis.webp"
+                  width="1280"
+                  height="720"
+                  alt="Encontro dos anéis no centro da escultura"
+                />
+              </div>
               <figcaption>Detalhe (2×)</figcaption>
             </figure>
           </div>
@@ -2820,6 +2836,244 @@ Código que ganha movimento.</textarea>
             <form method="dialog" class="ad-dialog__actions">
               <a class="ad-link" href="/#componentes">Abrir formulário em Foundations</a>
               <button type="submit">Fechar prévia</button>
+            </form>
+          </dialog>
+        </div>
+      </section>
+
+      <section
+        class="experiment experiment--industrial"
+        id="industrial-pilot"
+        aria-labelledby="industrial-pilot-title"
+      >
+        <div class="experiment__intro">
+          <h2 id="industrial-pilot-title" lang="en">Industrial Direction Pilot</h2>
+          <p>
+            Piloto industrial com <strong>Bravo Equipamentos</strong> e
+            <strong>Mega Equipamentos</strong> combinando malha técnica, tipografia condensada
+            <code>Barlow Condensed</code> auto-hospedada (<code>SIL OFL 1.1</code>), máscaras
+            geométricas e movimento associado ao equipamento.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Autorização e licença confirmadas</dt>
+            <dd>
+              Fotografias em plano aberto e detalhe obtidas diretamente dos repositórios oficiais
+              autorizados de Bravo e Mega no GitHub; família condensada licenciada sob
+              <a href="/brand/fonts/BarlowCondensed-OFL.txt">SIL Open Font License 1.1</a>.
+            </dd>
+            <dt>Validação de escala, materiais e CTA</dt>
+            <dd>
+              Alterne empresa e enquadramento (<em>Plano aberto + Detalhe</em>,
+              <em>Plano aberto</em> ou <em>Detalhe</em>) para inspecionar leitura da cota,
+              acabamento dos materiais e chamada comercial direta.
+            </dd>
+          </dl>
+        </div>
+
+        <div class="ind-stage" id="ind-stage" data-brand="bravo">
+          <div class="ind-stage__controls">
+            <span class="ind-brand-badge">
+              <img
+                id="ind-brand-logo"
+                src="/brand/portfolio/bravo.webp"
+                width="24"
+                height="24"
+                alt=""
+              />
+              <span id="ind-brand-name">Bravo Equipamentos · Recife/PE</span>
+            </span>
+            <div class="ind-btn-group" role="group" aria-label="Selecionar empresa do piloto">
+              <button
+                type="button"
+                class="ind-btn--ghost"
+                data-ind-brand="bravo"
+                aria-pressed="true"
+              >
+                Bravo Equipamentos
+              </button>
+              <button
+                type="button"
+                class="ind-btn--ghost"
+                data-ind-brand="mega"
+                aria-pressed="false"
+              >
+                Mega Equipamentos
+              </button>
+            </div>
+            <div class="ind-btn-group" role="group" aria-label="Modo de enquadramento industrial">
+              <button type="button" class="ind-btn--ghost" data-ind-view="both" aria-pressed="true">
+                Plano aberto + Detalhe
+              </button>
+              <button
+                type="button"
+                class="ind-btn--ghost"
+                data-ind-view="wide"
+                aria-pressed="false"
+              >
+                Plano aberto
+              </button>
+              <button
+                type="button"
+                class="ind-btn--ghost"
+                data-ind-view="detail"
+                aria-pressed="false"
+              >
+                Detalhe
+              </button>
+            </div>
+          </div>
+
+          <div class="ind-scale-ruler" aria-label="Especificação dimensional e material">
+            <span class="ind-scale-ruler__ticks" aria-hidden="true"></span>
+            <code id="ind-scale-readout">
+              ISO 20' · 6.060 × 2.438 × 2.591 mm · Aço Corten + Painel Termoacústico
+            </code>
+          </div>
+
+          <h3 class="ind-headline" id="ind-headline">
+            <span class="ind-headline__line">Módulo habitacional</span>
+            <span class="ind-headline__line ind-headline__accent">pronto para obra.</span>
+          </h3>
+          <p class="ind-lead" id="ind-lead">
+            Direção industrial com corte chanfrado 20 px em aço Corten, movimento horizontal de
+            comporta modular e leitura técnica para locação e venda em Recife.
+          </p>
+
+          <div class="ind-frames" id="ind-frames" data-view="both">
+            <figure class="ind-frame-card" data-ind-frame="wide">
+              <div class="ind-geo-shell">
+                <div class="ind-geo-frame">
+                  <img
+                    id="ind-wide-img"
+                    src="./media/industrial/bravo-wide.webp"
+                    width="960"
+                    height="640"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Módulo escritório com WC da Bravo Equipamentos em contêiner amarelo com estrutura azul em pátio aberto"
+                  />
+                </div>
+                <span class="ind-beam-line" aria-hidden="true"></span>
+              </div>
+              <figcaption>
+                <strong id="ind-wide-title">Plano aberto · Escritório com WC</strong>
+                <span id="ind-wide-caption">
+                  Envoltória externa amarela com longarinas escuras e vãos de esquadria.
+                </span>
+                <span class="ind-frame-meta" id="ind-wide-meta">
+                  Escala 1:50 · Foto autorizada (bravoequipamentos)
+                </span>
+              </figcaption>
+            </figure>
+
+            <figure class="ind-frame-card" data-ind-frame="detail">
+              <div class="ind-geo-shell">
+                <div class="ind-geo-frame">
+                  <img
+                    id="ind-detail-img"
+                    src="./media/industrial/bravo-detail.webp"
+                    width="960"
+                    height="960"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Interior climatizado do módulo Bravo com bancada, luminárias LED, ar-condicionado e porta para sanitário"
+                  />
+                </div>
+                <span class="ind-beam-line" aria-hidden="true"></span>
+              </div>
+              <figcaption>
+                <strong id="ind-detail-title">Detalhe construtivo · Revestimento interno</strong>
+                <span id="ind-detail-caption">
+                  Painéis termoacústicos brancos, climatização split, iluminação LED e sanitário.
+                </span>
+                <span class="ind-frame-meta" id="ind-detail-meta">
+                  Detalhe de acabamento · Piso vinílico industrial
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <ul class="ind-specs" id="ind-specs" role="list">
+            <li>
+              <strong>Máscara estrutural</strong>
+              <span>Chanfro geométrico de 20 px simulando travamento de canto ISO.</span>
+            </li>
+            <li>
+              <strong>Barlow Condensed</strong>
+              <span>Headline técnica auto-hospedada (.woff2, SIL OFL 1.1) + UI em Friends.</span>
+            </li>
+            <li>
+              <strong>Movimento associado</strong>
+              <span>Abertura lateral sincronizada com viga amarela (.ind-beam-line).</span>
+            </li>
+          </ul>
+
+          <div class="ad-offers" aria-label="Governança de licenças e validação do piloto">
+            <details class="ad-offers__item" name="ind-ledger" open>
+              <summary>01 · Autorização de imagens e licença tipográfica confirmadas</summary>
+              <p>
+                Ativos oficiais de <code>bravoequipamentos</code> e
+                <code>mega-equipamentos</code> otimizados em WebP local (&lt; 90 KB) e família
+                <code>Barlow Condensed</code> empacotada sob licença aberta SIL OFL 1.1 em
+                <code>/brand/fonts/</code>.
+              </p>
+            </details>
+            <details class="ad-offers__item" name="ind-ledger">
+              <summary>02 · Escala, materiais e leitura comercial auditadas</summary>
+              <p>
+                Alternância instantânea entre vista completa e detalhe construtivo, contraste WCAG
+                AAA nos rótulos e CTAs dedicados por operação regional.
+              </p>
+            </details>
+          </div>
+
+          <div class="ad-ctas">
+            <a
+              class="experience-action"
+              id="ind-client-cta"
+              href="https://bravoequipamentos.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Orçar módulo na Bravo Equipamentos ↗
+            </a>
+            <button type="button" class="ind-btn--ghost" id="ind-replay-motion">
+              Reproduzir movimento do equipamento
+            </button>
+            <button type="button" class="ind-btn--ghost" id="ind-open-dialog">
+              Ver ficha de validação &amp; licenças
+            </button>
+          </div>
+          <p class="experiment__note" id="ind-status" role="status" aria-live="polite">
+            Bravo Equipamentos · abertura de comporta modular + viga estrutural.
+          </p>
+
+          <dialog class="ad-dialog" id="ind-spec-dialog" aria-labelledby="ind-dialog-title">
+            <div class="ad-dialog__head">
+              <h4 id="ind-dialog-title">Validação &amp; Licenças · Piloto Industrial</h4>
+              <button
+                type="button"
+                class="ad-dialog__close"
+                data-ind-dialog-close
+                aria-label="Fechar janela"
+              >
+                ✕
+              </button>
+            </div>
+            <ul class="ad-dialog__list">
+              <li>Empresas confirmadas: Bravo Equipamentos e Mega Equipamentos.</li>
+              <li>
+                Fonte condensada: Barlow Condensed (pesos 700 e 800) sob licença
+                <a href="/brand/fonts/BarlowCondensed-OFL.txt">SIL OFL 1.1</a>.
+              </li>
+              <li>
+                Ativos otimizados em WebP a partir dos repositórios oficiais no GitHub, com fallback
+                estático para movimento reduzido e sem JavaScript.
+              </li>
+            </ul>
+            <form method="dialog" class="ad-dialog__actions">
+              <a class="ad-link" href="#motion-branding">Ver Motion Branding (Bravo DS 2.6)</a>
+              <button type="submit">Fechar ficha</button>
             </form>
           </dialog>
         </div>

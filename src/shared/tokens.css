@@ -47,6 +47,7 @@
 
   /* Tipografia */
   --cd-font-family-brand: 'Friends', Arial, sans-serif;
+  --cd-font-family-condensed: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
   --cd-font-weight-regular: 400;
   --cd-font-weight-semibold: 600;
   --cd-font-weight-ultrabold: 800;

@@ -44,7 +44,7 @@ reducedMotion.addEventListener('change', ({ matches }) => {
 });
 
 const graphics = document.querySelectorAll<HTMLElement>(
-  '#movimento, #scroll-experiences, #css-nativo, #cinematography-studio, #creative-coding, #spatial-design, #portrait-studio, #creative-automation, #motion-branding, #kinetic-typography, #art-direction',
+  '#movimento, #scroll-experiences, #css-nativo, #cinematography-studio, #creative-coding, #spatial-design, #portrait-studio, #creative-automation, #motion-branding, #kinetic-typography, #art-direction, #industrial-pilot',
 );
 const loadGraphic = async (section: HTMLElement) => {
   if (section.id === 'movimento') {
@@ -95,6 +95,11 @@ const loadGraphic = async (section: HTMLElement) => {
   if (section.id === 'art-direction') {
     const { mountArtDirection } = await import('./art-direction');
     mountArtDirection(section);
+    return;
+  }
+  if (section.id === 'industrial-pilot') {
+    const { mountIndustrialPilot } = await import('./industrial-pilot');
+    mountIndustrialPilot(section);
     return;
   }
   const { mountParticles } = await import('./graphics');

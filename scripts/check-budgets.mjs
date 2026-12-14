@@ -15,7 +15,8 @@ const MAX_LAZY_MODULE_GZIP = 9_000;
 // ~10% headroom over the 2.7 baseline; raise them on purpose, never silently (#22).
 const ROUTE_BUDGETS = [
   { page: 'index.html', route: '/', maxRaw: 70_000, maxGzip: 14_000 },
-  { page: 'lab/index.html', route: '/lab/', maxRaw: 240_000, maxGzip: 46_000 },
+  // Inclui o piloto industrial #15 e seus @font-face de Barlow Condensed em /lab/.
+  { page: 'lab/index.html', route: '/lab/', maxRaw: 265_000, maxGzip: 51_000 },
   { page: 'lab/typography/index.html', route: '/lab/typography/', maxRaw: 60_000, maxGzip: 12_000 },
   { page: 'lab/css/index.html', route: '/lab/css/', maxRaw: 95_000, maxGzip: 18_000 },
   { page: 'engineering/index.html', route: '/engineering/', maxRaw: 40_000, maxGzip: 10_000 },
@@ -38,6 +39,7 @@ const FORBIDDEN_INITIAL_MODULES = [
   'native-glass',
   'art-direction',
   'product-studio',
+  'industrial-pilot',
   'graphics',
   'scroll-video',
 ];

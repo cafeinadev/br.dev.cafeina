@@ -162,6 +162,17 @@
               <code>prefers-reduced-motion</code>.
             </p>
           </li>
+          <li>
+            <h3><a href="/lab/#industrial-pilot" lang="en">Industrial Direction Pilot</a></h3>
+            <p>
+              Piloto industrial para Bravo Equipamentos e Mega Equipamentos com malha técnica,
+              <code>Barlow Condensed</code> auto-hospedada em <code>.woff2</code> (<code
+                >SIL OFL 1.1</code
+              >), máscaras geométricas em <code>clip-path</code>, fotografias autorizadas em WebP
+              (&lt; 90 KB) e alternância entre plano aberto e detalhe construtivo com alternativa
+              estática em <code>prefers-reduced-motion</code>.
+            </p>
+          </li>
         </ul>
       </section>
       <section class="engineering-section" id="orcamentos" aria-labelledby="budgets-title">
@@ -184,10 +195,11 @@
           </li>
           <li>
             <strong>HTML + CSS por rota</strong>: o CSS vai embutido no HTML, então os dois são
-            medidos juntos, com limites de <code>240 kB</code> (<code>46 kB gzip</code>) no
-            <code>/lab/</code>, <code>95 kB</code> (<code>18 kB gzip</code>) no
-            <code>/lab/css/</code> e <code>60 kB</code> (<code>12 kB gzip</code>) no
-            <code>/lab/typography/</code>. O build falha quando uma rota passa do limite.
+            medidos juntos, com limites de <code>265 kB</code> (<code>51 kB gzip</code>) no
+            <code>/lab/</code> (ajustado propositalmente com a entrada do piloto industrial #15),
+            <code>95 kB</code> (<code>18 kB gzip</code>) no <code>/lab/css/</code> e
+            <code>60 kB</code> (<code>12 kB gzip</code>) no <code>/lab/typography/</code>. O build
+            falha quando uma rota passa do limite.
           </li>
           <li>
             <strong>Referências visuais e estabilidade</strong>: capturas automatizadas em
@@ -210,12 +222,10 @@
         </p>
         <ul class="engineering-checks">
           <li>
-            <strong>Hub integrado (<code>/lab/</code>)</strong>: <code>218 kB</code> de HTML + CSS
-            inline (<code>41,4 kB</code> gzip) e <code>9,8 kB</code> de JS inicial (<code
-              >4,1 kB</code
-            >
-            gzip) para coordenar todos os estúdios sob demanda via
-            <code>IntersectionObserver</code>.
+            <strong>Hub integrado (<code>/lab/</code>)</strong>: cerca de <code>245 kB</code> de
+            HTML + CSS inline (<code>46,3 kB</code> gzip, já incluindo o piloto industrial #15) e
+            <code>9,8 kB</code> de JS inicial (<code>4,1 kB</code> gzip) para coordenar todos os
+            estúdios sob demanda via <code>IntersectionObserver</code>.
           </li>
           <li>
             <strong>Rota isolada (<code>/lab/typography/</code>)</strong>: <code>50,3 kB</code> de
