@@ -168,7 +168,7 @@
 .mb-patterns-grid {
   min-width: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: var(--cd-space-16);
 }
 
@@ -266,6 +266,57 @@
 .mb-pattern-meta {
   display: grid;
   gap: var(--cd-space-8);
+}
+
+.mb-standalone__img {
+  display: block;
+  width: min(100%, 21rem);
+  height: auto;
+}
+
+.mb-pattern-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cd-space-8) var(--cd-space-16);
+}
+
+.mb-download {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--cd-color-brand-energy);
+  font-weight: var(--cd-font-weight-semibold);
+  text-underline-offset: 0.2em;
+}
+
+.mb-download:focus-visible {
+  outline: 2px solid var(--cd-color-brand-energy);
+  outline-offset: 2px;
+  border-radius: var(--cd-radius-sm);
+}
+
+/* Side-by-side review: play all three, or scrub patterns 1 and 2 frame by frame. */
+.mb-compare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--cd-space-12) var(--cd-space-24);
+}
+
+.mb-scrub {
+  flex: 1 1 16rem;
+  display: grid;
+  gap: var(--cd-space-4);
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.875rem;
+}
+
+.mb-scrub input {
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  accent-color: var(--cd-color-brand-energy);
 }
 
 .mb-matrix {

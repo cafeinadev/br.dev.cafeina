@@ -2468,7 +2468,7 @@ npm run build:design-system  # verifica sync, DTCG --check, TypeScript estrito e
           <div class="mb-panel">
             <div class="mb-panel__head">
               <h3 class="mb-panel__subhead">Padrões técnicos de produção · Cases de referência</h3>
-              <span class="experiment__note">Dois métodos portáveis conforme o projeto</span>
+              <span class="experiment__note">Três métodos portáveis conforme o projeto</span>
             </div>
 
             <div class="mb-patterns-grid">
@@ -2561,7 +2561,7 @@ npm run build:design-system  # verifica sync, DTCG --check, TypeScript estrito e
                         width="404"
                         height="96"
                         loading="lazy"
-                        alt="Logotipo horizontal branco Cafeína Dev carregado como arquivo SVG externo"
+                        alt="Cafeína Dev"
                       />
                     </div>
                     <div class="mb-bravo__shimmer" aria-hidden="true"></div>
@@ -2578,45 +2578,157 @@ npm run build:design-system  # verifica sync, DTCG --check, TypeScript estrito e
                   </button>
                 </div>
               </article>
+
+              <article class="mb-pattern-card">
+                <div class="mb-pattern-card__head">
+                  <h4>3. SVG animado autocontido</h4>
+                  <span>Sem JavaScript</span>
+                </div>
+                <div class="mb-pattern-stage">
+                  <img
+                    class="mb-standalone__img"
+                    id="mb-standalone-img"
+                    src="/brand/motion/logo-animado.svg"
+                    width="396"
+                    height="78"
+                    loading="lazy"
+                    alt="Cafeína Dev"
+                  />
+                </div>
+                <div class="mb-pattern-meta">
+                  <p class="experiment__note">
+                    A animação vive em um <code>&lt;style&gt;</code> dentro do próprio arquivo e
+                    respeita <code>prefers-reduced-motion</code>. Anima como
+                    <code>&lt;img&gt;</code>, em README, Notion e páginas de terceiros.
+                  </p>
+                  <div class="mb-pattern-actions">
+                    <button type="button" class="mb-btn--ghost" id="mb-play-standalone">
+                      Executar SVG autocontido
+                    </button>
+                    <a
+                      class="mb-download"
+                      href="/brand/motion/logo-animado.svg"
+                      download="cafeina-dev-logo-animado.svg"
+                      >Baixar SVG (8,7 kB)</a
+                    >
+                  </div>
+                </div>
+              </article>
             </div>
 
+            <div class="mb-compare">
+              <button type="button" id="mb-play-all">Executar os três juntos</button>
+              <label class="mb-scrub">
+                <span>Linha do tempo dos padrões 1 e 2</span>
+                <input
+                  type="range"
+                  id="mb-patterns-scrub"
+                  min="0"
+                  max="1000"
+                  step="1"
+                  value="1000"
+                  aria-valuetext="Fim da animação"
+                />
+              </label>
+            </div>
             <p class="experiment__note" id="mb-patterns-status" role="status" aria-live="polite">
-              Compare os dois padrões aplicados à identidade oficial da Cafeína Dev.
+              Compare os três padrões aplicados à identidade oficial da Cafeína Dev. Arraste a linha
+              do tempo para revisar os padrões 1 e 2 quadro a quadro.
             </p>
 
             <ul class="mb-matrix" role="list">
               <li>
                 <strong>Controle por path</strong>
-                <span>Estruturado: sim (stagger por glifo) · Camadas: não (bloco inteiro)</span>
+                <span
+                  >Estruturado: sim (stagger por glifo) · Camadas: não (bloco inteiro) ·
+                  Autocontido: sim, definido no arquivo</span
+                >
               </li>
               <li>
                 <strong>Preparo do arquivo</strong>
-                <span>Estruturado: alto (IDs no SVG) · Camadas: mínimo (SVG intacto)</span>
+                <span
+                  >Estruturado: alto (IDs no SVG) · Camadas: mínimo (SVG intacto) · Autocontido:
+                  médio (classes + <code>&lt;style&gt;</code>)</span
+                >
               </li>
               <li>
-                <strong>Reutilização entre clientes</strong>
-                <span>Estruturado: moderada · Camadas: alta em múltiplas marcas</span>
+                <strong>Peso</strong>
+                <span
+                  >Estruturado: paths no HTML + módulo JS · Camadas: SVG de 7,4 kB + módulo JS ·
+                  Autocontido: 8,7 kB (3,3 kB gzip), zero JS</span
+                >
+              </li>
+              <li>
+                <strong>Onde funciona</strong>
+                <span
+                  >Estruturado e Camadas: páginas próprias com JS · Autocontido: qualquer lugar que
+                  aceite SVG como imagem</span
+                >
+              </li>
+              <li>
+                <strong>Quando a marca muda</strong>
+                <span
+                  >Estruturado: refazer paths e IDs · Camadas: trocar o arquivo · Autocontido:
+                  regenerar o arquivo</span
+                >
+              </li>
+              <li>
+                <strong>Controle em tempo real</strong>
+                <span
+                  >Estruturado e Camadas: pausa, velocidade e linha do tempo via WAAPI ·
+                  Autocontido: só reiniciar</span
+                >
               </li>
               <li>
                 <strong>Resiliência sem JS</strong>
-                <span>Ambos mantêm a marca 100% visível sem ocultar conteúdo por máscara</span>
+                <span
+                  >Os três mantêm a marca 100% visível; só o autocontido também anima sem JS</span
+                >
               </li>
             </ul>
 
             <details>
-              <summary>Código nativo (getTotalLength + WAAPI) e equivalente GSAP Timeline</summary>
-              <pre><code>// Nativo (0 dependências, usado ao vivo no Creative Lab)
-const len = path.getTotalLength();
-path.style.strokeDasharray = `${len}`;
-path.animate(
-  [{ strokeDashoffset: `${len}`, fillOpacity: 0 }, { strokeDashoffset: '0', fillOpacity: 1 }],
-  { duration: 1050, delay: index * 75, easing: standardEasing }
+              <summary>
+                Código dos três padrões (WAAPI, clip-path e SVG autocontido) e equivalente GSAP
+              </summary>
+              <pre><code>// 1. Estruturado: cada lâmina entra pelo próprio vetor, depois letras e "dev"
+isotypePaths.forEach((path, i) =&gt; {
+  const [dx, dy] = VETORES[i];
+  path.animate(
+    [
+      { transform: `translate(${dx}px, ${dy}px) scale(0.85)`, opacity: 0 },
+      { transform: 'translate(0, 0) scale(1.04)', opacity: 1, offset: 0.78 },
+      { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+    ],
+    { duration: 540, delay: i * 70, easing: entrada, fill: 'backwards' },
+  );
+});
+wordmark.forEach((letra, i) =&gt;
+  letra.animate(
+    [{ transform: 'translateY(10px) scale(0.92)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+    { duration: 460, delay: 180 + i * 38, easing: entrada, fill: 'backwards' },
+  ),
 );
 
-// Equivalente com GSAP + DrawSVG sob demanda
-gsap.timeline()
-  .fromTo('#mb-inline-isotype path', { drawSVG: 0 }, { drawSVG: '100%', stagger: 0.08 })
-  .from('#mb-inline-wordmark path', { y: 10, opacity: 0, stagger: 0.04 }, '-=0.25');</code></pre>
+// 2. Camadas: o arquivo externo fica intacto; anima-se só a máscara por fora
+mascara.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], {
+  duration: 1100,
+  easing: entrada,
+  fill: 'backwards',
+});
+
+/* 3. Autocontido: dentro do próprio logo-animado.svg */
+&lt;style&gt;
+  .isotipo &gt; * { animation: entrar 0.54s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .isotipo &gt; :nth-child(2) { animation-delay: 70ms; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+&lt;/style&gt;
+
+// Equivalente com GSAP Timeline
+gsap.timeline({ defaults: { ease: 'expo.out' } })
+  .from('#mb-inline-isotype path', { x: (i) =&gt; VETORES[i][0], y: (i) =&gt; VETORES[i][1],
+    scale: 0.85, opacity: 0, duration: 0.54, stagger: 0.07 })
+  .from('#mb-inline-wordmark &gt; *', { y: 10, scale: 0.92, opacity: 0, stagger: 0.038 }, 0.18);</code></pre>
             </details>
           </div>
         </div>

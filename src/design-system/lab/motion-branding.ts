@@ -99,6 +99,10 @@ export function mountMotionBranding(section: HTMLElement) {
   const playStructuredBtn = section.querySelector<HTMLButtonElement>('#mb-play-structured');
   const playCinematicBtn = section.querySelector<HTMLButtonElement>('#mb-play-cinematic');
   const patternsStatusEl = section.querySelector<HTMLElement>('#mb-patterns-status');
+  const standaloneImg = section.querySelector<HTMLImageElement>('#mb-standalone-img');
+  const playStandaloneBtn = section.querySelector<HTMLButtonElement>('#mb-play-standalone');
+  const playAllBtn = section.querySelector<HTMLButtonElement>('#mb-play-all');
+  const scrubInput = section.querySelector<HTMLInputElement>('#mb-patterns-scrub');
 
   if (!stage || !bladesGroup || blades.length === 0) return;
 
@@ -476,11 +480,13 @@ export function mountMotionBranding(section: HTMLElement) {
     });
   };
 
-  const playStructured = () => {
+  // `scrub`: build the animations for the timeline slider. Scrubbing is driven by the user,
+  // so it runs even with reduced motion (nothing plays on its own).
+  const playStructured = ({ scrub = false } = {}) => {
     resetStructured();
     if (!inlineSvg) return;
 
-    if (reducedMotion.matches) {
+    if (reducedMotion.matches && !scrub) {
       if (patternsStatusEl) {
         patternsStatusEl.textContent =
           'Padrão estruturado (inline): movimento reduzido ativo, logotipo exibido imediatamente.';
@@ -570,11 +576,11 @@ export function mountMotionBranding(section: HTMLElement) {
     if (bravoLine) bravoLine.style.transform = 'scaleX(1)';
   };
 
-  const playCinematic = () => {
+  const playCinematic = ({ scrub = false } = {}) => {
     resetCinematic();
     if (!bravoWrap || !bravoMask || !bravoShimmer || !bravoLine) return;
 
-    if (reducedMotion.matches) {
+    if (reducedMotion.matches && !scrub) {
       if (patternsStatusEl) {
         patternsStatusEl.textContent =
           'Revelação em camadas: movimento reduzido ativo, marca exibida sem ocultação por máscara.';
@@ -651,14 +657,104 @@ export function mountMotionBranding(section: HTMLElement) {
     }
   });
 
-  playStructuredBtn?.addEventListener('click', playStructured);
-  playCinematicBtn?.addEventListener('click', playCinematic);
+  // Pattern C: self-contained animated SVG. Its CSS lives inside the file, so the only control
+  // is a restart: a new URL makes the browser instantiate the image (and its animation) again.
+  let standaloneRuns = 0;
+  const playStandalone = () => {
+    if (!standaloneImg) return;
+    standaloneRuns += 1;
+    const base = standaloneImg.src.split('?')[0];
+    standaloneImg.src = `${base}?replay=${standaloneRuns}`;
+    if (patternsStatusEl) {
+      patternsStatusEl.textContent = reducedMotion.matches
+        ? 'SVG autocontido: o próprio arquivo detectou movimento reduzido e mostra a marca pronta.'
+        : 'SVG autocontido: animação em CSS dentro do arquivo, carregado como <img>, sem JavaScript.';
+    }
+  };
+
+  // ---------- Timeline slider for patterns 1 and 2 ----------
+  const patternAnimations = () => [...structuredAnimations, ...cinematicAnimations];
+  const endTime = () =>
+    Math.max(
+      1,
+      ...patternAnimations().map((anim) => Number(anim.effect?.getComputedTiming().endTime ?? 0)),
+    );
+  const formatSeconds = (ms: number) => `${(ms / 1000).toFixed(2).replace('.', ',')} s`;
+  let scrubbing = false;
+  let syncFrame = 0;
+
+  const setScrubValue = (time: number, total: number) => {
+    if (!scrubInput) return;
+    const ratio = Math.min(1, Math.max(0, time / total));
+    scrubInput.value = String(Math.round(ratio * 1000));
+    scrubInput.setAttribute(
+      'aria-valuetext',
+      ratio >= 1 ? 'Fim da animação' : `${formatSeconds(time)} de ${formatSeconds(total)}`,
+    );
+  };
+
+  // While patterns play on their own, the slider follows them.
+  const followPlayback = () => {
+    cancelAnimationFrame(syncFrame);
+    const total = endTime();
+    const tick = () => {
+      const running = patternAnimations().filter((anim) => anim.playState === 'running');
+      if (scrubbing || running.length === 0) {
+        if (!scrubbing) setScrubValue(total, total);
+        return;
+      }
+      setScrubValue(Math.max(...running.map((anim) => Number(anim.currentTime ?? 0))), total);
+      syncFrame = requestAnimationFrame(tick);
+    };
+    tick();
+  };
+
+  const startPlayback = (...players: Array<() => void>) => {
+    scrubbing = false;
+    players.forEach((play) => play());
+    followPlayback();
+  };
+
+  scrubInput?.addEventListener('input', () => {
+    if (!scrubbing || patternAnimations().length === 0) {
+      cancelAnimationFrame(syncFrame);
+      playStructured({ scrub: true });
+      playCinematic({ scrub: true });
+      scrubbing = true;
+    }
+    const total = endTime();
+    const time = (Number(scrubInput.value) / 1000) * total;
+    for (const anim of patternAnimations()) {
+      anim.pause();
+      anim.currentTime = time;
+    }
+    setScrubValue(time, total);
+    if (patternsStatusEl && time === 0) {
+      patternsStatusEl.textContent =
+        'Linha do tempo: padrões 1 e 2 pausados. Use as setas para avançar quadro a quadro.';
+    }
+  });
+
+  playStructuredBtn?.addEventListener('click', () => startPlayback(playStructured));
+  playCinematicBtn?.addEventListener('click', () => startPlayback(playCinematic));
+  playStandaloneBtn?.addEventListener('click', playStandalone);
+  playAllBtn?.addEventListener('click', () => {
+    startPlayback(playStructured, playCinematic);
+    playStandalone();
+    if (patternsStatusEl) {
+      patternsStatusEl.textContent = reducedMotion.matches
+        ? 'Movimento reduzido ativo: os três padrões mostram a marca pronta. A linha do tempo continua disponível.'
+        : 'Os três padrões em sincronia: estruturado, camadas e SVG autocontido.';
+    }
+  });
 
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) {
       resetSymbolStage();
       resetStructured();
       resetCinematic();
+      scrubbing = false;
+      setScrubValue(1, 1);
     }
     updateSymbolUI();
   });
