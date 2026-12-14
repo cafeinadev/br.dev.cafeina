@@ -657,3 +657,44 @@
     --native-reveal: 100%;
   }
 }
+
+/* Unlayered on purpose: the global `a { color: inherit }` in tokens.css would beat a layer. */
+.native-frontier-teaser {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cd-space-16) var(--cd-space-24);
+  margin-block-start: var(--cd-space-24);
+  padding: clamp(var(--cd-space-16), 3vw, var(--cd-space-24));
+  border: var(--cd-stroke-hairline) dashed var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-lg);
+
+  & > div {
+    display: grid;
+    gap: var(--cd-space-8);
+    flex: 1 1 22rem;
+  }
+}
+
+.native-frontier-teaser__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cd-space-8);
+  min-block-size: 2.75rem;
+  padding: var(--cd-space-8) var(--cd-space-16);
+  border-radius: var(--cd-radius-pill);
+  background: var(--cd-color-brand-energy);
+  color: var(--cd-color-neutral-black);
+  font-weight: var(--cd-font-weight-semibold);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--cd-color-button-primary-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cd-color-brand-energy);
+    outline-offset: 3px;
+  }
+}

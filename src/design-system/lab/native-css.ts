@@ -1,4 +1,3 @@
-import { mountNativeFrontier } from './native-frontier';
 import { mountNativeGlass } from './native-glass';
 
 /** Container width (px) from which the layout sample switches to two columns: 15rem. */
@@ -238,5 +237,4 @@ export function mountNativeCss(section: HTMLElement) {
   mountColor(section);
   mountStagger(section);
   mountNativeGlass(section);
-  mountNativeFrontier(section);
 }

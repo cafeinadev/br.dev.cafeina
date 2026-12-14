@@ -11,6 +11,16 @@ const MAX_INITIAL_LAB_GZIP = 6_000;
 const MAX_LAZY_MODULE_RAW = 25_000;
 const MAX_LAZY_MODULE_GZIP = 9_000;
 
+// HTML + CSS per route (CSS is inlined by Vite, so it is measured with the HTML). Limits leave
+// ~10% headroom over the 2.7 baseline; raise them on purpose, never silently (#22).
+const ROUTE_BUDGETS = [
+  { page: 'index.html', route: '/', maxRaw: 70_000, maxGzip: 14_000 },
+  { page: 'lab/index.html', route: '/lab/', maxRaw: 240_000, maxGzip: 46_000 },
+  { page: 'lab/typography/index.html', route: '/lab/typography/', maxRaw: 60_000, maxGzip: 12_000 },
+  { page: 'lab/css/index.html', route: '/lab/css/', maxRaw: 95_000, maxGzip: 18_000 },
+  { page: 'engineering/index.html', route: '/engineering/', maxRaw: 40_000, maxGzip: 10_000 },
+];
+
 const FORBIDDEN_INITIAL_MODULES = [
   'gsap',
   'ScrollTrigger',
@@ -116,7 +126,28 @@ if (initialRawSum > MAX_INITIAL_LAB_RAW || initialGzipSum > MAX_INITIAL_LAB_GZIP
   process.exit(1);
 }
 
-for (const pagePath of ['index.html', 'engineering/index.html', 'lab/typography/index.html']) {
+const routeLines = [];
+for (const { page, route, maxRaw, maxGzip } of ROUTE_BUDGETS) {
+  const metrics = measurePageInitial(page);
+  const raw = metrics.htmlRaw + metrics.cssRaw;
+  const gzip = metrics.htmlGzip + metrics.cssGzip;
+  if (raw > maxRaw || gzip > maxGzip) {
+    console.error(
+      `Orçamento de HTML + CSS excedido em ${route}: ${formatKb(raw)} raw / ${formatKb(gzip)} gzip (limite ${maxRaw} B raw / ${maxGzip} B gzip).`,
+    );
+    process.exit(1);
+  }
+  routeLines.push(
+    `  - ${route}: ${formatKb(raw)} raw (${Math.round((raw / maxRaw) * 100)}% do limite) | ${formatKb(gzip)} gzip (${Math.round((gzip / maxGzip) * 100)}%)`,
+  );
+}
+
+for (const pagePath of [
+  'index.html',
+  'engineering/index.html',
+  'lab/typography/index.html',
+  'lab/css/index.html',
+]) {
   const html = readFileSync(resolve(DIST_ROOT, pagePath), 'utf8');
   for (const href of getInitialJsHrefs(html)) {
     const forbidden = FORBIDDEN_INITIAL_MODULES.find((name) => href.includes(name));
@@ -132,6 +163,8 @@ for (const pagePath of ['index.html', 'engineering/index.html', 'lab/typography/
 const jsFiles = readdirSync(ASSETS_DIR).filter((file) => file.endsWith('.js'));
 const reportLines = [
   `Initial /lab/ JS (${initialLabRefs.length} files): ${formatKb(initialRawSum)} raw | ${formatKb(initialGzipSum)} gzip`,
+  'HTML + CSS por rota:',
+  ...routeLines,
   `Route comparison /lab/ -> /lab/typography/: HTML+CSS+initJS ${formatKb(labMetrics.totalRaw)} (${formatKb(labMetrics.totalGzip)} gzip) -> ${formatKb(typoMetrics.totalRaw)} (${formatKb(typoMetrics.totalGzip)} gzip) | HTML ${formatKb(labMetrics.htmlRaw)} -> ${formatKb(typoMetrics.htmlRaw)} | CSS ${formatKb(labMetrics.cssRaw)} -> ${formatKb(typoMetrics.cssRaw)} | initJS ${formatKb(labMetrics.jsRaw)} -> ${formatKb(typoMetrics.jsRaw)}`,
 ];
 
@@ -154,5 +187,5 @@ for (const file of jsFiles) {
   }
 }
 
-console.log('✓ JS Budgets 2.7 aprovados:');
+console.log('✓ Orçamentos 2.7 aprovados (HTML, CSS e JS):');
 for (const line of reportLines) console.log(line);

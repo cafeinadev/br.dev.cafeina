@@ -165,7 +165,7 @@
         </ul>
       </section>
       <section class="engineering-section" id="orcamentos" aria-labelledby="budgets-title">
-        <h2 id="budgets-title">Orçamentos de JavaScript e Regressão Visual (2.7)</h2>
+        <h2 id="budgets-title">Orçamentos de HTML, CSS, JavaScript e regressão visual (2.7)</h2>
         <p>
           Ancorados no baseline da DS 2.6 e verificados automaticamente na CI via
           <code>npm run budgets:check</code> e <code>npm run test:e2e</code> antes do deploy:
@@ -183,6 +183,13 @@
             >) por estúdio carregado ao entrar na área de visão (<code>IntersectionObserver</code>).
           </li>
           <li>
+            <strong>HTML + CSS por rota</strong>: o CSS vai embutido no HTML, então os dois são
+            medidos juntos, com limites de <code>240 kB</code> (<code>46 kB gzip</code>) no
+            <code>/lab/</code>, <code>95 kB</code> (<code>18 kB gzip</code>) no
+            <code>/lab/css/</code> e <code>60 kB</code> (<code>12 kB gzip</code>) no
+            <code>/lab/typography/</code>. O build falha quando uma rota passa do limite.
+          </li>
+          <li>
             <strong>Referências visuais e estabilidade</strong>: capturas automatizadas em
             <code>390 px</code> e <code>1440 px</code> após <code>document.fonts.ready</code> e
             estabilização de animações, foco visível garantido por teclado e <code>0 px</code> de
@@ -192,7 +199,8 @@
       </section>
       <section class="engineering-section" id="rotas-lab" aria-labelledby="routes-title">
         <h2 id="routes-title">
-          Rota única (<code>/lab/</code>) vs. rota isolada (<code>/lab/typography/</code>)
+          Rota única (<code>/lab/</code>) vs. rotas isoladas (<code>/lab/typography/</code> e
+          <code>/lab/css/</code>)
         </h2>
         <p>
           Na Sprint 2.7 (#16), além de reorganizar o índice do <a href="/lab/">Creative Lab</a> em
@@ -202,19 +210,24 @@
         </p>
         <ul class="engineering-checks">
           <li>
-            <strong>Hub integrado (<code>/lab/</code>)</strong>: <code>193 kB</code> de HTML + CSS
-            inline (<code>36,3 kB</code> gzip) e <code>12,3 kB</code> de JS inicial (<code
-              >4,9 kB</code
+            <strong>Hub integrado (<code>/lab/</code>)</strong>: <code>218 kB</code> de HTML + CSS
+            inline (<code>41,4 kB</code> gzip) e <code>9,8 kB</code> de JS inicial (<code
+              >4,1 kB</code
             >
             gzip) para coordenar todos os estúdios sob demanda via
             <code>IntersectionObserver</code>.
           </li>
           <li>
-            <strong>Rota isolada (<code>/lab/typography/</code>)</strong>: <code>48,1 kB</code> de
-            HTML + CSS inline (<code>9,8 kB</code> gzip) e <code>3,0 kB</code> de JS inicial (<code
-              >1,6 kB</code
-            >
-            gzip) — redução de cerca de <code>75%</code> na carga inicial antes da interação.
+            <strong>Rota isolada (<code>/lab/typography/</code>)</strong>: <code>50,3 kB</code> de
+            HTML + CSS inline (<code>10,3 kB</code> gzip) e <code>3,0 kB</code> de JS inicial —
+            redução de cerca de <code>75%</code> na carga inicial antes da interação.
+          </li>
+          <li>
+            <strong>Rota isolada (<code>/lab/css/</code>, #22)</strong>: a Fronteira experimental,
+            com 22 recursos de CSS recentes ou em teste, saiu do <code>/lab/</code> e ocupa
+            <code>81,8 kB</code> de HTML + CSS inline (<code>15,9 kB</code> gzip). O
+            <code>/lab/</code> caiu de <code>259 kB</code> para <code>218 kB</code> e mantém um
+            convite para a rota.
           </li>
           <li>
             <strong>Decisão arquitetural</strong>: manter <code>/lab/</code> como vitrine unificada

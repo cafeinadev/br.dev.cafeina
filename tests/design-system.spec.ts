@@ -736,6 +736,7 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
       '#kinetic-typography',
       '#art-direction',
       '/lab/typography/',
+      '/lab/css/',
       '#creative-automation',
       '/engineering/#performance-accessibility',
     ];
@@ -776,5 +777,31 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
     await assertNoHorizontalOverflow(page);
     const mobileAxe = await new AxeBuilder({ page }).analyze();
     expect(mobileAxe.violations).toEqual([]);
+  });
+
+  test('serves the experimental CSS gallery on its own /lab/css/ route (#22)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/');
+    await expect(page.locator('#native-frontier')).toHaveCount(0);
+    await expect(page.locator('.native-frontier-teaser a[href="/lab/css/"]')).toBeVisible();
+
+    const requestedUrls: string[] = [];
+    page.on('request', (req) => requestedUrls.push(req.url()));
+    await page.goto('/lab/css/');
+    await expect(page.locator('#native-frontier [data-nx]')).toHaveCount(22);
+    // The module mounts on the route and stamps every support badge.
+    await expect(page.locator('#native-frontier [data-nx-badge]:not([data-state])')).toHaveCount(0);
+    await expect(page.locator('#nx-summary')).toContainText('neste navegador');
+    for (const unrelated of ['portrait-studio', 'kinetic-typography', 'motion-branding', 'gsap']) {
+      expect(requestedUrls.some((url) => url.includes(unrelated))).toBe(false);
+    }
+
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.waitForTimeout(120);
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 });

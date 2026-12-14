@@ -37,6 +37,18 @@
     }
   }
 
+  /* Standalone route (/lab/css/): the gallery is the page, so no divider above it. */
+  .css-native--route {
+    padding-block-start: var(--cd-space-24);
+    border-bottom: 0;
+
+    & .nx-frontier {
+      margin-block-start: 0;
+      padding-block-start: 0;
+      border-block-start: 0;
+    }
+  }
+
   .nx-frontier__intro {
     display: grid;
     gap: var(--cd-space-8);
