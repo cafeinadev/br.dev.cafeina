@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Pilar B — Command Palette universal (⌘K), Dock Magnético com CSS Anchor Positioning e mola WAAPI, Split Inspector com snap points e Sonic Lab procedural opt-in."
+    />
+    <meta name="theme-color" content="#191b16" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://design-system.cafeina.dev.br/lab/interaction/" />
+    <title>Interaction & Sonic Lab | Cafeína Dev Design System</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <style>
+      @import '../../experience.css';
+      @import './interaction.css';
+    </style>
+    <script type="module" src="./interaction.ts"></script>
+  </head>
+  <body>
+    <!-- @include partials/experience-header-lab.html -->
+    <main id="conteudo" class="experience-wrap" tabindex="-1">
+      <header class="engineering-hero">
+        <p class="experience-kicker">Design System 2.8 · Pilar B · UI/UX &amp; Audio</p>
+        <h1 data-vt="interaction" lang="en">
+          Interaction &amp; Sonic Lab<span aria-hidden="true">.</span>
+        </h1>
+        <p>
+          Padrões avançados de interface e feedback tátil em zero dependências: busca universal
+          <code>⌘K</code> sobre <code>&lt;dialog&gt;</code>, dock com
+          <code>CSS Anchor Positioning</code>, divisor redimensionável e síntese sonora opt-in em
+          <code>Web Audio API</code>.
+        </p>
+      </header>
+      <nav class="experience-index" aria-label="Navegação da rota Interaction & Sonic Lab">
+        <div class="experience-index__group" role="group" aria-labelledby="ix-nav-hub">
+          <p class="experience-index__label" id="ix-nav-hub" lang="en">Pilar B · UI/UX</p>
+          <div class="experience-index__links">
+            <a href="/lab/">← Todos os estúdios (/lab/)</a>
+            <a href="#command-palette" lang="en">Command Palette (⌘K)</a>
+            <a href="#magnetic-dock" lang="en">Magnetic Dock</a>
+            <a href="#split-inspector" lang="en">Split Inspector</a>
+            <a href="#sonic-lab" lang="en">Sonic Lab</a>
+          </div>
+        </div>
+        <div class="experience-index__group" role="group" aria-labelledby="ix-nav-a">
+          <p class="experience-index__label" id="ix-nav-a" lang="en">Próximo Pilar</p>
+          <div class="experience-index__links">
+            <a class="experience-index__route" href="/lab/showcase/" lang="en"
+              >Awwwards Showcase ↗</a
+            >
+            <a href="/engineering/#orcamentos">Orçamentos de rota</a>
+          </div>
+        </div>
+      </nav>
+      <noscript>
+        <p>
+          A documentação de tokens, os atalhos e as assinaturas procedurais em código seguem
+          legíveis sem JavaScript. Ative-o para o diálogo ⌘K, o arraste do divisor e a síntese
+          sonora opt-in.
+        </p>
+      </noscript>
+
+      <section class="experiment" id="command-palette" aria-labelledby="cmd-title">
+        <div class="experiment__intro">
+          <h2 id="cmd-title" lang="en">Command Palette Universal (⌘K)</h2>
+          <p>
+            Atalho global disponível em qualquer página do Creative Lab e no cabeçalho. Construído
+            sobre <code>&lt;dialog&gt;</code> nativo e padrão
+            <code>combobox</code>/<code>listbox</code>, indexa todas as 11 rotas, os 12 estúdios, 13
+            tokens <code>--cd-*</code> com valores vivos e snippets reutilizáveis.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Atalho universal</dt>
+            <dd><code>⌘K</code> no macOS ou <code>Ctrl+K</code> no Windows/Linux.</dd>
+            <dt>Acessibilidade</dt>
+            <dd>
+              Navegação por <code>↑</code> / <code>↓</code> / <code>Home</code> / <code>End</code>,
+              confirmação em <code>Enter</code>, retorno automático de foco no <code>Esc</code> e
+              leitura por <code>aria-live</code>.
+            </dd>
+          </dl>
+        </div>
+        <div class="experiment__panel ix-cmd-launcher">
+          <div class="ix-cmd-chips">
+            <button type="button" data-cmd-launch data-cmd-category="all">
+              Abrir Command Palette (⌘K)
+            </button>
+            <button
+              type="button"
+              class="ad-btn--ghost"
+              data-cmd-launch
+              data-cmd-category="token"
+              data-cmd-query="--cd-"
+            >
+              Buscar tokens --cd-*
+            </button>
+            <button type="button" class="ad-btn--ghost" data-cmd-launch data-cmd-category="snippet">
+              Ver snippets
+            </button>
+          </div>
+          <p class="experiment__note" id="cmd-section-status" role="status" aria-live="polite">
+            Pressione ⌘K (ou Ctrl+K) em qualquer página do Lab ou clique acima para testar.
+          </p>
+        </div>
+      </section>
+
+      <section class="experiment" id="magnetic-dock" aria-labelledby="dock-title">
+        <div class="experiment__intro">
+          <h2 id="dock-title" lang="en">Dock Magnético &amp; CSS Anchor</h2>
+          <p>
+            Indicador deslizante ancorado ao item ativo via
+            <code>CSS Anchor Positioning</code> (<code>anchor-name</code> /
+            <code>position-anchor</code>), com fallback automático em mola <code>WAAPI</code> e
+            atração magnética via <code>Pointer Events</code> (<code>touch-action: pan-y</code>).
+          </p>
+          <dl class="experiment__notes">
+            <dt>Teclado nativo</dt>
+            <dd>
+              Suporte completo a <code>Tab</code>, setas <code>←</code>/<code>→</code> e seleção com
+              <code>Enter</code> ou <code>Espaço</code>.
+            </dd>
+          </dl>
+        </div>
+        <div class="experiment__panel ix-dock-wrap">
+          <div class="experiment__controls">
+            <label>
+              Motor do indicador
+              <select id="dock-engine">
+                <option value="auto">Automático (CSS Anchor / WAAPI)</option>
+                <option value="waapi">WAAPI Spring Fallback</option>
+              </select>
+            </label>
+            <span class="experiment__note" id="dock-support-badge" role="status"
+              >Detectando suporte...</span
+            >
+          </div>
+          <div
+            class="ix-dock"
+            id="ix-dock"
+            data-engine="anchor"
+            role="toolbar"
+            aria-label="Ferramentas do dock"
+          >
+            <div class="ix-dock__pill" id="ix-dock-pill" aria-hidden="true"></div>
+            <button
+              type="button"
+              class="ix-dock__item"
+              data-dock-id="inspect"
+              data-dock-anchor="true"
+              aria-pressed="true"
+            >
+              Inspector
+            </button>
+            <button type="button" class="ix-dock__item" data-dock-id="layers" aria-pressed="false">
+              Layers
+            </button>
+            <button type="button" class="ix-dock__item" data-dock-id="motion" aria-pressed="false">
+              Motion
+            </button>
+            <button type="button" class="ix-dock__item" data-dock-id="tokens" aria-pressed="false">
+              Tokens
+            </button>
+            <button type="button" class="ix-dock__item" data-dock-id="audio" aria-pressed="false">
+              Sonic
+            </button>
+          </div>
+          <div class="ix-dock__readout">
+            <h3 id="dock-stage-title">Inspector · Espaçamento e Tokens</h3>
+            <p id="dock-stage-meta">
+              Leia dimensões computadas, tokens CSS ativos e ancoragem sem alterar o layout ao
+              redor.
+            </p>
+          </div>
+          <p class="experiment__note" id="dock-status" role="status" aria-live="polite">
+            Ferramenta Inspector ativa.
+          </p>
+        </div>
+      </section>
+
+      <section class="experiment" id="split-inspector" aria-labelledby="split-title">
+        <div class="experiment__intro">
+          <h2 id="split-title" lang="en">Split Inspector &amp; Gaveta Adaptativa</h2>
+          <p>
+            Divisor redimensionável por <code>Pointer Events</code> (<code>setPointerCapture</code>)
+            e teclado
+            (<code>←</code>/<code>→</code>/<code>Home</code>/<code>End</code>/<code>Enter</code>),
+            com pontos de encaixe magnéticos em <code>30%</code>, <code>55%</code> e
+            <code>75%</code>. Em telas estreitas converte-se em gaveta vertical adaptativa.
+          </p>
+        </div>
+        <div class="experiment__panel">
+          <div class="experiment__controls">
+            <button type="button" class="ad-btn--ghost" data-ix-snap="30">Snap 30%</button>
+            <button type="button" class="ad-btn--ghost" data-ix-snap="55">Snap 55%</button>
+            <button type="button" class="ad-btn--ghost" data-ix-snap="75">Snap 75%</button>
+            <span class="experiment__note" id="split-status" role="status" aria-live="polite">
+              Proporção atual: Palco 58% · Inspetor 42%
+            </span>
+          </div>
+          <div class="ix-split-shell" id="ix-split-shell" style="--ix-split: 58%">
+            <div class="ix-pane">
+              <h3>Palco de Composição</h3>
+              <p>
+                Área principal dimensionada em tempo real por <code>--ix-split</code> sem layout
+                thrashing.
+              </p>
+              <code id="split-css-readout"
+                >--ix-split: 58%; grid-template-columns: calc(58% - 6px) 12px 1fr;</code
+              >
+            </div>
+            <div
+              class="ix-splitter"
+              id="ix-splitter"
+              role="separator"
+              tabindex="0"
+              aria-label="Redimensionar palco e painel inspetor"
+              aria-orientation="vertical"
+              aria-valuemin="25"
+              aria-valuemax="75"
+              aria-valuenow="58"
+              aria-valuetext="Palco 58% · Inspetor 42%"
+            ></div>
+            <aside class="ix-pane ix-pane--inspector" aria-label="Inspetor de propriedades">
+              <h3>Inspetor</h3>
+              <p>Snap points em 30%, 55% e 75% com tolerância magnética de ±4% no arraste.</p>
+              <code id="split-breakpoint-readout"
+                >Modo desktop: divisor horizontal (col-resize)</code
+              >
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="experiment" id="sonic-lab" aria-labelledby="sonic-title">
+        <div class="experiment__intro">
+          <h2 id="sonic-title" lang="en">Sonic Micro-Interactions (Opt-In)</h2>
+          <p>
+            Quatro timbres sintetizados em tempo real pela <code>Web Audio API</code> com
+            <strong>0 KB</strong> de arquivos <code>.mp3</code> ou <code>.wav</code>. Começa
+            <strong>100% mutado por padrão</strong> e desenha forma de onda e envelope ADSR no
+            <code>Canvas 2D</code> como leitura visual equivalente.
+          </p>
+          <details open>
+            <summary>Função pura copiável (&lt; 30 linhas, 0 dependências)</summary>
+            <div class="motion-code__actions">
+              <button type="button" id="sonic-copy">Copiar função TS/JS</button>
+              <span class="experiment__note" id="sonic-copy-status" role="status"></span>
+            </div>
+            <pre
+              tabindex="0"
+            ><code id="sonic-code-output">export function playDetent(ctx: AudioContext) {
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(1450, t);
+  osc.frequency.exponentialRampToValueAtTime(420, t + 0.018);
+  gain.gain.setValueAtTime(0.08, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.018);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.02);
+}</code></pre>
+          </details>
+        </div>
+        <div class="experiment__panel sonic-stage">
+          <div class="experiment__controls">
+            <label class="experiment__check">
+              <input type="checkbox" id="sonic-audio-toggle" />
+              Ativar áudio sintético
+            </label>
+            <button type="button" data-sonic-timbre="detent">Mechanical Detent (18 ms)</button>
+            <button type="button" class="ad-btn--ghost" data-sonic-timbre="snap">
+              Magnetic Snap (65 ms)
+            </button>
+            <button type="button" class="ad-btn--ghost" data-sonic-timbre="chime">
+              Electric Brand Chime
+            </button>
+          </div>
+          <form class="sonic-form" id="sonic-validation-form" novalidate>
+            <label>
+              Validar campo (:user-invalid vs sucesso)
+              <input type="email" id="sonic-email" required placeholder="time@empresa.com.br" />
+            </label>
+            <button type="submit" id="sonic-submit-validation">Testar formulário</button>
+            <button
+              type="button"
+              class="ad-btn--ghost"
+              id="sonic-trigger-valid"
+              data-sonic-timbre="validation-ok"
+            >
+              Pulso Sucesso
+            </button>
+            <button
+              type="button"
+              class="ad-btn--ghost"
+              id="sonic-trigger-invalid"
+              data-sonic-timbre="validation-err"
+            >
+              Pulso Erro (:user-invalid)
+            </button>
+          </form>
+          <div class="sonic-canvas-wrap">
+            <canvas
+              id="sonic-canvas"
+              width="640"
+              height="280"
+              role="img"
+              aria-label="Osciloscópio e envelope de amplitude do timbre selecionado"
+            ></canvas>
+          </div>
+          <p class="experiment__note" id="sonic-status" role="status" aria-live="polite">
+            Áudio sintético mutado por padrão (opt-in). Clique em um timbre para visualizar o
+            envelope ou ative o áudio acima.
+          </p>
+        </div>
+      </section>
+    </main>
+    <!-- @include partials/studio-footer.html -->
+  </body>
+</html>

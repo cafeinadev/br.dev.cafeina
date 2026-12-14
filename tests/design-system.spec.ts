@@ -1210,3 +1210,197 @@ test.describe('Industrial Direction Pilot (#15)', () => {
     expect(indAxe.violations).toEqual([]);
   });
 });
+
+test.describe('Awwwards Showcase (/lab/showcase/) (#28, #29)', () => {
+  test('renders static LCP and 4 case cards without JS, drives pinned reel, FLIP/VT expansion and reduced motion', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 1440, height: 900 },
+    });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/showcase/');
+    await expect(noJsPage.locator('#sr-hero-title')).toContainText('Direção criativa');
+    await expect(noJsPage.locator('#sr-hero-img')).toBeVisible();
+    await expect(noJsPage.locator('.reel-card')).toHaveCount(4);
+    for (const width of [1440, 320]) {
+      await noJsPage.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(noJsPage);
+    }
+    await noJsContext.close();
+
+    // Interactive desktop verification
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/lab/showcase/');
+    await page.evaluate(() => document.fonts.ready);
+
+    // #28 Showreel Hero: Barlow Condensed + @property spotlight + WAAPI curtain + static grain
+    const condensedFont = await page
+      .locator('.sr-hero__condensed')
+      .evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(condensedFont).toContain('Barlow Condensed');
+    await expect(page.locator('#sr-optical-grain feTurbulence')).toHaveCount(1);
+
+    await page.selectOption('#sr-curtain-mode', 'iris');
+    await page.locator('#sr-replay').click();
+    await expect(page.locator('#sr-status')).toContainText('iris');
+
+    await page.locator('#sr-spot-angle').fill('210');
+    await page.locator('#sr-spot-angle').dispatchEvent('input');
+    await expect(page.locator('#sr-spot-angle')).toHaveAttribute('aria-valuetext', '210 graus');
+    await page.waitForTimeout(720);
+
+    mkdirSync('test-results/visual-references', { recursive: true });
+    await page.screenshot({
+      path: 'test-results/visual-references/lab-showcase-1440.png',
+      fullPage: false,
+    });
+
+    // #29 Pinned horizontal reel & View Transitions / FLIP expansion
+    const shell = page.locator('#reel-shell');
+    await expect(shell).toHaveAttribute('data-pinned', 'true');
+    const shellTop = await shell.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    await page.evaluate((y) => window.scrollTo({ top: y + 420, behavior: 'instant' }), shellTop);
+    await page.waitForTimeout(160);
+    const progress = await shell.evaluate((el) =>
+      Number(
+        getComputedStyle(el).getPropertyValue('--reel-progress') ||
+          el.style.getPropertyValue('--reel-progress'),
+      ),
+    );
+    expect(progress).toBeGreaterThan(0);
+
+    // Open case card via View Transitions API, then close with Escape and confirm focus returns
+    const firstOpenBtn = page.locator('[data-case-open="luz-de-estudio"]');
+    await page.locator('[data-reel-jump="0"]').click();
+    await firstOpenBtn.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.locator('#case-theater');
+    await expect(dialog).toHaveJSProperty('open', true);
+    await expect(page.locator('#case-theater-title')).toHaveText('Luz de estúdio');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveJSProperty('open', false);
+    await expect(firstOpenBtn).toBeFocused();
+
+    // Test FLIP fallback mode on a second case card
+    await page.selectOption('#reel-transition-mode', 'flip');
+    const bravoBtn = page.locator('[data-case-open="bravo-equipamentos"]');
+    await bravoBtn.click();
+    await expect(dialog).toHaveJSProperty('open', true);
+    await expect(dialog).toHaveAttribute('data-transition-engine', 'flip');
+    await expect(page.locator('#case-theater-title')).toHaveText('Bravo Equipamentos');
+    await page.locator('#case-theater-close').click();
+    await expect(dialog).toHaveJSProperty('open', false);
+    await expect(bravoBtn).toBeFocused();
+
+    // Reduced motion turns pinned rail into static grid and disables curtain replay
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForTimeout(120);
+    await expect(shell).toHaveAttribute('data-pinned', 'false');
+    await expect(page.locator('#sr-replay')).toBeDisabled();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.waitForTimeout(120);
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+});
+
+test.describe('Interaction & Sonic Lab (/lab/interaction/) (#30, #31)', () => {
+  test('supports universal ⌘K Command Palette, Magnetic Dock, Split Inspector, and opt-in Sonic Lab', async ({
+    page,
+  }) => {
+    const audioRequests: string[] = [];
+    page.on('request', (req) => {
+      if (/\.(mp3|wav|ogg)(\?|$)/i.test(req.url())) audioRequests.push(req.url());
+    });
+
+    // #30 Universal Command Palette invoked from /lab/ via keyboard shortcut
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/');
+    const hubCmdBtn = page.locator('.experience-cmd-btn');
+    await hubCmdBtn.focus();
+    await page.keyboard.press('Control+k');
+    const cmdDialog = page.locator('#cd-cmd-dialog');
+    await expect(cmdDialog).toHaveJSProperty('open', true);
+    await page.fill('#cd-cmd-input', '--cd-color-brand-energy');
+    await expect(page.locator('#cd-cmd-list [role="option"]')).toHaveCount(1);
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#cd-cmd-live')).toContainText('--cd-color-brand-energy');
+
+    // Empty search preserves aria-expanded="false" and passes axe-core
+    await page.fill('#cd-cmd-input', 'zzznonexistentquery');
+    await expect(page.locator('#cd-cmd-input')).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#cd-cmd-empty')).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    await page.keyboard.press('Escape');
+    await expect(cmdDialog).toHaveJSProperty('open', false);
+    await expect(hubCmdBtn).toBeFocused();
+
+    // Navigate to /lab/interaction/
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/lab/interaction/');
+    await page.evaluate(() => document.fonts.ready);
+
+    // #30 Magnetic Dock (auto + WAAPI fallback + keyboard arrow navigation)
+    const layersBtn = page.locator('[data-dock-id="layers"]');
+    await layersBtn.click();
+    await expect(layersBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#dock-stage-title')).toContainText('Layers');
+    await page.selectOption('#dock-engine', 'waapi');
+    await expect(page.locator('#ix-dock')).toHaveAttribute('data-engine', 'waapi');
+    await layersBtn.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('[data-dock-id="motion"]')).toHaveAttribute('aria-pressed', 'true');
+
+    // #30 Split Inspector snap points + keyboard resize
+    const splitter = page.locator('#ix-splitter');
+    await splitter.focus();
+    await page.keyboard.press('Home');
+    await expect(splitter).toHaveAttribute('aria-valuenow', '30');
+    await page.keyboard.press('Enter');
+    await expect(splitter).toHaveAttribute('aria-valuenow', '55');
+    await page.locator('[data-ix-snap="75"]').click();
+    await expect(splitter).toHaveAttribute('aria-valuenow', '75');
+    await expect(page.locator('#split-status')).toContainText('Palco 75%');
+
+    // #31 Sonic Lab: 0 KB audio files, muted by default, 4 timbres, Canvas 2D, <30 line snippets
+    const audioToggle = page.locator('#sonic-audio-toggle');
+    await expect(audioToggle).not.toBeChecked();
+    expect(audioRequests).toHaveLength(0);
+
+    for (const timbre of ['detent', 'snap', 'validation-ok', 'validation-err', 'chime'] as const) {
+      await page.locator(`[data-sonic-timbre="${timbre}"]`).click();
+      const lines = await page
+        .locator('#sonic-code-output')
+        .evaluate((el) => (el.textContent ?? '').trim().split('\n').length);
+      expect(lines).toBeLessThan(30);
+    }
+
+    await audioToggle.check();
+    await expect(audioToggle).toBeChecked();
+    await page.locator('[data-sonic-timbre="chime"]').click();
+    await expect(page.locator('#sonic-status')).toContainText('Electric Brand Chime');
+    expect(audioRequests).toHaveLength(0);
+    await page.waitForTimeout(720);
+
+    mkdirSync('test-results/visual-references', { recursive: true });
+    await page.screenshot({
+      path: 'test-results/visual-references/lab-interaction-1440.png',
+      fullPage: false,
+    });
+
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.waitForTimeout(120);
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+});

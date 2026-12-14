@@ -1,0 +1,260 @@
+@import '../commercial-ui.css';
+
+/* Command Palette intro (#30) */
+.ix-cmd-launcher {
+  min-width: 0;
+  display: grid;
+  gap: var(--cd-space-16);
+}
+
+.ix-cmd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8);
+}
+
+/* Magnetic Dock + CSS Anchor Positioning (#30) */
+.ix-dock-wrap {
+  min-width: 0;
+  display: grid;
+  gap: var(--cd-space-16);
+}
+
+.ix-dock {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cd-space-8);
+  padding: var(--cd-space-8);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-lg);
+  background: var(--cd-color-background-deep);
+  touch-action: pan-y;
+}
+
+.ix-dock__pill {
+  position: absolute;
+  top: var(--pill-y, 8px);
+  left: var(--pill-x, 8px);
+  width: var(--pill-w, 0px);
+  height: var(--pill-h, 0px);
+  border: 2px solid var(--cd-color-brand-energy);
+  border-radius: var(--cd-radius-pill);
+  pointer-events: none;
+  z-index: 0;
+}
+
+@supports (anchor-name: --ix-dock) and (left: anchor(left)) {
+  .ix-dock[data-engine='anchor'] .ix-dock__item[data-dock-anchor='true'] {
+    anchor-name: --ix-dock;
+  }
+
+  .ix-dock[data-engine='anchor'] .ix-dock__pill {
+    position-anchor: --ix-dock;
+    left: anchor(left);
+    top: anchor(top);
+    width: anchor-size(width);
+    height: anchor-size(height);
+    transition:
+      left 280ms var(--cd-motion-easing-spring),
+      top 240ms var(--cd-motion-easing-standard),
+      width 240ms var(--cd-motion-easing-standard),
+      height 240ms var(--cd-motion-easing-standard);
+  }
+}
+
+.experiment .ix-dock__item {
+  position: relative;
+  z-index: 1;
+  min-height: 2.75rem;
+  padding: var(--cd-space-8) var(--cd-space-12);
+  border: 1px solid transparent;
+  border-radius: var(--cd-radius-pill);
+  background: transparent;
+  color: var(--cd-color-text-primary);
+  font-weight: var(--cd-font-weight-semibold);
+  transition: transform 140ms var(--cd-motion-easing-standard);
+  will-change: transform;
+}
+
+.experiment .ix-dock__item:hover:not(:disabled),
+.experiment .ix-dock__item:hover:not([aria-pressed='true']) {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--cd-color-brand-energy);
+}
+
+.experiment .ix-dock__item[aria-pressed='true'] {
+  background: transparent;
+  color: var(--cd-color-brand-energy);
+}
+
+.ix-dock__readout {
+  min-width: 0;
+  display: grid;
+  gap: var(--cd-space-4);
+  padding: var(--cd-space-16);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-background-deep);
+}
+
+.ix-dock__readout h3 {
+  margin: 0;
+  color: var(--cd-color-brand-energy);
+  font-size: 1.15rem;
+}
+
+.ix-dock__readout p {
+  margin: 0;
+  color: var(--cd-color-text-muted-on-dark);
+}
+
+/* Split Inspector / Adaptive Drawer (#30) */
+.ix-split-shell {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--ix-split, 58%) - 6px)) 12px minmax(0, 1fr);
+  align-items: stretch;
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-lg);
+  overflow: hidden;
+  background: var(--cd-color-background-deep);
+}
+
+.ix-pane {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: var(--cd-space-8);
+  padding: var(--cd-space-16);
+}
+
+.ix-pane--inspector {
+  background: var(--cd-color-surface-elevated-dark);
+}
+
+.ix-pane h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--cd-color-brand-energy);
+}
+
+.ix-pane p,
+.ix-pane code {
+  margin: 0;
+  color: var(--cd-color-text-muted-on-dark);
+  overflow-wrap: anywhere;
+}
+
+.ix-splitter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 12px;
+  min-height: 2.75rem;
+  background: var(--cd-color-background-page);
+  border-inline: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.ix-splitter::before {
+  content: '';
+  width: 3px;
+  height: 2rem;
+  border-radius: var(--cd-radius-pill);
+  background: var(--cd-color-brand-energy);
+}
+
+.ix-splitter:focus-visible {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+  outline-offset: -2px;
+}
+
+/* Sonic Lab (#31) */
+.sonic-stage {
+  min-width: 0;
+  display: grid;
+  gap: var(--cd-space-12);
+}
+
+.sonic-canvas-wrap {
+  min-width: 0;
+  aspect-ratio: 16 / 7;
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-background-deep);
+  overflow: hidden;
+}
+
+.sonic-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sonic-form {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--cd-space-12);
+  padding: var(--cd-space-12);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-background-deep);
+}
+
+.sonic-form label {
+  min-width: 0;
+  flex: 1 1 12rem;
+  display: grid;
+  gap: var(--cd-space-4);
+  font-size: 0.85rem;
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.sonic-form input {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: var(--cd-space-8) var(--cd-space-12);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-background-page);
+  color: var(--cd-color-text-primary);
+}
+
+.sonic-form input:user-invalid {
+  border-color: #ff8e80;
+}
+
+.sonic-form input:valid {
+  border-color: var(--cd-color-brand-energy);
+}
+
+@media (max-width: 719px) {
+  .ix-split-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(8rem, auto) 2.75rem minmax(8rem, auto);
+  }
+
+  .ix-splitter {
+    border-inline: 0;
+    border-block: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+    cursor: row-resize;
+  }
+
+  .ix-splitter::before {
+    width: 2.5rem;
+    height: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ix-dock__pill,
+  .experiment .ix-dock__item {
+    transition: none !important;
+    transform: none !important;
+  }
+}

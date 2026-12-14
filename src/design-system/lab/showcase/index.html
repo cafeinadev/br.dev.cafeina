@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Awwwards Showcase: abertura editorial com cortina WAAPI, spotlight @property, textura óptica SVG e galeria horizontal pinned com FLIP e View Transitions."
+    />
+    <meta name="theme-color" content="#191b16" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://design-system.cafeina.dev.br/lab/showcase/" />
+    <title>Awwwards Showcase | Cafeína Dev Design System</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <style>
+      @import '../../experience.css';
+      @import './showcase.css';
+    </style>
+    <script type="module" src="./showcase.ts"></script>
+  </head>
+  <body>
+    <!-- @include partials/experience-header-lab.html -->
+    <svg class="sr-defs" aria-hidden="true">
+      <defs>
+        <filter id="sr-optical-grain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.78"
+            numOctaves="2"
+            stitchTiles="stitch"
+          />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+      </defs>
+    </svg>
+    <main id="conteudo" class="experience-wrap" tabindex="-1">
+      <header class="engineering-hero">
+        <p class="experience-kicker">Design System 2.8 · Pilar A · Visual Showcase</p>
+        <h1 data-vt="showcase" lang="en">Awwwards Showcase<span aria-hidden="true">.</span></h1>
+        <p>
+          Abertura editorial com LCP estático no primeiro byte, cortina geométrica a 60 fps e
+          galeria horizontal conduzida pela rolagem com expansão FLIP e View Transitions.
+        </p>
+      </header>
+      <nav class="experience-index" aria-label="Navegação da rota Awwwards Showcase">
+        <div class="experience-index__group" role="group" aria-labelledby="showcase-nav-hub">
+          <p class="experience-index__label" id="showcase-nav-hub" lang="en">Pilar A · Visual</p>
+          <div class="experience-index__links">
+            <a href="/lab/">← Todos os estúdios (/lab/)</a>
+            <a href="#showreel-hero">Showreel Hero</a>
+            <a href="#editorial-reel">Galeria Horizontal</a>
+            <a class="experience-index__route" href="/lab/interaction/">Interaction ↗</a>
+          </div>
+        </div>
+        <div class="experience-index__group" role="group" aria-labelledby="showcase-nav-eng">
+          <p class="experience-index__label" id="showcase-nav-eng" lang="en">Performance</p>
+          <div class="experience-index__links">
+            <a href="/engineering/#orcamentos">Orçamentos (&lt;= 3,5 kB JS inicial)</a>
+          </div>
+        </div>
+      </nav>
+      <noscript>
+        <p>
+          O palco principal e os quatro estudos de caso seguem 100% visíveis e legíveis sem
+          JavaScript. Ative scripts para a cortina WAAPI, o spotlight interativo e o trilho
+          horizontal.
+        </p>
+      </noscript>
+
+      <section
+        class="experiment experiment--showcase-hero"
+        id="showreel-hero"
+        aria-labelledby="sr-hero-title"
+      >
+        <div class="sr-hero__copy">
+          <span class="ad-badge">LCP 100% estático · &lt;= 3,5 kB JS inicial</span>
+          <h2 class="sr-hero__title" id="sr-hero-title">
+            Direção criativa
+            <span class="sr-hero__condensed" lang="pt-BR">em escala de produção.</span>
+          </h2>
+          <p>
+            Tipografia display combinando <strong>Friends</strong> e
+            <strong>Barlow Condensed</strong> sobre estúdio atmosférico guiado por
+            <code>@property</code>, recorte geométrico WAAPI (<code>clip-path</code>) e grão óptico
+            estático via filtro SVG <code>&lt;feTurbulence&gt;</code>.
+          </p>
+          <div class="sr-hero__meta">
+            <span class="ad-badge">Friends + Barlow Condensed</span>
+            <span class="ad-badge">WAAPI clip-path</span>
+            <span class="ad-badge">@property spotlight</span>
+            <span class="ad-badge">&lt;feTurbulence&gt; estático</span>
+          </div>
+          <div class="experiment__controls">
+            <label>
+              Cortina
+              <select id="sr-curtain-mode">
+                <option value="chamfer">Chanfro diagonal</option>
+                <option value="iris">Íris geométrica</option>
+                <option value="blades">Lâminas verticais</option>
+              </select>
+            </label>
+            <label>
+              Ângulo
+              <input
+                type="range"
+                id="sr-spot-angle"
+                min="0"
+                max="360"
+                value="128"
+                aria-valuetext="128 graus"
+              />
+            </label>
+            <label>
+              Difusão
+              <input
+                type="range"
+                id="sr-spot-spread"
+                min="25"
+                max="80"
+                value="46"
+                aria-valuetext="46%"
+              />
+            </label>
+            <button type="button" id="sr-replay">Reproduzir cortina</button>
+          </div>
+          <p class="experiment__note" id="sr-status" role="status" aria-live="polite">
+            Cena pronta com LCP estático e grão óptico sem custo contínuo de GPU.
+          </p>
+          <details>
+            <summary>Código da iluminação @property + cortina WAAPI</summary>
+            <pre
+              tabindex="0"
+            ><code>@property --sr-spot-angle { syntax: '&lt;angle&gt;'; inherits: true; initial-value: 128deg; }
+curtain.animate([
+  { opacity: 1, clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)' },
+  { opacity: 0.9, clipPath: 'polygon(14% 0, 100% 0, 86% 100%, 0 100%)' },
+  { opacity: 0, clipPath: 'polygon(100% 0, 100% 0, 100% 100%, 100% 100%)' }
+], { duration: 680, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });</code></pre>
+          </details>
+        </div>
+        <div class="sr-stage-wrap">
+          <figure class="sr-stage" id="sr-stage">
+            <img
+              id="sr-hero-img"
+              class="sr-stage__img"
+              src="../media/luz-de-estudio-poster.webp"
+              width="1280"
+              height="720"
+              fetchpriority="high"
+              alt="Luminária Luz de estúdio sobre mesa texturizada escura com halo dourado"
+            />
+            <div class="sr-stage__spotlight" aria-hidden="true"></div>
+            <div class="sr-stage__curtain" data-sr-curtain aria-hidden="true"></div>
+            <svg class="sr-stage__grain" aria-hidden="true">
+              <rect width="100%" height="100%" filter="url(#sr-optical-grain)" />
+            </svg>
+          </figure>
+          <div class="sr-stage__caption">
+            <span
+              ><strong>Interação:</strong> mova o ponteiro sobre o palco para orientar o foco.</span
+            >
+            <span>Fallback estático automático em movimento reduzido.</span>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="experiment experiment--reel"
+        id="editorial-reel"
+        aria-labelledby="editorial-reel-title"
+      >
+        <div class="experiment__intro">
+          <h2 id="editorial-reel-title">Galeria Editorial &amp; Case Studies</h2>
+          <p>
+            Trilho horizontal conduzido pela rolagem vertical no desktop, com navegação direta por
+            teclado (<code>Tab</code> / <code>Enter</code> / <code>Escape</code>) e expansão fluida
+            via <code>document.startViewTransition()</code> ou fallback <code>FLIP</code>. Em
+            <code>prefers-reduced-motion: reduce</code> ou sem JavaScript, degrada para grade
+            estática.
+          </p>
+        </div>
+
+        <div class="reel-toolbar">
+          <div class="reel-jumps" role="group" aria-label="Ir para o estudo">
+            <button type="button" class="reel-jump" data-reel-jump="0" aria-current="step">
+              01 · Luz de estúdio
+            </button>
+            <button type="button" class="reel-jump" data-reel-jump="1">
+              02 · Bravo Equipamentos
+            </button>
+            <button type="button" class="reel-jump" data-reel-jump="2">
+              03 · Mega Equipamentos
+            </button>
+            <button type="button" class="reel-jump" data-reel-jump="3">
+              04 · Personal Branding
+            </button>
+          </div>
+          <div class="experiment__controls">
+            <label>
+              Transição
+              <select id="reel-transition-mode">
+                <option value="vt">View Transitions API</option>
+                <option value="flip">Fallback FLIP (WAAPI)</option>
+              </select>
+            </label>
+            <span class="experiment__note" id="reel-status" role="status" aria-live="polite">
+              01 / 04 · Luz de estúdio
+            </span>
+          </div>
+          <div class="reel-meter" aria-hidden="true">
+            <div class="reel-meter__fill" id="reel-progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="reel-shell" id="reel-shell" data-pinned="false">
+          <div class="reel-viewport" id="reel-viewport">
+            <div class="reel-track" id="reel-track">
+              <article class="reel-card" data-case-id="luz-de-estudio">
+                <figure class="reel-card__media" data-case-media="luz-de-estudio">
+                  <img
+                    src="../media/luz-de-estudio-poster.webp"
+                    width="1280"
+                    height="720"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Luminária Luz de estúdio em ambiente escuro"
+                  />
+                </figure>
+                <p class="reel-card__kicker">01 · Produto &amp; Cinematografia</p>
+                <h3 id="case-title-luz-de-estudio">Luz de estúdio</h3>
+                <p class="reel-card__summary">
+                  Pipeline multimodelo combinando direção fotográfica, fotografia de detalhe em 3:2
+                  e renderização WebGL em vidro âmbar.
+                </p>
+                <div class="reel-card__actions">
+                  <button type="button" class="reel-card__open" data-case-open="luz-de-estudio">
+                    Expandir estudo
+                  </button>
+                  <a class="studio-card__secondary" href="/lab/imaging/#cinematography-studio"
+                    >Estúdio ↗</a
+                  >
+                </div>
+              </article>
+
+              <article class="reel-card" data-case-id="bravo-equipamentos">
+                <figure class="reel-card__media" data-case-media="bravo-equipamentos">
+                  <img
+                    src="../media/industrial/bravo-wide.webp"
+                    width="960"
+                    height="640"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Contêiner habitacional da Bravo Equipamentos"
+                  />
+                </figure>
+                <p class="reel-card__kicker">02 · Setor Industrial B2B</p>
+                <h3 id="case-title-bravo-equipamentos">Bravo Equipamentos</h3>
+                <p class="reel-card__summary">
+                  Direção técnica para locação de contêineres ISO 20' com revelação cinematográfica
+                  e arquitetura de conversão direta.
+                </p>
+                <div class="reel-card__actions">
+                  <button type="button" class="reel-card__open" data-case-open="bravo-equipamentos">
+                    Expandir estudo
+                  </button>
+                  <a class="studio-card__secondary" href="/lab/branding/#industrial-pilot"
+                    >Piloto ↗</a
+                  >
+                </div>
+              </article>
+
+              <article class="reel-card" data-case-id="mega-equipamentos">
+                <figure class="reel-card__media" data-case-media="mega-equipamentos">
+                  <img
+                    src="../media/industrial/mega-wide.webp"
+                    width="960"
+                    height="720"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Gerador industrial Mega Equipamentos de 5 kVA"
+                  />
+                </figure>
+                <p class="reel-card__kicker">03 · Energia &amp; Engenharia</p>
+                <h3 id="case-title-mega-equipamentos">Mega Equipamentos</h3>
+                <p class="reel-card__summary">
+                  Composição em Barlow Condensed, recorte geométrico chanfrado e comparação técnica
+                  de plano aberto e detalhe mecânico.
+                </p>
+                <div class="reel-card__actions">
+                  <button type="button" class="reel-card__open" data-case-open="mega-equipamentos">
+                    Expandir estudo
+                  </button>
+                  <a class="studio-card__secondary" href="/lab/branding/#industrial-pilot"
+                    >Piloto ↗</a
+                  >
+                </div>
+              </article>
+
+              <article class="reel-card" data-case-id="personal-branding">
+                <figure class="reel-card__media" data-case-media="personal-branding">
+                  <img
+                    src="../media/portraits/editorial.webp"
+                    width="800"
+                    height="1000"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Retrato editorial Thiago Prazeres — Creative Developer"
+                  />
+                </figure>
+                <p class="reel-card__kicker">04 · Personal Branding &amp; IA</p>
+                <h3 id="case-title-personal-branding">Personal Branding</h3>
+                <p class="reel-card__summary">
+                  Oito direções fotográficas consistentes com geometria facial preservada, matriz de
+                  iluminação Outono Profundo e comparador antes/depois.
+                </p>
+                <div class="reel-card__actions">
+                  <button type="button" class="reel-card__open" data-case-open="personal-branding">
+                    Expandir estudo
+                  </button>
+                  <a class="studio-card__secondary" href="/lab/imaging/#portrait-studio"
+                    >Portrait Studio ↗</a
+                  >
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <dialog class="case-sheet" id="case-theater" aria-labelledby="case-theater-title">
+          <div class="case-sheet__panel" id="case-theater-panel">
+            <div class="case-sheet__head">
+              <div>
+                <p class="experience-kicker" id="case-theater-kicker">
+                  Produto &amp; Cinematografia
+                </p>
+                <h3 id="case-theater-title">Luz de estúdio</h3>
+              </div>
+              <button
+                type="button"
+                class="ad-btn--ghost"
+                id="case-theater-close"
+                aria-label="Fechar estudo e voltar ao card de origem"
+              >
+                Fechar (Esc)
+              </button>
+            </div>
+            <p class="experiment__note" id="case-theater-desc">
+              Estudo interativo aberto com transição contínua e retorno de foco ao gatilho original.
+            </p>
+            <div class="case-sheet__gallery">
+              <img
+                id="case-theater-primary"
+                src="../media/luz-de-estudio-poster.webp"
+                width="1280"
+                height="720"
+                alt="Vista principal do estudo selecionado"
+              />
+              <img
+                id="case-theater-detail"
+                src="/brand/portfolio/luz-de-estudio-detalhe-528.webp"
+                width="528"
+                height="352"
+                alt="Vista de detalhe do estudo selecionado"
+              />
+            </div>
+            <dl class="case-sheet__specs" id="case-theater-specs">
+              <div>
+                <dt>Direção visual</dt>
+                <dd id="case-spec-direction">Vidro âmbar e base grafite sob luz quente</dd>
+              </div>
+              <div>
+                <dt>Stack aplicada</dt>
+                <dd id="case-spec-stack">View Transitions API · FLIP · WebGL2</dd>
+              </div>
+              <div>
+                <dt>Entrega</dt>
+                <dd id="case-spec-metric">99 Lighthouse · 0 violações WCAG</dd>
+              </div>
+            </dl>
+            <div class="case-sheet__foot">
+              <span class="experiment__note" id="case-theater-engine-note"
+                >Motor ativo: View Transitions API</span
+              >
+              <a
+                class="experience-action"
+                id="case-theater-link"
+                href="/lab/imaging/#cinematography-studio"
+                >Abrir estúdio completo ↗</a
+              >
+            </div>
+          </div>
+        </dialog>
+      </section>
+    </main>
+    <!-- @include partials/studio-footer.html -->
+  </body>
+</html>

@@ -21,6 +21,13 @@ const ROUTE_BUDGETS = [
   { page: 'lab/typography/index.html', route: '/lab/typography/', maxRaw: 60_000, maxGzip: 12_000 },
   { page: 'lab/css/index.html', route: '/lab/css/', maxRaw: 95_000, maxGzip: 18_000 },
   { page: 'lab/automation/index.html', route: '/lab/automation/', maxRaw: 60_000, maxGzip: 13_000 },
+  { page: 'lab/showcase/index.html', route: '/lab/showcase/', maxRaw: 85_000, maxGzip: 18_000 },
+  {
+    page: 'lab/interaction/index.html',
+    route: '/lab/interaction/',
+    maxRaw: 85_000,
+    maxGzip: 18_000,
+  },
   { page: 'engineering/index.html', route: '/engineering/', maxRaw: 40_000, maxGzip: 10_000 },
 ];
 
@@ -44,6 +51,10 @@ const FORBIDDEN_INITIAL_MODULES = [
   'industrial-pilot',
   'graphics',
   'scroll-video',
+  'showcase-studio',
+  'command-palette',
+  'interaction-studio',
+  'sonic-lab',
 ];
 
 function formatKb(bytes) {
@@ -148,9 +159,10 @@ for (const { page, route, maxRaw, maxGzip } of ROUTE_BUDGETS) {
     }
   }
 
-  if (page.startsWith('lab/') && page !== 'lab/index.html' && metrics.jsRaw > MAX_SUBROUTE_JS_RAW) {
+  const maxSubrouteJs = page === 'lab/showcase/index.html' ? 3_500 : MAX_SUBROUTE_JS_RAW;
+  if (page.startsWith('lab/') && page !== 'lab/index.html' && metrics.jsRaw > maxSubrouteJs) {
     console.error(
-      `Orçamento de JS inicial excedido em ${route}: ${formatKb(metrics.jsRaw)} raw (limite ${MAX_SUBROUTE_JS_RAW} B raw).`,
+      `Orçamento de JS inicial excedido em ${route}: ${formatKb(metrics.jsRaw)} raw (limite ${maxSubrouteJs} B raw).`,
     );
     process.exit(1);
   }

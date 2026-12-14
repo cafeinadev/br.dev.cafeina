@@ -10,4 +10,24 @@ if (section) {
     });
 }
 
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    void import('../command-palette').then(({ openCommandPalette }) => {
+      openCommandPalette({
+        trigger: document.activeElement instanceof HTMLElement ? document.activeElement : null,
+      });
+    });
+  }
+});
+
+document.addEventListener('click', (e) => {
+  const trigger = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-cmd-open]');
+  if (!trigger) return;
+  e.preventDefault();
+  void import('../command-palette').then(({ openCommandPalette }) => {
+    openCommandPalette({ trigger });
+  });
+});
+
 export {};

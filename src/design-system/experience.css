@@ -104,6 +104,19 @@
   color: var(--cd-color-brand-energy);
 }
 
+.experience-header nav .experience-cmd-btn {
+  border-color: var(--cd-color-border-on-dark-strong);
+  background: var(--cd-color-background-deep);
+  color: var(--cd-color-text-primary);
+}
+
+.experience-cmd-btn kbd {
+  margin-left: 0.25rem;
+  color: var(--cd-color-brand-energy);
+  font-family: inherit;
+  font-size: 0.8em;
+}
+
 .lab-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
@@ -691,6 +704,9 @@ fieldset.experiment__controls {
 }
 
 .experience-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8) var(--cd-space-24);
   padding-block: var(--cd-space-24) var(--cd-space-48);
   color: var(--cd-color-text-muted-on-dark);
 }
@@ -841,6 +857,14 @@ fieldset.experiment__controls {
 
 [data-vt='creative-automation'] {
   view-transition-name: vt-creative-automation;
+}
+
+[data-vt='showcase'] {
+  view-transition-name: vt-showcase;
+}
+
+[data-vt='interaction'] {
+  view-transition-name: vt-interaction;
 }
 
 @media (prefers-reduced-motion: reduce) {
