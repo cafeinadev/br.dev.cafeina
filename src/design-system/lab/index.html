@@ -17,6 +17,7 @@
       @import './portrait-studio.css';
       @import './automation-studio.css';
       @import './motion-branding.css';
+      @import './kinetic-typography.css';
     </style>
     <script type="module" src="./lab.ts"></script>
     <script type="module" src="./native-css.ts"></script>
@@ -72,6 +73,7 @@
         <a href="#portrait-studio" lang="en">Portrait Studio</a>
         <a href="#creative-automation" lang="en">Creative Automation</a>
         <a href="#motion-branding" lang="en">Motion Branding</a>
+        <a href="#kinetic-typography" lang="en">Kinetic Typography</a>
         <a href="/engineering/#performance-accessibility" lang="en"
           >Performance &amp; Accessibility</a
         >
@@ -1763,6 +1765,125 @@ gsap.timeline()
   .fromTo('#mb-inline-isotype path', { drawSVG: 0 }, { drawSVG: '100%', stagger: 0.08 })
   .from('#mb-inline-wordmark path', { y: 10, opacity: 0, stagger: 0.04 }, '-=0.25');</code></pre>
             </details>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="experiment experiment--kinetic"
+        id="kinetic-typography"
+        aria-labelledby="kinetic-title"
+      >
+        <div class="experiment__intro">
+          <h2 id="kinetic-title" lang="en">Kinetic Typography Studio</h2>
+          <p>
+            Edite a frase ao vivo e teste ritmo, divisão tipográfica e movimento na família
+            <strong>Friends</strong> antes dos dez tratamentos da 2.7.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Segmentação segura</dt>
+            <dd>
+              <code>Intl.Segmenter</code> em <code>pt-BR</code> preserva acentos, emojis e
+              pontuação, recalculando quebras após o carregamento da fonte.
+            </dd>
+            <dt>Leitura única para acessibilidade</dt>
+            <dd>
+              Os fragmentos animados usam <code>aria-hidden="true"</code> sobre um nó único
+              acessível, sem repetir sílabas ou letras.
+            </dd>
+            <dt>Sem JS e movimento reduzido</dt>
+            <dd>
+              A headline abre legível desde o primeiro byte e interrompe qualquer transição se
+              <code>prefers-reduced-motion</code> for ativado.
+            </dd>
+          </dl>
+        </div>
+
+        <div class="kt-studio">
+          <div class="kt-panel">
+            <div class="kt-panel__head">
+              <h3 class="kt-panel__subhead">Palco editorial · Friends UltraBold</h3>
+              <span class="kt-badge" id="kt-count-badge">4 palavras</span>
+            </div>
+            <div class="kt-stage" data-kt-stage>
+              <p class="kt-phrase" data-kt-fallback>Código que ganha movimento.</p>
+              <p class="kt-sr-only" data-kt-sr>Código que ganha movimento.</p>
+              <div class="kt-visual kt-phrase" data-kt-visual aria-hidden="true" hidden></div>
+            </div>
+            <div class="kt-actions">
+              <button type="button" id="kt-play">Reproduzir</button>
+              <button type="button" class="kt-btn--ghost" id="kt-pause" aria-pressed="false">
+                Pausar
+              </button>
+              <button type="button" class="kt-btn--ghost" id="kt-restart">Reiniciar</button>
+              <button type="button" class="kt-btn--ghost" id="kt-reset">Restaurar padrões</button>
+            </div>
+            <p class="experiment__note" id="kt-status" role="status" aria-live="polite">
+              4 unidades por palavra · 450 ms · stagger 40 ms · direção up · curva entrance.
+            </p>
+          </div>
+
+          <div class="kt-panel">
+            <h3 class="kt-panel__subhead">Texto e parâmetros de movimento</h3>
+            <form class="kt-form" id="kt-form">
+              <label for="kt-text">
+                Texto editável (aceita quebras de linha e emojis)
+                <textarea id="kt-text" rows="2" maxlength="160">
+Código que ganha movimento.</textarea>
+              </label>
+              <div class="kt-form__row">
+                <label for="kt-unit">
+                  Divisão
+                  <select id="kt-unit">
+                    <option value="word" selected>Palavra</option>
+                    <option value="grapheme">Grafema</option>
+                    <option value="line">Linha</option>
+                  </select>
+                </label>
+                <label for="kt-easing">
+                  Curva (easing)
+                  <select id="kt-easing">
+                    <option value="entrance" selected>Entrada</option>
+                    <option value="standard">Padrão</option>
+                    <option value="accelerate">Aceleração</option>
+                    <option value="linear">Linear</option>
+                  </select>
+                </label>
+              </div>
+              <div class="kt-form__row">
+                <label for="kt-direction">
+                  Direção
+                  <select id="kt-direction">
+                    <option value="up" selected>De baixo para cima</option>
+                    <option value="down">De cima para baixo</option>
+                    <option value="left">Da direita para a esquerda</option>
+                    <option value="right">Da esquerda para a direita</option>
+                  </select>
+                </label>
+                <label for="kt-intensity">
+                  Intensidade
+                  <select id="kt-intensity">
+                    <option value="subtle">Sutil (12 px)</option>
+                    <option value="standard" selected>Média (24 px)</option>
+                    <option value="expressive">Expressiva (44 px)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="kt-form__row">
+                <label for="kt-duration">
+                  <span class="kt-form__label-head"
+                    >Duração <span id="kt-duration-value">450 ms</span></span
+                  >
+                  <input type="range" id="kt-duration" min="200" max="1200" step="50" value="450" />
+                </label>
+                <label for="kt-stagger">
+                  <span class="kt-form__label-head"
+                    >Intervalo (stagger) <span id="kt-stagger-value">40 ms</span></span
+                  >
+                  <input type="range" id="kt-stagger" min="0" max="120" step="10" value="40" />
+                </label>
+              </div>
+            </form>
           </div>
         </div>
       </section>

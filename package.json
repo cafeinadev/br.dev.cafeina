@@ -12,9 +12,12 @@
     "sync:design": "node scripts/sync-design.mjs",
     "tokens:export": "node scripts/export-tokens.mjs",
     "preview": "APP=landing vite preview",
-    "typecheck:design-system": "tsc -p tsconfig.design-system.json"
+    "typecheck:design-system": "tsc -p tsconfig.design-system.json",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
     "prettier": "^3.10.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",

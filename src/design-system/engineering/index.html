@@ -68,7 +68,9 @@
               nativos e carregue o vídeo sob demanda. Descreva cenas silenciosas e legende conteúdo
               falado. No <a href="/lab/#cinematography-studio" lang="en">Cinematography Studio</a>,
               confira a continuidade do produto comparando a tomada com as fotografias de
-              referência.
+              referência; o modo <em>Explorar pela rolagem</em> carrega
+              <code>GSAP + ScrollTrigger</code> apenas ao ser ativado e fica desabilitado com
+              movimento reduzido.
             </p>
           </li>
           <li>
@@ -133,6 +135,17 @@
               instantaneamente.
             </p>
           </li>
+          <li>
+            <h3><a href="/lab/#kinetic-typography" lang="en">Kinetic Typography</a></h3>
+            <p>
+              Estúdio editável em <code>Friends</code> com segmentação nativa em
+              <code>pt-BR</code> (<code>Intl.Segmenter</code>) e Web Animations API (<code>0</code>
+              dependências). A leitura por linha recalcula apenas após
+              <code>document.fonts.ready</code> e <code>ResizeObserver</code>; leitores de tela
+              recebem frase única sem duplicar spans visuais, e sem JavaScript a headline permanece
+              legível em escala editorial.
+            </p>
+          </li>
         </ul>
       </section>
       <section class="engineering-section" id="qualidade" aria-labelledby="quality-title">
@@ -147,8 +160,9 @@
             <code>export-tokens.mjs --check</code> e TypeScript estrito antes de publicar).
           </li>
           <li>
-            Rode axe e percorra os controles por teclado. Confira o foco visível, a ordem de leitura
-            e o contraste WCAG AA.
+            Rode <code>npm run test:e2e</code> (Playwright + <code>axe-core</code>) em
+            <code>320 px</code> e <code>1280 px</code> e percorra os controles por teclado. Confira
+            o foco visível, a ordem de leitura e o contraste WCAG AA.
           </li>
           <li>
             Compare mobile e desktop com Lighthouse e confira na rede se o vídeo fica fora da carga

@@ -448,7 +448,7 @@
 
         <section id="componentes" aria-labelledby="componentes-title" tabindex="-1">
           <div class="ds__section-head">
-            <p class="ds__kicker">08 — Componentes</p>
+            <p class="ds__kicker">07 — Componentes</p>
             <h2 id="componentes-title">Componentes</h2>
           </div>
           <p class="ds__section-intro">
@@ -479,6 +479,234 @@
             <article class="ds-demo-card">
               <h4>Prototipar o movimento</h4>
               <p>Ajustar ritmo, pausa e intensidade em um protótipo interativo.</p>
+            </article>
+          </div>
+
+          <h3 class="ds__subhead">Overlays nativos</h3>
+          <div class="ds__demo">
+            <div class="ds__demo-stage">
+              <button
+                type="button"
+                class="ds-btn ds-btn--primary"
+                id="ds-open-dialog"
+                data-dialog-open="ds-briefing-dialog"
+              >
+                Ver escopo em modal
+              </button>
+              <button type="button" class="ds-btn ds-btn--secondary" popovertarget="ds-sla-popover">
+                Nota de entrega (Popover)
+              </button>
+            </div>
+            <p class="ds__demo-note">
+              Modal nativo com <code>&lt;dialog&gt;</code> (<code>Esc</code> e retorno de foco) e
+              nota flutuante via <code>Popover API</code>.
+            </p>
+          </div>
+
+          <dialog class="ds-dialog" id="ds-briefing-dialog" aria-labelledby="ds-dialog-title">
+            <div class="ds-dialog__head">
+              <h4 id="ds-dialog-title">Diagnóstico técnico e proposta</h4>
+              <button
+                type="button"
+                class="ds-dialog__close"
+                data-dialog-close
+                aria-label="Fechar modal"
+              >
+                ✕
+              </button>
+            </div>
+            <p class="ds-dialog__lead">
+              Estrutura padrão de entrega para páginas comerciais e sistemas da Cafeína Dev:
+            </p>
+            <ul class="ds-dialog__list">
+              <li>
+                HTML semântico, CSS moderno e TypeScript estrito com carga inicial 100% nativa.
+              </li>
+              <li>Fotografia com IA, WebGL e Motion Branding carregados apenas sob demanda.</li>
+              <li>Auditoria WCAG AA/AAA, tokens DTCG e deploy contínuo na Cloudflare Pages.</li>
+            </ul>
+            <form method="dialog" class="ds-dialog__actions">
+              <button type="submit" class="ds-btn ds-btn--primary">Confirmar leitura</button>
+            </form>
+          </dialog>
+
+          <div class="ds-popover" id="ds-sla-popover" popover>
+            <strong>Entrega validada na origem</strong>
+            <p>
+              <code>Popover API</code> opera sem JavaScript (light-dismiss nativo), preservando
+              contraste AAA e auditoria contínua de tokens W3C DTCG.
+            </p>
+          </div>
+
+          <h3 class="ds__subhead">Acordeão de escopo e FAQ</h3>
+          <div class="ds-accordion">
+            <details class="ds-accordion__item" name="ds-faq" open>
+              <summary>Como funciona o projeto de Landing Page com Direção de Arte?</summary>
+              <p>
+                Partimos de um diagnóstico rápido do negócio, definimos direção visual, tipografia e
+                narrativa de conversão e publicamos código limpo otimizado para LCP, SEO e conversão
+                B2B.
+              </p>
+            </details>
+            <details class="ds-accordion__item" name="ds-faq">
+              <summary>
+                Fotografia com IA, 3D WebGL e Motion Branding entram no mesmo escopo?
+              </summary>
+              <p>
+                Sim. Podemos compor retratos autorais, fotos de produto, cenas 3D em GPU e logotipo
+                animado em SVG, todos com carregamento sob demanda e fallback estático garantido.
+              </p>
+            </details>
+            <details class="ds-accordion__item" name="ds-faq">
+              <summary>Como são garantidos performance, SEO e acessibilidade na entrega?</summary>
+              <p>
+                Cada alteração passa por validação automática de contraste DTCG, TypeScript estrito,
+                testes de teclado, <code>prefers-reduced-motion</code> e auditoria
+                <code>axe-core</code> até 320 px antes do deploy.
+              </p>
+            </details>
+          </div>
+
+          <h3 class="ds__subhead">Briefing e validação nativa</h3>
+          <div class="ds__demo">
+            <form class="ds-form" id="ds-briefing-form">
+              <div class="ds-form__group" role="group" aria-labelledby="ds-scope-legend">
+                <span class="ds-form__label" id="ds-scope-legend">Frentes de interesse</span>
+                <div class="ds-form__chips">
+                  <button type="button" class="ds-chip" data-scope-chip aria-pressed="true">
+                    Landing &amp; Web
+                  </button>
+                  <button type="button" class="ds-chip" data-scope-chip aria-pressed="false">
+                    AI Imaging &amp; 3D
+                  </button>
+                  <button type="button" class="ds-chip" data-scope-chip aria-pressed="false">
+                    Motion &amp; Automação
+                  </button>
+                </div>
+              </div>
+              <div class="ds-form__row">
+                <label for="ds-field-name">
+                  Nome ou empresa
+                  <input
+                    type="text"
+                    id="ds-field-name"
+                    name="name"
+                    required
+                    autocomplete="organization"
+                    placeholder="Ex.: Dot7 Tecnologia"
+                  />
+                </label>
+                <label for="ds-field-email">
+                  E-mail corporativo
+                  <input
+                    type="email"
+                    id="ds-field-email"
+                    name="email"
+                    required
+                    autocomplete="email"
+                    placeholder="contato@empresa.com.br"
+                  />
+                </label>
+              </div>
+              <label for="ds-field-timeline">
+                Janela de lançamento
+                <select id="ds-field-timeline" name="timeline">
+                  <option value="2-4w">Imediata (2 a 4 semanas)</option>
+                  <option value="1-2m">Próximo ciclo (1 a 2 meses)</option>
+                  <option value="plan">Planejamento estratégico</option>
+                </select>
+              </label>
+              <label for="ds-field-notes">
+                Objetivo do projeto
+                <textarea
+                  id="ds-field-notes"
+                  name="notes"
+                  rows="3"
+                  required
+                  minlength="10"
+                  placeholder="Conte o produto, público e meta principal da página..."
+                ></textarea>
+              </label>
+              <div class="ds-form__actions">
+                <button type="submit" class="ds-btn ds-btn--primary">Validar briefing</button>
+                <button type="reset" class="ds-btn ds-btn--secondary">Limpar</button>
+              </div>
+              <p class="ds-form__status" id="ds-form-status" role="status" aria-live="polite">
+                Campos obrigatórios usam validação HTML nativa e <code>:user-invalid</code>.
+              </p>
+            </form>
+          </div>
+
+          <h3 class="ds__subhead">Métricas e pacotes de oferta</h3>
+          <div class="ds-metrics">
+            <article class="ds-metric-card">
+              <p class="ds-metric-card__value">0 JS extra</p>
+              <h4>Carga base 100% nativa</h4>
+              <p>
+                HTML semântico, CSS moderno e TypeScript estrito na entrada; motores gráficos só sob
+                demanda.
+              </p>
+            </article>
+            <article class="ds-metric-card">
+              <p class="ds-metric-card__value">AAA / AA</p>
+              <h4>Contraste validado em build</h4>
+              <p>Gate automático em W3C DTCG e auditoria contínua até 320 px.</p>
+            </article>
+            <article class="ds-metric-card">
+              <p class="ds-metric-card__value">&lt; 15 kB</p>
+              <h4>JS inicial no Creative Lab</h4>
+              <p>Estúdios interativos carregados apenas ao entrar na área de visão.</p>
+            </article>
+          </div>
+
+          <div class="ds-packages">
+            <article class="ds-package-card">
+              <p class="ds-package-card__eyebrow">Essencial</p>
+              <h4>Landing &amp; Performance</h4>
+              <p>Página de alta conversão focada em clareza de oferta, SEO técnico e LCP rápido.</p>
+              <ul>
+                <li>Arquitetura HTML/CSS sob tokens da marca</li>
+                <li>Formulário nativo e Schema.org estruturado</li>
+                <li>Deploy e roteamento em edge na Cloudflare</li>
+              </ul>
+              <ul class="ds-tags" role="list">
+                <li>Landing</li>
+                <li>SEO</li>
+                <li>Edge</li>
+              </ul>
+            </article>
+            <article class="ds-package-card" data-featured="true">
+              <p class="ds-package-card__eyebrow">Autoral</p>
+              <h4>Direção de Arte &amp; Motion</h4>
+              <p>
+                Experiência diferenciada combinando identidade animada, rolagem e tipografia
+                editorial.
+              </p>
+              <ul>
+                <li>Tudo do Essencial + Motion Branding em SVG</li>
+                <li>Tipografia cinética e transições com movimento reduzido</li>
+                <li>Apoio de fotografia generativa e retratos</li>
+              </ul>
+              <ul class="ds-tags" role="list">
+                <li>Motion</li>
+                <li>SVG</li>
+                <li>Editorial</li>
+              </ul>
+            </article>
+            <article class="ds-package-card">
+              <p class="ds-package-card__eyebrow">Full Studio</p>
+              <h4>3D WebGL, AI Imaging &amp; Automação</h4>
+              <p>Operação completa de estúdio digital para lançamentos e catálogos de produto.</p>
+              <ul>
+                <li>Cenas 3D em WebGL + fallbacks Canvas 2D/estático</li>
+                <li>Pipeline de imagens multiformato e tokens DTCG</li>
+                <li>Suíte E2E Playwright + axe-core na entrega</li>
+              </ul>
+              <ul class="ds-tags" role="list">
+                <li>WebGL</li>
+                <li>DTCG</li>
+                <li>E2E</li>
+              </ul>
             </article>
           </div>
         </section>

@@ -353,7 +353,7 @@ if (scrollSection && story && scrollToggle && scrollStatus) {
 }
 
 const graphics = document.querySelectorAll<HTMLElement>(
-  '#creative-coding, #spatial-design, #portrait-studio, #creative-automation, #motion-branding',
+  '#creative-coding, #spatial-design, #portrait-studio, #creative-automation, #motion-branding, #kinetic-typography',
 );
 const loadGraphic = async (section: HTMLElement) => {
   if (section.id === 'portrait-studio') {
@@ -374,6 +374,11 @@ const loadGraphic = async (section: HTMLElement) => {
   if (section.id === 'motion-branding') {
     const { mountMotionBranding } = await import('./motion-branding');
     mountMotionBranding(section);
+    return;
+  }
+  if (section.id === 'kinetic-typography') {
+    const { mountKineticTypography } = await import('./kinetic-typography');
+    mountKineticTypography(section);
     return;
   }
   const { mountParticles } = await import('./graphics');

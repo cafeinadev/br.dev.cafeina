@@ -1,0 +1,316 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+async function scrollLazyLabSections(page: Page) {
+  const sectionIds = [
+    '#creative-coding',
+    '#spatial-design',
+    '#portrait-studio',
+    '#creative-automation',
+    '#motion-branding',
+    '#kinetic-typography',
+  ];
+
+  for (const id of sectionIds) {
+    await page.locator(id).evaluate((el) => {
+      el.scrollIntoView({ behavior: 'instant', block: 'center' });
+    });
+    await page.waitForTimeout(220);
+  }
+}
+
+async function assertNoHorizontalOverflow(page: Page) {
+  const { scrollWidth, innerWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+}
+
+test.describe('Foundations (#21) + Engineering', () => {
+  test('renders sequential section numbers 01-08 and interactive native components', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+
+    const kickers = await page.locator('.ds__main section .ds__kicker').allTextContents();
+    expect(kickers.map((text) => text.slice(0, 2))).toEqual([
+      '01',
+      '02',
+      '03',
+      '04',
+      '05',
+      '06',
+      '07',
+      '08',
+    ]);
+    expect(kickers[6]).toContain('07 — Componentes');
+    expect(kickers[7]).toContain('08 — Aplicações');
+
+    // Dialog open, Escape close, close button
+    const dialog = page.locator('#ds-briefing-dialog');
+    await page.locator('#ds-open-dialog').click();
+    await expect(dialog).toHaveJSProperty('open', true);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveJSProperty('open', false);
+    await page.locator('#ds-open-dialog').click();
+    await expect(dialog).toHaveJSProperty('open', true);
+    await page.locator('[data-dialog-close]').click();
+    await expect(dialog).toHaveJSProperty('open', false);
+
+    // Popover API
+    await page.locator('[popovertarget="ds-sla-popover"]').click();
+    await expect(page.locator('#ds-sla-popover:popover-open')).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    // Exclusive <details name="ds-faq">
+    const faqItems = page.locator('.ds-accordion__item');
+    await expect(faqItems.nth(0)).toHaveAttribute('open', '');
+    await expect(faqItems.nth(1)).not.toHaveAttribute('open', '');
+    await faqItems.nth(1).locator('summary').click();
+    await expect(faqItems.nth(1)).toHaveAttribute('open', '');
+    await expect(faqItems.nth(0)).not.toHaveAttribute('open', '');
+
+    // Scope chips + native form submission
+    const secondChip = page.locator('[data-scope-chip]').nth(1);
+    await secondChip.click();
+    await expect(secondChip).toHaveAttribute('aria-pressed', 'true');
+    await page.fill('#ds-field-name', 'Dot7 Tecnologia');
+    await page.fill('#ds-field-email', 'contato@dot7.com.br');
+    await page.fill('#ds-field-notes', 'Nova landing B2B com foco em conversão e performance.');
+    await page.locator('#ds-briefing-form button[type="submit"]').click();
+    await expect(page.locator('#ds-form-status')).toContainText(
+      'Briefing validado para Dot7 Tecnologia',
+    );
+    await expect(page.locator('#ds-form-status')).toContainText('AI Imaging & 3D');
+
+    await assertNoHorizontalOverflow(page);
+    const desktopAxe = await new AxeBuilder({ page }).analyze();
+    expect(desktopAxe.violations).toEqual([]);
+
+    // 320px mobile check
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.waitForTimeout(100);
+    await assertNoHorizontalOverflow(page);
+    const mobileAxe = await new AxeBuilder({ page }).analyze();
+    expect(mobileAxe.violations).toEqual([]);
+  });
+
+  test('engineering page passes axe-core and 320px overflow check', async ({ page }) => {
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/engineering/');
+      await assertNoHorizontalOverflow(page);
+      const result = await new AxeBuilder({ page }).analyze();
+      expect(result.violations).toEqual([]);
+    }
+  });
+});
+
+test.describe('Creative Lab & Accessibility (#17)', () => {
+  test('zero initial MP4 load, independent video playback, and offscreen pause', async ({
+    page,
+  }) => {
+    const mp4Requests: string[] = [];
+    page.on('request', (req) => {
+      if (req.url().includes('.mp4')) mp4Requests.push(req.url());
+    });
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/');
+    await page.waitForTimeout(200);
+    expect(mp4Requests).toHaveLength(0);
+    await expect(page.locator('#lamp-scroll-toggle')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#lamp-scroll-stage')).toBeHidden();
+
+    // Play #lamp-default-video first without touching #film
+    const lampVideo = page.locator('#lamp-default-video');
+    await lampVideo.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await lampVideo.evaluate(async (v: HTMLVideoElement) => {
+      await v.play();
+    });
+    await page.waitForTimeout(450);
+    const lampState = await lampVideo.evaluate((v: HTMLVideoElement) => ({
+      paused: v.paused,
+      muted: v.muted,
+      currentTime: v.currentTime,
+    }));
+    expect(lampState.paused).toBe(false);
+    expect(lampState.muted).toBe(true);
+    expect(lampState.currentTime).toBeGreaterThan(0);
+
+    // Offscreen IntersectionObserver pauses playing video
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(250);
+    await expect(lampVideo).toHaveJSProperty('paused', true);
+
+    // Play #film independently
+    const filmVideo = page.locator('#film');
+    await filmVideo.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await filmVideo.evaluate(async (v: HTMLVideoElement) => {
+      await v.play();
+    });
+    await page.waitForTimeout(450);
+    const filmState = await filmVideo.evaluate((v: HTMLVideoElement) => ({
+      paused: v.paused,
+      currentTime: v.currentTime,
+    }));
+    expect(filmState.paused).toBe(false);
+    expect(filmState.currentTime).toBeGreaterThan(0);
+    await filmVideo.evaluate((v: HTMLVideoElement) => v.pause());
+
+    // Opt-in scroll video entry, chapter jump, and exit back to manual player
+    const lampScrollToggle = page.locator('#lamp-scroll-toggle');
+    await lampScrollToggle.evaluate((el) =>
+      el.scrollIntoView({ behavior: 'instant', block: 'center' }),
+    );
+    await lampScrollToggle.click();
+    await expect(lampScrollToggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#lamp-scroll-stage')).toBeVisible();
+
+    await page.locator('[data-lamp-chapter="1"]').click();
+    await expect(page.locator('#lamp-scroll-caption-title')).toHaveText('Vidro âmbar');
+
+    await page.locator('#lamp-scroll-exit').click();
+    await expect(page.locator('#lamp-scroll-stage')).toBeHidden();
+    await expect(lampScrollToggle).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('portrait comparator drag in both directions aligns handle, plus DS 2.4-2.6 sanity', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/');
+    await scrollLazyLabSections(page);
+
+    // Portrait Studio bi-directional drag & divider alignment
+    const compareStage = page.locator('#portrait-compare-stage');
+    const range = page.locator('#portrait-compare-range');
+    const divider = page.locator('.portrait-compare__divider');
+    await compareStage.evaluate((el) =>
+      el.scrollIntoView({ behavior: 'instant', block: 'center' }),
+    );
+    await expect(compareStage).toHaveClass(/is-interactive/);
+
+    const box = await compareStage.boundingBox();
+    expect(box).not.toBeNull();
+    if (!box) return;
+
+    const dragToPct = async (pct: number) => {
+      const targetX = box.x + box.width * pct;
+      const targetY = box.y + box.height * 0.5;
+      await page.mouse.move(box.x + box.width * 0.5, targetY);
+      await page.mouse.down();
+      await page.mouse.move(targetX, targetY, { steps: 6 });
+      await page.mouse.up();
+      const rangeVal = Number(await range.inputValue());
+      expect(Math.abs(rangeVal - Math.round(pct * 100))).toBeLessThanOrEqual(4);
+      const divBox = await divider.boundingBox();
+      expect(divBox).not.toBeNull();
+      if (divBox) {
+        const divCenter = divBox.x + divBox.width / 2;
+        const expectedCenter = box.x + box.width * (rangeVal / 100);
+        expect(Math.abs(divCenter - expectedCenter)).toBeLessThanOrEqual(3);
+      }
+    };
+
+    await dragToPct(0.24);
+    await dragToPct(0.76);
+
+    // Creative Automation contrast fix & Motion Branding modes
+    const contrastBadge = page.locator('#auto-contrast-badge');
+    await expect(contrastBadge).toContainText('17.36:1 (AAA)');
+    await page.selectOption('#auto-theme', 'energy');
+    await expect(contrastBadge).toContainText('15.21:1 (AAA)');
+
+    await page.locator('[data-mb-mode="spatial"]').click();
+    await expect(page.locator('[data-mb-stage]')).toHaveAttribute('data-mode', 'spatial');
+  });
+
+  test('passes axe-core and 320px/1280px overflow checks on /lab/ with all sections mounted', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/');
+    await scrollLazyLabSections(page);
+    await page.locator('#auto-grid-toggle').click();
+    await expect(page.locator('#auto-batch')).toBeVisible();
+
+    await assertNoHorizontalOverflow(page);
+    const desktopAxe = await new AxeBuilder({ page }).analyze();
+    expect(desktopAxe.violations).toEqual([]);
+
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.waitForTimeout(150);
+    await assertNoHorizontalOverflow(page);
+    const mobileAxe = await new AxeBuilder({ page }).analyze();
+    expect(mobileAxe.violations).toEqual([]);
+  });
+});
+
+test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
+  test('supports editable unicode text, split modes, pause/play/reset, and live reduced-motion change', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/');
+    await scrollLazyLabSections(page);
+
+    const kineticSection = page.locator('#kinetic-typography');
+    await kineticSection.evaluate((el) =>
+      el.scrollIntoView({ behavior: 'instant', block: 'center' }),
+    );
+
+    const srPhrase = page.locator('[data-kt-sr]');
+    const visualPhrase = page.locator('[data-kt-visual]');
+    await expect(srPhrase).toHaveText('Código que ganha movimento.');
+    await expect(visualPhrase).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('#kt-count-badge')).toHaveText('4 palavras');
+
+    // Editable text with accents, emoji, and multiline break
+    await page.fill('#kt-text', 'Café & Código ⚡\nRecife — PE');
+    await expect(srPhrase).toHaveText('Café & Código ⚡\nRecife — PE');
+
+    // Switch split units (grapheme, line, word)
+    await page.selectOption('#kt-unit', 'grapheme');
+    await expect(page.locator('#kt-count-badge')).toContainText('grafemas');
+    await page.selectOption('#kt-unit', 'line');
+    await expect(page.locator('#kt-count-badge')).toContainText('linhas');
+    await page.selectOption('#kt-unit', 'word');
+    await expect(page.locator('#kt-count-badge')).toContainText('palavras');
+
+    // Empty text safety + pause/restart/reset controls
+    await page.fill('#kt-text', '   ');
+    await expect(page.locator('#kt-count-badge')).toHaveText('0 unidades');
+    await page.locator('#kt-reset').click();
+    await expect(page.locator('#kt-text')).toHaveValue('Código que ganha movimento.');
+    await expect(srPhrase).toHaveText('Código que ganha movimento.');
+
+    await page.locator('#kt-restart').click();
+    await page.locator('#kt-pause').click();
+    await expect(page.locator('#kt-pause')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#kt-play').click();
+    await expect(page.locator('#kt-pause')).toHaveAttribute('aria-pressed', 'false');
+
+    // Keyboard Tab navigation
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#kt-pause')).toBeFocused();
+    const pauseFocusState = await page.locator('#kt-pause').evaluate((el) => ({
+      focusVisible: el.matches(':focus-visible'),
+      outlineStyle: getComputedStyle(el).outlineStyle,
+    }));
+    expect(pauseFocusState.focusVisible).toBe(true);
+    expect(pauseFocusState.outlineStyle).not.toBe('none');
+
+    // Dynamic prefers-reduced-motion switch mid-session
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForTimeout(150);
+    await expect(page.locator('#kt-pause')).toBeDisabled();
+    await expect(page.locator('#kt-status')).toContainText('Movimento reduzido ativo');
+    await expect(page.locator('#spatial-orbit')).toBeDisabled();
+    await expect(page.locator('#film-loop')).toBeDisabled();
+    await expect(page.locator('#scroll-sticky')).toBeDisabled();
+    await expect(page.locator('#lamp-scroll-toggle')).toBeDisabled();
+  });
+});

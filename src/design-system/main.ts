@@ -489,3 +489,62 @@ if (sidebar && drawerToggle) {
     renderMenu();
   });
 }
+
+/* ============ Componentes comerciais (#21) ============ */
+document.querySelectorAll<HTMLButtonElement>('[data-dialog-open]').forEach((trigger) => {
+  const dialogId = trigger.dataset.dialogOpen;
+  const dialog = dialogId ? document.getElementById(dialogId) : null;
+  if (!(dialog instanceof HTMLDialogElement)) return;
+
+  trigger.addEventListener('click', () => {
+    if (!dialog.open) dialog.showModal();
+  });
+
+  dialog.querySelectorAll<HTMLButtonElement>('[data-dialog-close]').forEach((closeBtn) => {
+    closeBtn.addEventListener('click', () => dialog.close());
+  });
+
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+});
+
+const scopeChips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-scope-chip]'));
+for (const chip of scopeChips) {
+  chip.addEventListener('click', () => {
+    const next = chip.getAttribute('aria-pressed') !== 'true';
+    chip.setAttribute('aria-pressed', String(next));
+  });
+}
+
+const briefingForm = $<HTMLFormElement>('#ds-briefing-form');
+const briefingStatus = $<HTMLElement>('#ds-form-status');
+if (briefingForm && briefingStatus) {
+  briefingForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!briefingForm.checkValidity()) {
+      briefingForm.reportValidity();
+      briefingStatus.textContent =
+        'Revise os campos destacados para validar o briefing antes do envio.';
+      return;
+    }
+
+    const name = ($<HTMLInputElement>('#ds-field-name')?.value ?? '').trim();
+    const timeline =
+      $<HTMLSelectElement>('#ds-field-timeline')?.selectedOptions[0]?.textContent ?? '';
+    const activeScopes = scopeChips
+      .filter((chip) => chip.getAttribute('aria-pressed') === 'true')
+      .map((chip) => chip.textContent?.trim())
+      .filter(Boolean);
+
+    const scopesLabel = activeScopes.length ? activeScopes.join(', ') : 'Escopo geral';
+    briefingStatus.textContent = `Briefing validado para ${name} · Frentes: ${scopesLabel} · Janela: ${timeline}.`;
+  });
+
+  briefingForm.addEventListener('reset', () => {
+    scopeChips.forEach((chip, index) => {
+      chip.setAttribute('aria-pressed', index === 0 ? 'true' : 'false');
+    });
+    briefingStatus.textContent = 'Campos obrigatórios usam validação HTML nativa e :user-invalid.';
+  });
+}
