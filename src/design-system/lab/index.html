@@ -1791,10 +1791,10 @@ gsap.timeline()
             </dd>
             <dt>Máscaras, 3D e acessibilidade</dt>
             <dd>
-              <code>Image Mask</code> e <code>Video Mask</code> usam SVG
-              <code>&lt;clipPath&gt;</code> com mídia sob demanda; spans fragmentados ficam em
-              <code>aria-hidden="true"</code> sobre um nó único acessível e congelam com
-              <code>prefers-reduced-motion</code>.
+              <code>Image Mask</code> (<code>background-clip: text</code>) e
+              <code>Video Mask</code> (estêncil tipográfico sob demanda) mantêm alinhamento exato no
+              layout; spans fragmentados ficam em <code>aria-hidden="true"</code> sobre um nó único
+              e congelam com <code>prefers-reduced-motion</code>.
             </dd>
             <dt>Código reutilizável</dt>
             <dd>

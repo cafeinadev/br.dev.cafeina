@@ -337,24 +337,33 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
     await expect(srPhrase).toHaveText(hostileText);
     await expect(page.locator('[data-kt-visual]')).toHaveAttribute('aria-hidden', 'true');
 
+    // Split Text uses unclipped .kt-split-token without shutter bars
+    await expect(page.locator('.kt-split-token').first()).toBeVisible();
+    await expect(page.locator('.kt-mask-bar')).toHaveCount(0);
+
     // Text Scramble keeps single SR node and settles back to exact original text
     await page.locator('[data-kt-effect="scramble"]').click();
     await expect(srPhrase).toHaveText(hostileText);
     await page.waitForTimeout(1100);
     await expect(page.locator('[data-kt-visual]')).toHaveText(hostileText);
 
-    // Mask Reveal + Marquee (bidirectional)
+    // Mask Reveal mounts editorial shutter bars (.kt-mask-bar) + Marquee (bidirectional)
     await page.locator('[data-kt-effect="mask-reveal"]').click();
     await expect(page.locator('#kt-pause')).toBeEnabled();
+    expect(await page.locator('.kt-mask-bar').count()).toBeGreaterThan(0);
     await page.locator('[data-kt-effect="marquee"]').click();
     await expect(page.locator('.kt-marquee__track')).toBeVisible();
 
-    // Fluid Typography scales smoothly between wide container and 320px
+    // Fluid Typography runs live container animation + scales cleanly on manual width change
     await page.fill('#kt-text', 'Engenharia B2B que se nota.');
     await page.locator('[data-kt-effect="fluid"]').click();
     const wideSize = await page
       .locator('.kt-fluid-phrase')
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    const fluidAnimCount = await page
+      .locator('.kt-fluid-box')
+      .evaluate((el) => el.getAnimations().length);
+    expect(fluidAnimCount).toBeGreaterThan(0);
     await page.locator('#kt-fluid-width').fill('45');
     await page.locator('#kt-fluid-width').dispatchEvent('input');
     const narrowSize = await page
@@ -362,19 +371,23 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
     expect(wideSize).toBeGreaterThan(narrowSize);
 
-    // Image Mask + Portrait selector
+    // Image Mask (background-clip: text) + Portrait selector
     await page.locator('[data-kt-effect="image-mask"]').click();
-    await expect(page.locator('.kt-media-knockout img')).toBeVisible();
+    const imgMask = page.locator('.kt-image-knockout');
+    await expect(imgMask).toBeVisible();
     await page.selectOption('#kt-image-fill', 'experimental-3d');
     await expect(page.locator('#kt-count-badge')).toHaveText('Experimental 3D');
+    const maskBg = await imgMask.evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(maskBg).toContain('experimental-3d');
 
-    // Video Mask: warm-up on intent, active video inside clipPath, offscreen pause, reduced motion
+    // Video Mask: warm-up on intent, stencil cutout + #kt-mask-video, offscreen pause, reduced motion
     const videoBtn = page.locator('[data-kt-effect="video-mask"]');
     await videoBtn.focus();
     await expect(videoBtn).toHaveAttribute('data-warmed', 'true');
     await videoBtn.click();
+    await expect(page.locator('.kt-video-stage__stencil')).toBeVisible();
     const maskVideo = page.locator('#kt-mask-video');
-    await expect(maskVideo).toBeVisible();
+    await expect(maskVideo).toBeAttached();
     await expect(maskVideo).toHaveJSProperty('muted', true);
     await expect(maskVideo).toHaveJSProperty('playsInline', true);
     await page.waitForTimeout(300);

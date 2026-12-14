@@ -123,13 +123,6 @@ function getStartTransform(direction: KineticDirection, distance: number, scale:
   return `translate3d(0, ${distance}px, 0) scale(${scale})`;
 }
 
-function getMaskClipStart(direction: KineticDirection): string {
-  if (direction === 'down') return 'inset(0 0 100% 0)';
-  if (direction === 'left') return 'inset(0 0 0 100%)';
-  if (direction === 'right') return 'inset(0 100% 0 0)';
-  return 'inset(100% 0 0 0)';
-}
-
 export function mountKineticTypography(section: HTMLElement): void {
   const stage = section.querySelector<HTMLElement>('[data-kt-stage]');
   const fallbackEl = section.querySelector<HTMLElement>('[data-kt-fallback]');
@@ -193,12 +186,14 @@ export function mountKineticTypography(section: HTMLElement): void {
   let activeAnimations: Animation[] = [];
   let effectAbort: AbortController | null = null;
   let effectObserver: IntersectionObserver | null = null;
+  let effectResizeObserver: ResizeObserver | null = null;
   let activeVideo: HTMLVideoElement | null = null;
   let warmedVideo: HTMLVideoElement | null = null;
   let effectRaf = 0;
   let scrambleElapsedMs = 0;
   let isPaused = false;
   let userPausedVideo = false;
+  let holdFluidAtSlider = false;
   let lastStageWidth = Math.round(stage.clientWidth);
   let latestSnippetCode = '';
   let snippetSeq = 0;
@@ -232,6 +227,8 @@ export function mountKineticTypography(section: HTMLElement): void {
     effectAbort = null;
     effectObserver?.disconnect();
     effectObserver = null;
+    effectResizeObserver?.disconnect();
+    effectResizeObserver = null;
     if (activeVideo) {
       activeVideo.pause();
       activeVideo = null;
@@ -244,6 +241,7 @@ export function mountKineticTypography(section: HTMLElement): void {
         token.style.opacity = '1';
         token.style.transform = 'none';
         token.style.clipPath = 'none';
+        token.style.filter = 'none';
       });
     }
   };
@@ -332,14 +330,25 @@ export function mountKineticTypography(section: HTMLElement): void {
       const frag = document.createDocumentFragment();
       lines.forEach((lineText, idx) => {
         const lineWrap = document.createElement('span');
-        lineWrap.className = 'kt-line';
+        lineWrap.className = wrapperClass ? 'kt-line' : 'kt-paragraph';
         const token = document.createElement('span');
         token.className = extraTokenClass ? `kt-token ${extraTokenClass}` : 'kt-token';
-        if (idx === lines.length - 1 && lines.length > 1 && !extraTokenClass) {
+        if (
+          idx === lines.length - 1 &&
+          lines.length > 1 &&
+          !extraTokenClass.includes('interactive') &&
+          !extraTokenClass.includes('scroll')
+        ) {
           token.classList.add('kt-token--accent');
         }
         token.textContent = lineText;
         lineWrap.appendChild(token);
+        if (wrapperClass === 'kt-mask-slot') {
+          const bar = document.createElement('span');
+          bar.className = 'kt-mask-bar';
+          bar.setAttribute('aria-hidden', 'true');
+          lineWrap.appendChild(bar);
+        }
         frag.appendChild(lineWrap);
         tokens.push(token);
       });
@@ -380,6 +389,12 @@ export function mountKineticTypography(section: HTMLElement): void {
           const slot = document.createElement('span');
           slot.className = wrapperClass;
           slot.appendChild(token);
+          if (wrapperClass === 'kt-mask-slot') {
+            const bar = document.createElement('span');
+            bar.className = 'kt-mask-bar';
+            bar.setAttribute('aria-hidden', 'true');
+            slot.appendChild(bar);
+          }
           pEl.appendChild(slot);
         } else {
           pEl.appendChild(token);
@@ -388,7 +403,7 @@ export function mountKineticTypography(section: HTMLElement): void {
         lastWordEl = token;
       });
 
-      if (!extraTokenClass) {
+      if (extraTokenClass === '' || extraTokenClass === 'kt-split-token') {
         if (unit === 'word' && lastWordEl && tokens.length - pStart > 1) {
           (lastWordEl as HTMLElement).classList.add('kt-token--accent');
         } else if (
@@ -451,6 +466,8 @@ export function mountKineticTypography(section: HTMLElement): void {
       effect === 'mask-reveal' ||
       effect === 'scramble' ||
       effect === 'marquee' ||
+      effect === 'fluid' ||
+      effect === 'image-mask' ||
       effect === 'video-mask';
     if (pauseBtn) {
       pauseBtn.disabled = reducedMotion.matches || empty || !pauseable;
@@ -513,86 +530,27 @@ export function mountKineticTypography(section: HTMLElement): void {
   };
 
   const mountMediaMask = (mode: 'image-mask' | 'video-mask', trimmed: string) => {
-    const lines = measureWrappedLines(trimmed);
-    const displayLines = lines.length > 0 ? lines.slice(0, 3) : [trimmed];
-    const VB_W = 800;
-    const fontSize = displayLines.length === 1 ? 88 : displayLines.length === 2 ? 70 : 54;
-    const lineHeight = Math.round(fontSize * 1.24);
-    const VB_H = Math.max(220, displayLines.length * lineHeight + 70);
-    const SVG_NS = 'http://www.w3.org/2000/svg';
-
-    const container = document.createElement('div');
-    container.className = 'kt-media-stage';
-
-    const defsSvg = document.createElementNS(SVG_NS, 'svg');
-    defsSvg.classList.add('kt-media-svg-defs');
-    defsSvg.setAttribute('aria-hidden', 'true');
-    const defs = document.createElementNS(SVG_NS, 'defs');
-    const clip = document.createElementNS(SVG_NS, 'clipPath');
-    clip.id = 'kt-media-clip';
-    clip.setAttribute('clipPathUnits', 'objectBoundingBox');
-
-    const outlineSvg = document.createElementNS(SVG_NS, 'svg');
-    outlineSvg.classList.add('kt-media-outline');
-    outlineSvg.setAttribute('viewBox', `0 0 ${VB_W} ${VB_H}`);
-    outlineSvg.setAttribute('preserveAspectRatio', 'none');
-    outlineSvg.setAttribute('aria-hidden', 'true');
-
-    displayLines.forEach((lineText, idx) => {
-      const y = Math.round(fontSize + 24 + idx * lineHeight);
-      const clipText = document.createElementNS(SVG_NS, 'text');
-      clipText.setAttribute('transform', `scale(${1 / VB_W} ${1 / VB_H})`);
-      clipText.setAttribute('x', '20');
-      clipText.setAttribute('y', String(y));
-      clipText.setAttribute('font-family', 'Friends, Arial, sans-serif');
-      clipText.setAttribute('font-size', String(fontSize));
-      clipText.setAttribute('font-weight', '800');
-      clipText.textContent = lineText;
-      clip.appendChild(clipText);
-
-      const strokeText = document.createElementNS(SVG_NS, 'text');
-      strokeText.setAttribute('x', '20');
-      strokeText.setAttribute('y', String(y));
-      strokeText.setAttribute('font-family', 'Friends, Arial, sans-serif');
-      strokeText.setAttribute('font-size', String(fontSize));
-      strokeText.setAttribute('font-weight', '800');
-      strokeText.setAttribute('fill', 'none');
-      strokeText.setAttribute('stroke', 'rgba(253, 218, 13, 0.36)');
-      strokeText.setAttribute('stroke-width', '1.5');
-      strokeText.textContent = lineText;
-      outlineSvg.appendChild(strokeText);
-    });
-
-    defs.appendChild(clip);
-    defsSvg.appendChild(defs);
-
-    const knockout = document.createElement('div');
-    knockout.className = 'kt-media-knockout';
-    knockout.style.aspectRatio = `${VB_W} / ${VB_H}`;
-    knockout.style.clipPath = 'url(#kt-media-clip)';
-
-    const fallback = document.createElement('p');
-    fallback.className = 'kt-phrase kt-media-fallback';
-    fallback.textContent = trimmed;
-
     if (mode === 'image-mask') {
       const { imageFill, duration } = readParams();
-      const img = document.createElement('img');
-      img.alt = '';
-      img.decoding = 'async';
-      img.src = IMAGE_FILLS[imageFill].src;
-      img.addEventListener('error', () => {
-        container.dataset.fallback = 'true';
+      const fillUrl = IMAGE_FILLS[imageFill].src;
+      const knockout = document.createElement('p');
+      knockout.className = 'kt-phrase kt-image-knockout';
+      knockout.textContent = trimmed;
+      knockout.style.backgroundImage = `linear-gradient(160deg, rgba(253, 218, 13, 0.14), rgba(17, 18, 9, 0.08)), url("${fillUrl}")`;
+
+      const probe = new Image();
+      probe.addEventListener('error', () => {
+        knockout.dataset.fallback = 'true';
       });
-      knockout.appendChild(img);
-      container.append(defsSvg, knockout, outlineSvg, fallback);
-      visualEl.replaceChildren(container);
+      probe.src = fillUrl;
+
+      visualEl.replaceChildren(knockout);
 
       if (!reducedMotion.matches) {
-        const anim = img.animate(
-          [{ transform: 'scale(1.02)' }, { transform: 'scale(1.1) translateY(-2%)' }],
+        const anim = knockout.animate(
+          [{ backgroundPosition: '50% 14%' }, { backgroundPosition: '50% 58%' }],
           {
-            duration: duration * 6,
+            duration: Math.max(2400, duration * 6),
             iterations: Infinity,
             direction: 'alternate',
             easing: 'ease-in-out',
@@ -600,11 +558,16 @@ export function mountKineticTypography(section: HTMLElement): void {
         );
         activeAnimations.push(anim);
       }
-      syncReadouts(displayLines.length, false, IMAGE_FILLS[imageFill].label);
+      syncReadouts(1, false, IMAGE_FILLS[imageFill].label);
       return;
     }
 
-    // video-mask
+    // video-mask: stencil em mix-blend-mode + bg #111209 em lighten (alinhamento 1:1 sem camada SVG dupla)
+    const stageWrap = document.createElement('div');
+    stageWrap.className = 'kt-video-stage';
+    const mediaBox = document.createElement('div');
+    mediaBox.className = 'kt-video-stage__media';
+
     const video = warmedVideo ?? document.createElement('video');
     video.id = 'kt-mask-video';
     video.muted = true;
@@ -616,17 +579,26 @@ export function mountKineticTypography(section: HTMLElement): void {
       video.src = luzVideoSrc;
     }
     video.addEventListener('error', () => {
-      container.dataset.fallback = 'true';
+      stageWrap.dataset.fallback = 'true';
     });
 
     activeVideo = video;
-    knockout.appendChild(video);
-    container.append(defsSvg, knockout, outlineSvg, fallback);
-    visualEl.replaceChildren(container);
+    mediaBox.appendChild(video);
+
+    const stencil = document.createElement('p');
+    stencil.className = 'kt-phrase kt-video-stage__stencil';
+    stencil.textContent = trimmed;
+
+    const bgMask = document.createElement('div');
+    bgMask.className = 'kt-video-stage__bg';
+    bgMask.setAttribute('aria-hidden', 'true');
+
+    stageWrap.append(mediaBox, stencil, bgMask);
+    visualEl.replaceChildren(stageWrap);
 
     if (reducedMotion.matches) {
       video.pause();
-      syncReadouts(displayLines.length, false, 'Video Mask · estático');
+      syncReadouts(1, false, 'Video Mask · estático');
       return;
     }
 
@@ -646,7 +618,7 @@ export function mountKineticTypography(section: HTMLElement): void {
       effectObserver.observe(stage);
     }
     void video.play().catch(() => {});
-    syncReadouts(displayLines.length, false, 'Video Mask · Veo 3.1');
+    syncReadouts(1, false, 'Video Mask · Veo 3.1');
   };
 
   const renderEffect = (resumePaused = false) => {
@@ -664,6 +636,8 @@ export function mountKineticTypography(section: HTMLElement): void {
       (p.effect === 'split' ||
         p.effect === 'mask-reveal' ||
         p.effect === 'marquee' ||
+        p.effect === 'fluid' ||
+        p.effect === 'image-mask' ||
         p.effect === 'video-mask' ||
         p.effect === 'scramble')
     ) {
@@ -672,11 +646,14 @@ export function mountKineticTypography(section: HTMLElement): void {
       if (p.effect === 'video-mask' && activeVideo) {
         userPausedVideo = false;
         void activeVideo.play().catch(() => {});
+      } else if (p.effect === 'fluid' && holdFluidAtSlider) {
+        holdFluidAtSlider = false;
+        renderEffect(false);
+        return;
       } else {
         activeAnimations.forEach((anim) => anim.play());
       }
       if (p.effect === 'scramble') {
-        // Resumes from scrambleElapsedMs via replay branch if needed; restart cleanly if rAF stopped
         if (!effectRaf) renderEffect(false);
         return;
       }
@@ -702,37 +679,114 @@ export function mountKineticTypography(section: HTMLElement): void {
     const cssEasing = getEasingValue(p.easing);
     const { distance, scale } = getDisplacement(p.intensity);
 
-    if (p.effect === 'split' || p.effect === 'mask-reveal') {
-      const isMask = p.effect === 'mask-reveal';
-      const tokens = buildSplitLikeTokens(
-        p.rawText,
-        p.unit,
-        p.unit === 'line' ? null : isMask ? 'kt-mask-slot' : 'kt-word-slot',
-      );
+    if (p.effect === 'split') {
+      // Split Text: entrada solta no espaço com rotação, escala e desfoque suave (sem recorte de máscara)
+      const tokens = buildSplitLikeTokens(p.rawText, p.unit, null, 'kt-split-token');
       syncReadouts(tokens.length, false);
       if (reducedMotion.matches) {
         cleanupEffect(true);
         syncReadouts(tokens.length, false);
       } else {
-        const startTransform = isMask
-          ? getStartTransform(p.direction, Math.round(distance * 1.4), 1)
-          : getStartTransform(p.direction, distance, scale);
-        const clipStart = getMaskClipStart(p.direction);
+        const tiltDeg = p.intensity === 'subtle' ? 4 : p.intensity === 'expressive' ? 14 : 8;
+        const blurPx = p.intensity === 'subtle' ? 3 : p.intensity === 'expressive' ? 8 : 5;
+        const offsetDist = Math.round(distance * 1.35);
         activeAnimations = tokens.map((token, idx) => {
-          const fromFrame: Keyframe = isMask
-            ? { transform: startTransform, clipPath: clipStart }
-            : { transform: startTransform, opacity: 0 };
-          const toFrame: Keyframe = isMask
-            ? { transform: 'translate3d(0, 0, 0)', clipPath: 'inset(0 0 0 0)' }
-            : { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 };
-          const anim = token.animate([fromFrame, toFrame], {
-            duration: p.duration,
-            delay: idx * p.stagger,
-            easing: cssEasing,
-            fill: 'backwards',
-          });
-          anim.finished.catch(() => {});
+          const rot = idx % 2 === 0 ? -tiltDeg : tiltDeg;
+          const fromTransform = `${getStartTransform(p.direction, offsetDist, scale * 0.9)} rotate(${rot}deg)`;
+          const anim = token.animate(
+            [
+              { transform: fromTransform, opacity: 0, filter: `blur(${blurPx}px)` },
+              {
+                transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)',
+                opacity: 1,
+                filter: 'blur(0px)',
+              },
+            ],
+            {
+              duration: p.duration,
+              delay: idx * p.stagger,
+              easing: cssEasing,
+              fill: 'backwards',
+            },
+          );
+          anim.finished
+            .then(() => {
+              token.style.filter = 'none';
+            })
+            .catch(() => {});
           return anim;
+        });
+      }
+    } else if (p.effect === 'mask-reveal') {
+      // Mask Reveal: emergência sólida atrás de borda cortada + barra amarela editorial
+      const tokens = buildSplitLikeTokens(p.rawText, p.unit, 'kt-mask-slot');
+      const bars = Array.from(visualEl.querySelectorAll<HTMLElement>('.kt-mask-bar'));
+      syncReadouts(tokens.length, false);
+      if (reducedMotion.matches) {
+        cleanupEffect(true);
+        syncReadouts(tokens.length, false);
+      } else {
+        const slideFrom =
+          p.direction === 'down'
+            ? 'translate3d(0, -112%, 0)'
+            : p.direction === 'left'
+              ? 'translate3d(112%, 0, 0)'
+              : p.direction === 'right'
+                ? 'translate3d(-112%, 0, 0)'
+                : 'translate3d(0, 112%, 0)';
+        const isVert = p.direction === 'up' || p.direction === 'down';
+        const barFrames: Keyframe[] = isVert
+          ? [
+              {
+                transform:
+                  p.direction === 'down' ? 'translate3d(0, -105%, 0)' : 'translate3d(0, 105%, 0)',
+              },
+              { transform: 'translate3d(0, 0%, 0)', offset: 0.42 },
+              {
+                transform:
+                  p.direction === 'down' ? 'translate3d(0, 105%, 0)' : 'translate3d(0, -105%, 0)',
+              },
+            ]
+          : [
+              {
+                transform:
+                  p.direction === 'left' ? 'translate3d(105%, 0, 0)' : 'translate3d(-105%, 0, 0)',
+              },
+              { transform: 'translate3d(0%, 0, 0)', offset: 0.42 },
+              {
+                transform:
+                  p.direction === 'left' ? 'translate3d(-105%, 0, 0)' : 'translate3d(105%, 0, 0)',
+              },
+            ];
+
+        tokens.forEach((token, idx) => {
+          const delay = idx * p.stagger;
+          const textAnim = token.animate(
+            [
+              { transform: slideFrom, opacity: 1 },
+              { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+            ],
+            {
+              duration: p.duration,
+              delay: delay + Math.round(p.duration * 0.18),
+              easing: cssEasing,
+              fill: 'backwards',
+            },
+          );
+          textAnim.finished.catch(() => {});
+          activeAnimations.push(textAnim);
+
+          const bar = bars[idx];
+          if (bar) {
+            const barAnim = bar.animate(barFrames, {
+              duration: Math.round(p.duration * 1.1),
+              delay,
+              easing: cssEasing,
+              fill: 'both',
+            });
+            barAnim.finished.catch(() => {});
+            activeAnimations.push(barAnim);
+          }
         });
       }
     } else if (p.effect === 'scramble') {
@@ -826,15 +880,53 @@ export function mountKineticTypography(section: HTMLElement): void {
       const box = document.createElement('div');
       box.className = 'kt-fluid-box';
       box.style.setProperty('--kt-fluid-width', `${p.fluidWidth}%`);
+      const hud = document.createElement('div');
+      hud.className = 'kt-fluid-hud';
+      hud.innerHTML =
+        '<span>Contêiner: <strong data-kt-fluid-w>--</strong></span><span>clamp(): <strong data-kt-fluid-fs>--</strong></span>';
+      const hudWidthEl = hud.querySelector<HTMLElement>('[data-kt-fluid-w]');
+      const hudFontEl = hud.querySelector<HTMLElement>('[data-kt-fluid-fs]');
+
       const phrase = document.createElement('p');
       phrase.className = 'kt-fluid-phrase';
       phrase.textContent = trimmed;
-      box.appendChild(phrase);
+      box.append(hud, phrase);
       visualEl.replaceChildren(box);
 
-      const computedSize = Math.round(parseFloat(getComputedStyle(phrase).fontSize) || 28);
-      const boxW = Math.round(box.getBoundingClientRect().width || stage.clientWidth);
-      syncReadouts(1, false, `${computedSize} px · ${boxW} px`);
+      const updateFluidMetrics = () => {
+        const fs = Math.round(parseFloat(getComputedStyle(phrase).fontSize) || 28);
+        const w = Math.round(box.getBoundingClientRect().width || stage.clientWidth);
+        if (hudWidthEl) hudWidthEl.textContent = `${w} px`;
+        if (hudFontEl) hudFontEl.textContent = `${fs} px`;
+        if (countBadge) countBadge.textContent = `${fs} px · ${w} px`;
+      };
+
+      effectResizeObserver = new ResizeObserver(updateFluidMetrics);
+      effectResizeObserver.observe(box);
+      updateFluidMetrics();
+
+      if (!reducedMotion.matches && !holdFluidAtSlider) {
+        const minPct = p.intensity === 'subtle' ? 68 : p.intensity === 'expressive' ? 36 : 44;
+        const anim = box.animate([{ width: '100%' }, { width: `${minPct}%` }], {
+          duration: Math.max(2200, p.duration * 6),
+          iterations: Infinity,
+          direction: 'alternate',
+          easing: 'ease-in-out',
+        });
+        activeAnimations.push(anim);
+      }
+
+      if (holdFluidAtSlider) {
+        isPaused = true;
+        if (pauseBtn) pauseBtn.setAttribute('aria-pressed', 'true');
+        if (statusEl) {
+          statusEl.textContent = `Contêiner fixo em ${p.fluidWidth}%. Use Reproduzir para retomar o ciclo fluido.`;
+        }
+      } else {
+        const fs = Math.round(parseFloat(getComputedStyle(phrase).fontSize) || 28);
+        const w = Math.round(box.getBoundingClientRect().width || stage.clientWidth);
+        syncReadouts(1, false, `${fs} px · ${w} px`);
+      }
     } else if (p.effect === 'image-mask' || p.effect === 'video-mask') {
       mountMediaMask(p.effect, trimmed);
     } else if (p.effect === '3d') {
@@ -1059,6 +1151,7 @@ export function mountKineticTypography(section: HTMLElement): void {
 
   const resetDefaults = () => {
     activeEffect = DEFAULTS.effect;
+    holdFluidAtSlider = false;
     textInput.value = DEFAULT_TEXT;
     unitSelect.value = DEFAULTS.unit;
     durationInput.value = String(DEFAULTS.duration);
@@ -1077,19 +1170,27 @@ export function mountKineticTypography(section: HTMLElement): void {
       const next = btn.dataset.ktEffect as KineticEffect | undefined;
       if (!next || next === activeEffect) return;
       activeEffect = next;
+      holdFluidAtSlider = false;
       renderEffect(false);
     });
   });
 
   playBtn?.addEventListener('click', () => renderEffect(true));
   pauseBtn?.addEventListener('click', togglePause);
-  restartBtn?.addEventListener('click', () => renderEffect(false));
+  restartBtn?.addEventListener('click', () => {
+    holdFluidAtSlider = false;
+    renderEffect(false);
+  });
   resetBtn?.addEventListener('click', resetDefaults);
 
   textInput.addEventListener('input', () => renderEffect(false));
-  for (const input of [durationInput, staggerInput, fluidWidthInput, scrubInput]) {
+  for (const input of [durationInput, staggerInput, scrubInput]) {
     input?.addEventListener('input', () => renderEffect(false));
   }
+  fluidWidthInput?.addEventListener('input', () => {
+    holdFluidAtSlider = true;
+    renderEffect(false);
+  });
   for (const select of [
     unitSelect,
     easingSelect,

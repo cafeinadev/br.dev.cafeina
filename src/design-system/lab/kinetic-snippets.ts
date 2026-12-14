@@ -91,7 +91,7 @@ const EFFECT_META: Record<KineticEffect, { title: string; tokens: string[] }> = 
     ],
   },
   'image-mask': {
-    title: 'Image Mask (SVG clipPath)',
+    title: 'Image Mask (background-clip: text)',
     tokens: [
       '--cd-font-family-brand',
       '--cd-color-background-deep',
@@ -100,7 +100,7 @@ const EFFECT_META: Record<KineticEffect, { title: string; tokens: string[] }> = 
     ],
   },
   'video-mask': {
-    title: 'Video Mask (SVG clipPath + Lazy Video)',
+    title: 'Video Mask (Knockout Stencil + Lazy Video)',
     tokens: [
       '--cd-font-family-brand',
       '--cd-color-background-deep',
@@ -178,6 +178,12 @@ function buildEffectScript(p: KineticSnippetParams, textLit: string): string {
       box.style.width = '${p.fluidWidthPct}%';
       box.textContent = TEXT;
       visual.replaceChildren(box);
+      if (!reduced) {
+        box.animate(
+          [{ width: '100%' }, { width: '44%' }],
+          { duration: ${Math.max(2200, p.duration * 6)}, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }
+        );
+      }
     `;
   }
 
@@ -241,58 +247,51 @@ function buildEffectScript(p: KineticSnippetParams, textLit: string): string {
     `;
   }
 
-  if (p.effect === 'image-mask' || p.effect === 'video-mask') {
-    const isVideo = p.effect === 'video-mask';
-    const safePoster = escapeJsString(p.posterUrl);
-    const safeMedia = escapeJsString(isVideo ? p.videoUrl : p.imageUrl);
+  if (p.effect === 'image-mask') {
+    const safeImg = escapeJsString(p.imageUrl);
     return `
-      const SVG_NS = 'http://www.w3.org/2000/svg';
-      const VB_W = 800;
-      const VB_H = 320;
-      const svg = document.createElementNS(SVG_NS, 'svg');
-      svg.setAttribute('viewBox', '0 0 ' + VB_W + ' ' + VB_H);
-      svg.setAttribute('role', 'presentation');
-      svg.classList.add('cd-kt__media-svg');
-      const defs = document.createElementNS(SVG_NS, 'defs');
-      const clip = document.createElementNS(SVG_NS, 'clipPath');
-      clip.id = 'cd-kt-clip';
-      clip.setAttribute('clipPathUnits', 'objectBoundingBox');
-      const words = TEXT.split(/\\s+/);
-      const mid = Math.max(1, Math.ceil(words.length / 2));
-      const lines = words.length > 2 ? [words.slice(0, mid).join(' '), words.slice(mid).join(' ')] : [TEXT];
-      lines.forEach((line, idx) => {
-        const t = document.createElementNS(SVG_NS, 'text');
-        t.setAttribute('transform', 'scale(' + (1 / VB_W) + ' ' + (1 / VB_H) + ')');
-        t.setAttribute('x', '24');
-        t.setAttribute('y', String(lines.length === 1 ? 185 : 120 + idx * 112));
-        t.setAttribute('font-size', lines.length === 1 ? '88' : '74');
-        t.setAttribute('font-weight', '800');
-        t.setAttribute('font-family', 'Friends, Arial, sans-serif');
-        t.textContent = line;
-        clip.appendChild(t);
-      });
-      defs.appendChild(clip);
-      svg.appendChild(defs);
-      const wrap = document.createElement('div');
-      wrap.className = 'cd-kt__media-box';
-      wrap.appendChild(svg);
-      const fill = document.createElement('div');
-      fill.className = 'cd-kt__media-fill';
-      fill.style.clipPath = 'url(#cd-kt-clip)';
-      const media = document.createElement(${isVideo ? "'video'" : "'img'"});
-      ${
-        isVideo
-          ? `media.muted = true; media.playsInline = true; media.loop = true; media.preload = 'none'; media.poster = ${safePoster}; media.src = ${safeMedia};`
-          : `media.alt = ''; media.src = ${safeMedia};`
+      const knockout = document.createElement('p');
+      knockout.className = 'cd-kt__img-clip';
+      knockout.textContent = TEXT;
+      knockout.style.backgroundImage = 'url(' + ${safeImg} + ')';
+      visual.replaceChildren(knockout);
+      if (!reduced) {
+        knockout.animate(
+          [{ backgroundPosition: '50% 15%' }, { backgroundPosition: '50% 60%' }],
+          { duration: ${Math.max(2400, p.duration * 6)}, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }
+        );
       }
-      fill.appendChild(media);
-      wrap.appendChild(fill);
-      visual.replaceChildren(wrap);
-      ${
-        isVideo
-          ? `if (!reduced) { void media.play().catch(() => {}); }
-             new IntersectionObserver(([e]) => { if (!e.isIntersecting) media.pause(); }).observe(wrap);`
-          : ''
+    `;
+  }
+
+  if (p.effect === 'video-mask') {
+    const safePoster = escapeJsString(p.posterUrl);
+    const safeVideo = escapeJsString(p.videoUrl);
+    return `
+      const stageWrap = document.createElement('div');
+      stageWrap.className = 'cd-kt__video-wrap';
+      const mediaLayer = document.createElement('div');
+      mediaLayer.className = 'cd-kt__video-media';
+      const vid = document.createElement('video');
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.loop = true;
+      vid.preload = 'none';
+      vid.poster = ${safePoster};
+      vid.src = ${safeVideo};
+      vid.addEventListener('error', () => { stageWrap.dataset.fallback = 'true'; });
+      mediaLayer.appendChild(vid);
+      const stencil = document.createElement('p');
+      stencil.className = 'cd-kt__video-stencil';
+      stencil.textContent = TEXT;
+      const bg = document.createElement('div');
+      bg.className = 'cd-kt__video-bg';
+      bg.setAttribute('aria-hidden', 'true');
+      stageWrap.append(mediaLayer, stencil, bg);
+      visual.replaceChildren(stageWrap);
+      if (!reduced) {
+        void vid.play().catch(() => {});
+        new IntersectionObserver(([e]) => { if (!e.isIntersecting) vid.pause(); }).observe(stageWrap);
       }
     `;
   }
@@ -365,39 +364,50 @@ function buildEffectScript(p: KineticSnippetParams, textLit: string): string {
 
   // split or mask-reveal
   const isMask = p.effect === 'mask-reveal';
-  const startClip =
-    p.direction === 'down'
-      ? 'inset(0 0 100% 0)'
-      : p.direction === 'left'
-        ? 'inset(0 0 0 100%)'
-        : p.direction === 'right'
-          ? 'inset(0 100% 0 0)'
-          : 'inset(100% 0 0 0)';
   return `
     const seg = typeof Intl !== 'undefined' && Intl.Segmenter
       ? new Intl.Segmenter('pt-BR', { granularity: '${p.unit === 'grapheme' ? 'grapheme' : 'word'}' }) : null;
     const parts = seg ? Array.from(seg.segment(TEXT), (s) => s.segment) : TEXT.split(/(\\s+)/);
     const tokens = [];
+    const bars = [];
     parts.forEach((part) => {
       if (/^\\s+$/.test(part)) { visual.appendChild(document.createTextNode(part)); return; }
       const slot = document.createElement('span');
-      slot.className = 'cd-kt__slot';
+      slot.className = ${isMask ? "'cd-kt__slot'" : "'cd-kt__free'"};
       const tk = document.createElement('span');
       tk.className = 'cd-kt__token';
       tk.textContent = part;
       slot.appendChild(tk);
+      if (${isMask}) {
+        const bar = document.createElement('span');
+        bar.className = 'cd-kt__shutter';
+        bar.setAttribute('aria-hidden', 'true');
+        slot.appendChild(bar);
+        bars.push(bar);
+      }
       visual.appendChild(slot);
       tokens.push(tk);
     });
     if (!reduced) {
       tokens.forEach((tk, i) => {
-        tk.animate(
-          [
-            { transform: ${escapeJsString(startTransform)}, opacity: ${isMask ? '1' : '0'}${isMask ? `, clipPath: ${escapeJsString(startClip)}` : ''} },
-            { transform: 'translate3d(0,0,0)', opacity: 1${isMask ? ", clipPath: 'inset(0 0 0 0)'" : ''} },
-          ],
-          { duration: ${p.duration}, delay: i * ${p.stagger}, easing: ${escapeJsString(p.easingCss)}, fill: 'backwards' }
-        );
+        if (${isMask}) {
+          tk.animate(
+            [{ transform: 'translate3d(0,112%,0)', opacity: 1 }, { transform: 'translate3d(0,0,0)', opacity: 1 }],
+            { duration: ${p.duration}, delay: i * ${p.stagger} + ${Math.round(p.duration * 0.18)}, easing: ${escapeJsString(p.easingCss)}, fill: 'backwards' }
+          );
+          if (bars[i]) {
+            bars[i].animate(
+              [{ transform: 'translate3d(-105%,0,0)' }, { transform: 'translate3d(0%,0,0)', offset: 0.42 }, { transform: 'translate3d(105%,0,0)' }],
+              { duration: ${Math.round(p.duration * 1.1)}, delay: i * ${p.stagger}, easing: ${escapeJsString(p.easingCss)}, fill: 'both' }
+            );
+          }
+        } else {
+          const rot = i % 2 === 0 ? -8 : 8;
+          tk.animate(
+            [{ transform: ${escapeJsString(startTransform)} + ' rotate(' + rot + 'deg) scale(0.86)', opacity: 0, filter: 'blur(5px)' }, { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)', opacity: 1, filter: 'blur(0px)' }],
+            { duration: ${p.duration}, delay: i * ${p.stagger}, easing: ${escapeJsString(p.easingCss)}, fill: 'backwards' }
+          );
+        }
       });
     }
     void ${textLit};
@@ -453,15 +463,19 @@ export function buildKineticSnippet(params: KineticSnippetParams): KineticSnippe
       clip-path: inset(50%);
       white-space: nowrap;
     }
-    .cd-kt__slot { display: inline-block; overflow: hidden; vertical-align: bottom; }
+    .cd-kt__free { display: inline-block; overflow: visible; }
+    .cd-kt__slot { position: relative; display: inline-block; overflow: hidden; vertical-align: bottom; }
+    .cd-kt__shutter { position: absolute; inset: 0; background: var(--cd-color-brand-energy); transform: translate3d(-105%,0,0); pointer-events: none; }
     .cd-kt__token { display: inline-block; will-change: transform, opacity; }
-    .cd-kt__fluid { font-size: clamp(1.2rem, 0.75rem + 6.4cqi, 4.25rem); container-type: inline-size; }
+    .cd-kt__fluid { margin-inline: auto; padding-inline: 0.75rem; border-inline: 2px solid var(--cd-color-brand-energy); font-size: clamp(1.1rem, 0.55rem + 7.4cqi, 4.25rem); container-type: inline-size; }
     .cd-kt__marquee { overflow: hidden; white-space: nowrap; }
     .cd-kt__track { display: flex; width: max-content; gap: var(--cd-space-32); }
-    .cd-kt__media-box { position: relative; aspect-ratio: 16 / 7; overflow: hidden; }
-    .cd-kt__media-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .cd-kt__media-fill { width: 100%; height: 100%; background: var(--cd-color-brand-energy); }
-    .cd-kt__media-fill :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .cd-kt__img-clip { margin: 0; background: var(--cd-color-brand-energy) 50% 25% / cover no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1px rgba(253,218,13,0.28); }
+    .cd-kt__video-wrap { position: relative; overflow: hidden; isolation: isolate; background: #000; }
+    .cd-kt__video-media { position: absolute; inset: 0; }
+    .cd-kt__video-media video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.36); filter: brightness(1.35); }
+    .cd-kt__video-stencil { position: relative; z-index: 1; margin: 0; padding: 0.5rem 0.25rem; background: #000; color: #fff; mix-blend-mode: multiply; }
+    .cd-kt__video-bg { position: absolute; inset: 0; z-index: 2; background: var(--cd-color-background-deep); mix-blend-mode: lighten; pointer-events: none; }
     .cd-kt__scene { perspective: 900px; }
     .cd-kt__3d { text-shadow: 0 2px 0 var(--cd-color-brand-graphite), 0 8px 18px rgba(0, 0, 0, 0.5); }
     @media (prefers-reduced-motion: reduce) {
