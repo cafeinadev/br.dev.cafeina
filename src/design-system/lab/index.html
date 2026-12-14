@@ -15,6 +15,7 @@
       @import '../experience.css';
       @import './motion-lab.css';
       @import './scroll-experience.css';
+      @import './creative-coding.css';
       @import './native-css.css';
       @import './native-glass.css';
       @import './portrait-studio.css';
@@ -594,14 +595,19 @@
         <div class="experiment__intro">
           <h2 id="coding-title" lang="en">Creative Coding</h2>
           <p>
-            O mesmo campo de partículas é desenhado em Canvas ou SVG. A semente permite repetir um
-            resultado e a densidade ajusta quantos pontos entram na composição.
+            O mesmo campo de partículas é desenhado em Canvas ou SVG. A semente repete exatamente
+            uma composição, inclusive pelo link, e a densidade ajusta quantos pontos entram nela.
           </p>
           <dl class="experiment__notes">
             <dt>Canvas</dt>
             <dd>Redesenhe um quadro em uma única superfície.</dd>
             <dt>SVG</dt>
             <dd>Use pontos vetoriais para preservar a nitidez em qualquer escala.</dd>
+            <dt>Semente</dt>
+            <dd>
+              Um gerador pseudoaleatório com semente fixa produz sempre o mesmo campo. Compartilhe o
+              link para repetir a composição em outra tela.
+            </dd>
           </dl>
         </div>
         <div class="experiment__panel">
@@ -627,22 +633,59 @@
             ></canvas>
             <svg id="particles-svg" viewBox="0 0 640 360" aria-hidden="true" hidden></svg>
           </div>
-          <div class="experiment__controls">
+          <fieldset
+            class="experiment__controls cc-controls"
+            id="particles-controls"
+            aria-label="Ajustes do campo de partículas"
+            disabled
+          >
             <label
               >Renderização
               <select id="particles-medium">
-                <option>Canvas</option>
-                <option>SVG</option>
+                <option value="canvas">Canvas</option>
+                <option value="svg">SVG</option>
               </select>
             </label>
             <label
               >Densidade
-              <input type="range" id="particles-density" min="40" max="160" step="20" value="100"
+              <input
+                type="range"
+                id="particles-density"
+                min="40"
+                max="160"
+                step="20"
+                value="100"
+                aria-valuetext="100 partículas"
+            /></label>
+            <label
+              >Semente
+              <input
+                type="number"
+                id="particles-seed-input"
+                min="1"
+                max="9999"
+                step="1"
+                value="1"
+                inputmode="numeric"
             /></label>
             <button type="button" id="particles-seed">Nova composição</button>
+            <label class="experiment__check"
+              ><input type="checkbox" id="particles-animate" /> Animar campo</label
+            >
+          </fieldset>
+          <div class="cc-actions">
+            <button type="button" class="cc-btn--ghost" id="particles-copy" disabled>
+              Copiar link
+            </button>
+            <button type="button" class="cc-btn--ghost" id="particles-png" disabled>
+              Baixar PNG
+            </button>
+            <button type="button" class="cc-btn--ghost" id="particles-svg-download" disabled>
+              Baixar SVG
+            </button>
           </div>
           <p id="particles-status" class="experiment__note" role="status">
-            Semente 01 · 100 partículas
+            Semente 1 · 100 partículas
           </p>
         </div>
       </section>

@@ -957,3 +957,83 @@ test.describe('Scroll Experiences (#scroll-experiences)', () => {
     ).toEqual([]);
   });
 });
+
+test.describe('Creative Coding (#23)', () => {
+  test('renders a sharp, reproducible seeded field with motion, sharing and exports', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/?seed=42&density=140&medium=canvas');
+    const section = page.locator('#creative-coding');
+    await section.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await expect(page.locator('#particles-controls')).toBeEnabled();
+
+    // The shared URL restores the composition.
+    await expect(page.locator('#particles-seed-input')).toHaveValue('42');
+    await expect(page.locator('#particles-status')).toHaveText(
+      'Semente 42 · 140 partículas · Canvas',
+    );
+
+    // Canvas buffer follows the displayed size × devicePixelRatio (no upscaling).
+    const canvas = await page.locator('#particles-canvas').evaluate((el) => {
+      const c = el as HTMLCanvasElement;
+      return { width: c.width, css: c.clientWidth, dpr: Math.min(devicePixelRatio, 2) };
+    });
+    expect(canvas.width).toBe(Math.round(canvas.css * canvas.dpr));
+
+    // Same seed, same field: switch to SVG, change seed and come back.
+    await page.selectOption('#particles-medium', 'svg');
+    const snapshot = () =>
+      page
+        .locator('#particles-svg circle')
+        .evaluateAll((dots) =>
+          dots.map((dot) => `${dot.getAttribute('cx')},${dot.getAttribute('cy')}`).join(' '),
+        );
+    const first = await snapshot();
+    await page.fill('#particles-seed-input', '43');
+    await page.locator('#particles-seed-input').dispatchEvent('change');
+    expect(await snapshot()).not.toBe(first);
+    await page.fill('#particles-seed-input', '42');
+    await page.locator('#particles-seed-input').dispatchEvent('change');
+    expect(await snapshot()).toBe(first);
+    await expect(page.locator('#particles-svg circle')).toHaveCount(140);
+    expect(page.url()).toContain('seed=42');
+    expect(page.url()).toContain('medium=svg');
+
+    // Optional motion moves the field; reduced motion stops and disables it.
+    await page.check('#particles-animate');
+    await expect(page.locator('#particles-status')).toContainText('em movimento');
+    await expect.poll(snapshot).not.toBe(first);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('#particles-animate')).toBeDisabled();
+    await expect(page.locator('#particles-animate')).not.toBeChecked();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+    // Exports.
+    const svgDownload = page.waitForEvent('download');
+    await page.click('#particles-svg-download');
+    expect((await svgDownload).suggestedFilename()).toBe('cafeina-particulas-semente-42.svg');
+    const pngDownload = page.waitForEvent('download');
+    await page.click('#particles-png');
+    expect((await pngDownload).suggestedFilename()).toBe('cafeina-particulas-semente-42.png');
+
+    await assertNoHorizontalOverflow(page);
+    expect(
+      (await new AxeBuilder({ page }).include('#creative-coding').analyze()).violations,
+    ).toEqual([]);
+
+    // Small screens: every dot keeps a visible radius (≥ 1.25 CSS px).
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.waitForTimeout(200);
+    const smallest = await page.locator('#particles-svg').evaluate((svg) => {
+      const scale = svg.getBoundingClientRect().width / 640;
+      const radii = Array.from(svg.querySelectorAll('circle'), (c) => Number(c.getAttribute('r')));
+      return Math.min(...radii) * scale;
+    });
+    expect(smallest).toBeGreaterThanOrEqual(1.25);
+    await assertNoHorizontalOverflow(page);
+    expect(
+      (await new AxeBuilder({ page }).include('#creative-coding').analyze()).violations,
+    ).toEqual([]);
+  });
+});
