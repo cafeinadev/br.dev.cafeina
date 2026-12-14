@@ -53,11 +53,23 @@ const ASSEMBLY_VECTORS: Array<[number, number]> = [
 ];
 
 const LIQUID_VECTORS: Array<[number, number]> = [
-  [-13, -8],
-  [13, 8],
-  [9, -13],
-  [-9, 13],
+  [-30, -18],
+  [30, 18],
+  [20, -30],
+  [-20, 30],
 ];
+
+const GOOEY_MAX_BLUR = 3.6;
+
+/** Goo strength over normalized progress: full while drops travel, then dissolves. */
+function liquidBlurAt(p: number) {
+  const settleStart = 0.32;
+  const settleEnd = 0.86;
+  if (p <= settleStart) return GOOEY_MAX_BLUR;
+  const t = Math.min(1, (p - settleStart) / (settleEnd - settleStart));
+  const eased = 1 - (1 - t) ** 2;
+  return GOOEY_MAX_BLUR * (1 - eased);
+}
 
 export function mountMotionBranding(section: HTMLElement) {
   const stage = section.querySelector<HTMLElement>('[data-mb-stage]');
@@ -68,6 +80,9 @@ export function mountMotionBranding(section: HTMLElement) {
     section.querySelectorAll<SVGPathElement>('.mb-electric-overlay path'),
   );
   const blueprintGroup = section.querySelector<SVGGElement>('.mb-blueprint');
+  const gooeyBlur = section.querySelector<SVGFEGaussianBlurElement>(
+    '#mb-gooey-filter feGaussianBlur',
+  );
   const extrudeLayers = Array.from(section.querySelectorAll<SVGGElement>('.mb-extrude-layer'));
   const speedSelect = section.querySelector<HTMLSelectElement>('#mb-symbol-speed');
   const gridCheckbox = section.querySelector<HTMLInputElement>('#mb-symbol-grid');
@@ -120,6 +135,7 @@ export function mountMotionBranding(section: HTMLElement) {
   const resetSymbolStage = () => {
     symbolAnimations = stopPool(symbolAnimations);
     bladesGroup.style.filter = 'none';
+    gooeyBlur?.setAttribute('stdDeviation', String(GOOEY_MAX_BLUR));
     if (electricGroup) {
       electricGroup.style.opacity = '0';
       electricGroup.style.filter = 'none';
@@ -360,32 +376,55 @@ export function mountMotionBranding(section: HTMLElement) {
     }
 
     if (mode === 'liquid') {
-      bladesGroup.style.filter = 'url(#mb-gooey-filter)';
+      const BLADE_DURATION = 1000;
+      const STAGGER = 70;
+      const total = BLADE_DURATION + STAGGER * (blades.length - 1);
+
       blades.forEach((blade, index) => {
         const [dx, dy] = LIQUID_VECTORS[index % LIQUID_VECTORS.length];
         trackAnimation(
           symbolAnimations,
           blade.animate(
             [
-              { transform: `translate(${dx}px, ${dy}px) scale(0.72)`, opacity: 0.2 },
-              { transform: 'translate(0px, 0px) scale(1.06)', opacity: 1, offset: 0.72 },
+              { transform: `translate(${dx}px, ${dy}px) scale(0.42)`, opacity: 0 },
+              { opacity: 1, offset: 0.18 },
+              { transform: 'translate(0px, 0px) scale(1.04)', opacity: 1, offset: 0.72 },
               { transform: 'translate(0px, 0px) scale(1)', opacity: 1 },
             ],
             {
-              duration: 880,
-              delay: index * 60,
+              duration: BLADE_DURATION,
+              delay: index * STAGGER,
               easing: entranceEasing,
+              fill: 'backwards',
             },
           ),
         );
       });
 
-      const lastAnim = symbolAnimations[symbolAnimations.length - 1];
-      lastAnim?.finished
-        .then(() => {
-          bladesGroup.style.filter = 'none';
-        })
-        .catch(() => {});
+      // The goo strength follows a timeline of its own: drops travel as rounded
+      // blobs and fuse with liquid bridges, then the blur resolves to 0 so the
+      // gaps between blades reappear before the filter is removed (no snap).
+      if (gooeyBlur) {
+        const timeline = trackAnimation(
+          symbolAnimations,
+          new Animation(new KeyframeEffect(null, null, { duration: total })),
+        );
+        timeline.play();
+        bladesGroup.style.filter = 'url(#mb-gooey-filter)';
+
+        const tick = () => {
+          if (timeline.playState === 'idle') return;
+          const p = Math.min(1, Number(timeline.currentTime ?? 0) / total);
+          gooeyBlur.setAttribute('stdDeviation', liquidBlurAt(p).toFixed(2));
+          if (timeline.playState === 'finished') {
+            bladesGroup.style.filter = 'none';
+            gooeyBlur.setAttribute('stdDeviation', String(GOOEY_MAX_BLUR));
+            return;
+          }
+          requestAnimationFrame(tick);
+        };
+        tick();
+      }
       return;
     }
 
