@@ -1,0 +1,40 @@
+@import '../commercial-ui.css';
+
+.vfx-presets {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8);
+}
+
+.vfx-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  touch-action: pan-y;
+}
+
+.vfx-stage canvas,
+.dp-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--cd-radius-md);
+}
+
+.dp-stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.dp-stage[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vfx-stage *,
+  .dp-stage * {
+    transition: none !important;
+  }
+}

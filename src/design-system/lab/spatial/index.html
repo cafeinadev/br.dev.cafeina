@@ -34,6 +34,7 @@
           <div class="experience-index__links">
             <a href="/lab/">← Todos os estúdios (/lab/)</a>
             <a href="/lab/#creative-coding" lang="en">Creative Coding</a>
+            <a class="experience-index__route" href="/lab/vfx/" lang="en">GLSL &amp; VFX ↗</a>
             <a href="/lab/imaging/#cinematography-studio" lang="en">Luz de estúdio (Film)</a>
           </div>
         </div>
@@ -143,10 +144,27 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
                 <option value="glass">Vidro âmbar</option>
               </select>
             </label>
+            <label
+              >Iluminação
+              <select id="spatial-lighting">
+                <option value="amber">Key Âmbar</option>
+                <option value="cool-rim">Rim Frio</option>
+                <option value="backlight">Contraluz</option>
+              </select>
+            </label>
+            <label
+              >Inspetor 3D
+              <select id="spatial-shading">
+                <option value="shaded">Render físico</option>
+                <option value="wireframe">Wireframe (Malha)</option>
+                <option value="normals">Surface Normals</option>
+              </select>
+            </label>
             <button type="button" class="spatial-btn" id="spatial-orbit" aria-pressed="false">
               Órbita suave
             </button>
             <button type="button" class="spatial-btn" id="spatial-reset">Resetar câmera</button>
+            <button type="button" id="spatial-export-png">Exportar frame PNG</button>
           </div>
           <p class="experiment__note" id="spatial-status" role="status" aria-live="polite">
             Arraste o palco para orbitar ou ajuste os controles. Renderização em WebGL com fallback

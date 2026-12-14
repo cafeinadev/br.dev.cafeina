@@ -1407,3 +1407,116 @@ test.describe('Interaction & Sonic Lab (/lab/interaction/) (#30, #31)', () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 });
+
+test.describe('GLSL Shader & VFX Bench (/lab/vfx/) (#32, #33)', () => {
+  test('renders static fallbacks without JS, switches 4 shaders, exports 1920x1080 PNG, drives Depth Parallax 2.5D and honors reduced motion', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 1440, height: 900 },
+    });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/vfx/');
+    await expect(noJsPage.locator('#vfx-bench .experiment__fallback')).toBeVisible();
+    await expect(noJsPage.locator('#dp-fallback-img')).toBeVisible();
+    for (const width of [1440, 320]) {
+      await noJsPage.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(noJsPage);
+    }
+    await noJsContext.close();
+
+    // Interactive desktop run
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/lab/vfx/');
+    await page.evaluate(() => document.fonts.ready);
+
+    for (const [id, snippet] of [
+      ['ribbed', 'flutes'],
+      ['bayer', 'bayer8'],
+      ['bloom', 'ringLum'],
+    ] as const) {
+      await page.locator(`[data-vfx-shader="${id}"]`).click();
+      await expect(page.locator(`[data-vfx-shader="${id}"]`)).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await expect(page.locator('#vfx-glsl-output')).toContainText(snippet);
+    }
+
+    await page.locator('#vfx-seed').fill('77');
+    await page.locator('#vfx-seed').dispatchEvent('input');
+    await expect(page.locator('#vfx-seed')).toHaveAttribute('aria-valuetext', '77');
+
+    const pngDownload = page.waitForEvent('download');
+    await page.locator('#vfx-export-png').click();
+    expect((await pngDownload).suggestedFilename()).toBe('cafeina-vfx-bloom-seed-77-1920x1080.png');
+    await expect(page.locator('#vfx-status')).toContainText('PNG 1920×1080 exportado');
+
+    mkdirSync('test-results/visual-references', { recursive: true });
+    await page.screenshot({
+      path: 'test-results/visual-references/lab-vfx-1440.png',
+      fullPage: false,
+    });
+
+    // #33 Depth Parallax 2.5D controls + depth inspector
+    const dpSection = page.locator('#depth-parallax');
+    await dpSection.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await page.selectOption('#dp-photo', 'editorial');
+    await page.locator('#dp-tilt-x').fill('40');
+    await page.locator('#dp-tilt-x').dispatchEvent('input');
+    await expect(page.locator('#dp-status')).toContainText('Retrato Editorial');
+    await page.locator('#dp-show-depth').check();
+    await expect(page.locator('#dp-status')).toContainText('Inspetor de profundidade');
+
+    // Reduced motion freezes shader playback and switches Depth Parallax back to static image
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForTimeout(120);
+    await expect(page.locator('#vfx-play')).toBeDisabled();
+    await expect(page.locator('#dp-fallback-img')).toBeVisible();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.waitForTimeout(120);
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+});
+
+test.describe('Spatial 3D Studio Pro (/lab/spatial/) (#33)', () => {
+  test('switches lighting presets, wireframe & normals inspector and exports PNG frame', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/lab/spatial/');
+    await page.evaluate(() => document.fonts.ready);
+
+    await page.selectOption('#spatial-lighting', 'cool-rim');
+    await page.selectOption('#spatial-shading', 'wireframe');
+    await page.selectOption('#spatial-lighting', 'backlight');
+    await page.selectOption('#spatial-shading', 'normals');
+
+    const spatialPng = page.waitForEvent('download');
+    await page.locator('#spatial-export-png').click();
+    expect((await spatialPng).suggestedFilename()).toBe(
+      'cafeina-spatial-rings-backlight-normals.png',
+    );
+    await expect(page.locator('#spatial-status')).toContainText('Frame PNG capturado');
+
+    mkdirSync('test-results/visual-references', { recursive: true });
+    await page.screenshot({
+      path: 'test-results/visual-references/lab-spatial-pro-1440.png',
+      fullPage: false,
+    });
+
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.waitForTimeout(120);
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+});

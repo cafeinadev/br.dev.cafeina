@@ -56,9 +56,17 @@ const ROUTES: CmdItem[] = [
     href: '/lab/imaging/',
   },
   {
+    id: 'r-vfx',
+    category: 'route',
+    title: 'GLSL Shader & VFX Bench (/lab/vfx/)',
+    meta: '4 shaders GLSL, Depth Parallax 2.5D & PNG 1080p',
+    keywords: 'pilar c vfx glsl shader fbm bayer parallax',
+    href: '/lab/vfx/',
+  },
+  {
     id: 'r-spa',
     category: 'route',
-    title: 'Spatial 3D (/lab/spatial/)',
+    title: 'Spatial 3D Pro (/lab/spatial/)',
     meta: 'WebGL2 & shaders GLSL nativos',
     keywords: '3d webgl glsl aneis',
     href: '/lab/spatial/',
@@ -106,6 +114,22 @@ const ROUTES: CmdItem[] = [
 ];
 
 const EXPERIMENTS: CmdItem[] = [
+  {
+    id: 'e-vfx',
+    category: 'experiment',
+    title: 'GLSL Shader Bench (#vfx-bench)',
+    meta: 'FBM, Ribbed Glass, Bayer 8x8, Bloom + PNG 1080p',
+    keywords: 'pilar c glsl shader png',
+    href: '/lab/vfx/#vfx-bench',
+  },
+  {
+    id: 'e-dp',
+    category: 'experiment',
+    title: 'Depth Parallax 2.5D (#depth-parallax)',
+    meta: 'Deslocamento espacial em shader sobre fotografias',
+    keywords: 'pilar c depth parallax 2.5d',
+    href: '/lab/vfx/#depth-parallax',
+  },
   {
     id: 'e-sr',
     category: 'experiment',

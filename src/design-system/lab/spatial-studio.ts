@@ -1,7 +1,9 @@
 import {
   createWebGLRenderer,
+  type SpatialLightingId,
   type SpatialMaterialId,
   type SpatialSceneId,
+  type SpatialShadingId,
   type SpatialWebGLRenderer,
 } from './webgl-studio';
 
@@ -168,6 +170,8 @@ function drawCanvas2D(
   focal: number,
   lightPercent: number,
   material: SpatialMaterialId,
+  lighting: SpatialLightingId,
+  shading: SpatialShadingId,
 ) {
   const yaw = (yawDeg * Math.PI) / 180;
   const pitch = -(pitchDeg * Math.PI) / 180;
@@ -183,7 +187,10 @@ function drawCanvas2D(
     STAGE_HEIGHT / 2,
     290,
   );
-  halo.addColorStop(0, scene === 'lamp' ? '#412e0f' : '#38320f');
+  halo.addColorStop(
+    0,
+    lighting === 'cool-rim' ? '#173046' : scene === 'lamp' ? '#412e0f' : '#38320f',
+  );
   halo.addColorStop(1, '#111209');
   context.fillStyle = halo;
   context.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
@@ -232,9 +239,24 @@ function drawCanvas2D(
     });
     context.closePath();
 
-    const alpha = scene === 'rings' && glass ? 0.55 + incidence * 0.25 : face.alpha;
-    context.fillStyle = `hsla(${face.baseHue} ${face.baseSat}% ${lightness}% / ${alpha})`;
-    context.fill();
+    if (shading === 'wireframe') {
+      context.fillStyle = '#13150e';
+      context.fill();
+      context.strokeStyle = '#fdda0d';
+      context.lineWidth = 0.75;
+      context.stroke();
+    } else if (shading === 'normals') {
+      const r = Math.round((nx * 0.5 + 0.5) * 255);
+      const g = Math.round((-ny * 0.5 + 0.5) * 255);
+      const b = Math.round((-nz * 0.5 + 0.5) * 255);
+      context.fillStyle = `rgb(${r} ${g} ${b})`;
+      context.fill();
+    } else {
+      const alpha = scene === 'rings' && glass ? 0.55 + incidence * 0.25 : face.alpha;
+      const hue = lighting === 'cool-rim' && scene === 'rings' ? 202 : face.baseHue;
+      context.fillStyle = `hsla(${hue} ${face.baseSat}% ${lightness}% / ${alpha})`;
+      context.fill();
+    }
   }
 }
 
@@ -250,6 +272,9 @@ export function mountSpatial(section: HTMLElement) {
   const lensInput = section.querySelector<HTMLInputElement>('#spatial-lens');
   const lightInput = section.querySelector<HTMLInputElement>('#spatial-light');
   const materialSelect = section.querySelector<HTMLSelectElement>('#spatial-material');
+  const lightingSelect = section.querySelector<HTMLSelectElement>('#spatial-lighting');
+  const shadingSelect = section.querySelector<HTMLSelectElement>('#spatial-shading');
+  const exportBtn = section.querySelector<HTMLButtonElement>('#spatial-export-png');
   const orbitBtn = section.querySelector<HTMLButtonElement>('#spatial-orbit');
   const resetBtn = section.querySelector<HTMLButtonElement>('#spatial-reset');
   const statusEl = section.querySelector<HTMLElement>('#spatial-status');
@@ -343,6 +368,8 @@ export function mountSpatial(section: HTMLElement) {
   const renderFrame = () => {
     const scene = (sceneSelect.value === 'lamp' ? 'lamp' : 'rings') as SpatialSceneId;
     const material = (materialSelect.value || 'metal') as SpatialMaterialId;
+    const lighting = (lightingSelect?.value || 'amber') as SpatialLightingId;
+    const shading = (shadingSelect?.value || 'shaded') as SpatialShadingId;
     const yawDeg = angleInput.valueAsNumber;
     const pitchDeg = pitchInput.valueAsNumber;
     const focal = lensInput.valueAsNumber;
@@ -371,12 +398,24 @@ export function mountSpatial(section: HTMLElement) {
         focal,
         lightX: lightPercent / 85,
         material,
+        lighting,
+        shading,
       });
       return;
     }
 
     if (context2d) {
-      drawCanvas2D(context2d, scene, yawDeg, pitchDeg, focal, lightPercent, material);
+      drawCanvas2D(
+        context2d,
+        scene,
+        yawDeg,
+        pitchDeg,
+        focal,
+        lightPercent,
+        material,
+        lighting,
+        shading,
+      );
     }
   };
 
@@ -466,6 +505,24 @@ export function mountSpatial(section: HTMLElement) {
     renderFrame();
   });
   materialSelect.addEventListener('change', renderFrame);
+  lightingSelect?.addEventListener('change', renderFrame);
+  shadingSelect?.addEventListener('change', renderFrame);
+
+  exportBtn?.addEventListener('click', () => {
+    renderFrame();
+    const activeCanvas =
+      engine === 'webgl' && renderer && !renderer.isContextLost() ? glCanvas : canvas2d;
+    const scene = sceneSelect.value === 'lamp' ? 'lamp' : 'rings';
+    const lighting = lightingSelect?.value || 'amber';
+    const shading = shadingSelect?.value || 'shaded';
+    const a = document.createElement('a');
+    a.href = activeCanvas.toDataURL('image/png');
+    a.download = `cafeina-spatial-${scene}-${lighting}-${shading}.png`;
+    a.click();
+    if (statusEl) {
+      statusEl.textContent = `Frame PNG capturado (${activeCanvas.width}×${activeCanvas.height}) · ${lighting} / ${shading}.`;
+    }
+  });
 
   for (const input of [angleInput, pitchInput, lensInput, lightInput]) {
     input.addEventListener('input', () => {

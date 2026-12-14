@@ -1,5 +1,7 @@
 export type SpatialSceneId = 'rings' | 'lamp';
 export type SpatialMaterialId = 'metal' | 'matte' | 'glass';
+export type SpatialLightingId = 'amber' | 'cool-rim' | 'backlight';
+export type SpatialShadingId = 'shaded' | 'wireframe' | 'normals';
 
 export interface SpatialRenderParams {
   scene: SpatialSceneId;
@@ -8,6 +10,8 @@ export interface SpatialRenderParams {
   focal: number;
   lightX: number;
   material: SpatialMaterialId;
+  lighting?: SpatialLightingId;
+  shading?: SpatialShadingId;
 }
 
 export interface SpatialWebGLRenderer {
@@ -22,7 +26,9 @@ interface MeshBuffers {
   vao: WebGLVertexArrayObject | null;
   vbo: WebGLBuffer;
   ibo: WebGLBuffer;
+  wireIbo: WebGLBuffer;
   indexCount: number;
+  wireCount: number;
 }
 
 interface MeshPart {
@@ -66,15 +72,30 @@ const FRAGMENT_SHADER = `
   uniform vec3 uBaseColor;
   uniform vec3 uEmissive;
   uniform vec3 uRimColor;
+  uniform vec3 uKeyColor;
   uniform float uSpecStrength;
   uniform float uShininess;
   uniform float uFresnelStrength;
   uniform float uAlpha;
+  uniform int uShadingMode;
 
   void main() {
     vec3 normal = normalize(vNormal);
     if (!gl_FrontFacing) {
       normal = -normal;
+    }
+
+    if (uShadingMode == 2) {
+      gl_FragColor = vec4(normal * 0.5 + 0.5, 1.0);
+      return;
+    }
+    if (uShadingMode == 1) {
+      gl_FragColor = vec4(0.992, 0.855, 0.051, 1.0);
+      return;
+    }
+    if (uShadingMode == 3) {
+      gl_FragColor = vec4(0.08, 0.09, 0.06, 1.0);
+      return;
     }
 
     vec3 viewDir = normalize(-vViewPos);
@@ -90,7 +111,7 @@ const FRAGMENT_SHADER = `
     float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 2.6) * uFresnelStrength;
 
     vec3 lit = uBaseColor * (ambient + ndotl * 0.86 + fill);
-    vec3 color = lit + uEmissive + vec3(1.0, 0.96, 0.84) * spec + uRimColor * fresnel;
+    vec3 color = lit * uKeyColor + uEmissive + uKeyColor * spec + uRimColor * fresnel;
 
     gl_FragColor = vec4(clamp(color, 0.0, 1.0), uAlpha);
   }
@@ -483,6 +504,7 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): SpatialWebGLRend
     alpha: false,
     antialias: true,
     depth: true,
+    preserveDrawingBuffer: true,
     powerPreference: 'high-performance',
   };
 
@@ -508,10 +530,12 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): SpatialWebGLRend
   const uBaseColor = gl.getUniformLocation(program, 'uBaseColor');
   const uEmissive = gl.getUniformLocation(program, 'uEmissive');
   const uRimColor = gl.getUniformLocation(program, 'uRimColor');
+  const uKeyColor = gl.getUniformLocation(program, 'uKeyColor');
   const uSpecStrength = gl.getUniformLocation(program, 'uSpecStrength');
   const uShininess = gl.getUniformLocation(program, 'uShininess');
   const uFresnelStrength = gl.getUniformLocation(program, 'uFresnelStrength');
   const uAlpha = gl.getUniformLocation(program, 'uAlpha');
+  const uShadingMode = gl.getUniformLocation(program, 'uShadingMode');
 
   const bPosition = gl.getAttribLocation(backdropProgram, 'aPosition');
   const bHaloCenter = gl.getUniformLocation(backdropProgram, 'uHaloCenter');
@@ -524,7 +548,8 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): SpatialWebGLRend
   const uploadMesh = (raw: RawMeshData): MeshBuffers | null => {
     const vbo = gl.createBuffer();
     const ibo = gl.createBuffer();
-    if (!vbo || !ibo) return null;
+    const wireIbo = gl.createBuffer();
+    if (!vbo || !ibo || !wireIbo) return null;
 
     let vao: WebGLVertexArrayObject | null = null;
     if (gl2) {
@@ -547,14 +572,33 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): SpatialWebGLRend
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, raw.indices, gl.STATIC_DRAW);
 
+    const triCount = raw.indices.length;
+    const wireIndices = new Uint16Array(triCount * 2);
+    for (let i = 0, w = 0; i < triCount; i += 3) {
+      const a = raw.indices[i]!;
+      const b = raw.indices[i + 1]!;
+      const c = raw.indices[i + 2]!;
+      wireIndices[w++] = a;
+      wireIndices[w++] = b;
+      wireIndices[w++] = b;
+      wireIndices[w++] = c;
+      wireIndices[w++] = c;
+      wireIndices[w++] = a;
+    }
+
     if (gl2) gl2.bindVertexArray(null);
     else if (vaoExt) vaoExt.bindVertexArrayOES(null);
+
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wireIbo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, wireIndices, gl.STATIC_DRAW);
 
     const buffers: MeshBuffers = {
       vao,
       vbo,
       ibo,
+      wireIbo,
       indexCount: raw.indices.length,
+      wireCount: wireIndices.length,
     };
     allMeshes.push(buffers);
     return buffers;
@@ -645,7 +689,20 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): SpatialWebGLRend
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ibo);
   };
 
-  const drawBackdrop = (scene: SpatialSceneId, lightX: number) => {
+  const drawWireframe = (mesh: MeshBuffers) => {
+    if (gl2) gl2.bindVertexArray(null);
+    else if (vaoExt) vaoExt.bindVertexArrayOES(null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo);
+    const stride = 6 * Float32Array.BYTES_PER_ELEMENT;
+    gl.enableVertexAttribArray(aPosition);
+    gl.vertexAttribPointer(aPosition, 3, gl.FLOAT, false, stride, 0);
+    gl.enableVertexAttribArray(aNormal);
+    gl.vertexAttribPointer(aNormal, 3, gl.FLOAT, false, stride, 3 * Float32Array.BYTES_PER_ELEMENT);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.wireIbo);
+    gl.drawElements(gl.LINES, mesh.wireCount, gl.UNSIGNED_SHORT, 0);
+  };
+
+  const drawBackdrop = (scene: SpatialSceneId, lightX: number, lighting: SpatialLightingId) => {
     gl.useProgram(backdropProgram);
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
@@ -662,7 +719,11 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): SpatialWebGLRend
     const haloX = 0.5 + lightX * 0.14;
     const haloY = scene === 'lamp' ? 0.52 : 0.56;
     gl.uniform2f(bHaloCenter, haloX, haloY);
-    if (scene === 'lamp') {
+    if (lighting === 'cool-rim') {
+      gl.uniform3f(bHaloColor, 0.1, 0.19, 0.28);
+    } else if (lighting === 'backlight') {
+      gl.uniform3f(bHaloColor, 0.34, 0.24, 0.06);
+    } else if (scene === 'lamp') {
       gl.uniform3f(bHaloColor, 0.255, 0.18, 0.06);
     } else {
       gl.uniform3f(bHaloColor, 0.22, 0.196, 0.059);
@@ -753,7 +814,9 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): SpatialWebGLRend
     gl.clearColor(0.067, 0.071, 0.035, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    drawBackdrop(params.scene, params.lightX);
+    const lighting = params.lighting ?? 'amber';
+    const shading = params.shading ?? 'shaded';
+    drawBackdrop(params.scene, params.lightX, lighting);
 
     gl.useProgram(program);
     gl.enable(gl.DEPTH_TEST);
@@ -769,47 +832,74 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): SpatialWebGLRend
     const { modelView, normalMatrix } = createModelViewMatrix(pitchRad, yawRad, cameraDist);
 
     const lx = params.lightX;
-    const ly = 0.62;
-    const lz = 0.84;
+    const ly = lighting === 'backlight' ? 0.35 : 0.62;
+    const lz = lighting === 'backlight' ? -0.78 : 0.84;
     const lightLen = Math.hypot(lx, ly, lz) || 1;
 
     gl.uniformMatrix4fv(uProjection, false, projection);
     gl.uniformMatrix4fv(uModelView, false, modelView);
     gl.uniformMatrix3fv(uNormalMatrix, false, normalMatrix);
     gl.uniform3f(uLightDir, lx / lightLen, ly / lightLen, lz / lightLen);
+    if (lighting === 'cool-rim') gl.uniform3f(uKeyColor, 0.82, 0.92, 1.0);
+    else if (lighting === 'backlight') gl.uniform3f(uKeyColor, 1.0, 0.84, 0.42);
+    else gl.uniform3f(uKeyColor, 1.0, 0.96, 0.84);
 
     const parts = getSceneParts(params.scene, params.material);
     const opaqueParts = parts.filter((part) => !part.transparent);
     const transparentParts = parts.filter((part) => part.transparent);
 
-    const applyPartUniforms = (part: MeshPart) => {
+    const applyPartUniforms = (part: MeshPart, modeCode: number) => {
+      const rimScale = lighting === 'backlight' ? 1.5 : 1.0;
+      const rim = lighting === 'cool-rim' ? [0.56, 0.84, 1.0] : part.rimColor;
       gl.uniform3fv(uBaseColor, part.baseColor);
       gl.uniform3fv(uEmissive, part.emissive);
-      gl.uniform3fv(uRimColor, part.rimColor);
+      gl.uniform3fv(uRimColor, rim);
       gl.uniform1f(uSpecStrength, part.specStrength);
       gl.uniform1f(uShininess, part.shininess);
-      gl.uniform1f(uFresnelStrength, part.fresnelStrength);
+      gl.uniform1f(uFresnelStrength, part.fresnelStrength * rimScale);
       gl.uniform1f(uAlpha, part.alpha);
+      gl.uniform1i(uShadingMode, modeCode);
     };
+
+    if (shading === 'wireframe') {
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+      gl.cullFace(gl.BACK);
+      for (const part of parts) {
+        applyPartUniforms(part, 3);
+        bindMesh(part.mesh);
+        gl.drawElements(gl.TRIANGLES, part.mesh.indexCount, gl.UNSIGNED_SHORT, 0);
+      }
+      gl.depthFunc(gl.LEQUAL);
+      for (const part of parts) {
+        applyPartUniforms(part, 1);
+        drawWireframe(part.mesh);
+      }
+      return;
+    }
+
+    const modeCode = shading === 'normals' ? 2 : 0;
 
     // Pass 1: Opaque geometry
     gl.disable(gl.BLEND);
     gl.depthMask(true);
     gl.cullFace(gl.BACK);
     for (const part of opaqueParts) {
-      applyPartUniforms(part);
+      applyPartUniforms(part, modeCode);
       bindMesh(part.mesh);
       gl.drawElements(gl.TRIANGLES, part.mesh.indexCount, gl.UNSIGNED_SHORT, 0);
     }
 
     // Pass 2: Translucent glass/amber shell (back faces then front faces)
     if (transparentParts.length > 0) {
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.depthMask(false);
+      if (shading !== 'normals') {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+      }
 
       for (const part of transparentParts) {
-        applyPartUniforms(part);
+        applyPartUniforms(part, modeCode);
         bindMesh(part.mesh);
         gl.cullFace(gl.FRONT);
         gl.drawElements(gl.TRIANGLES, part.mesh.indexCount, gl.UNSIGNED_SHORT, 0);
@@ -838,6 +928,7 @@ export function createWebGLRenderer(canvas: HTMLCanvasElement): SpatialWebGLRend
     for (const mesh of allMeshes) {
       gl.deleteBuffer(mesh.vbo);
       gl.deleteBuffer(mesh.ibo);
+      gl.deleteBuffer(mesh.wireIbo);
       if (mesh.vao) {
         if (gl2) gl2.deleteVertexArray(mesh.vao);
         else if (vaoExt) vaoExt.deleteVertexArrayOES(mesh.vao);

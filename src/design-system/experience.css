@@ -867,6 +867,10 @@ fieldset.experiment__controls {
   view-transition-name: vt-interaction;
 }
 
+[data-vt='vfx'] {
+  view-transition-name: vt-vfx;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .experience-header,
   [data-vt] {
