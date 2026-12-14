@@ -1467,6 +1467,16 @@ test.describe('GLSL Shader & VFX Bench (/lab/vfx/) (#32, #33)', () => {
     await page.locator('#dp-tilt-x').fill('40');
     await page.locator('#dp-tilt-x').dispatchEvent('input');
     await expect(page.locator('#dp-status')).toContainText('Retrato Editorial');
+    // The aria-live status only speaks when an adjustment ends, not on every input
+    await expect(page.locator('#dp-status')).toContainText('Parallax 40% / 0%');
+    await page.mouse.move(0, 0);
+    await page.locator('#dp-tilt-y').evaluate((el: HTMLInputElement) => {
+      el.value = '-30';
+      el.dispatchEvent(new Event('input'));
+    });
+    await expect(page.locator('#dp-status')).not.toContainText('/ -30%');
+    await page.locator('#dp-tilt-y').dispatchEvent('change');
+    await expect(page.locator('#dp-status')).toContainText('/ -30%');
     await page.locator('#dp-show-depth').check();
     await expect(page.locator('#dp-status')).toContainText('Inspetor de profundidade');
 

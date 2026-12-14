@@ -43,7 +43,7 @@
           </div>
         </div>
         <div class="experience-index__group" role="group" aria-labelledby="vfx-nav-eng">
-          <p class="experience-index__label" id="vfx-nav-eng" lang="en">Orçamentos</p>
+          <p class="experience-index__label" id="vfx-nav-eng">Orçamentos</p>
           <div class="experience-index__links">
             <a href="/engineering/#orcamentos">WebGL nativo &lt;= 25 kB</a>
           </div>
@@ -187,17 +187,18 @@
 
       <section class="experiment" id="depth-parallax" aria-labelledby="dp-title">
         <div class="experiment__intro">
-          <h2 id="dp-title" lang="en">Depth Parallax 2.5D em GPU</h2>
+          <h2 id="dp-title"><span lang="en">Depth Parallax 2.5D</span> em GPU</h2>
           <p>
             Projeção espacial em <em>fragment shader</em> combinando deslocamento UV por gradiente
             óptico e resposta a ponteiro ou teclado sobre fotografias reais do Creative Lab. Em
             <code>prefers-reduced-motion: reduce</code> exibe a fotografia original sem distorção.
           </p>
           <dl class="experiment__notes">
-            <dt>Mapa de profundidade</dt>
+            <dt>Profundidade estimada</dt>
             <dd>
-              O shader estima primeiro plano e fundo a partir da distância focal e luminância
-              quente, permitindo inspecionar o campo de profundidade ao vivo.
+              Sem mapa de profundidade real: o shader aproxima primeiro plano e fundo pela distância
+              ao ponto focal de cada foto e pela luminância. O inspetor mostra essa estimativa, e a
+              foto é recortada em <code>cover</code>, sem esticar.
             </dd>
           </dl>
         </div>
@@ -231,7 +232,7 @@
             /></label>
             <label class="experiment__check">
               <input type="checkbox" id="dp-show-depth" />
-              Inspecionar profundidade
+              Inspecionar profundidade estimada
             </label>
             <button type="button" class="ad-btn--ghost" id="dp-reset">Centralizar</button>
           </div>
