@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Experimentos da Cafeína Dev em movimento, SVG e Motion Branding, cinematografia generativa, código criativo, 3D WebGL, rolagem, fotografia com IA e automação criativa."
+      content="Experimentos da Cafeína Dev 2.7 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa."
     />
     <meta name="theme-color" content="#191b16" />
     <meta name="color-scheme" content="dark" />
@@ -18,6 +18,7 @@
       @import './automation-studio.css';
       @import './motion-branding.css';
       @import './kinetic-typography.css';
+      @import './art-direction.css';
     </style>
     <script type="module" src="./lab.ts"></script>
     <script type="module" src="./native-css.ts"></script>
@@ -44,7 +45,7 @@
     <main id="conteudo" class="experience-wrap" tabindex="-1">
       <header class="lab-hero">
         <div class="lab-hero__copy">
-          <p class="experience-kicker">Design System 2.6</p>
+          <p class="experience-kicker">Design System 2.7</p>
           <h1 lang="en">Creative Lab<span aria-hidden="true">.</span></h1>
           <p>
             Experimente como tempo, luz, código, perspectiva e rolagem mudam a mesma linguagem
@@ -74,6 +75,7 @@
         <a href="#creative-automation" lang="en">Creative Automation</a>
         <a href="#motion-branding" lang="en">Motion Branding</a>
         <a href="#kinetic-typography" lang="en">Kinetic Typography</a>
+        <a href="#art-direction" lang="en">Art Direction Studio</a>
         <a href="/engineering/#performance-accessibility" lang="en"
           >Performance &amp; Accessibility</a
         >
@@ -1115,7 +1117,7 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
                     font-weight="600"
                     letter-spacing="2"
                   >
-                    DESIGN SYSTEM 2.6
+                    DESIGN SYSTEM 2.7
                   </text>
                   <text
                     x="110"
@@ -1155,7 +1157,7 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
                     font-family="'Friends', Arial, sans-serif"
                     font-size="20"
                   >
-                    DS 2.6 · Creative Automation
+                    DS 2.7 · Creative Automation
                   </text>
                 </svg>
               </div>
@@ -1191,7 +1193,7 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
                   data-auto-preset="release"
                   aria-pressed="true"
                 >
-                  Release DS 2.6
+                  Release DS 2.7
                 </button>
                 <button
                   type="button"
@@ -1248,7 +1250,7 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
                 </div>
                 <label>
                   Selo / Kicker
-                  <input type="text" id="auto-kicker" value="Design System 2.6" maxlength="44" />
+                  <input type="text" id="auto-kicker" value="Design System 2.7" maxlength="44" />
                 </label>
                 <label>
                   Título principal
@@ -2048,6 +2050,185 @@ Código que ganha movimento.</textarea>
               tabindex="0"
             ><code id="kt-code-output"></code></pre>
           </div>
+        </div>
+      </section>
+      <section
+        class="experiment experiment--art-direction"
+        id="art-direction"
+        aria-labelledby="art-direction-title"
+      >
+        <div class="experiment__intro">
+          <h2 id="art-direction-title" lang="en">Art Direction Studio</h2>
+          <p>
+            Piloto de abertura experimental para a Landing 3.0 em prévia isolada no Creative Lab.
+            Integra retrato autoral de Thiago Prazeres, assinatura vetorial da DS 2.6, tipografia
+            cinética e componentes comerciais nativos com LCP 100% estático.
+          </p>
+          <dl class="experiment__notes">
+            <dt>LCP estático sem bloqueio</dt>
+            <dd>
+              Headline em <strong>Friends UltraBold</strong> e retrato 4:5 chegam em HTML/CSS puro;
+              JavaScript entra sob demanda apenas para interações opcionais.
+            </dd>
+            <dt>Composições integradas</dt>
+            <dd>
+              Combina <a href="#motion-branding">Motion Branding</a> (DS 2.6), revelação por máscara
+              de <a href="#kinetic-typography">Kinetic Typography</a> e componentes de
+              <a href="/#componentes">Foundations</a>.
+            </dd>
+          </dl>
+        </div>
+
+        <div class="ad-studio">
+          <div class="ad-hero">
+            <div class="ad-hero__content">
+              <div class="ad-brand">
+                <svg
+                  class="ad-brand__svg"
+                  id="ad-brand-svg"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="52 174 396 78"
+                  role="img"
+                  aria-label="Assinatura Cafeína Dev"
+                >
+                  <use href="#mb-inline-isotype" />
+                  <use href="#mb-inline-wordmark" />
+                  <use href="#mb-inline-dev" />
+                </svg>
+                <span class="ad-badge">Prévia Landing 3.0 · Personal Branding</span>
+              </div>
+
+              <h3 class="ad-hero__headline" id="ad-hero-headline">
+                <span class="ad-mask-line"><span>Código que ganha</span></span>
+                <span class="ad-mask-line"><span class="ad-accent">movimento.</span></span>
+              </h3>
+
+              <p class="ad-hero__lead">
+                Engenharia frontend autoral, direção de arte e fotografia com IA combinadas para
+                experiências digitais que carregam no primeiro byte e convertem em qualquer tela.
+              </p>
+
+              <div class="ad-ctas">
+                <button type="button" id="ad-open-briefing">Solicitar diagnóstico técnico</button>
+                <button type="button" class="ad-btn--ghost" id="ad-replay-hero">
+                  Reproduzir entrada
+                </button>
+                <button
+                  type="button"
+                  class="ad-btn--ghost"
+                  id="ad-parallax-toggle"
+                  aria-pressed="true"
+                >
+                  Parallax sutil: ativo
+                </button>
+                <a class="ad-link" href="/#componentes">Ver componentes base</a>
+              </div>
+
+              <ul class="ad-proof" role="list">
+                <li>
+                  <strong>LCP estático</strong>
+                  <span>Retrato e headline prontos antes de qualquer JS.</span>
+                </li>
+                <li>
+                  <strong>0 deps base</strong>
+                  <span>SVG, WAAPI e tokens compartilhados nativos.</span>
+                </li>
+                <li>
+                  <strong>AAA / AA</strong>
+                  <span>Contraste auditado e foco visível por teclado.</span>
+                </li>
+              </ul>
+
+              <div class="ad-offers" aria-label="Escopos disponíveis nesta prévia">
+                <details class="ad-offers__item" name="ad-offer" open>
+                  <summary>Pacote Autoral · Direção de Arte + Motion</summary>
+                  <p>
+                    Landing page sob tokens da marca com assinatura SVG animada, retrato autoral e
+                    suporte completo a movimento reduzido.
+                  </p>
+                </details>
+                <details class="ad-offers__item" name="ad-offer">
+                  <summary>Pacote Full Studio · WebGL + AI Imaging + E2E</summary>
+                  <p>
+                    Operação completa com catálogo fotográfico, cenas 3D em GPU, DTCG e regressão
+                    automatizada com Playwright + axe-core.
+                  </p>
+                </details>
+              </div>
+              <p class="experiment__note" id="ad-status" role="status" aria-live="polite">
+                Composição em validação no Lab antes da aprovação para a landing principal (3.0).
+              </p>
+            </div>
+
+            <div class="ad-media-col">
+              <figure class="ad-portrait-card">
+                <div class="ad-portrait-frame">
+                  <img
+                    id="ad-portrait-img"
+                    src="./media/portraits/creative-developer.webp"
+                    width="800"
+                    height="1000"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Retrato Creative Developer de Thiago Prazeres com camiseta escura e recorte de luz âmbar para a abertura experimental"
+                  />
+                </div>
+                <figcaption id="ad-portrait-caption">
+                  <strong>Creative Developer · Landing 3.0</strong>
+                  Retrato principal para abertura institucional · luz âmbar e 50 mm f/1.8.
+                </figcaption>
+              </figure>
+              <div class="ad-switcher" role="group" aria-label="Direções de retrato da abertura">
+                <button
+                  type="button"
+                  class="ad-btn--ghost"
+                  data-ad-portrait="creative-developer"
+                  aria-pressed="true"
+                >
+                  Creative Developer
+                </button>
+                <button
+                  type="button"
+                  class="ad-btn--ghost"
+                  data-ad-portrait="cinematic"
+                  aria-pressed="false"
+                >
+                  Cinematic Hero
+                </button>
+                <button
+                  type="button"
+                  class="ad-btn--ghost"
+                  data-ad-portrait="editorial"
+                  aria-pressed="false"
+                >
+                  Editorial
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <dialog class="ad-dialog" id="ad-briefing-dialog" aria-labelledby="ad-dialog-title">
+            <div class="ad-dialog__head">
+              <h4 id="ad-dialog-title">Prévia comercial · Landing 3.0</h4>
+              <button
+                type="button"
+                class="ad-dialog__close"
+                data-ad-dialog-close
+                aria-label="Fechar janela"
+              >
+                ✕
+              </button>
+            </div>
+            <ul class="ad-dialog__list">
+              <li>Abertura estática em HTML/CSS preservando LCP imediato.</li>
+              <li>Assinatura SVG da DS 2.6 + revelação por máscara da DS 2.7.</li>
+              <li>Componentes nativos de Foundations reutilizados sem bibliotecas externas.</li>
+            </ul>
+            <form method="dialog" class="ad-dialog__actions">
+              <a class="ad-link" href="/#componentes">Abrir formulário em Foundations</a>
+              <button type="submit">Fechar prévia</button>
+            </form>
+          </dialog>
         </div>
       </section>
     </main>

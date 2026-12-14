@@ -36,7 +36,7 @@
     </header>
     <main id="conteudo" class="experience-wrap" tabindex="-1">
       <header class="engineering-hero">
-        <p class="experience-kicker">Design System 2.6</p>
+        <p class="experience-kicker">Design System 2.7</p>
         <h1 lang="en">Engineering<span aria-hidden="true">.</span></h1>
         <p>
           Critérios de desempenho, acessibilidade e validação para levar os experimentos à produção.
@@ -150,6 +150,41 @@
               contra <code>&lt;/script&gt;</code> e entidades HTML.
             </p>
           </li>
+          <li>
+            <h3><a href="/lab/#art-direction" lang="en">Art Direction Studio</a></h3>
+            <p>
+              Abertura experimental da Landing 3.0 com retrato autoral, assinatura SVG e componentes
+              comerciais nativos renderizados em HTML/CSS estático para preservar LCP sem depender
+              de JavaScript, com switch de direções e parallax opcional sujeito a
+              <code>prefers-reduced-motion</code>.
+            </p>
+          </li>
+        </ul>
+      </section>
+      <section class="engineering-section" id="orcamentos" aria-labelledby="budgets-title">
+        <h2 id="budgets-title">Orçamentos de JavaScript e Regressão Visual (2.7)</h2>
+        <p>
+          Ancorados no baseline da DS 2.6 e verificados automaticamente na CI via
+          <code>npm run budgets:check</code> e <code>npm run test:e2e</code> antes do deploy:
+        </p>
+        <ul class="engineering-checks">
+          <li>
+            <strong>JavaScript inicial do <code>/lab/</code></strong
+            >: limite máximo de <code>15 kB raw</code> (<code>6 kB gzip</code>), com
+            <strong>0</strong> dependências obrigatórias e exclusão total de módulos opcionais,
+            vídeo e <code>GSAP</code> no carregamento inicial.
+          </li>
+          <li>
+            <strong>Módulos sob demanda</strong>: limite máximo de <code>25 kB raw</code> (<code
+              >9 kB gzip</code
+            >) por estúdio carregado ao entrar na área de visão (<code>IntersectionObserver</code>).
+          </li>
+          <li>
+            <strong>Referências visuais e estabilidade</strong>: capturas automatizadas em
+            <code>390 px</code> e <code>1440 px</code> após <code>document.fonts.ready</code> e
+            estabilização de animações, foco visível garantido por teclado e <code>0 px</code> de
+            overflow horizontal em <code>320 px</code>.
+          </li>
         </ul>
       </section>
       <section class="engineering-section" id="qualidade" aria-labelledby="quality-title">
@@ -159,9 +194,10 @@
             O build do Design System verifica o TypeScript em modo estrito e gera as três páginas.
           </li>
           <li>
-            Confira os builds com <code>npm run build</code>, <code>npm run tokens:export</code> e
-            <code>npm run build:design-system</code> (que valida <code>sync:design --check</code>,
-            <code>export-tokens.mjs --check</code> e TypeScript estrito antes de publicar).
+            Confira os builds com <code>npm run build</code>, <code>npm run tokens:export</code>,
+            <code>npm run budgets:check</code> e <code>npm run build:design-system</code> (que
+            valida <code>sync:design --check</code>, <code>export-tokens.mjs --check</code>,
+            TypeScript estrito e orçamentos de JS antes de publicar).
           </li>
           <li>
             Rode <code>npm run test:e2e</code> (Playwright + <code>axe-core</code>) em

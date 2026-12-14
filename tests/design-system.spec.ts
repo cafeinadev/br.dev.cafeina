@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { mkdirSync, statSync } from 'node:fs';
 
 async function scrollLazyLabSections(page: Page) {
   const sectionIds = [
@@ -9,6 +10,7 @@ async function scrollLazyLabSections(page: Page) {
     '#creative-automation',
     '#motion-branding',
     '#kinetic-typography',
+    '#art-direction',
   ];
 
   for (const id of sectionIds) {
@@ -450,5 +452,145 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
     await assertNoHorizontalOverflow(page);
     const kineticAxe = await new AxeBuilder({ page }).include('#kinetic-typography').analyze();
     expect(kineticAxe.violations).toEqual([]);
+  });
+});
+
+test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () => {
+  test('renders static hero LCP without JS and supports portrait switching, modal, and reduced motion (#13)', async ({
+    browser,
+    page,
+  }) => {
+    // No-JS static LCP check at 1440px and 390px
+    const noJsContext = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 1440, height: 900 },
+    });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/#art-direction');
+    await noJsPage
+      .locator('#art-direction')
+      .evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await expect(noJsPage.locator('#ad-hero-headline')).toContainText(
+      'Código que ganha movimento.',
+    );
+    await expect(noJsPage.locator('#ad-portrait-img')).toBeVisible();
+    await expect(noJsPage.locator('#ad-portrait-img')).toHaveJSProperty('complete', true);
+    const natWidth = await noJsPage
+      .locator('#ad-portrait-img')
+      .evaluate((img: HTMLImageElement) => img.naturalWidth);
+    expect(natWidth).toBeGreaterThan(0);
+    await expect(noJsPage.locator('#ad-brand-svg')).toBeVisible();
+    await noJsPage.setViewportSize({ width: 390, height: 844 });
+    await assertNoHorizontalOverflow(noJsPage);
+    await noJsContext.close();
+
+    // Interactive JS check
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/');
+    await scrollLazyLabSections(page);
+    await page
+      .locator('#art-direction')
+      .evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+
+    await page.locator('[data-ad-portrait="cinematic"]').click();
+    await expect(page.locator('#ad-portrait-caption')).toContainText('Cinematic Portrait · Hero');
+    await expect(page.locator('#ad-portrait-img')).toHaveAttribute('src', /cinematic/);
+
+    await page.locator('#ad-open-briefing').click();
+    await expect(page.locator('#ad-briefing-dialog')).toHaveJSProperty('open', true);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#ad-briefing-dialog')).toHaveJSProperty('open', false);
+
+    await page.locator('#ad-replay-hero').click();
+    await expect(page.locator('#ad-status')).toContainText('Entrada tipográfica');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForTimeout(100);
+    await expect(page.locator('#ad-parallax-toggle')).toBeDisabled();
+
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.waitForTimeout(120);
+    await assertNoHorizontalOverflow(page);
+    const artAxe = await new AxeBuilder({ page }).include('#art-direction').analyze();
+    expect(artAxe.violations).toEqual([]);
+  });
+
+  test('keeps optional JS/video out of initial /lab/ load, preserves visible focus, and saves 390px/1440px visual references (#18)', async ({
+    page,
+  }) => {
+    const requestedUrls: string[] = [];
+    page.on('request', (req) => requestedUrls.push(req.url()));
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/lab/');
+    await page.waitForTimeout(250);
+
+    const forbiddenInitial = [
+      'gsap',
+      'ScrollTrigger',
+      'portrait-studio',
+      'spatial-studio',
+      'automation-studio',
+      'motion-branding',
+      'kinetic-typography',
+      'kinetic-snippets',
+      'art-direction',
+      'graphics',
+      'scroll-video',
+      '.mp4',
+    ];
+    for (const url of requestedUrls) {
+      for (const token of forbiddenInitial) {
+        expect(url).not.toContain(token);
+      }
+    }
+
+    // Visible focus check on /lab/ via keyboard Tab
+    await page.keyboard.press('Tab');
+    const firstFocusedOutline = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      return el ? getComputedStyle(el).outlineStyle : 'none';
+    });
+    expect(firstFocusedOutline).not.toBe('none');
+
+    // Stabilized visual references in 390px and 1440px with reduced-motion + fonts.ready
+    const refDir = 'test-results/visual-references';
+    mkdirSync(refDir, { recursive: true });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+
+    const captureRef = async (
+      route: string,
+      width: number,
+      height: number,
+      fileName: string,
+      anchor?: string,
+    ) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(route);
+      if (route.startsWith('/lab')) {
+        await scrollLazyLabSections(page);
+      }
+      if (anchor) {
+        await page
+          .locator(anchor)
+          .evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'start' }));
+      }
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
+      await page.waitForTimeout(150);
+      await assertNoHorizontalOverflow(page);
+      const outPath = `${refDir}/${fileName}`;
+      await page.screenshot({ path: outPath });
+      expect(statSync(outPath).size).toBeGreaterThan(5_000);
+    };
+
+    await captureRef('/', 1440, 900, 'foundations-1440.png');
+    await captureRef('/', 390, 844, 'foundations-390.png');
+    await captureRef('/lab/', 1440, 900, 'lab-art-direction-1440.png', '#art-direction');
+    await captureRef('/lab/', 390, 844, 'lab-art-direction-390.png', '#art-direction');
+    await captureRef('/lab/', 1440, 900, 'lab-kinetic-1440.png', '#kinetic-typography');
+    await captureRef('/engineering/', 1440, 900, 'engineering-1440.png', '#orcamentos');
+    await captureRef('/engineering/', 390, 844, 'engineering-390.png', '#orcamentos');
   });
 });

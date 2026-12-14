@@ -1,22 +1,23 @@
 # Cafeína Dev
 
-A landing e o Design System são sites estáticos construídos com Vite. O Design System usa TypeScript em modo estrito. O filme Luz de estúdio carrega GSAP e ScrollTrigger ao ativar a exploração pela rolagem.
+A landing e o Design System são sites estáticos construídos com Vite. O Design System (versão 2.7) usa TypeScript em modo estrito. O filme Luz de estúdio carrega GSAP e ScrollTrigger ao ativar a exploração pela rolagem.
 
 ## Desenvolvimento
 
 Instale as dependências com `npm ci`.
 
-| Site | Desenvolvimento | Build |
-| --- | --- | --- |
-| Landing | `npm run dev` (porta 4200) | `npm run build` → `dist/landing` |
+| Site          | Desenvolvimento                          | Build                                                |
+| ------------- | ---------------------------------------- | ---------------------------------------------------- |
+| Landing       | `npm run dev` (porta 4200)               | `npm run build` → `dist/landing`                     |
 | Design system | `npm run dev:design-system` (porta 4300) | `npm run build:design-system` → `dist/design-system` |
 
 O código fica em `src/landing/` e `src/design-system/`. Os tokens ficam em `src/shared/` e os assets da marca em `public/brand/`. O Design System tem três entradas: Foundations em `/`, Creative Lab em `/lab/` e Engineering em `/engineering/`.
 
-Ao editar os tokens compartilhados, execute `npm run sync:design` para atualizar os valores do `DESIGN.md`. O build do Design System verifica a sincronização.
+Ao editar os tokens compartilhados, execute `npm run sync:design` e `npm run tokens:export` para atualizar o `DESIGN.md` e `public/brand/tokens.json`. O build do Design System verifica ambos (`--check`), executa TypeScript estrito e valida os orçamentos de JavaScript com `npm run budgets:check`. Os testes de interação e acessibilidade rodam com `npm run test:e2e` (Playwright + `axe-core`).
 
 ## Publicação
 
-A Cloudflare é a plataforma padrão para novos projetos e migrações de hospedagem da Cafeína Dev.
+A publicação em produção é automatizada pelo workflow `.github/workflows/site-production.yml` no GitHub Actions, após os checks de build, orçamentos de JS e Playwright + `axe-core`, com deploy contínuo para dois projetos na Cloudflare Pages:
 
-A Netlify publica a landing em [cafeina.dev.br](https://cafeina.dev.br) e o design system em [design-system.cafeina.dev.br](https://design-system.cafeina.dev.br). Os comandos de build e os diretórios de publicação são configurados por site na Netlify.
+- Landing (`cafeina-landing`) em [cafeina.dev.br](https://cafeina.dev.br)
+- Design System (`cafeina-design-system`) em [design-system.cafeina.dev.br](https://design-system.cafeina.dev.br)

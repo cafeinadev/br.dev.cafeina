@@ -1,5 +1,5 @@
 ---
-version: alpha
+version: '2.7'
 name: Cafeína Dev
 description: Identidade visual e orientações de interface da Cafeína Dev.
 colors:
@@ -49,9 +49,9 @@ components:
 
 ## Overview
 
-A identidade combina fundos escuros, tipografia firme e amarelo de alto contraste. A landing apresenta Thiago Prazeres como Creative Developer e mostra seu trabalho com movimento, código criativo e interação na web. O Design System reúne [Foundations](https://design-system.cafeina.dev.br/) para identidade e componentes, [Creative Lab](https://design-system.cafeina.dev.br/lab/) para experimentos e [Engineering](https://design-system.cafeina.dev.br/engineering/) para critérios de produção.
+A identidade combina fundos escuros, tipografia firme e amarelo de alto contraste. A landing apresenta Thiago Prazeres como Creative Developer e mostra seu trabalho com movimento, código criativo e interação na web. O Design System 2.7 reúne [Foundations](https://design-system.cafeina.dev.br/) para identidade e componentes comerciais nativos, [Creative Lab](https://design-system.cafeina.dev.br/lab/) para experimentos — incluindo os dez tratamentos do **Kinetic Typography Studio** e o piloto **Art Direction Studio** com código reutilizável — e [Engineering](https://design-system.cafeina.dev.br/engineering/) para orçamentos e critérios de produção.
 
-Os [tokens CSS](src/shared/tokens.css) são a fonte dos valores da interface. Ao editar um token, execute `npm run sync:design` para atualizar o resumo acima. A página Foundations lê as amostras diretamente do CSS.
+Os [tokens CSS](src/shared/tokens.css) são a fonte dos valores da interface e geram [tokens.json](public/brand/tokens.json) em formato W3C DTCG via `npm run tokens:export`. Ao editar um token, execute `npm run sync:design` e `npm run tokens:export`. A página Foundations lê as amostras diretamente do CSS.
 
 ## Colors
 
@@ -82,6 +82,7 @@ Nomeie a oferta de sites, landing pages e fotografia com IA na abertura. No port
 ## Components
 
 - Use o botão amarelo em pílula para a ação principal de cada bloco. Em ações secundárias, use a versão contornada ou um link.
+- Utilize componentes nativos (`<dialog>`, `Popover API`, `<details name="...">` exclusivo e formulários com `:user-invalid` e `aria-live`) sem adicionar dependências obrigatórias ao bundle inicial.
 - Agrupe conteúdo relacionado em cards com borda discreta e título semântico. Quando houver download, informe dimensões e formato e use um rótulo específico para o arquivo.
 - Use o logotipo horizontal em cabeçalhos e capas. Use o símbolo para avatares e espaços quadrados. Preserve as proporções e a área de proteção de 2× a unidade da marca.
 - Use os arquivos oficiais de [capa JPG, 1600 × 400 px](public/brand/pecas/capa-cafeina-dev.jpg) e [avatar PNG, 1024 × 1024 px](public/brand/pecas/avatar-cafeina-dev.png). A galeria mostra ambos com prévia e botão de download. [Capa e avatar](https://design-system.cafeina.dev.br/#capa-e-avatar)
