@@ -232,7 +232,6 @@
     container-type: inline-size;
     inline-size: 100%;
     justify-self: start;
-    view-transition-name: native-layout;
   }
 
   .native-layout__sample {
@@ -325,8 +324,71 @@
         flip-inline,
         flip-block,
         flip-block flip-inline;
-      margin: var(--cd-space-8);
+      margin: var(--cd-space-8) 0;
     }
+  }
+
+  /* anchor-size(): the note is sized from the button that opens it (twice its width, starting
+     flush with its edge), so it scales with the button's text, font size and zoom. */
+  @supports (width: anchor-size(width)) {
+    .native-popover {
+      inline-size: calc(anchor-size(width) * 2);
+      /* % resolves against the position-area cell: the room from the button to the edge. */
+      max-inline-size: calc(100% - var(--cd-space-16));
+      box-sizing: border-box;
+    }
+  }
+
+  .native-stagger {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+  }
+
+  .native-stagger__copy {
+    display: grid;
+    gap: var(--cd-space-16);
+  }
+
+  .native-stagger__stage {
+    display: grid;
+    place-items: center;
+    min-block-size: 11rem;
+    padding: var(--cd-space-16);
+    overflow: clip;
+    border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+    border-radius: var(--cd-radius-md);
+    background:
+      radial-gradient(ellipse at 50% 120%, var(--native-light), transparent 70%),
+      var(--cd-color-background-deep);
+  }
+
+  /* Two classes: outranks the section's muted `.css-native p` color. */
+  .native-stagger__stage .native-stagger__word {
+    margin: 0;
+    color: var(--cd-color-brand-energy);
+    font-family: var(--cd-font-family-brand);
+    font-size: clamp(2rem, 9cqi, 4.5rem);
+    font-weight: var(--cd-font-weight-ultrabold);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .native-stagger__letters > span {
+    display: inline-block;
+  }
+
+  .native-stagger__stage {
+    container-type: inline-size;
+  }
+
+  .native-sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .native-color {
@@ -437,6 +499,7 @@
   @media (max-width: 760px) {
     .css-native__grid,
     .native-color,
+    .native-stagger,
     .native-scroll {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -482,14 +545,76 @@
       }
     }
 
-    ::view-transition-group(native-layout) {
-      animation-duration: var(--cd-motion-duration-transition);
-      animation-timing-function: var(--cd-motion-easing-standard);
+    /* Same-document toggle: only the frame morphs, and only during a `native-layout` transition,
+       so cross-document page transitions keep their own root crossfade. */
+    html:active-view-transition-type(native-layout) {
+      & .native-layout__frame {
+        view-transition-name: native-layout;
+      }
+
+      &::view-transition-group(native-layout) {
+        animation-duration: var(--cd-motion-duration-emphasis);
+        animation-timing-function: var(--cd-motion-easing-spring);
+      }
+
+      &::view-transition-old(root),
+      &::view-transition-new(root) {
+        animation: none;
+      }
     }
 
-    ::view-transition-old(root),
-    ::view-transition-new(root) {
-      animation: none;
+    /* @starting-style + allow-discrete: the popover fades and settles in, and fades out,
+       while it moves in and out of the top layer. */
+    .native-popover {
+      opacity: 0;
+      translate: 0 var(--cd-space-8);
+      transition:
+        opacity var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard),
+        translate var(--cd-motion-duration-emphasis) var(--cd-motion-easing-spring),
+        overlay var(--cd-motion-duration-feedback) allow-discrete,
+        display var(--cd-motion-duration-feedback) allow-discrete;
+
+      &:popover-open {
+        opacity: 1;
+        translate: 0 0;
+
+        @starting-style {
+          opacity: 0;
+          translate: 0 var(--cd-space-8);
+        }
+      }
+    }
+
+    /* interpolate-size: <details> code blocks open and close by animating to and from auto. */
+    @supports (interpolate-size: allow-keywords) {
+      .css-native {
+        interpolate-size: allow-keywords;
+      }
+
+      .css-native details::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition:
+          block-size var(--cd-motion-duration-transition) var(--cd-motion-easing-standard),
+          content-visibility var(--cd-motion-duration-transition) allow-discrete;
+      }
+
+      .css-native details[open]::details-content {
+        block-size: auto;
+      }
+    }
+
+    /* sibling-index(): each letter delays itself by its own position, no inline index needed. */
+    .native-stagger[data-playing] .native-stagger__letters > span {
+      animation: native-stagger-rise var(--cd-motion-duration-emphasis)
+        var(--cd-motion-easing-spring) both;
+      animation-delay: calc(var(--native-i, 0) * 55ms);
+    }
+
+    @supports (animation-delay: calc(sibling-index() * 1ms)) {
+      .native-stagger[data-playing] .native-stagger__letters > span {
+        animation-delay: calc((sibling-index() - 1) * 55ms);
+      }
     }
   }
 
@@ -508,6 +633,19 @@
     & .native-color__chip {
       border-color: var(--cd-color-brand-energy);
     }
+  }
+}
+
+@keyframes native-stagger-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.6em;
+    scale: 0.6;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
   }
 }
 

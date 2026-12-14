@@ -128,6 +128,9 @@ function inferType(shortName, value) {
     return { group: 'stroke', key: shortName.slice(7), type: 'dimension' };
   if (shortName.startsWith('motion-duration-'))
     return { group: 'motion', key: shortName.slice(7), type: 'duration' };
+  // DTCG only types cubic-bezier easings; a CSS linear() curve is exported untyped, as raw CSS.
+  if (shortName.startsWith('motion-easing-') && value.startsWith('linear('))
+    return { group: 'motion', key: shortName.slice(7), type: null };
   if (shortName.startsWith('motion-easing-'))
     return { group: 'motion', key: shortName.slice(7), type: 'cubicBezier' };
   if (shortName.startsWith('motion-'))
@@ -151,11 +154,12 @@ for (const [fullName] of rawTokens) {
   const resolved = resolveToken(fullName);
   const info = inferType(shortName, resolved);
   if (!info) continue;
-  const finalValue = info.cast ? info.cast(resolved) : resolved;
-  groups[info.group][info.key] = {
-    $value: finalValue,
-    $type: info.type,
-  };
+  // Collapse whitespace so multi-line values (e.g. a formatted linear() curve) export on one line.
+  const flat = resolved.replace(/\s+/g, ' ').replace(/\(\s/g, '(').replace(/\s\)/g, ')');
+  const finalValue = info.cast ? info.cast(flat) : flat;
+  groups[info.group][info.key] = info.type
+    ? { $value: finalValue, $type: info.type }
+    : { $value: finalValue, $description: 'CSS linear() easing; no DTCG type equivalent.' };
 }
 
 const payload = {

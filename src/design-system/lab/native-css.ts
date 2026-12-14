@@ -1,3 +1,6 @@
+import { mountNativeFrontier } from './native-frontier';
+import { mountNativeGlass } from './native-glass';
+
 /** Container width (px) from which the layout sample switches to two columns: 15rem. */
 const LAYOUT_BREAKPOINT_REM = 15;
 
@@ -112,7 +115,15 @@ function mountLayout(section: HTMLElement) {
       return;
     }
 
-    transition = document.startViewTransition(update);
+    // Typed transition (when supported): CSS morphs only the frame for `native-layout`,
+    // leaving the root crossfade to cross-document page transitions.
+    transition =
+      'types' in ViewTransition.prototype
+        ? document.startViewTransition({ update, types: ['native-layout'] })
+        : document.startViewTransition(update);
+    // A skipped transition (hidden tab, another one starting) rejects `ready`; the DOM update
+    // still runs, so there is nothing to recover.
+    transition.ready.catch(() => {});
     void transition.finished.then(() => {
       transition = undefined;
     });
@@ -172,8 +183,60 @@ function mountColor(section: HTMLElement) {
   renderColor();
 }
 
+function mountStagger(section: HTMLElement) {
+  const card = section.querySelector<HTMLElement>('#native-stagger');
+  const playBtn = section.querySelector<HTMLButtonElement>('#native-stagger-play');
+  const readout = section.querySelector<HTMLElement>('#native-stagger-readout');
+  const letters = Array.from(
+    section.querySelectorAll<HTMLElement>('#native-stagger .native-stagger__letters > span'),
+  );
+  if (!card || !playBtn || letters.length === 0) return;
+
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const native = CSS.supports('animation-delay', 'calc(sibling-index() * 1ms)');
+  // Fallback index for browsers without sibling-index(); the @supports rule overrides it.
+  if (!native) letters.forEach((el, i) => el.style.setProperty('--native-i', String(i)));
+
+  const describe = () => {
+    if (!readout) return;
+    readout.textContent = reducedMotion.matches
+      ? 'Movimento reduzido ativo: a palavra aparece completa, sem escalonamento.'
+      : native
+        ? `sibling-index() nativo · ${letters.length} letras · 55 ms entre cada uma.`
+        : `Sem sibling-index() neste navegador: índice --native-i definido por script · ${letters.length} letras.`;
+  };
+
+  const play = () => {
+    delete card.dataset.playing;
+    void card.offsetWidth; // restart the CSS animations
+    card.dataset.playing = '';
+  };
+
+  playBtn.disabled = false;
+  playBtn.addEventListener('click', play);
+  reducedMotion.addEventListener('change', describe);
+  describe();
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        play();
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(card);
+  } else {
+    play();
+  }
+}
+
 export function mountNativeCss(section: HTMLElement) {
   mountPerspective(section);
   mountLayout(section);
   mountColor(section);
+  mountStagger(section);
+  mountNativeGlass(section);
+  mountNativeFrontier(section);
 }

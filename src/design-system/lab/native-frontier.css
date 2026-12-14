@@ -1,0 +1,1034 @@
+/* Fronteira experimental: one demo per recent CSS feature. Every enhancement sits behind
+   @supports (or parses away when unknown), so the base rules are the static fallback. */
+
+@property --nx-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --nx-ring-color {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #fdda0d;
+}
+
+@function --nx-fluid(--min <length>, --max <length>) returns <length> {
+  result: clamp(var(--min), calc(var(--min) + 6cqi), var(--max));
+}
+
+@layer lab-native {
+  .nx-frontier {
+    --nx-danger: #ff9b8f;
+    display: grid;
+    gap: var(--cd-space-24);
+    margin-block-start: var(--cd-space-48);
+    padding-block-start: var(--cd-space-32);
+    border-block-start: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+
+    & h4 {
+      margin: 0;
+      font-size: 1rem;
+      line-height: var(--cd-line-height-tight);
+    }
+
+    & h3 {
+      font-size: clamp(1.4rem, 3.5vw, 2rem);
+    }
+  }
+
+  .nx-frontier__intro {
+    display: grid;
+    gap: var(--cd-space-8);
+    max-inline-size: 60ch;
+  }
+
+  .nx-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--cd-space-16);
+  }
+
+  .nx-card {
+    display: grid;
+    align-content: start;
+    gap: var(--cd-space-12);
+    min-inline-size: 0;
+    padding: var(--cd-space-16);
+    border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+    border-radius: var(--cd-radius-lg);
+    background: var(--cd-color-surface-elevated-dark);
+  }
+
+  .nx-card--wide {
+    grid-column: 1 / -1;
+  }
+
+  .nx-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--cd-space-8);
+  }
+
+  .nx-badge {
+    flex: none;
+    padding: 0.125rem var(--cd-space-8);
+    border: var(--cd-stroke-hairline) dashed var(--cd-color-border-on-dark-strong);
+    border-radius: var(--cd-radius-pill);
+    color: var(--cd-color-text-muted-on-dark);
+    font-size: 0.75rem;
+    font-weight: var(--cd-font-weight-semibold);
+
+    &[data-state='yes'] {
+      border-style: solid;
+      border-color: var(--cd-color-brand-energy);
+      color: var(--cd-color-brand-energy);
+    }
+  }
+
+  .nx-segmented {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cd-space-4);
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    & legend {
+      margin-block-end: var(--cd-space-8);
+      color: var(--cd-color-text-muted-on-dark);
+      font-size: 0.875rem;
+    }
+
+    & label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--cd-space-4);
+      min-block-size: 2.75rem;
+      padding-inline: var(--cd-space-12);
+      border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+      border-radius: var(--cd-radius-pill);
+      cursor: pointer;
+
+      &:has(:checked) {
+        border-color: var(--cd-color-brand-energy);
+        color: var(--cd-color-brand-energy);
+      }
+
+      &:has(:focus-visible) {
+        outline: 2px solid var(--cd-color-brand-energy);
+        outline-offset: 2px;
+      }
+    }
+
+    & input {
+      accent-color: var(--cd-color-brand-energy);
+    }
+  }
+
+  .nx-range {
+    display: grid;
+    gap: var(--cd-space-4);
+    color: var(--cd-color-text-muted-on-dark);
+    font-size: 0.875rem;
+
+    & input {
+      inline-size: 100%;
+      min-block-size: 2.75rem;
+      margin: 0;
+      accent-color: var(--cd-color-brand-energy);
+    }
+  }
+
+  .nx-frontier :is(.nx-scroller, .nx-timeline__track, .nx-carousel, .nx-cv):focus-visible {
+    outline: 2px solid var(--cd-color-brand-energy);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Container scroll-state ---------- */
+  .nx-scroller {
+    max-block-size: 10rem;
+    overflow: auto;
+    border-radius: var(--cd-radius-md);
+    background: var(--cd-color-background-deep);
+
+    & ul {
+      margin: 0;
+      padding: var(--cd-space-8) var(--cd-space-16);
+    }
+
+    & li {
+      padding-block: var(--cd-space-8);
+      border-block-end: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+      color: var(--cd-color-text-muted-on-dark);
+    }
+  }
+
+  .nx-sticky {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    container-type: scroll-state;
+
+    & span {
+      display: block;
+      padding: var(--cd-space-12) var(--cd-space-16);
+      background: var(--cd-color-background-deep);
+      font-weight: var(--cd-font-weight-semibold);
+    }
+  }
+
+  @container scroll-state(stuck: top) {
+    .nx-sticky span {
+      background: var(--cd-color-brand-energy);
+      color: var(--cd-color-neutral-black);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  /* ---------- light-dark() ---------- */
+  .nx-scheme {
+    display: grid;
+    gap: var(--cd-space-12);
+  }
+
+  .nx-scheme__card {
+    display: grid;
+    gap: var(--cd-space-4);
+    padding: var(--cd-space-16);
+    border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+    border-radius: var(--cd-radius-md);
+    background: var(--cd-color-surface-elevated-dark-hover);
+    color: var(--cd-color-text-primary);
+    color-scheme: dark;
+
+    & span {
+      font-size: 0.875rem;
+    }
+  }
+
+  @supports (color: light-dark(red, blue)) {
+    .nx-scheme__card {
+      border-color: light-dark(#cfcabb, var(--cd-color-border-on-dark-strong));
+      background: light-dark(var(--cd-color-neutral-white), var(--cd-color-background-deep));
+      color: light-dark(var(--cd-color-neutral-black), var(--cd-color-text-primary));
+
+      & code {
+        color: light-dark(#5c4d00, var(--cd-color-brand-energy));
+      }
+    }
+
+    .nx-scheme:has([value='light']:checked) .nx-scheme__card {
+      color-scheme: light;
+    }
+
+    .nx-scheme:has([value='system']:checked) .nx-scheme__card {
+      color-scheme: light dark;
+    }
+  }
+
+  /* ---------- @scope ---------- */
+  .nx-scope-card {
+    display: grid;
+    gap: var(--cd-space-12);
+    padding: var(--cd-space-16);
+    border: var(--cd-stroke-hairline) solid var(--cd-color-brand-energy);
+    border-radius: var(--cd-radius-md);
+  }
+
+  .nx-scope-slot {
+    padding: var(--cd-space-12);
+    border: var(--cd-stroke-hairline) dashed var(--cd-color-border-on-dark-strong);
+    border-radius: var(--cd-radius-sm);
+  }
+
+  /* `:scope p` ties `.css-native p` on specificity; scope proximity then wins. */
+  @scope (.nx-scope-card) to (.nx-scope-slot) {
+    :scope p {
+      color: var(--cd-color-brand-energy);
+      font-weight: var(--cd-font-weight-semibold);
+    }
+  }
+
+  /* ---------- field-sizing ---------- */
+  .nx-fields {
+    display: grid;
+    gap: var(--cd-space-12);
+
+    & label {
+      display: grid;
+      gap: var(--cd-space-4);
+      justify-items: start;
+      color: var(--cd-color-text-muted-on-dark);
+      font-size: 0.875rem;
+    }
+  }
+
+  .nx-frontier :is(input[type='text'], input[type='email'], textarea) {
+    min-block-size: 2.75rem;
+    max-inline-size: 100%;
+    padding: var(--cd-space-8) var(--cd-space-12);
+    border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+    border-radius: var(--cd-radius-sm);
+    background: var(--cd-color-background-deep);
+    color: var(--cd-color-text-primary);
+    font: inherit;
+    font-size: 1rem;
+
+    &:focus-visible {
+      outline: 2px solid var(--cd-color-brand-energy);
+      outline-offset: 2px;
+    }
+  }
+
+  .nx-fields textarea {
+    inline-size: 100%;
+    resize: vertical;
+  }
+
+  @supports (field-sizing: content) {
+    .nx-fields :is(input, textarea) {
+      field-sizing: content;
+      min-inline-size: 8ch;
+      inline-size: auto;
+    }
+  }
+
+  /* ---------- scroll-timeline + timeline-scope ---------- */
+  .nx-timeline {
+    display: grid;
+    gap: var(--cd-space-8);
+    timeline-scope: --nx-track;
+  }
+
+  .nx-timeline__bar {
+    display: none;
+    block-size: 4px;
+    overflow: hidden;
+    border-radius: var(--cd-radius-pill);
+    background: var(--cd-color-border-on-dark);
+
+    & i {
+      display: block;
+      block-size: 100%;
+      background: var(--cd-color-brand-energy);
+      transform-origin: left;
+    }
+  }
+
+  .nx-timeline__track {
+    display: flex;
+    gap: var(--cd-space-8);
+    padding-block: var(--cd-space-8);
+    overflow-x: auto;
+    scroll-timeline: --nx-track inline;
+
+    & span {
+      flex: none;
+      padding: var(--cd-space-12) var(--cd-space-16);
+      border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+      border-radius: var(--cd-radius-md);
+      background: var(--cd-color-background-deep);
+    }
+  }
+
+  /* ---------- view-transition-class ---------- */
+  .nx-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cd-space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      padding: var(--cd-space-8) var(--cd-space-12);
+      border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+      border-radius: var(--cd-radius-pill);
+      background: var(--cd-color-background-deep);
+      font-weight: var(--cd-font-weight-semibold);
+      view-transition-class: nx-chip;
+    }
+
+    & li:nth-child(3n + 1) {
+      border-color: var(--cd-color-brand-energy);
+      color: var(--cd-color-brand-energy);
+    }
+  }
+
+  /* ---------- CSS-only carousel ---------- */
+  .nx-carousel {
+    display: grid;
+    grid-auto-columns: min(80%, 16rem);
+    grid-auto-flow: column;
+    gap: var(--cd-space-12);
+    padding-block-end: var(--cd-space-8);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    anchor-name: --nx-carousel;
+  }
+
+  .nx-slide {
+    display: grid;
+    gap: var(--cd-space-4);
+    min-block-size: 7rem;
+    align-content: end;
+    padding: var(--cd-space-16);
+    border-radius: var(--cd-radius-md);
+    background:
+      radial-gradient(circle at 85% 15%, var(--native-light), transparent 60%),
+      var(--cd-color-background-deep);
+    scroll-snap-align: start;
+
+    & strong {
+      color: var(--cd-color-brand-energy);
+      font-size: 1.25rem;
+    }
+
+    & span {
+      color: var(--cd-color-text-muted-on-dark);
+    }
+  }
+
+  @supports selector(::scroll-marker) {
+    .nx-carousel {
+      scroll-marker-group: after;
+      scrollbar-width: none;
+      padding-inline: var(--cd-space-48);
+      scroll-padding-inline: var(--cd-space-48);
+    }
+
+    /* The marker group reports no intrinsic height in Chrome, so reserve one marker row. */
+    .nx-carousel::scroll-marker-group {
+      display: flex;
+      block-size: 2.75rem;
+      justify-content: center;
+      gap: var(--cd-space-4);
+    }
+
+    .nx-slide::scroll-marker {
+      content: '';
+      display: inline-block;
+      flex: none;
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        var(--cd-color-border-on-dark-strong) 0 5px,
+        transparent 6px
+      );
+    }
+
+    .nx-slide::scroll-marker:target-current {
+      background: radial-gradient(circle, var(--cd-color-brand-energy) 0 6px, transparent 7px);
+    }
+
+    .nx-slide::scroll-marker:focus-visible {
+      outline: 2px solid var(--cd-color-brand-energy);
+    }
+
+    .nx-carousel::scroll-button(*) {
+      position: fixed;
+      position-anchor: --nx-carousel;
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+      border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+      border-radius: 50%;
+      background: var(--cd-color-surface-elevated-dark);
+      color: var(--cd-color-text-primary);
+      font-size: 1.1rem;
+      cursor: pointer;
+      inset-block-start: calc(anchor(center) - 1.75rem);
+    }
+
+    .nx-carousel::scroll-button(*):hover {
+      border-color: var(--cd-color-brand-energy);
+      color: var(--cd-color-brand-energy);
+    }
+
+    .nx-carousel::scroll-button(*):focus-visible {
+      outline: 2px solid var(--cd-color-brand-energy);
+      outline-offset: 2px;
+    }
+
+    .nx-carousel::scroll-button(*):disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .nx-carousel::scroll-button(left) {
+      content: '←' / 'Anterior';
+      inset-inline-start: anchor(left);
+    }
+
+    .nx-carousel::scroll-button(right) {
+      content: '→' / 'Próximo';
+      inset-inline-start: calc(anchor(right) - 2.75rem);
+    }
+  }
+
+  /* ---------- anchor-size() ---------- */
+  .nx-frontier .nx-anchor-btn {
+    anchor-name: --nx-anchor-btn;
+    background: transparent;
+    border-color: var(--cd-color-border-on-dark-strong);
+    color: var(--cd-color-text-primary);
+  }
+
+  .nx-anchor-pop {
+    max-inline-size: min(20rem, 100vw - var(--cd-space-32));
+    padding: var(--cd-space-12);
+    border: var(--cd-stroke-hairline) solid var(--cd-color-brand-energy);
+    border-radius: var(--cd-radius-md);
+    background: var(--cd-color-surface-elevated-dark);
+    color: var(--cd-color-text-primary);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  }
+
+  @supports (width: anchor-size(width)) {
+    .nx-anchor-pop {
+      inset: auto;
+      margin: var(--cd-space-8) 0 0;
+      position-anchor: --nx-anchor-btn;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block;
+      inline-size: anchor-size(width);
+      max-inline-size: none;
+      box-sizing: border-box;
+    }
+  }
+
+  /* ---------- Container style queries ---------- */
+  .nx-themes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cd-space-8);
+
+    & span {
+      display: inline-block;
+      padding: var(--cd-space-8) var(--cd-space-16);
+      border: var(--cd-stroke-hairline) dashed var(--cd-color-border-on-dark-strong);
+      border-radius: var(--cd-radius-pill);
+      font-weight: var(--cd-font-weight-semibold);
+    }
+  }
+
+  @container style(--nx-tema: energia) {
+    .nx-themes span {
+      border: var(--cd-stroke-hairline) solid var(--cd-color-brand-energy);
+      background: var(--cd-color-brand-energy);
+      color: var(--cd-color-neutral-black);
+    }
+  }
+
+  @container style(--nx-tema: grafite) {
+    .nx-themes span {
+      border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+      background: var(--cd-color-brand-graphite);
+      color: var(--cd-color-text-primary);
+    }
+  }
+
+  @container style(--nx-tema: contorno) {
+    .nx-themes span {
+      border: 2px solid var(--cd-color-brand-energy);
+      color: var(--cd-color-brand-energy);
+    }
+  }
+
+  /* ---------- :user-invalid ---------- */
+  .nx-validate {
+    display: grid;
+    gap: var(--cd-space-8);
+
+    & label {
+      font-weight: var(--cd-font-weight-semibold);
+    }
+
+    & input {
+      inline-size: 100%;
+    }
+  }
+
+  .nx-frontier .nx-validate__hint {
+    font-size: 0.875rem;
+
+    & :is(.nx-validate__ok, .nx-validate__err) {
+      display: none;
+    }
+  }
+
+  @supports selector(:user-invalid) {
+    .nx-validate input:user-invalid {
+      border-color: var(--nx-danger);
+    }
+
+    .nx-validate input:user-valid {
+      border-color: var(--cd-color-brand-energy);
+    }
+
+    .nx-validate:has(input:user-invalid) .nx-validate__hint {
+      & .nx-validate__err {
+        display: inline;
+        color: var(--nx-danger);
+      }
+
+      & .nx-validate__idle {
+        display: none;
+      }
+    }
+
+    .nx-validate:has(input:user-valid) .nx-validate__hint {
+      & .nx-validate__ok {
+        display: inline;
+        color: var(--cd-color-brand-energy);
+      }
+
+      & .nx-validate__idle {
+        display: none;
+      }
+    }
+  }
+
+  /* ---------- if() ---------- */
+  .nx-density {
+    display: grid;
+    gap: var(--cd-space-12);
+  }
+
+  .nx-density__list {
+    display: grid;
+    gap: var(--cd-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      padding: var(--cd-space-12) var(--cd-space-16);
+      border-radius: var(--cd-radius-sm);
+      background: var(--cd-color-background-deep);
+    }
+  }
+
+  .nx-density:has([value='compact']:checked) {
+    --nx-densidade: compacta;
+  }
+
+  @supports not (padding: if(style(--x: y): 1px; else: 2px)) {
+    .nx-density:has([value='compact']:checked) li {
+      padding: var(--cd-space-4) var(--cd-space-8);
+    }
+  }
+
+  @supports (padding: if(style(--x: y): 1px; else: 2px)) {
+    .nx-density__list li {
+      padding: if(
+        style(--nx-densidade: compacta): var(--cd-space-4) var(--cd-space-8) ;
+          else: var(--cd-space-12) var(--cd-space-16)
+      );
+    }
+  }
+
+  /* ---------- typed attr() ---------- */
+  .nx-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--cd-space-16);
+
+    & span {
+      display: grid;
+      gap: var(--cd-space-4);
+      color: var(--cd-color-text-muted-on-dark);
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+    }
+
+    & span::before {
+      content: '';
+      inline-size: 3.5rem;
+      block-size: 2.5rem;
+      border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+      border-radius: var(--cd-radius-sm);
+      background: var(--cd-color-border-on-dark);
+    }
+  }
+
+  @supports (color: attr(data-x type(<color>), red)) {
+    .nx-swatches span::before {
+      block-size: attr(data-tamanho type(<length>), 2.5rem);
+      background: attr(data-cor type(<color>), var(--cd-color-border-on-dark));
+    }
+  }
+
+  /* ---------- @function ---------- */
+  .nx-fn {
+    container-type: inline-size;
+    inline-size: calc(var(--nx-fn-width, 100) * 1%);
+    padding: var(--cd-space-16);
+    border: var(--cd-stroke-hairline) dashed var(--cd-color-border-on-dark-strong);
+    border-radius: var(--cd-radius-md);
+    background: var(--cd-color-background-deep);
+  }
+
+  .nx-frontier .nx-fn__title {
+    color: var(--cd-color-brand-energy);
+    font-size: 1.25rem;
+    font-size: --nx-fluid(1rem, 2.75rem);
+    font-weight: var(--cd-font-weight-ultrabold);
+    line-height: var(--cd-line-height-tight);
+  }
+
+  /* ---------- text-box ---------- */
+  .nx-trim {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cd-space-12);
+  }
+
+  .nx-trim__badge {
+    padding: var(--cd-space-8) var(--cd-space-16);
+    border-radius: var(--cd-radius-sm);
+    background: var(--cd-color-brand-energy);
+    color: var(--cd-color-neutral-black);
+    font-size: 1.5rem;
+    font-weight: var(--cd-font-weight-ultrabold);
+    line-height: 1.6;
+    outline: 1px dashed var(--cd-color-border-on-dark-strong);
+    outline-offset: 3px;
+  }
+
+  @supports (text-box: trim-both cap alphabetic) {
+    .nx-trim__badge--trim {
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  /* ---------- initial-letter ---------- */
+  .nx-frontier .nx-dropcap::first-letter {
+    float: inline-start;
+    margin-inline-end: var(--cd-space-8);
+    color: var(--cd-color-brand-energy);
+    font-size: 3.4em;
+    font-weight: var(--cd-font-weight-ultrabold);
+    line-height: 0.8;
+  }
+
+  @supports (initial-letter: 3) {
+    .nx-frontier .nx-dropcap::first-letter {
+      float: none;
+      font-size: inherit;
+      line-height: inherit;
+      initial-letter: 3;
+    }
+  }
+
+  /* ---------- shape() ---------- */
+  .nx-shape {
+    display: flex;
+    align-items: center;
+    min-block-size: 4rem;
+    padding-inline: var(--cd-space-32) var(--cd-space-48);
+    background: var(--cd-color-brand-energy);
+    color: var(--cd-color-neutral-black);
+    font-weight: var(--cd-font-weight-ultrabold);
+    clip-path: polygon(
+      0 0,
+      calc(100% - 32px) 0,
+      100% 50%,
+      calc(100% - 32px) 100%,
+      0 100%,
+      20px 50%
+    );
+  }
+
+  @supports (clip-path: shape(from 0 0, line to 100% 0)) {
+    .nx-shape {
+      clip-path: shape(
+        from 0 0,
+        hline to calc(100% - 32px),
+        curve to calc(100% - 32px) 100% with 100% 50%,
+        hline to 0,
+        line to 20px 50%,
+        close
+      );
+    }
+  }
+
+  /* ---------- corner-shape ---------- */
+  .nx-corners {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+    gap: var(--cd-space-8);
+
+    & span {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      border: 2px solid var(--cd-color-brand-energy);
+      border-radius: 30%;
+      background: color-mix(in srgb, var(--cd-color-brand-energy) 14%, transparent);
+      font-family: ui-monospace, monospace;
+      font-size: 0.7rem;
+    }
+  }
+
+  @supports (corner-shape: squircle) {
+    .nx-corners {
+      & [data-shape='squircle'] {
+        corner-shape: squircle;
+      }
+
+      & [data-shape='scoop'] {
+        corner-shape: scoop;
+      }
+
+      & [data-shape='bevel'] {
+        corner-shape: bevel;
+      }
+    }
+  }
+
+  /* ---------- reading-flow ---------- */
+  .nx-flow {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--cd-space-8);
+  }
+
+  .nx-frontier .nx-flow button {
+    background: var(--cd-color-background-deep);
+    border-color: var(--cd-color-border-on-dark-strong);
+    color: var(--cd-color-text-primary);
+    font-size: 1.1rem;
+
+    &:focus-visible {
+      outline: 2px solid var(--cd-color-brand-energy);
+      outline-offset: 2px;
+    }
+  }
+
+  /* Reverse the visual order only where Tab can follow it; otherwise keep DOM = visual. */
+  @supports (reading-flow: grid-order) {
+    .nx-flow {
+      reading-flow: grid-order;
+
+      & [data-step='1'] {
+        order: 4;
+      }
+
+      & [data-step='2'] {
+        order: 3;
+      }
+
+      & [data-step='3'] {
+        order: 2;
+      }
+
+      & [data-step='4'] {
+        order: 1;
+      }
+    }
+  }
+
+  /* ---------- contrast-color() ---------- */
+  .nx-contrast {
+    --nx-bg: oklch(var(--nx-l, 0.88) 0.17 99);
+    display: grid;
+    place-items: center;
+    min-block-size: 5rem;
+    border-radius: var(--cd-radius-md);
+    background: var(--nx-bg);
+    color: var(--cd-color-neutral-black);
+    font-size: 1.25rem;
+    font-weight: var(--cd-font-weight-ultrabold);
+  }
+
+  /* Fallback: relative color snaps lightness to 0 or 1 around the WCAG crossover. */
+  @supports (color: oklch(from red l c h)) {
+    .nx-contrast {
+      color: oklch(from var(--nx-bg) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+    }
+  }
+
+  @supports (color: contrast-color(red)) {
+    .nx-contrast {
+      color: contrast-color(var(--nx-bg));
+    }
+  }
+
+  /* ---------- content-visibility ---------- */
+  .nx-cv {
+    max-block-size: 11rem;
+    margin: 0;
+    padding: var(--cd-space-8) var(--cd-space-8) var(--cd-space-8) var(--cd-space-48);
+    overflow: auto;
+    border-radius: var(--cd-radius-md);
+    background: var(--cd-color-background-deep);
+    color: var(--cd-color-text-muted-on-dark);
+
+    & li {
+      padding-block: var(--cd-space-4);
+    }
+
+    &[data-cv] li {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 2rem;
+    }
+  }
+
+  /* ---------- @property ring ---------- */
+  .nx-frontier .nx-ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    inline-size: 9rem;
+    block-size: 9rem;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+      from var(--nx-angle),
+      var(--nx-ring-color),
+      transparent 35%,
+      var(--nx-ring-color)
+    );
+    color: var(--cd-color-text-primary);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: var(--cd-color-surface-elevated-dark);
+    }
+
+    & span {
+      position: relative;
+      max-inline-size: 6rem;
+      text-align: center;
+    }
+
+    &:hover {
+      background: conic-gradient(
+        from var(--nx-angle),
+        var(--nx-ring-color),
+        transparent 35%,
+        var(--nx-ring-color)
+      );
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--cd-color-brand-energy);
+      outline-offset: 4px;
+    }
+
+    &[data-turns] {
+      --nx-ring-color: #ffffff;
+    }
+  }
+
+  /* ---------- System preferences ---------- */
+  .nx-prefs {
+    display: grid;
+    gap: var(--cd-space-4);
+    margin: 0;
+
+    & div {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--cd-space-8);
+      padding-block: var(--cd-space-4);
+      border-block-end: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+    }
+
+    & dt {
+      color: var(--cd-color-text-muted-on-dark);
+    }
+
+    & dd {
+      margin: 0;
+      font-weight: var(--cd-font-weight-semibold);
+    }
+  }
+
+  /* ---------- Motion, only when welcome ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .nx-sticky span {
+      transition:
+        background-color var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard),
+        color var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard);
+    }
+
+    @supports (timeline-scope: --a) {
+      .nx-timeline__bar {
+        display: block;
+      }
+
+      .nx-timeline__bar i {
+        animation: nx-grow linear both;
+        animation-timeline: --nx-track;
+      }
+    }
+
+    html:active-view-transition-type(nx-shuffle) {
+      &::view-transition-group(*.nx-chip) {
+        animation-duration: var(--cd-motion-duration-emphasis);
+        animation-timing-function: var(--cd-motion-easing-spring);
+      }
+
+      &::view-transition-old(root),
+      &::view-transition-new(root) {
+        animation: none;
+      }
+    }
+
+    .nx-frontier .nx-ring {
+      transition:
+        --nx-angle 1.2s var(--cd-motion-easing-spring),
+        --nx-ring-color var(--cd-motion-duration-emphasis) var(--cd-motion-easing-standard);
+    }
+
+    .nx-anchor-pop {
+      opacity: 0;
+      transition:
+        opacity var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard),
+        overlay var(--cd-motion-duration-feedback) allow-discrete,
+        display var(--cd-motion-duration-feedback) allow-discrete;
+
+      &:popover-open {
+        opacity: 1;
+
+        @starting-style {
+          opacity: 0;
+        }
+      }
+    }
+
+    @supports (corner-shape: squircle) {
+      .nx-corners span {
+        transition: border-radius var(--cd-motion-duration-transition)
+          var(--cd-motion-easing-spring);
+      }
+
+      .nx-corners span:hover {
+        border-radius: 50%;
+      }
+    }
+  }
+}
+
+@keyframes nx-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

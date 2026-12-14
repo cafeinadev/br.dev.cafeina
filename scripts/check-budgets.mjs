@@ -22,6 +22,8 @@ const FORBIDDEN_INITIAL_MODULES = [
   'kinetic-snippets',
   'kinetic-spatial',
   'native-css',
+  'native-frontier',
+  'native-glass',
   'art-direction',
   'product-studio',
   'graphics',

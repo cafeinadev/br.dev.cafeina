@@ -1,0 +1,247 @@
+/* Vidro líquido: a draggable lens over brand art. Three renderings, chosen by
+   [data-glass-mode] on the card: liquid (SVG refraction, Chromium), blur, and solid.
+   Solid is forced by prefers-reduced-transparency and prefers-contrast: more. */
+
+@layer lab-native {
+  .native-glass {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+  }
+
+  .native-glass__copy {
+    display: grid;
+    gap: var(--cd-space-16);
+  }
+
+  .native-glass__modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cd-space-4);
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    & legend {
+      margin-block-end: var(--cd-space-8);
+      color: var(--cd-color-text-muted-on-dark);
+      font-size: 0.875rem;
+    }
+
+    & label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--cd-space-4);
+      min-block-size: 2.75rem;
+      padding-inline: var(--cd-space-12);
+      border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+      border-radius: var(--cd-radius-pill);
+      cursor: pointer;
+
+      &:has(:checked) {
+        border-color: var(--cd-color-brand-energy);
+        color: var(--cd-color-brand-energy);
+      }
+
+      &:has(:disabled) {
+        border-style: dashed;
+        color: var(--cd-color-text-faint-on-dark);
+        cursor: not-allowed;
+      }
+
+      &:has(:focus-visible) {
+        outline: 2px solid var(--cd-color-brand-energy);
+        outline-offset: 2px;
+      }
+    }
+
+    & input {
+      accent-color: var(--cd-color-brand-energy);
+    }
+  }
+
+  .css-native .native-glass__rule {
+    padding: var(--cd-space-12);
+    border-inline-start: 3px solid var(--cd-color-brand-energy);
+    border-radius: var(--cd-radius-sm);
+    background: var(--cd-color-background-deep);
+    font-size: 0.875rem;
+
+    & strong {
+      color: var(--cd-color-text-primary);
+    }
+  }
+
+  /* ---------- Stage: sharp-edged art, so refraction is easy to read ---------- */
+  .native-glass__stage {
+    position: relative;
+    min-block-size: 18rem;
+    overflow: hidden;
+    border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+    border-radius: var(--cd-radius-md);
+    background:
+      url('/brand/hero-energy.svg') 85% 40% / 55% auto no-repeat,
+      repeating-linear-gradient(90deg, transparent 0 31px, var(--native-grid) 31px 32px),
+      repeating-linear-gradient(0deg, transparent 0 31px, var(--native-grid) 31px 32px),
+      radial-gradient(circle at 20% 80%, var(--native-light), transparent 55%),
+      var(--cd-color-background-deep);
+    touch-action: none;
+  }
+
+  .native-glass__art {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    gap: var(--cd-space-4);
+    padding: var(--cd-space-24);
+    font-family: var(--cd-font-family-brand);
+    font-weight: var(--cd-font-weight-ultrabold);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+
+    & span {
+      white-space: nowrap;
+    }
+
+    & span:nth-child(odd) {
+      color: var(--cd-color-brand-energy);
+      font-size: clamp(2rem, 8vw, 4.25rem);
+      letter-spacing: -0.02em;
+    }
+
+    & span:nth-child(even) {
+      color: var(--cd-color-text-primary);
+      font-size: clamp(0.9rem, 2.2vw, 1.25rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+  }
+
+  .native-glass__defs {
+    position: absolute;
+    inline-size: 0;
+    block-size: 0;
+  }
+
+  /* ---------- Lens ---------- */
+  .native-glass__lens {
+    --glass-x: 24px;
+    --glass-y: 24px;
+    --spec-x: 30%;
+    --spec-y: 0%;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: end center;
+    inline-size: min(13rem, 70%);
+    block-size: 8rem;
+    padding: var(--cd-space-12);
+    border-radius: 2.5rem;
+    translate: var(--glass-x) var(--glass-y);
+    cursor: grab;
+    /* Dragging must not select the label (or start a native text drag). */
+    -webkit-user-select: none;
+    user-select: none;
+    isolation: isolate;
+    /* Solid: the default, the fallback and the accessible preference. */
+    background: var(--cd-color-surface-elevated-dark);
+    box-shadow:
+      inset 0 0 0 var(--cd-stroke-hairline) var(--cd-color-border-on-dark-strong),
+      0 14px 36px rgba(0, 0, 0, 0.5);
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--cd-color-brand-energy);
+      outline-offset: 4px;
+    }
+
+    /* Specular rim: a highlight that follows the pointer, masked to a thin ring. */
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      padding: 1.5px;
+      border-radius: inherit;
+      background: radial-gradient(
+        circle at var(--spec-x) var(--spec-y),
+        rgba(255, 255, 255, 0.95),
+        rgba(255, 255, 255, 0.25) 35%,
+        rgba(255, 255, 255, 0.08) 70%
+      );
+      mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+      pointer-events: none;
+    }
+
+    /* Inner sheen: light on the upper edge, depth at the bottom. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -10px 24px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+    }
+  }
+
+  /* Text on glass always sits on a minimum-opacity layer: AA no matter what is behind. */
+  .native-glass__label {
+    padding: var(--cd-space-4) var(--cd-space-12);
+    border-radius: var(--cd-radius-pill);
+    background: rgba(17, 18, 9, 0.78);
+    color: var(--cd-color-text-primary);
+    font-size: 0.8rem;
+    font-weight: var(--cd-font-weight-semibold);
+    white-space: nowrap;
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .native-glass[data-glass-mode='blur'] .native-glass__lens {
+      background: rgba(255, 255, 255, 0.06);
+      -webkit-backdrop-filter: blur(10px) saturate(1.6) brightness(1.1);
+      backdrop-filter: blur(10px) saturate(1.6) brightness(1.1);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Set by the script only where SVG filters work inside backdrop-filter (Chromium). */
+    .native-glass[data-glass-mode='liquid'] .native-glass__lens {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: url('#native-glass-filter') saturate(1.5) brightness(1.08);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .native-glass .native-glass__lens {
+      background: var(--cd-color-surface-elevated-dark);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .native-glass {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .native-glass__stage {
+      min-block-size: 15rem;
+    }
+
+    .native-glass__lens {
+      block-size: 6.5rem;
+      border-radius: 2rem;
+    }
+  }
+}

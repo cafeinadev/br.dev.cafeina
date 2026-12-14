@@ -67,7 +67,7 @@ Use a escala dos tokens de espaçamento. Em telas estreitas, empilhe os blocos m
 
 ## Motion
 
-Use os tokens `--cd-motion-duration-*` para distinguir feedback, transição, entrada e ênfase. Aplique a curva padrão a mudanças de estado, a curva de entrada para desacelerar na chegada e a de aceleração para saídas.
+Use os tokens `--cd-motion-duration-*` para distinguir feedback, transição, entrada e ênfase. Aplique a curva padrão a mudanças de estado, a curva de entrada para desacelerar na chegada e a de aceleração para saídas. Use `--cd-motion-easing-spring`, uma mola amortecida escrita com `linear()`, para encaixes curtos com leve overshoot, como balões e peças que se acomodam.
 
 Em uma coreografia de destaque, mova a peça até `--cd-motion-phase-travel`, amplie até `--cd-motion-phase-accent` e retorne à escala original no fim. Use `--cd-motion-scale-subtle` por padrão e `--cd-motion-scale-expressive` para uma peça em foco.
 

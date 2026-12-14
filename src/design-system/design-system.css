@@ -1,5 +1,30 @@
 @import '../shared/tokens.css';
 
+/* System preferences: stronger borders and text when more contrast is asked for, and solid
+   surfaces instead of translucent glass when transparency should be reduced. */
+@media (prefers-contrast: more) {
+  :root {
+    --cd-color-border-on-dark: var(--cd-color-border-on-dark-strong);
+    --cd-color-text-muted-on-dark: rgba(255, 255, 255, 0.9);
+    --cd-color-text-faint-on-dark: rgba(255, 255, 255, 0.78);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --cd-color-surface-glass: var(--cd-color-surface-elevated-dark);
+  }
+}
+
+/* text-wrap: balanced headings, no orphan words in body copy (zero specificity, easy to override). */
+:where(h1, h2, h3, h4, summary) {
+  text-wrap: balance;
+}
+
+:where(p, li, figcaption, blockquote) {
+  text-wrap: pretty;
+}
+
 .ds-skip {
   background: var(--cd-color-brand-energy);
   color: var(--cd-color-neutral-black);

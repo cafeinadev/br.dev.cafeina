@@ -1,5 +1,64 @@
 @import '../shared/tokens.css';
 
+/* System preferences: stronger borders and text when more contrast is asked for, and solid
+   surfaces instead of translucent glass when transparency should be reduced. */
+@media (prefers-contrast: more) {
+  :root {
+    --cd-color-border-on-dark: var(--cd-color-border-on-dark-strong);
+    --cd-color-text-muted-on-dark: rgba(255, 255, 255, 0.9);
+    --cd-color-text-faint-on-dark: rgba(255, 255, 255, 0.78);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --cd-color-surface-glass: var(--cd-color-surface-elevated-dark);
+  }
+}
+
+/* text-wrap: balanced headings, no orphan words in body copy (zero specificity, easy to override). */
+:where(h1, h2, h3, h4, summary) {
+  text-wrap: balance;
+}
+
+:where(p, li, figcaption, blockquote) {
+  text-wrap: pretty;
+}
+
+/* Cross-document View Transitions between Lab, Typography and Engineering: the header stays put,
+   the page title morphs, and the rest crossfades. Opt-in only when motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .experience-header {
+    view-transition-name: experience-header;
+  }
+
+  main > header h1 {
+    view-transition-name: experience-title;
+  }
+
+  ::view-transition-group(experience-title) {
+    animation-duration: var(--cd-motion-duration-emphasis);
+    animation-timing-function: var(--cd-motion-easing-spring);
+  }
+
+  /* Keep the title's aspect ratio while it morphs between different lengths. */
+  ::view-transition-old(experience-title),
+  ::view-transition-new(experience-title) {
+    block-size: 100%;
+    inline-size: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--cd-motion-duration-transition);
+    animation-timing-function: var(--cd-motion-easing-standard);
+  }
+}
+
 .experience-wrap {
   width: min(100% - var(--cd-space-48), var(--page-max));
   margin-inline: auto;
