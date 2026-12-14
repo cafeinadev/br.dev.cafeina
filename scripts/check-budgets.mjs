@@ -28,6 +28,7 @@ const FORBIDDEN_INITIAL_MODULES = [
   'spatial-studio',
   'automation-studio',
   'motion-branding',
+  'motion-lab',
   'kinetic-typography',
   'kinetic-snippets',
   'kinetic-spatial',

@@ -1,83 +1,4 @@
-import { readToken } from '../token-values';
-
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const motionToken = (name: string) => readToken(`--cd-motion-${name}`);
-
-function motionDurationMs(name: string) {
-  const value = motionToken(`duration-${name}`);
-  const time = Number.parseFloat(value);
-  return value.endsWith('ms') ? time : time * 1000;
-}
-
-const duration = document.querySelector<HTMLSelectElement>('#motion-duration');
-const easing = document.querySelector<HTMLSelectElement>('#motion-easing');
-const intensity = document.querySelector<HTMLSelectElement>('#motion-intensity');
-const motionControls = document.querySelector<HTMLFieldSetElement>('#motion-controls');
-const motionStatus = document.querySelector('#motion-status');
-const markers = document.querySelectorAll<HTMLElement>('[data-motion]');
-
-if (duration && easing && intensity && motionControls && motionStatus) {
-  const travel = Number(motionToken('phase-travel'));
-  const accent = Number(motionToken('phase-accent'));
-  const standard = motionToken('easing-standard');
-  const end = 'translateX(calc(100% - var(--motion-marker-size) - 4px))';
-  let animations: Animation[] = [];
-
-  for (const option of duration.options) {
-    option.textContent += ` · ${motionDurationMs(option.value)} ms`;
-  }
-  motionControls.disabled = false;
-
-  const stopAnimations = () => {
-    for (const animation of animations) animation.cancel();
-    animations = [];
-  };
-
-  const showFinalFrame = () => {
-    stopAnimations();
-    for (const marker of markers) marker.style.transform = end;
-    motionStatus.textContent = 'Quadro final exibido sem transição.';
-  };
-
-  document.querySelector('#motion-play')?.addEventListener('click', () => {
-    if (reducedMotion.matches || typeof Element.prototype.animate !== 'function') {
-      showFinalFrame();
-      return;
-    }
-
-    stopAnimations();
-    const total = motionDurationMs(duration.value);
-    const curve = motionToken(`easing-${easing.value}`);
-    const scale = motionToken(`scale-${intensity.value}`);
-    animations = Array.from(markers, (marker) => {
-      marker.style.transform = end;
-      return marker.animate(
-        [
-          {
-            transform: 'translateX(0)',
-            easing: marker.dataset.motion === 'linear' ? 'linear' : curve,
-          },
-          { transform: end, offset: travel, easing: standard },
-          { transform: `${end} scale(${scale})`, offset: accent, easing: standard },
-          { transform: `${end} scale(1)` },
-        ],
-        { duration: total },
-      );
-    });
-    motionStatus.textContent = `${total} ms · ${easing.selectedOptions[0]?.textContent} · destaque ${intensity.selectedOptions[0]?.textContent?.toLowerCase()}.`;
-  });
-
-  const updateMotionPreference = () => {
-    if (reducedMotion.matches) showFinalFrame();
-    else {
-      motionStatus.textContent = 'Movimento disponível. Use Comparar curvas para reproduzir.';
-    }
-  };
-
-  reducedMotion.addEventListener('change', updateMotionPreference);
-  if (reducedMotion.matches) showFinalFrame();
-}
-
 const film = document.querySelector<HTMLVideoElement>('#film');
 const frame = document.querySelector<HTMLSelectElement>('#film-frame');
 const loop = document.querySelector<HTMLInputElement>('#film-loop');
@@ -245,9 +166,14 @@ if (scrollSection && story && scrollToggle && scrollStatus) {
 }
 
 const graphics = document.querySelectorAll<HTMLElement>(
-  '#css-nativo, #cinematography-studio, #creative-coding, #spatial-design, #portrait-studio, #creative-automation, #motion-branding, #kinetic-typography, #art-direction',
+  '#movimento, #css-nativo, #cinematography-studio, #creative-coding, #spatial-design, #portrait-studio, #creative-automation, #motion-branding, #kinetic-typography, #art-direction',
 );
 const loadGraphic = async (section: HTMLElement) => {
+  if (section.id === 'movimento') {
+    const { mountMotion } = await import('./motion-lab');
+    mountMotion(section);
+    return;
+  }
   if (section.id === 'css-nativo') {
     const { mountNativeCss } = await import('./native-css');
     mountNativeCss(section);

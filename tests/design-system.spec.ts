@@ -805,3 +805,67 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 });
+
+test.describe('Motion (#movimento)', () => {
+  test('compares curves with spring, graph, slow motion, frame trail, live code and reduced motion', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/#movimento');
+    const section = page.locator('#movimento');
+    await expect(section.locator('#motion-controls')).toBeEnabled();
+
+    // The spring token is selectable and updates graph, title and code.
+    const initialPath = await page.locator('#motion-graph-curve').getAttribute('d');
+    await page.selectOption('#motion-easing', 'spring');
+    await expect(page.locator('#motion-graph-curve')).not.toHaveAttribute('d', initialPath ?? '');
+    await expect(page.locator('#motion-graph-title')).toContainText('passa do ponto de chegada');
+    await expect(page.locator('#motion-code-output')).toContainText(
+      "token('--cd-motion-easing-spring')",
+    );
+    await page.selectOption('#motion-duration', 'emphasis');
+    await expect(page.locator('#motion-code-output')).toContainText('{ duration: 700 }');
+
+    // Frame trail: 11 ghosts per track, and the spring overshoots the arrival point.
+    await page.check('#motion-trail');
+    await expect(section.locator('[data-trail="chosen"] b')).toHaveCount(11);
+    const peak = await section
+      .locator('[data-trail="chosen"] b')
+      .evaluateAll((ghosts) =>
+        Math.max(...ghosts.map((b) => Number((b as HTMLElement).style.getPropertyValue('--p')))),
+      );
+    expect(peak).toBeGreaterThan(1);
+
+    // Slow motion plays every animation at a quarter of the speed.
+    await page.check('#motion-slow');
+    await page.click('#motion-play');
+    await expect(page.locator('#motion-status')).toContainText('câmera lenta: 2800 ms');
+    const rates = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('#movimento [data-motion], #movimento svg *'), (el) =>
+        el.getAnimations().map((animation) => animation.playbackRate),
+      ).flat(),
+    );
+    expect(rates.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(rates)).toEqual(new Set([0.25]));
+
+    // Reduced motion: final frame and trail, no running animation.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('#motion-status')).toContainText('Movimento reduzido');
+    await expect(page.locator('#motion-slow')).toBeDisabled();
+    const running = await page.evaluate(
+      () => document.querySelector('#movimento')!.getAnimations({ subtree: true }).length,
+    );
+    expect(running).toBe(0);
+    await page.uncheck('#motion-trail');
+    await expect(section.locator('[data-trail="chosen"]')).not.toHaveAttribute('hidden');
+    await expect(section.locator('[data-trail="chosen"] b').last()).toBeVisible();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).include('#movimento').analyze()).violations).toEqual([]);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.waitForTimeout(120);
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).include('#movimento').analyze()).violations).toEqual([]);
+  });
+});

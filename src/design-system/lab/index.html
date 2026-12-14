@@ -13,6 +13,7 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <style>
       @import '../experience.css';
+      @import './motion-lab.css';
       @import './native-css.css';
       @import './native-glass.css';
       @import './portrait-studio.css';
@@ -129,8 +130,8 @@
         <div class="experiment__intro">
           <h2 id="motion-title" lang="en">Motion</h2>
           <p>
-            Compare a mesma transição com velocidade constante e com aceleração. A coreografia
-            encadeia o deslocamento e o destaque final.
+            Compare a mesma transição com velocidade constante e com a curva escolhida. O gráfico
+            mostra a forma da curva, e a coreografia encadeia o deslocamento e o destaque final.
           </p>
           <dl class="experiment__notes">
             <dt>Duração</dt>
@@ -138,10 +139,10 @@
               Use Feedback para respostas imediatas e Entrada para revelar um bloco. Reserve Ênfase
               para destaques maiores.
             </dd>
-            <dt>Easing</dt>
+            <dt>Curva</dt>
             <dd>
-              A curva de entrada desacelera na chegada. Use a curva padrão nas mudanças de estado e
-              aceleração em saídas.
+              Desacelerar chega devagar e serve a entradas. Use Padrão nas mudanças de estado,
+              Acelerar em saídas e Mola quando a peça pode passar do ponto e voltar.
             </dd>
             <dt>Intensidade e coreografia</dt>
             <dd>
@@ -149,28 +150,63 @@
               apenas quando a peça for o centro da atenção.
             </dd>
           </dl>
-          <details>
-            <summary>Equivalente em GSAP</summary>
+          <details class="motion-code">
+            <summary>Código desta configuração (CSS, WAAPI e GSAP)</summary>
             <p>
-              Em um projeto que já usa GSAP, encadeie as etapas em uma timeline. Aqui a demo usa a
-              API de animações do navegador.
+              O código acompanha as escolhas do painel e lê durações, curvas e escalas dos tokens.
             </p>
-            <pre><code>gsap.timeline()
-  .to(marca, { x: distancia, duration: segundos * fimDeslocamento, ease: 'power3.out' })
-  .to(marca, { scale: intensidade, duration: segundos * (pico - fimDeslocamento) })
-  .to(marca, { scale: 1, duration: segundos * (1 - pico) });</code></pre>
+            <div class="motion-code__actions">
+              <button type="button" id="motion-copy" disabled>Copiar código</button>
+              <span class="experiment__note" id="motion-copy-status" role="status"></span>
+            </div>
+            <pre tabindex="0"><code id="motion-code-output">/* CSS: transição com os tokens */
+.marca {
+  transition: translate var(--cd-motion-duration-entrance) var(--cd-motion-easing-entrance);
+}</code></pre>
           </details>
         </div>
         <div class="experiment__panel">
-          <div class="motion-demo" aria-hidden="true">
-            <div>
-              <span>Linear</span>
-              <div class="motion-track"><i data-motion="linear"></i></div>
+          <div class="motion-stage">
+            <div class="motion-demo" aria-hidden="true">
+              <div>
+                <span>Linear</span>
+                <div class="motion-track">
+                  <span class="motion-trail" data-trail="linear" hidden></span>
+                  <i data-motion="linear"></i>
+                </div>
+              </div>
+              <div>
+                <span>Curva</span>
+                <div class="motion-track">
+                  <span class="motion-trail" data-trail="chosen" hidden></span>
+                  <i data-motion="chosen"></i>
+                </div>
+              </div>
             </div>
-            <div>
-              <span>Easing</span>
-              <div class="motion-track"><i data-motion="chosen"></i></div>
-            </div>
+            <figure class="motion-graph">
+              <svg viewBox="0 0 100 100" role="img" aria-labelledby="motion-graph-title">
+                <title id="motion-graph-title">
+                  Gráfico da curva Desacelerar: progresso ao longo do tempo, comparado à linear.
+                </title>
+                <path class="motion-graph__grid" d="M5 85H95M5 15H95M5 5V95" />
+                <path class="motion-graph__linear" d="M5 85L95 15" />
+                <path
+                  class="motion-graph__curve"
+                  id="motion-graph-curve"
+                  d="M5 85C19.4 15 32 15 95 15"
+                />
+                <circle
+                  class="motion-graph__dot motion-graph__dot--linear"
+                  cx="5"
+                  cy="85"
+                  r="2.5"
+                />
+                <g class="motion-graph__dot-x">
+                  <circle class="motion-graph__dot" cx="5" cy="85" r="3" />
+                </g>
+              </svg>
+              <figcaption>Tempo → · progresso ↑ · tracejado: linear</figcaption>
+            </figure>
           </div>
           <fieldset
             class="experiment__controls"
@@ -188,11 +224,12 @@
               </select>
             </label>
             <label>
-              Easing
+              Curva
               <select id="motion-easing">
-                <option value="entrance">Entrada</option>
+                <option value="entrance">Desacelerar</option>
                 <option value="standard">Padrão</option>
-                <option value="accelerate">Aceleração</option>
+                <option value="accelerate">Acelerar</option>
+                <option value="spring">Mola</option>
               </select>
             </label>
             <label>
@@ -202,6 +239,12 @@
                 <option value="expressive" selected>Expressivo</option>
               </select>
             </label>
+            <label class="experiment__check"
+              ><input type="checkbox" id="motion-slow" /> Câmera lenta (×0,25)</label
+            >
+            <label class="experiment__check"
+              ><input type="checkbox" id="motion-trail" /> Rastro de quadros</label
+            >
             <button type="button" id="motion-play">Comparar curvas</button>
           </fieldset>
           <p class="experiment__note" id="motion-status" role="status">A cena começa em repouso.</p>

@@ -599,45 +599,6 @@ fieldset.experiment__controls {
   margin-top: var(--cd-space-12);
 }
 
-.motion-demo {
-  --motion-marker-size: 1.5rem;
-  display: grid;
-  gap: var(--cd-space-16);
-  padding: var(--cd-space-24);
-  border-radius: var(--cd-radius-md);
-  background:
-    repeating-linear-gradient(90deg, transparent 0 39px, #ffffff0d 39px 40px),
-    var(--cd-color-background-deep);
-}
-
-.motion-demo > div {
-  display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr);
-  align-items: center;
-  gap: var(--cd-space-8);
-}
-
-.motion-track {
-  height: 2rem;
-  border-block-end: 1px solid var(--cd-color-border-on-dark-strong);
-  overflow: clip;
-}
-
-.motion-track i {
-  display: block;
-  padding-block: 2px;
-  transform-origin: calc(var(--motion-marker-size) / 2) center;
-}
-
-.motion-track i::before {
-  content: '';
-  display: block;
-  width: var(--motion-marker-size);
-  height: var(--motion-marker-size);
-  border-radius: var(--cd-radius-sm);
-  background: var(--cd-color-brand-energy);
-}
-
 .scroll-meter {
   display: grid;
   gap: var(--cd-space-12);
@@ -857,9 +818,6 @@ fieldset.experiment__controls {
   }
   .experiment__panel {
     padding: var(--cd-space-12);
-  }
-  .motion-demo {
-    padding: var(--cd-space-16);
   }
 }
 
