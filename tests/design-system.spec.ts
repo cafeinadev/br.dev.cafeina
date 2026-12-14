@@ -313,4 +313,142 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
     await expect(page.locator('#scroll-sticky')).toBeDisabled();
     await expect(page.locator('#lamp-scroll-toggle')).toBeDisabled();
   });
+
+  test('switches all 10 treatments (#9-#11), keeps 320px/axe clean, and validates escaped snippets (#12)', async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/');
+    await scrollLazyLabSections(page);
+
+    const kineticSection = page.locator('#kinetic-typography');
+    await kineticSection.evaluate((el) =>
+      el.scrollIntoView({ behavior: 'instant', block: 'center' }),
+    );
+    await expect(page.locator('[data-kt-stage]')).toHaveCSS('touch-action', 'pan-y');
+
+    const hostileText = 'Teste "Cafeína" & <tag> \'2.7\' `crase` </script> ⚡';
+    await page.fill('#kt-text', hostileText);
+    const srPhrase = page.locator('[data-kt-sr]');
+    await expect(srPhrase).toHaveCount(1);
+    await expect(srPhrase).toHaveText(hostileText);
+    await expect(page.locator('[data-kt-visual]')).toHaveAttribute('aria-hidden', 'true');
+
+    // Text Scramble keeps single SR node and settles back to exact original text
+    await page.locator('[data-kt-effect="scramble"]').click();
+    await expect(srPhrase).toHaveText(hostileText);
+    await page.waitForTimeout(1100);
+    await expect(page.locator('[data-kt-visual]')).toHaveText(hostileText);
+
+    // Mask Reveal + Marquee (bidirectional)
+    await page.locator('[data-kt-effect="mask-reveal"]').click();
+    await expect(page.locator('#kt-pause')).toBeEnabled();
+    await page.locator('[data-kt-effect="marquee"]').click();
+    await expect(page.locator('.kt-marquee__track')).toBeVisible();
+
+    // Fluid Typography scales smoothly between wide container and 320px
+    await page.fill('#kt-text', 'Engenharia B2B que se nota.');
+    await page.locator('[data-kt-effect="fluid"]').click();
+    const wideSize = await page
+      .locator('.kt-fluid-phrase')
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    await page.locator('#kt-fluid-width').fill('45');
+    await page.locator('#kt-fluid-width').dispatchEvent('input');
+    const narrowSize = await page
+      .locator('.kt-fluid-phrase')
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(wideSize).toBeGreaterThan(narrowSize);
+
+    // Image Mask + Portrait selector
+    await page.locator('[data-kt-effect="image-mask"]').click();
+    await expect(page.locator('.kt-media-knockout img')).toBeVisible();
+    await page.selectOption('#kt-image-fill', 'experimental-3d');
+    await expect(page.locator('#kt-count-badge')).toHaveText('Experimental 3D');
+
+    // Video Mask: warm-up on intent, active video inside clipPath, offscreen pause, reduced motion
+    const videoBtn = page.locator('[data-kt-effect="video-mask"]');
+    await videoBtn.focus();
+    await expect(videoBtn).toHaveAttribute('data-warmed', 'true');
+    await videoBtn.click();
+    const maskVideo = page.locator('#kt-mask-video');
+    await expect(maskVideo).toBeVisible();
+    await expect(maskVideo).toHaveJSProperty('muted', true);
+    await expect(maskVideo).toHaveJSProperty('playsInline', true);
+    await page.waitForTimeout(300);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(250);
+    await expect(maskVideo).toHaveJSProperty('paused', true);
+
+    await kineticSection.evaluate((el) =>
+      el.scrollIntoView({ behavior: 'instant', block: 'center' }),
+    );
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForTimeout(150);
+    await expect(maskVideo).toHaveJSProperty('paused', true);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+    // 3D, Scroll, Interactive keyboard/scrub controls
+    for (const eff of ['3d', 'scroll', 'interactive'] as const) {
+      await page.locator(`[data-kt-effect="${eff}"]`).click();
+      await page.locator('[data-kt-stage]').focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(page.locator(`[data-kt-effect="${eff}"]`)).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    }
+
+    // Escape + isolated execution test across ALL 10 treatments with hostile input (#12)
+    await page.fill('#kt-text', hostileText);
+    const effects = [
+      'split',
+      'mask-reveal',
+      'scramble',
+      'marquee',
+      'fluid',
+      'image-mask',
+      'video-mask',
+      '3d',
+      'scroll',
+      'interactive',
+    ] as const;
+
+    const isoPage = await context.newPage();
+    const isoErrors: string[] = [];
+    isoPage.on('pageerror', (err) => isoErrors.push(err.message));
+
+    for (const eff of effects) {
+      await page.locator(`[data-kt-effect="${eff}"]`).click();
+      await expect(page.locator('#kt-code-deps')).toContainText('0 dependências');
+      await expect(page.locator('#kt-code-tokens li').first()).toBeVisible();
+      const snippetCode = await page.locator('#kt-code-output').textContent();
+      expect(snippetCode).toBeTruthy();
+      expect(snippetCode).not.toContain('`crase` </script>');
+
+      await isoPage.setContent(snippetCode ?? '');
+      await expect(isoPage.locator('.cd-kt__sr')).toHaveText(hostileText);
+    }
+    expect(isoErrors).toEqual([]);
+    await isoPage.close();
+
+    // Clipboard fallback to manual selection when clipboard fails (#12)
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: () => Promise.reject(new Error('denied')) },
+      });
+    });
+    await page.locator('#kt-copy-code').click();
+    await expect(page.locator('#kt-copy-status')).toContainText('código selecionado manualmente');
+    const selectedLen = await page.evaluate(() => window.getSelection()?.toString().length ?? 0);
+    expect(selectedLen).toBeGreaterThan(200);
+
+    // 320px + axe-core verification on #kinetic-typography
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.waitForTimeout(150);
+    await assertNoHorizontalOverflow(page);
+    const kineticAxe = await new AxeBuilder({ page }).include('#kinetic-typography').analyze();
+    expect(kineticAxe.violations).toEqual([]);
+  });
 });

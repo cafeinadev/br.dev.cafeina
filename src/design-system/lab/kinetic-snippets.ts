@@ -1,0 +1,498 @@
+export type KineticUnit = 'word' | 'grapheme' | 'line';
+export type KineticIntensity = 'subtle' | 'standard' | 'expressive';
+export type KineticDirection = 'up' | 'down' | 'left' | 'right';
+export type KineticEasing = 'entrance' | 'standard' | 'accelerate' | 'linear';
+export type KineticEffect =
+  | 'split'
+  | 'mask-reveal'
+  | 'scramble'
+  | 'marquee'
+  | 'fluid'
+  | 'image-mask'
+  | 'video-mask'
+  | '3d'
+  | 'scroll'
+  | 'interactive';
+
+export interface KineticSnippetParams {
+  effect: KineticEffect;
+  rawText: string;
+  unit: KineticUnit;
+  duration: number;
+  stagger: number;
+  direction: KineticDirection;
+  intensity: KineticIntensity;
+  easing: KineticEasing;
+  easingCss: string;
+  imageUrl: string;
+  imageLabel: string;
+  videoUrl: string;
+  posterUrl: string;
+  fluidWidthPct: number;
+  scrubPct: number;
+}
+
+export interface KineticSnippetOutput {
+  title: string;
+  dependencies: string;
+  tokens: string[];
+  code: string;
+}
+
+const EFFECT_META: Record<KineticEffect, { title: string; tokens: string[] }> = {
+  split: {
+    title: 'Split Text',
+    tokens: [
+      '--cd-font-family-brand',
+      '--cd-color-background-deep',
+      '--cd-color-text-primary',
+      '--cd-color-brand-energy',
+      '--cd-motion-duration-entrance',
+      '--cd-motion-easing-entrance',
+    ],
+  },
+  'mask-reveal': {
+    title: 'Mask Reveal',
+    tokens: [
+      '--cd-font-family-brand',
+      '--cd-color-background-deep',
+      '--cd-color-text-primary',
+      '--cd-color-brand-energy',
+      '--cd-motion-easing-entrance',
+    ],
+  },
+  scramble: {
+    title: 'Text Scramble',
+    tokens: [
+      '--cd-font-family-brand',
+      '--cd-color-background-deep',
+      '--cd-color-text-primary',
+      '--cd-color-brand-energy',
+    ],
+  },
+  marquee: {
+    title: 'Marquee',
+    tokens: [
+      '--cd-font-family-brand',
+      '--cd-color-background-deep',
+      '--cd-color-text-primary',
+      '--cd-color-brand-energy',
+      '--cd-space-32',
+    ],
+  },
+  fluid: {
+    title: 'Fluid Typography',
+    tokens: [
+      '--cd-font-family-brand',
+      '--cd-color-background-deep',
+      '--cd-color-text-primary',
+      '--cd-color-brand-energy',
+      '--cd-color-border-on-dark-strong',
+    ],
+  },
+  'image-mask': {
+    title: 'Image Mask (SVG clipPath)',
+    tokens: [
+      '--cd-font-family-brand',
+      '--cd-color-background-deep',
+      '--cd-color-brand-energy',
+      '--cd-motion-easing-entrance',
+    ],
+  },
+  'video-mask': {
+    title: 'Video Mask (SVG clipPath + Lazy Video)',
+    tokens: [
+      '--cd-font-family-brand',
+      '--cd-color-background-deep',
+      '--cd-color-brand-energy',
+      '--cd-color-text-primary',
+    ],
+  },
+  '3d': {
+    title: '3D Typography (CSS Perspective)',
+    tokens: [
+      '--cd-font-family-brand',
+      '--cd-color-background-deep',
+      '--cd-color-text-primary',
+      '--cd-color-brand-energy',
+      '--cd-color-brand-graphite',
+    ],
+  },
+  scroll: {
+    title: 'Scroll Typography',
+    tokens: [
+      '--cd-font-family-brand',
+      '--cd-color-background-deep',
+      '--cd-color-text-primary',
+      '--cd-color-brand-energy',
+      '--cd-motion-easing-standard',
+    ],
+  },
+  interactive: {
+    title: 'Interactive Typography (Pointer & Keyboard)',
+    tokens: [
+      '--cd-font-family-brand',
+      '--cd-color-background-deep',
+      '--cd-color-text-primary',
+      '--cd-color-brand-energy',
+      '--cd-motion-duration-feedback',
+    ],
+  },
+};
+
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function escapeJsString(value: string): string {
+  return JSON.stringify(value)
+    .replace(/&/g, '\\u0026')
+    .replace(/</g, '\\u003C')
+    .replace(/>/g, '\\u003E')
+    .replace(/'/g, '\\u0027')
+    .replace(/`/g, '\\u0060')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+function buildEffectScript(p: KineticSnippetParams, textLit: string): string {
+  const displacement = p.intensity === 'subtle' ? 12 : p.intensity === 'expressive' ? 44 : 24;
+  const startTransform =
+    p.direction === 'down'
+      ? `translate3d(0,${-displacement}px,0)`
+      : p.direction === 'left'
+        ? `translate3d(${displacement}px,0,0)`
+        : p.direction === 'right'
+          ? `translate3d(${-displacement}px,0,0)`
+          : `translate3d(0,${displacement}px,0)`;
+
+  if (p.effect === 'fluid') {
+    return `
+      const box = document.createElement('div');
+      box.className = 'cd-kt__fluid';
+      box.style.width = '${p.fluidWidthPct}%';
+      box.textContent = TEXT;
+      visual.replaceChildren(box);
+    `;
+  }
+
+  if (p.effect === 'marquee') {
+    const rev = p.direction === 'right' || p.direction === 'down';
+    return `
+      const wrap = document.createElement('div');
+      wrap.className = 'cd-kt__marquee';
+      const track = document.createElement('div');
+      track.className = 'cd-kt__track';
+      for (let i = 0; i < (reduced ? 1 : 2); i++) {
+        const item = document.createElement('span');
+        item.textContent = TEXT;
+        track.appendChild(item);
+      }
+      wrap.appendChild(track);
+      visual.replaceChildren(wrap);
+      if (!reduced) {
+        const frames = ${rev}
+          ? [{ transform: 'translate3d(-50%,0,0)' }, { transform: 'translate3d(0,0,0)' }]
+          : [{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(-50%,0,0)' }];
+        track.animate(frames, { duration: ${Math.max(4000, p.duration * 14)}, iterations: Infinity, easing: 'linear' });
+      }
+    `;
+  }
+
+  if (p.effect === 'scramble') {
+    return `
+      const seg = typeof Intl !== 'undefined' && Intl.Segmenter
+        ? new Intl.Segmenter('pt-BR', { granularity: 'grapheme' }) : null;
+      const chars = seg ? Array.from(seg.segment(TEXT), (s) => s.segment) : Array.from(TEXT);
+      const spans = chars.map((ch) => {
+        const s = document.createElement('span');
+        s.textContent = ch;
+        visual.appendChild(s);
+        return { s, ch, ws: /^\\s+$/.test(ch) };
+      });
+      if (!reduced) {
+        const pool = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+';
+        const t0 = performance.now();
+        const step = (now) => {
+          const dt = now - t0;
+          let active = false;
+          spans.forEach((item, idx) => {
+            if (item.ws) return;
+            const endAt = ${p.duration} + idx * ${Math.max(12, p.stagger)};
+            if (dt >= endAt) {
+              item.s.textContent = item.ch;
+              item.s.style.color = '';
+            } else {
+              active = true;
+              const k = Math.floor(dt / 45 + idx * 3) % pool.length;
+              item.s.textContent = pool[k];
+              item.s.style.color = 'var(--cd-color-brand-energy)';
+            }
+          });
+          if (active) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+    `;
+  }
+
+  if (p.effect === 'image-mask' || p.effect === 'video-mask') {
+    const isVideo = p.effect === 'video-mask';
+    const safePoster = escapeJsString(p.posterUrl);
+    const safeMedia = escapeJsString(isVideo ? p.videoUrl : p.imageUrl);
+    return `
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const VB_W = 800;
+      const VB_H = 320;
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 ' + VB_W + ' ' + VB_H);
+      svg.setAttribute('role', 'presentation');
+      svg.classList.add('cd-kt__media-svg');
+      const defs = document.createElementNS(SVG_NS, 'defs');
+      const clip = document.createElementNS(SVG_NS, 'clipPath');
+      clip.id = 'cd-kt-clip';
+      clip.setAttribute('clipPathUnits', 'objectBoundingBox');
+      const words = TEXT.split(/\\s+/);
+      const mid = Math.max(1, Math.ceil(words.length / 2));
+      const lines = words.length > 2 ? [words.slice(0, mid).join(' '), words.slice(mid).join(' ')] : [TEXT];
+      lines.forEach((line, idx) => {
+        const t = document.createElementNS(SVG_NS, 'text');
+        t.setAttribute('transform', 'scale(' + (1 / VB_W) + ' ' + (1 / VB_H) + ')');
+        t.setAttribute('x', '24');
+        t.setAttribute('y', String(lines.length === 1 ? 185 : 120 + idx * 112));
+        t.setAttribute('font-size', lines.length === 1 ? '88' : '74');
+        t.setAttribute('font-weight', '800');
+        t.setAttribute('font-family', 'Friends, Arial, sans-serif');
+        t.textContent = line;
+        clip.appendChild(t);
+      });
+      defs.appendChild(clip);
+      svg.appendChild(defs);
+      const wrap = document.createElement('div');
+      wrap.className = 'cd-kt__media-box';
+      wrap.appendChild(svg);
+      const fill = document.createElement('div');
+      fill.className = 'cd-kt__media-fill';
+      fill.style.clipPath = 'url(#cd-kt-clip)';
+      const media = document.createElement(${isVideo ? "'video'" : "'img'"});
+      ${
+        isVideo
+          ? `media.muted = true; media.playsInline = true; media.loop = true; media.preload = 'none'; media.poster = ${safePoster}; media.src = ${safeMedia};`
+          : `media.alt = ''; media.src = ${safeMedia};`
+      }
+      fill.appendChild(media);
+      wrap.appendChild(fill);
+      visual.replaceChildren(wrap);
+      ${
+        isVideo
+          ? `if (!reduced) { void media.play().catch(() => {}); }
+             new IntersectionObserver(([e]) => { if (!e.isIntersecting) media.pause(); }).observe(wrap);`
+          : ''
+      }
+    `;
+  }
+
+  if (p.effect === '3d') {
+    const rx = ((p.scrubPct - 50) / 50) * 14;
+    const ry = ((p.scrubPct - 50) / 50) * -22;
+    return `
+      const scene = document.createElement('div');
+      scene.className = 'cd-kt__scene';
+      const obj = document.createElement('div');
+      obj.className = 'cd-kt__3d';
+      obj.textContent = TEXT;
+      scene.appendChild(obj);
+      visual.replaceChildren(scene);
+      if (!reduced) {
+        obj.style.transform = 'rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)';
+        stage.addEventListener('pointermove', (ev) => {
+          if (ev.pointerType === 'touch') return;
+          const r = stage.getBoundingClientRect();
+          const nx = (ev.clientX - r.left) / r.width - 0.5;
+          const ny = (ev.clientY - r.top) / r.height - 0.5;
+          obj.style.transform = 'rotateX(' + (-ny * 22).toFixed(1) + 'deg) rotateY(' + (nx * 28).toFixed(1) + 'deg)';
+        });
+      }
+    `;
+  }
+
+  if (p.effect === 'scroll' || p.effect === 'interactive') {
+    const unitGran = p.unit === 'grapheme' ? 'grapheme' : 'word';
+    return `
+      const seg = typeof Intl !== 'undefined' && Intl.Segmenter
+        ? new Intl.Segmenter('pt-BR', { granularity: '${unitGran}' }) : null;
+      const tokens = [];
+      const parts = seg ? Array.from(seg.segment(TEXT), (s) => s.segment) : TEXT.split(/(\\s+)/);
+      parts.forEach((part) => {
+        const span = document.createElement('span');
+        span.textContent = part;
+        if (!/^\\s+$/.test(part)) { span.className = 'cd-kt__token'; tokens.push(span); }
+        visual.appendChild(span);
+      });
+      const applyAt = (ratio) => {
+        tokens.forEach((tk, i) => {
+          const pos = tokens.length > 1 ? i / (tokens.length - 1) : 0;
+          const dist = Math.abs(pos - ratio);
+          const lift = Math.max(0, 1 - dist * 3.2);
+          tk.style.transform = 'translate3d(0,' + (-lift * 16).toFixed(1) + 'px,0) scale(' + (1 + lift * 0.14).toFixed(3) + ')';
+          tk.style.color = lift > 0.35 ? 'var(--cd-color-brand-energy)' : '';
+        });
+      };
+      if (!reduced) {
+        applyAt(${(p.scrubPct / 100).toFixed(2)});
+        ${
+          p.effect === 'interactive'
+            ? `stage.addEventListener('pointermove', (ev) => {
+                 if (ev.pointerType === 'touch') return;
+                 const r = stage.getBoundingClientRect();
+                 applyAt(Math.min(1, Math.max(0, (ev.clientX - r.left) / Math.max(1, r.width))));
+               });`
+            : `const sync = () => {
+                 const r = stage.getBoundingClientRect();
+                 const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
+                 applyAt(p);
+               };
+               window.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });`
+        }
+      }
+    `;
+  }
+
+  // split or mask-reveal
+  const isMask = p.effect === 'mask-reveal';
+  const startClip =
+    p.direction === 'down'
+      ? 'inset(0 0 100% 0)'
+      : p.direction === 'left'
+        ? 'inset(0 0 0 100%)'
+        : p.direction === 'right'
+          ? 'inset(0 100% 0 0)'
+          : 'inset(100% 0 0 0)';
+  return `
+    const seg = typeof Intl !== 'undefined' && Intl.Segmenter
+      ? new Intl.Segmenter('pt-BR', { granularity: '${p.unit === 'grapheme' ? 'grapheme' : 'word'}' }) : null;
+    const parts = seg ? Array.from(seg.segment(TEXT), (s) => s.segment) : TEXT.split(/(\\s+)/);
+    const tokens = [];
+    parts.forEach((part) => {
+      if (/^\\s+$/.test(part)) { visual.appendChild(document.createTextNode(part)); return; }
+      const slot = document.createElement('span');
+      slot.className = 'cd-kt__slot';
+      const tk = document.createElement('span');
+      tk.className = 'cd-kt__token';
+      tk.textContent = part;
+      slot.appendChild(tk);
+      visual.appendChild(slot);
+      tokens.push(tk);
+    });
+    if (!reduced) {
+      tokens.forEach((tk, i) => {
+        tk.animate(
+          [
+            { transform: ${escapeJsString(startTransform)}, opacity: ${isMask ? '1' : '0'}${isMask ? `, clipPath: ${escapeJsString(startClip)}` : ''} },
+            { transform: 'translate3d(0,0,0)', opacity: 1${isMask ? ", clipPath: 'inset(0 0 0 0)'" : ''} },
+          ],
+          { duration: ${p.duration}, delay: i * ${p.stagger}, easing: ${escapeJsString(p.easingCss)}, fill: 'backwards' }
+        );
+      });
+    }
+    void ${textLit};
+  `;
+}
+
+export function buildKineticSnippet(params: KineticSnippetParams): KineticSnippetOutput {
+  const meta = EFFECT_META[params.effect];
+  const trimmed = params.rawText.trim() || 'Código que ganha movimento.';
+  const htmlSafe = escapeHtml(trimmed);
+  const textLit = escapeJsString(trimmed);
+  const scriptBody = buildEffectScript(params, textLit).trim();
+
+  const code = `<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cafeína Dev · ${meta.title}</title>
+  <!-- Tratamento: ${meta.title} | Dependências: 0 (APIs nativas) -->
+  <!-- Tokens necessários: ${meta.tokens.join(', ')} -->
+  <style>
+    :root {
+      --cd-font-family-brand: 'Friends', Arial, sans-serif;
+      --cd-color-background-deep: #111209;
+      --cd-color-text-primary: #ffffff;
+      --cd-color-brand-energy: #fdda0d;
+      --cd-color-brand-graphite: #333530;
+      --cd-color-border-on-dark-strong: rgba(255, 255, 255, 0.32);
+      --cd-space-32: 2rem;
+      --cd-motion-duration-feedback: 160ms;
+      --cd-motion-duration-entrance: 450ms;
+      --cd-motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+      --cd-motion-easing-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .cd-kt {
+      position: relative;
+      padding: 2rem;
+      border-radius: 1rem;
+      background: var(--cd-color-background-deep);
+      color: var(--cd-color-text-primary);
+      font-family: var(--cd-font-family-brand);
+      font-size: clamp(1.75rem, 4.6vw, 3.35rem);
+      font-weight: 800;
+      line-height: 1.08;
+      touch-action: pan-y;
+    }
+    .cd-kt__sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .cd-kt__slot { display: inline-block; overflow: hidden; vertical-align: bottom; }
+    .cd-kt__token { display: inline-block; will-change: transform, opacity; }
+    .cd-kt__fluid { font-size: clamp(1.2rem, 0.75rem + 6.4cqi, 4.25rem); container-type: inline-size; }
+    .cd-kt__marquee { overflow: hidden; white-space: nowrap; }
+    .cd-kt__track { display: flex; width: max-content; gap: var(--cd-space-32); }
+    .cd-kt__media-box { position: relative; aspect-ratio: 16 / 7; overflow: hidden; }
+    .cd-kt__media-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .cd-kt__media-fill { width: 100%; height: 100%; background: var(--cd-color-brand-energy); }
+    .cd-kt__media-fill :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .cd-kt__scene { perspective: 900px; }
+    .cd-kt__3d { text-shadow: 0 2px 0 var(--cd-color-brand-graphite), 0 8px 18px rgba(0, 0, 0, 0.5); }
+    @media (prefers-reduced-motion: reduce) {
+      .cd-kt__token, .cd-kt__3d { transform: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <section class="cd-kt" data-kt-stage>
+    <p class="cd-kt__sr">${htmlSafe}</p>
+    <p class="cd-kt__fallback">${htmlSafe}</p>
+    <div class="cd-kt__visual" aria-hidden="true" hidden></div>
+  </section>
+  <script>
+    (() => {
+      const TEXT = ${textLit};
+      const stage = document.querySelector('[data-kt-stage]');
+      const visual = stage.querySelector('.cd-kt__visual');
+      stage.querySelector('.cd-kt__fallback').hidden = true;
+      visual.hidden = false;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      ${scriptBody}
+    })();
+  </script>
+</body>
+</html>`;
+
+  return {
+    title: meta.title,
+    dependencies: '0 dependências · HTML + CSS + Web APIs nativas',
+    tokens: meta.tokens,
+    code,
+  };
+}

@@ -1777,24 +1777,27 @@ gsap.timeline()
         <div class="experiment__intro">
           <h2 id="kinetic-title" lang="en">Kinetic Typography Studio</h2>
           <p>
-            Edite a frase ao vivo e teste ritmo, divisão tipográfica e movimento na família
-            <strong>Friends</strong> antes dos dez tratamentos da 2.7.
+            Edite a frase ao vivo e compare dez tratamentos tipográficos em <strong>Friends</strong>
+            com APIs 100% nativas e exportação segura para produção.
           </p>
           <dl class="experiment__notes">
-            <dt>Segmentação segura</dt>
+            <dt>Segmentação e fluidez</dt>
             <dd>
-              <code>Intl.Segmenter</code> em <code>pt-BR</code> preserva acentos, emojis e
-              pontuação, recalculando quebras após o carregamento da fonte.
+              <code>Intl.Segmenter</code> em <code>pt-BR</code> preserva acentos e emojis; linhas
+              recalculam após fonte pronta e <code>Fluid Typography</code> usa
+              <code>clamp()</code> com unidades <code>cqi</code>.
             </dd>
-            <dt>Leitura única para acessibilidade</dt>
+            <dt>Máscaras, 3D e acessibilidade</dt>
             <dd>
-              Os fragmentos animados usam <code>aria-hidden="true"</code> sobre um nó único
-              acessível, sem repetir sílabas ou letras.
+              <code>Image Mask</code> e <code>Video Mask</code> usam SVG
+              <code>&lt;clipPath&gt;</code> com mídia sob demanda; spans fragmentados ficam em
+              <code>aria-hidden="true"</code> sobre um nó único acessível e congelam com
+              <code>prefers-reduced-motion</code>.
             </dd>
-            <dt>Sem JS e movimento reduzido</dt>
+            <dt>Código reutilizável</dt>
             <dd>
-              A headline abre legível desde o primeiro byte e interrompe qualquer transição se
-              <code>prefers-reduced-motion</code> for ativado.
+              Cada tratamento gera HTML/CSS/JS autossuficiente com <code>0</code> dependências,
+              lista de tokens <code>--cd-*</code> e escape de strings para cópia direta.
             </dd>
           </dl>
         </div>
@@ -1805,7 +1808,105 @@ gsap.timeline()
               <h3 class="kt-panel__subhead">Palco editorial · Friends UltraBold</h3>
               <span class="kt-badge" id="kt-count-badge">4 palavras</span>
             </div>
-            <div class="kt-stage" data-kt-stage>
+            <div class="kt-effects" role="group" aria-label="Tratamentos tipográficos">
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="split"
+                aria-pressed="true"
+                lang="en"
+              >
+                Split Text
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="mask-reveal"
+                aria-pressed="false"
+                lang="en"
+              >
+                Mask Reveal
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="scramble"
+                aria-pressed="false"
+                lang="en"
+              >
+                Text Scramble
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="marquee"
+                aria-pressed="false"
+                lang="en"
+              >
+                Marquee
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="fluid"
+                aria-pressed="false"
+                lang="en"
+              >
+                Fluid Typography
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="image-mask"
+                aria-pressed="false"
+                lang="en"
+              >
+                Image Mask
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="video-mask"
+                aria-pressed="false"
+                lang="en"
+              >
+                Video Mask
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="3d"
+                aria-pressed="false"
+                lang="en"
+              >
+                3D Typography
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="scroll"
+                aria-pressed="false"
+                lang="en"
+              >
+                Scroll Typography
+              </button>
+              <button
+                type="button"
+                class="kt-effect-btn"
+                data-kt-effect="interactive"
+                aria-pressed="false"
+                lang="en"
+              >
+                Interactive Typography
+              </button>
+            </div>
+            <div
+              class="kt-stage"
+              data-kt-stage
+              role="region"
+              aria-label="Palco interativo de tipografia cinética"
+              tabindex="0"
+            >
               <p class="kt-phrase" data-kt-fallback>Código que ganha movimento.</p>
               <p class="kt-sr-only" data-kt-sr>Código que ganha movimento.</p>
               <div class="kt-visual kt-phrase" data-kt-visual aria-hidden="true" hidden></div>
@@ -1883,7 +1984,69 @@ Código que ganha movimento.</textarea>
                   <input type="range" id="kt-stagger" min="0" max="120" step="10" value="40" />
                 </label>
               </div>
+              <div class="kt-form__contextual" id="kt-media-row" hidden>
+                <label for="kt-image-fill" id="kt-image-fill-wrap">
+                  Preenchimento fotográfico
+                  <select id="kt-image-fill">
+                    <option value="cinematic" selected>Cinematic Portrait · Hero</option>
+                    <option value="creative-developer">Creative Developer · Landing</option>
+                    <option value="editorial">Editorial · Outono Profundo</option>
+                    <option value="experimental-3d">Experimental 3D · Lab</option>
+                    <option value="studio-lamp">Luz de estúdio · Âmbar</option>
+                  </select>
+                </label>
+                <p class="experiment__note" id="kt-video-note" hidden>
+                  Filme Luz de estúdio (Veo 3.1 · 720p MP4 sem áudio), carregado sob demanda e
+                  pausado fora da tela.
+                </p>
+              </div>
+              <div class="kt-form__contextual" id="kt-fluid-row" hidden>
+                <label for="kt-fluid-width">
+                  <span class="kt-form__label-head"
+                    >Largura do contêiner fluido <span id="kt-fluid-width-value">100%</span></span
+                  >
+                  <input type="range" id="kt-fluid-width" min="40" max="100" step="5" value="100" />
+                </label>
+              </div>
+              <div class="kt-form__contextual" id="kt-scrub-row" hidden>
+                <label for="kt-scrub">
+                  <span class="kt-form__label-head"
+                    >Controle manual por teclado/toque <span id="kt-scrub-value">50%</span></span
+                  >
+                  <input type="range" id="kt-scrub" min="0" max="100" step="1" value="50" />
+                </label>
+              </div>
             </form>
+          </div>
+
+          <div class="kt-panel kt-code-panel" id="kt-code-panel">
+            <div class="kt-panel__head">
+              <h3 class="kt-panel__subhead">Código reutilizável do tratamento</h3>
+              <span class="kt-badge" id="kt-code-deps"
+                >0 dependências · HTML + CSS + Web APIs nativas</span
+              >
+            </div>
+            <div class="kt-code-meta">
+              <span class="kt-code-meta__label">Tokens necessários:</span>
+              <ul class="kt-token-pills" id="kt-code-tokens" role="list"></ul>
+            </div>
+            <div class="kt-actions">
+              <button type="button" id="kt-copy-code">Copiar código</button>
+              <button type="button" class="kt-btn--ghost" id="kt-select-code">
+                Selecionar código
+              </button>
+              <span
+                class="experiment__note"
+                id="kt-copy-status"
+                role="status"
+                aria-live="polite"
+              ></span>
+            </div>
+            <pre
+              class="kt-code-pre"
+              id="kt-code-pre"
+              tabindex="0"
+            ><code id="kt-code-output"></code></pre>
           </div>
         </div>
       </section>

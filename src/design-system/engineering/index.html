@@ -138,12 +138,16 @@
           <li>
             <h3><a href="/lab/#kinetic-typography" lang="en">Kinetic Typography</a></h3>
             <p>
-              Estúdio editável em <code>Friends</code> com segmentação nativa em
-              <code>pt-BR</code> (<code>Intl.Segmenter</code>) e Web Animations API (<code>0</code>
-              dependências). A leitura por linha recalcula apenas após
-              <code>document.fonts.ready</code> e <code>ResizeObserver</code>; leitores de tela
-              recebem frase única sem duplicar spans visuais, e sem JavaScript a headline permanece
-              legível em escala editorial.
+              Estúdio editável em <code>Friends</code> com dez tratamentos e
+              <code>0</code> dependências obrigatórias (<code>Intl.Segmenter</code> em
+              <code>pt-BR</code>, Web Animations API, <code>cqi</code> + <code>clamp()</code>, SVG
+              <code>&lt;clipPath&gt;</code>, CSS 3D <code>perspective</code>,
+              <code>IntersectionObserver</code> e Pointer Events com
+              <code>touch-action: pan-y</code> e controles por teclado).
+              <code>Video Mask</code> mantém <code>preload="none"</code>, faz warm-up de metadados
+              por intenção, pausa fora da tela e exibe alternativa estática em
+              <code>prefers-reduced-motion</code>; cada tratamento exporta HTML/CSS/JS escapado
+              contra <code>&lt;/script&gt;</code> e entidades HTML.
             </p>
           </li>
         </ul>
