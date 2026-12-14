@@ -1275,6 +1275,7 @@ test.describe('Awwwards Showcase (/lab/showcase/) (#28, #29)', () => {
     // Open case card via View Transitions API, then close with Escape and confirm focus returns
     const firstOpenBtn = page.locator('[data-case-open="luz-de-estudio"]');
     await page.locator('[data-reel-jump="0"]').click();
+    await page.waitForTimeout(350);
     await firstOpenBtn.focus();
     await page.keyboard.press('Enter');
     const dialog = page.locator('#case-theater');
@@ -1286,6 +1287,8 @@ test.describe('Awwwards Showcase (/lab/showcase/) (#28, #29)', () => {
 
     // Test FLIP fallback mode on a second case card
     await page.selectOption('#reel-transition-mode', 'flip');
+    await page.locator('[data-reel-jump="1"]').click();
+    await page.waitForTimeout(350);
     const bravoBtn = page.locator('[data-case-open="bravo-equipamentos"]');
     await bravoBtn.click();
     await expect(dialog).toHaveJSProperty('open', true);

@@ -265,9 +265,25 @@ function mountEditorialReel(doc: Document, reducedMotion: MediaQueryList): void 
     });
   });
 
+  let pointerFocus = false;
+  doc.addEventListener(
+    'pointerdown',
+    () => {
+      pointerFocus = true;
+    },
+    true,
+  );
+  doc.addEventListener(
+    'keydown',
+    () => {
+      pointerFocus = false;
+    },
+    true,
+  );
+
   cards.forEach((card, index) => {
     card.addEventListener('focusin', () => {
-      if (shell.dataset.pinned !== 'true') return;
+      if (shell.dataset.pinned !== 'true' || pointerFocus) return;
       viewport.scrollLeft = 0;
       setActiveJump(index);
       const cardRect = card.getBoundingClientRect();
