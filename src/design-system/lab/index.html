@@ -14,6 +14,7 @@
     <style>
       @import '../experience.css';
       @import './motion-lab.css';
+      @import './scroll-experience.css';
       @import './native-css.css';
       @import './native-glass.css';
       @import './portrait-studio.css';
@@ -758,15 +759,26 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
           <h2 id="scroll-title" lang="en">Scroll Experiences</h2>
           <p>
             Três quadros conduzem a leitura. Enquanto o painel acompanha a rolagem, cada quadro se
-            fixa em pilha (<strong>sticky</strong>) e o fundo desliza com <strong>parallax</strong>
-            nativo.
+            fixa em pilha (<strong>sticky</strong>) e o fundo desliza com
+            <strong>parallax</strong> em CSS nativo (<code>animation-timeline</code>). O JavaScript
+            entra só nos navegadores sem suporte.
           </p>
           <div class="scroll-meter">
-            <ol class="scroll-chapters" id="scroll-chapters">
-              <li data-chapter="0" aria-current="step"><span>01</span> Entrada</li>
-              <li data-chapter="1"><span>02</span> Detalhe</li>
-              <li data-chapter="2"><span>03</span> Composição</li>
-            </ol>
+            <nav aria-label="Quadros da história">
+              <ol class="scroll-chapters" id="scroll-chapters">
+                <li>
+                  <a href="#scroll-step-0" data-chapter="0" aria-current="step"
+                    ><span>01</span> Entrada</a
+                  >
+                </li>
+                <li>
+                  <a href="#scroll-step-1" data-chapter="1"><span>02</span> Detalhe</a>
+                </li>
+                <li>
+                  <a href="#scroll-step-2" data-chapter="2"><span>03</span> Composição</a>
+                </li>
+              </ol>
+            </nav>
             <div class="scroll-progress" aria-hidden="true">
               <span id="scroll-progress-bar"></span>
             </div>
@@ -778,11 +790,17 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
             >
           </div>
           <p class="experiment__note" id="scroll-status" role="status">
-            Parallax e fixação sticky ativos. Role para acompanhar os três quadros.
+            Parallax e fixação sticky ativos. Role ou escolha um quadro para acompanhar a história.
           </p>
         </div>
         <div class="scroll-story" id="scroll-story">
-          <figure data-step="0" data-active="true" style="--step-index: 0">
+          <figure
+            id="scroll-step-0"
+            data-step="0"
+            data-active="true"
+            tabindex="-1"
+            style="--step-index: 0"
+          >
             <div class="scroll-frame scroll-frame--light" aria-hidden="true"></div>
             <figcaption>
               <span class="scroll-step">01</span>
@@ -790,7 +808,13 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
               <span>A luz revela a silhueta.</span>
             </figcaption>
           </figure>
-          <figure data-step="1" data-active="false" style="--step-index: 1">
+          <figure
+            id="scroll-step-1"
+            data-step="1"
+            data-active="false"
+            tabindex="-1"
+            style="--step-index: 1"
+          >
             <div class="scroll-frame scroll-frame--detail" aria-hidden="true"></div>
             <figcaption>
               <span class="scroll-step">02</span>
@@ -798,7 +822,13 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
               <span>As bordas iluminadas dão escala ao volume.</span>
             </figcaption>
           </figure>
-          <figure data-step="2" data-active="false" style="--step-index: 2">
+          <figure
+            id="scroll-step-2"
+            data-step="2"
+            data-active="false"
+            tabindex="-1"
+            style="--step-index: 2"
+          >
             <div class="scroll-frame scroll-frame--wide" aria-hidden="true"></div>
             <figcaption>
               <span class="scroll-step">03</span>

@@ -869,3 +869,91 @@ test.describe('Motion (#movimento)', () => {
     expect((await new AxeBuilder({ page }).include('#movimento').analyze()).violations).toEqual([]);
   });
 });
+
+test.describe('Scroll Experiences (#scroll-experiences)', () => {
+  test('drives parallax and progress in CSS, tracks chapters, jumps by link and honors reduced motion', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/#scroll-experiences');
+    const section = page.locator('#scroll-experiences');
+    // The module mounts lazily once the section scrolls into view.
+    await section.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'start' }));
+    await expect(section).toHaveAttribute('data-engine', 'css');
+    await expect(page.locator('#scroll-status')).toContainText('CSS nativo');
+
+    const storyTop = await page
+      .locator('#scroll-story')
+      .evaluate((el) => el.getBoundingClientRect().top + scrollY);
+    const offsets = async () =>
+      page
+        .locator('.scroll-frame')
+        .evaluateAll((frames) =>
+          frames.map((frame) => Number(getComputedStyle(frame).getPropertyValue('--frame-offset'))),
+        );
+    await page.evaluate((y) => scrollTo({ top: y - 300, behavior: 'instant' }), storyTop);
+    await page.waitForTimeout(150);
+    const before = await offsets();
+    await page.evaluate((y) => scrollTo({ top: y + 400, behavior: 'instant' }), storyTop);
+    await page.waitForTimeout(150);
+    const after = await offsets();
+    expect(after[0]).toBeGreaterThan(before[0]! + 10);
+    await expect(page.locator('#scroll-chapters [aria-current="step"]')).toHaveAttribute(
+      'data-chapter',
+      '1',
+    );
+
+    // Chapter links jump to where each frame settles and move focus to it.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.locator('#scroll-chapters a[data-chapter="2"]').click();
+    await expect(page.locator('#scroll-step-2')).toBeFocused();
+    await expect(page.locator('#scroll-step-2')).toHaveAttribute('data-active', 'true');
+    await expect(page.locator('#scroll-chapters a[data-chapter="2"]')).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
+
+    // Every frame layer is covered by the image (no visible edge during the parallax).
+    const covered = await page
+      .locator('.scroll-frame')
+      .evaluateAll((frames) =>
+        frames.every((frame) => getComputedStyle(frame, '::after').backgroundSize === 'cover'),
+      );
+    expect(covered).toBe(true);
+
+    // Pausing stops the CSS parallax.
+    await page.locator('#scroll-toggle').click();
+    await expect(page.locator('#scroll-toggle')).toHaveAttribute('aria-pressed', 'false');
+    expect(await offsets()).toEqual([0, 0, 0]);
+    await page.locator('#scroll-toggle').click();
+
+    // Reduced motion: controls disabled, no parallax, chapters still navigate.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('#scroll-toggle')).toBeDisabled();
+    await expect(page.locator('#scroll-sticky')).toBeDisabled();
+    await expect(page.locator('#scroll-status')).toContainText('Movimento reduzido');
+    expect(await offsets()).toEqual([0, 0, 0]);
+    await page.locator('#scroll-chapters a[data-chapter="0"]').click();
+    await expect(page.locator('#scroll-step-0')).toBeFocused();
+    await expect(page.locator('#scroll-step-0')).toBeInViewport();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+    await assertNoHorizontalOverflow(page);
+    expect(
+      (await new AxeBuilder({ page }).include('#scroll-experiences').analyze()).violations,
+    ).toEqual([]);
+
+    // Single column: the chapter meter stays pinned above the stacked frames.
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.waitForTimeout(120);
+    await page.locator('#scroll-story').evaluate((el) => {
+      scrollTo({ top: el.getBoundingClientRect().top + scrollY + 500, behavior: 'instant' });
+    });
+    await page.waitForTimeout(200);
+    await expect(page.locator('.scroll-meter')).toBeInViewport();
+    await assertNoHorizontalOverflow(page);
+    expect(
+      (await new AxeBuilder({ page }).include('#scroll-experiences').analyze()).violations,
+    ).toEqual([]);
+  });
+});
