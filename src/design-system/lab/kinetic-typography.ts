@@ -61,6 +61,51 @@ const EFFECT_LABELS: Record<KineticEffect, string> = {
   interactive: 'Interactive Typography',
 };
 
+type MotionParam = 'unit' | 'easing' | 'direction' | 'intensity' | 'duration' | 'stagger';
+
+/** Which shared motion parameters each treatment actually reads. */
+const EFFECT_PARAMS: Record<KineticEffect, readonly MotionParam[]> = {
+  split: ['unit', 'easing', 'direction', 'intensity', 'duration', 'stagger'],
+  'mask-reveal': ['unit', 'easing', 'direction', 'intensity', 'duration', 'stagger'],
+  scramble: ['direction', 'duration', 'stagger'],
+  marquee: ['direction', 'duration'],
+  fluid: ['intensity', 'duration'],
+  'image-mask': ['duration'],
+  'video-mask': [],
+  '3d': ['intensity'],
+  scroll: ['unit', 'direction', 'intensity', 'duration'],
+  interactive: ['intensity'],
+};
+
+const UNIT_NOUNS: Record<KineticUnit, [string, string]> = {
+  word: ['palavra', 'palavras'],
+  grapheme: ['grafema', 'grafemas'],
+  line: ['linha', 'linhas'],
+};
+
+const plural = (count: number, [one, many]: [string, string]) =>
+  `${count} ${count === 1 ? one : many}`;
+
+const formatSeconds = (ms: number) =>
+  `${(ms / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} s`;
+
+const TEXT_INPUT_DEBOUNCE_MS = 160;
+
+/** Treatments driven by a timeline that Pausar can hold. */
+const PAUSEABLE = new Set<KineticEffect>([
+  'split',
+  'mask-reveal',
+  'scramble',
+  'marquee',
+  'fluid',
+  'image-mask',
+  'video-mask',
+  '3d',
+]);
+
+/** Treatments whose layout depends on the stage width (re-rendered on resize and font load). */
+const LAYOUT_BOUND = new Set<KineticEffect>(['marquee', 'fluid', 'image-mask', 'video-mask']);
+
 interface SegmentPart {
   text: string;
   isToken: boolean;
@@ -152,6 +197,7 @@ export function mountKineticTypography(section: HTMLElement): void {
   const scrubInput = section.querySelector<HTMLInputElement>('#kt-scrub');
   const scrubValueEl = section.querySelector<HTMLElement>('#kt-scrub-value');
 
+  const paramsNoteEl = section.querySelector<HTMLElement>('#kt-params-note');
   const countBadge = section.querySelector<HTMLElement>('#kt-count-badge');
   const statusEl = section.querySelector<HTMLElement>('#kt-status');
   const playBtn = section.querySelector<HTMLButtonElement>('#kt-play');
@@ -202,6 +248,25 @@ export function mountKineticTypography(section: HTMLElement): void {
   let lastStageWidth = Math.round(stage.clientWidth);
   let latestSnippetCode = '';
   let snippetSeq = 0;
+  let textInputTimer = 0;
+
+  const paramControls: Record<
+    MotionParam,
+    { el: HTMLSelectElement | HTMLInputElement; label: string }
+  > = {
+    unit: { el: unitSelect, label: 'Divisão' },
+    easing: { el: easingSelect, label: 'Curva' },
+    direction: { el: directionSelect, label: 'Direção' },
+    intensity: { el: intensitySelect, label: 'Intensidade' },
+    duration: { el: durationInput, label: 'Duração' },
+    stagger: { el: staggerInput, label: 'Intervalo' },
+  };
+
+  const optionLabel = (select: HTMLSelectElement) =>
+    (select.selectedOptions[0]?.textContent ?? select.value)
+      .replace(/\s*\(.*\)\s*$/, '')
+      .trim()
+      .toLowerCase();
 
   const readParams = () => {
     const fillKey = ((imageFillSelect?.value as ImageFillKey) ||
@@ -454,10 +519,56 @@ export function mountKineticTypography(section: HTMLElement): void {
     if (videoNoteEl) videoNoteEl.hidden = effect !== 'video-mask';
     if (fluidRow) fluidRow.hidden = !isFluid;
     if (scrubRow) scrubRow.hidden = !isScrub;
+
+    const used = EFFECT_PARAMS[effect];
+    const unused: string[] = [];
+    for (const [key, control] of Object.entries(paramControls) as Array<
+      [MotionParam, (typeof paramControls)[MotionParam]]
+    >) {
+      const applies = used.includes(key);
+      control.el.disabled = !applies;
+      if (!applies) unused.push(control.label);
+    }
+    if (paramsNoteEl) {
+      paramsNoteEl.hidden = unused.length === 0;
+      paramsNoteEl.textContent = unused.length
+        ? `${unused.join(', ')}: sem efeito em ${EFFECT_LABELS[effect]}.`
+        : '';
+    }
+  };
+
+  const describeEffect = (tokenCount: number): string => {
+    const p = readParams();
+    const label = EFFECT_LABELS[p.effect];
+    const units = plural(tokenCount, UNIT_NOUNS[p.unit]);
+    const direction = optionLabel(directionSelect);
+    const easing = optionLabel(easingSelect);
+    const intensity = optionLabel(intensitySelect);
+    switch (p.effect) {
+      case 'split':
+      case 'mask-reveal':
+        return `${label} · ${units} · ${p.duration} ms · intervalo ${p.stagger} ms · ${direction} · curva ${easing}.`;
+      case 'scramble':
+        return `${label} · ${plural(tokenCount, UNIT_NOUNS.grapheme)} · resolve em ${p.duration} ms · cascata ${Math.max(12, Math.round(p.stagger * 0.65))} ms · ${p.direction === 'down' || p.direction === 'left' ? 'ordem reversa' : 'ordem de leitura'}.`;
+      case 'marquee':
+        return `${label} · faixa contínua · ${p.direction === 'right' || p.direction === 'down' ? 'para a direita' : 'para a esquerda'} · ritmo ${p.duration} ms.`;
+      case 'fluid':
+        return `${label} · clamp() com container query · ciclo de ${formatSeconds(Math.max(2200, p.duration * 6))} · amplitude ${intensity}.`;
+      case 'image-mask':
+        return `${label} · ${IMAGE_FILLS[p.imageFill].label} · panorâmica de ${formatSeconds(Math.max(2400, p.duration * 6))}.`;
+      case 'video-mask':
+        return `${label} · vídeo em loop mudo · pausa fora da tela.`;
+      case '3d':
+        return `${label} · extrusão em 8 camadas · inclinação ${intensity}.`;
+      case 'scroll':
+        return `${label} · por ${UNIT_NOUNS[p.unit === 'line' ? 'word' : p.unit][0]} · onda segue a rolagem ou as setas.`;
+      case 'interactive':
+        return `${label} · campo magnético por grafema · ponteiro, toque ou setas.`;
+    }
   };
 
   const syncReadouts = (tokenCount: number, empty: boolean, customBadge?: string) => {
-    const { effect, duration, stagger, unit, direction, easing } = readParams();
+    const { effect, unit } = readParams();
     if (countBadge) {
       if (customBadge) {
         countBadge.textContent = customBadge;
@@ -467,15 +578,7 @@ export function mountKineticTypography(section: HTMLElement): void {
         countBadge.textContent = empty ? '0 unidades' : `${tokenCount} ${unitLabel}`;
       }
     }
-    const pauseable =
-      effect === 'split' ||
-      effect === 'mask-reveal' ||
-      effect === 'scramble' ||
-      effect === 'marquee' ||
-      effect === 'fluid' ||
-      effect === 'image-mask' ||
-      effect === 'video-mask' ||
-      effect === '3d';
+    const pauseable = PAUSEABLE.has(effect);
     if (pauseBtn) {
       pauseBtn.disabled = reducedMotion.matches || empty || !pauseable;
     }
@@ -489,8 +592,7 @@ export function mountKineticTypography(section: HTMLElement): void {
       } else if (isPaused) {
         statusEl.textContent = 'Tratamento pausado. Use Reproduzir ou Pausar para continuar.';
       } else {
-        const unitLabel = unit === 'word' ? 'palavra' : unit === 'grapheme' ? 'grafema' : 'linha';
-        statusEl.textContent = `${EFFECT_LABELS[effect]} · ${tokenCount} unidades (${unitLabel}) · ${duration} ms · stagger ${stagger} ms · ${direction} · ${easing}.`;
+        statusEl.textContent = describeEffect(tokenCount);
       }
     }
   };
@@ -629,6 +731,7 @@ export function mountKineticTypography(section: HTMLElement): void {
   };
 
   const renderEffect = (resumePaused = false) => {
+    window.clearTimeout(textInputTimer);
     const p = readParams();
     const trimmed = p.rawText.trim();
     if (srEl) srEl.textContent = trimmed;
@@ -636,23 +739,16 @@ export function mountKineticTypography(section: HTMLElement): void {
     visualEl.hidden = false;
     syncContextualUi();
 
-    if (
-      resumePaused &&
-      isPaused &&
-      !reducedMotion.matches &&
-      (p.effect === 'split' ||
-        p.effect === 'mask-reveal' ||
-        p.effect === 'marquee' ||
-        p.effect === 'fluid' ||
-        p.effect === 'image-mask' ||
-        p.effect === 'video-mask' ||
-        p.effect === 'scramble')
-    ) {
+    if (resumePaused && isPaused && !reducedMotion.matches && PAUSEABLE.has(p.effect)) {
       isPaused = false;
       if (pauseBtn) pauseBtn.setAttribute('aria-pressed', 'false');
       if (p.effect === 'video-mask' && activeVideo) {
         userPausedVideo = false;
         void activeVideo.play().catch(() => {});
+      } else if (p.effect === '3d' && activeSpatial) {
+        activeSpatial.setPaused(false);
+        syncReadouts(1, false, 'Extrusão 3D · 8 camadas');
+        return;
       } else if (p.effect === 'fluid' && holdFluidAtSlider) {
         holdFluidAtSlider = false;
         renderEffect(false);
@@ -734,38 +830,22 @@ export function mountKineticTypography(section: HTMLElement): void {
         cleanupEffect(true);
         syncReadouts(tokens.length, false);
       } else {
-        const slideFrom =
+        // Unit vector pointing to where each word comes from (up = from below).
+        const [vx, vy] =
           p.direction === 'down'
-            ? 'translate3d(0, -112%, 0)'
+            ? [0, -1]
             : p.direction === 'left'
-              ? 'translate3d(112%, 0, 0)'
+              ? [1, 0]
               : p.direction === 'right'
-                ? 'translate3d(-112%, 0, 0)'
-                : 'translate3d(0, 112%, 0)';
-        const isVert = p.direction === 'up' || p.direction === 'down';
-        const barFrames: Keyframe[] = isVert
-          ? [
-              {
-                transform:
-                  p.direction === 'down' ? 'translate3d(0, -105%, 0)' : 'translate3d(0, 105%, 0)',
-              },
-              { transform: 'translate3d(0, 0%, 0)', offset: 0.42 },
-              {
-                transform:
-                  p.direction === 'down' ? 'translate3d(0, 105%, 0)' : 'translate3d(0, -105%, 0)',
-              },
-            ]
-          : [
-              {
-                transform:
-                  p.direction === 'left' ? 'translate3d(105%, 0, 0)' : 'translate3d(-105%, 0, 0)',
-              },
-              { transform: 'translate3d(0%, 0, 0)', offset: 0.42 },
-              {
-                transform:
-                  p.direction === 'left' ? 'translate3d(-105%, 0, 0)' : 'translate3d(105%, 0, 0)',
-              },
-            ];
+                ? [-1, 0]
+                : [0, 1];
+        const shift = (pct: number) => `translate3d(${vx * pct}%, ${vy * pct}%, 0)`;
+        const slideFrom = shift(112);
+        const barFrames: Keyframe[] = [
+          { transform: shift(105) },
+          { transform: shift(0), offset: 0.42 },
+          { transform: shift(-105) },
+        ];
 
         tokens.forEach((token, idx) => {
           const delay = idx * p.stagger;
@@ -822,6 +902,12 @@ export function mountKineticTypography(section: HTMLElement): void {
       syncReadouts(tokenSlots.length, false, `${tokenSlots.length} grafemas`);
 
       if (!reducedMotion.matches && tokenSlots.length > 0) {
+        // Lock every slot to its final glyph width so random glyphs never shift the line.
+        const widths = tokenSlots.map((slot) => slot.el.getBoundingClientRect().width);
+        tokenSlots.forEach((slot, i) => {
+          slot.el.classList.add('kt-token--scramble-slot');
+          slot.el.style.width = `${widths[i]}px`;
+        });
         const reverse = p.direction === 'down' || p.direction === 'left';
         const stepDelay = Math.max(12, Math.round(p.stagger * 0.65));
         let lastStart = performance.now() - scrambleElapsedMs;
@@ -857,26 +943,41 @@ export function mountKineticTypography(section: HTMLElement): void {
       wrap.className = 'kt-marquee';
       const track = document.createElement('div');
       track.className = 'kt-marquee__track';
-
-      const singlePhrase = p.rawText.replace(/\r?\n+/g, ' · ');
-      const copies = reducedMotion.matches ? 1 : 2;
-      for (let i = 0; i < copies; i++) {
-        const item = document.createElement('span');
-        item.className = i === 1 ? 'kt-marquee__item kt-token--accent' : 'kt-marquee__item';
-        item.textContent = singlePhrase;
-        track.appendChild(item);
-      }
       wrap.appendChild(track);
       visualEl.replaceChildren(wrap);
 
-      if (!reducedMotion.matches) {
+      const singlePhrase = p.rawText.trim().replace(/\s*\r?\n+\s*/g, ' · ');
+      const makeItem = (index: number) => {
+        const item = document.createElement('span');
+        item.className = index % 2 === 1 ? 'kt-marquee__item kt-token--accent' : 'kt-marquee__item';
+        item.textContent = singlePhrase;
+        return item;
+      };
+
+      if (reducedMotion.matches) {
+        track.appendChild(makeItem(0));
+      } else {
+        // One group must cover the visible width; the track holds two identical groups
+        // and loops by exactly one group width (-50%), so short phrases never leave a gap.
+        const probe = makeItem(0);
+        track.appendChild(probe);
+        const itemWidth = Math.max(1, probe.getBoundingClientRect().width);
+        const viewWidth = Math.max(1, wrap.clientWidth);
+        const perGroup = Math.max(1, Math.ceil(viewWidth / itemWidth));
+        const groupSize = perGroup % 2 === 0 ? perGroup : perGroup + 1;
+        const items = Array.from({ length: groupSize * 2 }, (_, i) => makeItem(i));
+        track.replaceChildren(...items);
+
         const toRight = p.direction === 'right' || p.direction === 'down';
+        // Constant reading speed: one view width per base cycle, whatever the phrase length.
+        const baseCycle = Math.max(3500, p.duration * 14);
+        const groupWidth = itemWidth * groupSize;
         const anim = track.animate(
           toRight
             ? [{ transform: 'translate3d(-50%, 0, 0)' }, { transform: 'translate3d(0, 0, 0)' }]
             : [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(-50%, 0, 0)' }],
           {
-            duration: Math.max(3500, p.duration * 14),
+            duration: Math.round(baseCycle * (groupWidth / viewWidth)),
             iterations: Infinity,
             easing: 'linear',
           },
@@ -901,9 +1002,17 @@ export function mountKineticTypography(section: HTMLElement): void {
       box.append(hud, phrase);
       visualEl.replaceChildren(box);
 
-      const updateFluidMetrics = () => {
+      let lastMetrics = '';
+      const updateFluidMetrics = (entries?: ResizeObserverEntry[]) => {
+        // The observer already knows the box width; only touch the DOM when a readout changes.
+        const w = Math.round(
+          entries?.[0]?.borderBoxSize?.[0]?.inlineSize ??
+            (box.getBoundingClientRect().width || stage.clientWidth),
+        );
         const fs = Math.round(parseFloat(getComputedStyle(phrase).fontSize) || 28);
-        const w = Math.round(box.getBoundingClientRect().width || stage.clientWidth);
+        const key = `${fs}|${w}`;
+        if (key === lastMetrics) return;
+        lastMetrics = key;
         if (hudWidthEl) hudWidthEl.textContent = `${w} px`;
         if (hudFontEl) hudFontEl.textContent = `${fs} px`;
         if (countBadge) countBadge.textContent = `${fs} px · ${w} px`;
@@ -1064,7 +1173,13 @@ export function mountKineticTypography(section: HTMLElement): void {
   });
   resetBtn?.addEventListener('click', resetDefaults);
 
-  textInput.addEventListener('input', () => renderEffect(false));
+  // Keep the accessible phrase current on every keystroke, but restart the motion
+  // only once typing pauses, so each character does not replay the animation.
+  textInput.addEventListener('input', () => {
+    if (srEl) srEl.textContent = textInput.value.trim();
+    window.clearTimeout(textInputTimer);
+    textInputTimer = window.setTimeout(() => renderEffect(false), TEXT_INPUT_DEBOUNCE_MS);
+  });
   for (const input of [durationInput, staggerInput]) {
     input?.addEventListener('input', () => renderEffect(false));
   }
@@ -1131,12 +1246,7 @@ export function mountKineticTypography(section: HTMLElement): void {
     const nextWidth = Math.round(stage.clientWidth);
     if (Math.abs(nextWidth - lastStageWidth) < 2) return;
     lastStageWidth = nextWidth;
-    if (
-      readParams().unit === 'line' ||
-      activeEffect === 'fluid' ||
-      activeEffect === 'image-mask' ||
-      activeEffect === 'video-mask'
-    ) {
+    if (readParams().unit === 'line' || LAYOUT_BOUND.has(activeEffect)) {
       renderEffect(false);
     }
   });
@@ -1148,13 +1258,7 @@ export function mountKineticTypography(section: HTMLElement): void {
 
   if (document.fonts?.ready) {
     void document.fonts.ready.then(() => {
-      if (
-        !isPaused &&
-        (readParams().unit === 'line' ||
-          activeEffect === 'image-mask' ||
-          activeEffect === 'video-mask' ||
-          activeEffect === 'fluid')
-      ) {
+      if (!isPaused && (readParams().unit === 'line' || LAYOUT_BOUND.has(activeEffect))) {
         renderEffect(false);
       }
     });

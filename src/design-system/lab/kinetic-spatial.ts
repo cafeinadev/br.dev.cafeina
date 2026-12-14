@@ -123,22 +123,21 @@ export function mount3dEffect(ctx: SpatialMountContext): SpatialHandle {
 
   rafId = requestAnimationFrame(tick);
 
-  stage.addEventListener(
-    'pointermove',
-    (ev) => {
-      if (ev.pointerType === 'touch') return;
-      hovering = true;
-      manualLock = false;
-      const r = stage.getBoundingClientRect();
-      const nx = clamp01((ev.clientX - r.left) / Math.max(1, r.width)) * 2 - 1;
-      const ny = clamp01((ev.clientY - r.top) / Math.max(1, r.height)) * 2 - 1;
-      targetYaw = nx * maxYaw;
-      targetPitch = -ny * maxPitch;
-      stage.style.setProperty('--kt-light-x', `${((nx + 1) * 50).toFixed(1)}%`);
-      stage.style.setProperty('--kt-light-y', `${((ny + 1) * 50).toFixed(1)}%`);
-    },
-    { signal: ctx.signal },
-  );
+  // Touch drives the rig too: the stage is `touch-action: pan-y`, so horizontal
+  // drags reach these handlers while vertical swipes still scroll the page.
+  const followPointer = (ev: PointerEvent) => {
+    hovering = true;
+    manualLock = false;
+    const r = stage.getBoundingClientRect();
+    const nx = clamp01((ev.clientX - r.left) / Math.max(1, r.width)) * 2 - 1;
+    const ny = clamp01((ev.clientY - r.top) / Math.max(1, r.height)) * 2 - 1;
+    targetYaw = nx * maxYaw;
+    targetPitch = -ny * maxPitch;
+    stage.style.setProperty('--kt-light-x', `${((nx + 1) * 50).toFixed(1)}%`);
+    stage.style.setProperty('--kt-light-y', `${((ny + 1) * 50).toFixed(1)}%`);
+  };
+  stage.addEventListener('pointerdown', followPointer, { signal: ctx.signal });
+  stage.addEventListener('pointermove', followPointer, { signal: ctx.signal });
 
   stage.addEventListener(
     'pointerleave',
@@ -359,7 +358,7 @@ export function mountInteractiveEffect(ctx: SpatialMountContext): SpatialHandle 
   hint.className = 'kt-interactive-hint';
   hint.textContent = reducedMotion
     ? 'Campo magnético desativado com movimento reduzido.'
-    : 'Passe o cursor sobre as letras ou navegue com as setas ← → ↑ ↓.';
+    : 'Passe o cursor, arraste com o dedo ou navegue com as setas ← → ↑ ↓.';
 
   const textWrap = document.createElement('div');
   textWrap.className = 'kt-interactive-text';
@@ -372,6 +371,8 @@ export function mountInteractiveEffect(ctx: SpatialMountContext): SpatialHandle 
     ty: number;
     sc: number;
     rot: number;
+    w: number;
+    line: number;
   }
 
   const particles: Particle[] = [];
@@ -402,7 +403,7 @@ export function mountInteractiveEffect(ctx: SpatialMountContext): SpatialHandle 
         tk.className = 'kt-token kt-token--interactive';
         tk.textContent = ch.text;
         wordKeep.appendChild(tk);
-        particles.push({ el: tk, cx: 0, cy: 0, tx: 0, ty: 0, sc: 1, rot: 0 });
+        particles.push({ el: tk, cx: 0, cy: 0, tx: 0, ty: 0, sc: 1, rot: 0, w: 0, line: 0 });
       }
       pEl.appendChild(wordKeep);
     }
@@ -433,6 +434,8 @@ export function mountInteractiveEffect(ctx: SpatialMountContext): SpatialHandle 
       const r = p.el.getBoundingClientRect();
       p.cx = r.left - stageRect.left + r.width * 0.5;
       p.cy = r.top - stageRect.top + r.height * 0.5;
+      p.w = r.width;
+      p.line = Math.round(r.top - stageRect.top);
     }
   };
 
@@ -441,39 +444,72 @@ export function mountInteractiveEffect(ctx: SpatialMountContext): SpatialHandle 
   ro.observe(container);
   ctx.signal.addEventListener('abort', () => ro.disconnect());
 
+  const goalX = new Float32Array(particles.length);
+  const goalY = new Float32Array(particles.length);
+  const goalSc = new Float32Array(particles.length);
+  const goalRot = new Float32Array(particles.length);
+
+  /**
+   * Magnified glyphs grow around their centre, so on each line the neighbours are pushed
+   * outward by the accumulated growth between them and the most magnified glyph. This keeps
+   * letters (and the gaps between words) from overlapping while the field is active.
+   */
+  const spreadLines = () => {
+    let a = 0;
+    while (a < particles.length) {
+      let b = a + 1;
+      while (b < particles.length && particles[b].line === particles[a].line) b++;
+      let peak = a;
+      for (let i = a + 1; i < b; i++) if (goalSc[i] > goalSc[peak]) peak = i;
+      const growth = (i: number) => particles[i].w * (goalSc[i] - 1);
+      let offset = 0;
+      for (let i = peak + 1; i < b; i++) {
+        offset += (growth(i - 1) + growth(i)) / 2;
+        goalX[i] += offset;
+      }
+      offset = 0;
+      for (let i = peak - 1; i >= a; i--) {
+        offset += (growth(i + 1) + growth(i)) / 2;
+        goalX[i] -= offset;
+      }
+      a = b;
+    }
+  };
+
   const stepPhysics = () => {
     if (ctx.signal.aborted) return;
     let moving = active;
 
-    for (const p of particles) {
-      let targetTx = 0;
-      let targetTy = 0;
-      let targetSc = 1;
-      let targetRot = 0;
-
-      if (active) {
-        const dx = p.cx - focalX;
-        const dy = p.cy - focalY;
-        const dist = Math.hypot(dx, dy);
-        if (dist < radius) {
-          const force = (1 - dist / radius) ** 2;
-          const angle = Math.atan2(dy, dx);
-          targetTx = Math.cos(angle) * force * maxPush * 0.65;
-          targetTy = Math.sin(angle) * force * maxPush * 0.65 - force * (maxPush * 0.85);
-          targetSc = 1 + force * maxScale;
-          targetRot = Math.max(-14, Math.min(14, -(dx / radius) * force * 24));
-          p.el.dataset.magnet = force > 0.32 ? 'hot' : 'warm';
-        } else {
-          delete p.el.dataset.magnet;
-        }
-      } else {
+    particles.forEach((p, i) => {
+      goalX[i] = 0;
+      goalY[i] = 0;
+      goalSc[i] = 1;
+      goalRot[i] = 0;
+      if (!active) {
         delete p.el.dataset.magnet;
+        return;
       }
+      const dx = p.cx - focalX;
+      const dy = p.cy - focalY;
+      const dist = Math.hypot(dx, dy);
+      if (dist >= radius) {
+        delete p.el.dataset.magnet;
+        return;
+      }
+      const force = (1 - dist / radius) ** 2;
+      const angle = Math.atan2(dy, dx);
+      goalY[i] = Math.sin(angle) * force * maxPush * 0.65 - force * (maxPush * 0.85);
+      goalSc[i] = 1 + force * maxScale;
+      goalRot[i] = Math.max(-14, Math.min(14, -(dx / radius) * force * 24));
+      p.el.dataset.magnet = force > 0.32 ? 'hot' : 'warm';
+    });
+    if (active) spreadLines();
 
-      p.tx += (targetTx - p.tx) * 0.2;
-      p.ty += (targetTy - p.ty) * 0.2;
-      p.sc += (targetSc - p.sc) * 0.2;
-      p.rot += (targetRot - p.rot) * 0.2;
+    for (const [i, p] of particles.entries()) {
+      p.tx += (goalX[i] - p.tx) * 0.2;
+      p.ty += (goalY[i] - p.ty) * 0.2;
+      p.sc += (goalSc[i] - p.sc) * 0.2;
+      p.rot += (goalRot[i] - p.rot) * 0.2;
 
       const settled =
         Math.abs(p.tx) < 0.08 &&
@@ -530,21 +566,19 @@ export function mountInteractiveEffect(ctx: SpatialMountContext): SpatialHandle 
   };
   requestAnimationFrame(runIntroWave);
 
-  stage.addEventListener(
-    'pointermove',
-    (ev) => {
-      if (ev.pointerType === 'touch') return;
-      pointerEngaged = true;
-      const box = container.getBoundingClientRect();
-      const x = ev.clientX - box.left;
-      const y = ev.clientY - box.top;
-      setFocalPoint(x, y, true);
-      if (countBadge && box.width > 0) {
-        countBadge.textContent = `${Math.round(clamp01(x / box.width) * 100)}%`;
-      }
-    },
-    { signal: ctx.signal },
-  );
+  const followPointer = (ev: PointerEvent) => {
+    pointerEngaged = true;
+    const box = container.getBoundingClientRect();
+    const x = ev.clientX - box.left;
+    const y = ev.clientY - box.top;
+    setFocalPoint(x, y, true);
+    if (countBadge && box.width > 0) {
+      countBadge.textContent = `${Math.round(clamp01(x / box.width) * 100)}%`;
+    }
+  };
+  // Touch included (see the 3D rig above); lifting the finger relaxes the field.
+  stage.addEventListener('pointerdown', followPointer, { signal: ctx.signal });
+  stage.addEventListener('pointermove', followPointer, { signal: ctx.signal });
 
   stage.addEventListener(
     'pointerleave',

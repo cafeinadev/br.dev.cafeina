@@ -184,6 +184,11 @@
   opacity: 0.86;
 }
 
+.kt-token--scramble-slot {
+  text-align: center;
+  white-space: pre;
+}
+
 .kt-token--interactive,
 .kt-token--scroll {
   display: inline-block;
@@ -208,7 +213,6 @@
   display: flex;
   width: max-content;
   align-items: baseline;
-  gap: var(--cd-space-32);
   white-space: nowrap;
   will-change: transform;
 }
@@ -216,6 +220,8 @@
 .kt-marquee__item {
   flex: none;
   display: inline-block;
+  /* Spacing lives inside each item so a -50% loop lands exactly on the next copy. */
+  padding-inline-end: var(--cd-space-32);
 }
 
 .kt-stage[data-reduced-motion='true'] .kt-marquee {
@@ -277,6 +283,8 @@
   background-repeat: no-repeat;
   background-size: cover;
   background-position: 50% 28%;
+  /* Screen-blend an amber wash over the photo so dark portraits still read as bright letterforms. */
+  background-blend-mode: screen, normal;
   color: var(--cd-color-brand-energy);
 }
 
@@ -285,7 +293,8 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    -webkit-text-stroke: 1px rgba(253, 218, 13, 0.28);
+    -webkit-text-stroke: 1px rgba(253, 218, 13, 0.5);
+    filter: drop-shadow(0 0 18px rgba(253, 218, 13, 0.12));
   }
 }
 
@@ -643,6 +652,23 @@
   line-height: var(--cd-line-height-normal);
 }
 
+.kt-form label:has(:disabled) {
+  color: var(--cd-color-text-muted-on-dark);
+}
+
+.kt-form :is(select, input):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.kt-params-note {
+  margin: 0;
+}
+
+.kt-params-note[hidden] {
+  display: none;
+}
+
 .kt-form input[type='range'] {
   width: 100%;
   min-width: 0;
@@ -716,7 +742,29 @@
 
 @media (max-width: 520px) {
   .kt-stage {
+    min-height: 12rem;
     padding: var(--cd-space-16);
+  }
+
+  /* One swipeable row of treatments instead of five wrapped rows above the stage. */
+  .kt-effects {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(var(--cd-space-4) * -1);
+    padding: var(--cd-space-4);
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--cd-space-4);
+    scrollbar-width: thin;
+  }
+
+  .experiment .kt-effect-btn {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .kt-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .kt-form__row {
