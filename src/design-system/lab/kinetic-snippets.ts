@@ -297,31 +297,42 @@ function buildEffectScript(p: KineticSnippetParams, textLit: string): string {
   }
 
   if (p.effect === '3d') {
-    const rx = ((p.scrubPct - 50) / 50) * 14;
-    const ry = ((p.scrubPct - 50) / 50) * -22;
+    const rx = ((p.scrubPct - 50) / 50) * -12;
+    const ry = ((p.scrubPct - 50) / 50) * 20;
     return `
       const scene = document.createElement('div');
       scene.className = 'cd-kt__scene';
-      const obj = document.createElement('div');
-      obj.className = 'cd-kt__3d';
-      obj.textContent = TEXT;
-      scene.appendChild(obj);
+      const rig = document.createElement('div');
+      rig.className = 'cd-kt__3d-rig';
+      for (let i = 6; i >= 1; i--) {
+        const s = document.createElement('span');
+        s.className = i <= 2 ? 'cd-kt__3d-slice cd-kt__3d-bevel' : 'cd-kt__3d-slice';
+        s.setAttribute('aria-hidden', 'true');
+        s.style.transform = 'translateZ(' + (-i * 3.5) + 'px)';
+        s.textContent = TEXT;
+        rig.appendChild(s);
+      }
+      const face = document.createElement('span');
+      face.className = 'cd-kt__3d-face';
+      face.textContent = TEXT;
+      rig.appendChild(face);
+      scene.appendChild(rig);
       visual.replaceChildren(scene);
       if (!reduced) {
-        obj.style.transform = 'rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)';
+        rig.style.transform = 'rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)';
         stage.addEventListener('pointermove', (ev) => {
           if (ev.pointerType === 'touch') return;
           const r = stage.getBoundingClientRect();
           const nx = (ev.clientX - r.left) / r.width - 0.5;
           const ny = (ev.clientY - r.top) / r.height - 0.5;
-          obj.style.transform = 'rotateX(' + (-ny * 22).toFixed(1) + 'deg) rotateY(' + (nx * 28).toFixed(1) + 'deg)';
+          rig.style.transform = 'rotateX(' + (-ny * 24).toFixed(1) + 'deg) rotateY(' + (nx * 30).toFixed(1) + 'deg)';
         });
       }
     `;
   }
 
   if (p.effect === 'scroll' || p.effect === 'interactive') {
-    const unitGran = p.unit === 'grapheme' ? 'grapheme' : 'word';
+    const unitGran = p.effect === 'interactive' || p.unit === 'grapheme' ? 'grapheme' : 'word';
     return `
       const seg = typeof Intl !== 'undefined' && Intl.Segmenter
         ? new Intl.Segmenter('pt-BR', { granularity: '${unitGran}' }) : null;
@@ -336,10 +347,16 @@ function buildEffectScript(p: KineticSnippetParams, textLit: string): string {
       const applyAt = (ratio) => {
         tokens.forEach((tk, i) => {
           const pos = tokens.length > 1 ? i / (tokens.length - 1) : 0;
-          const dist = Math.abs(pos - ratio);
-          const lift = Math.max(0, 1 - dist * 3.2);
-          tk.style.transform = 'translate3d(0,' + (-lift * 16).toFixed(1) + 'px,0) scale(' + (1 + lift * 0.14).toFixed(3) + ')';
-          tk.style.color = lift > 0.35 ? 'var(--cd-color-brand-energy)' : '';
+          ${
+            p.effect === 'interactive'
+              ? `const f = Math.max(0, 1 - Math.abs(pos - ratio) * 3.4);
+                 tk.style.transform = 'translate3d(0,' + (-f * 20).toFixed(1) + 'px,0) scale(' + (1 + f * 0.28).toFixed(3) + ')';
+                 tk.style.color = f > 0.3 ? 'var(--cd-color-brand-energy)' : '';`
+              : `const l = Math.min(1, Math.max(0, (ratio * 1.35 - pos * 0.55) / 0.45));
+                 tk.style.transform = 'perspective(500px) translate3d(0,' + ((1 - l) * 24).toFixed(1) + 'px,0) rotateX(' + ((1 - l) * -32).toFixed(1) + 'deg)';
+                 tk.style.color = l < 0.25 ? 'transparent' : l < 0.88 ? 'var(--cd-color-brand-energy)' : '';
+                 tk.style.webkitTextStroke = l < 0.25 ? '1.2px rgba(255,255,255,0.42)' : '0px';`
+          }
         });
       };
       if (!reduced) {
@@ -353,8 +370,8 @@ function buildEffectScript(p: KineticSnippetParams, textLit: string): string {
                });`
             : `const sync = () => {
                  const r = stage.getBoundingClientRect();
-                 const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
-                 applyAt(p);
+                 const c = r.top + r.height * 0.5;
+                 applyAt(Math.min(1, Math.max(0, (innerHeight * 0.84 - c) / Math.max(1, innerHeight * 0.66))));
                };
                window.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });`
         }
@@ -476,10 +493,13 @@ export function buildKineticSnippet(params: KineticSnippetParams): KineticSnippe
     .cd-kt__video-media video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.36); filter: brightness(1.35); }
     .cd-kt__video-stencil { position: relative; z-index: 1; margin: 0; padding: 0.5rem 0.25rem; background: #000; color: #fff; mix-blend-mode: multiply; }
     .cd-kt__video-bg { position: absolute; inset: 0; z-index: 2; background: var(--cd-color-background-deep); mix-blend-mode: lighten; pointer-events: none; }
-    .cd-kt__scene { perspective: 900px; }
-    .cd-kt__3d { text-shadow: 0 2px 0 var(--cd-color-brand-graphite), 0 8px 18px rgba(0, 0, 0, 0.5); }
+    .cd-kt__scene { perspective: 950px; }
+    .cd-kt__3d-rig { display: grid; transform-style: preserve-3d; }
+    .cd-kt__3d-face, .cd-kt__3d-slice { grid-area: 1 / 1; }
+    .cd-kt__3d-slice { color: #7d6b10; pointer-events: none; }
+    .cd-kt__3d-bevel { color: var(--cd-color-brand-energy); }
     @media (prefers-reduced-motion: reduce) {
-      .cd-kt__token, .cd-kt__3d { transform: none !important; animation: none !important; }
+      .cd-kt__token, .cd-kt__3d-rig { transform: none !important; animation: none !important; }
     }
   </style>
 </head>

@@ -20,6 +20,7 @@ const FORBIDDEN_INITIAL_MODULES = [
   'motion-branding',
   'kinetic-typography',
   'kinetic-snippets',
+  'kinetic-spatial',
   'art-direction',
   'graphics',
   'scroll-video',

@@ -403,16 +403,27 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
     await expect(maskVideo).toHaveJSProperty('paused', true);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
-    // 3D, Scroll, Interactive keyboard/scrub controls
-    for (const eff of ['3d', 'scroll', 'interactive'] as const) {
-      await page.locator(`[data-kt-effect="${eff}"]`).click();
-      await page.locator('[data-kt-stage]').focus();
-      await page.keyboard.press('ArrowRight');
-      await expect(page.locator(`[data-kt-effect="${eff}"]`)).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
-    }
+    // 3D (volumetric extrusion slices), Scroll (HUD + wavefront), Interactive (grapheme springs)
+    await page.locator('[data-kt-effect="3d"]').click();
+    await expect(page.locator('#kt-pause')).toBeEnabled();
+    await expect(page.locator('.kt-3d-slice').first()).toBeAttached();
+    expect(await page.locator('.kt-3d-slice').count()).toBeGreaterThanOrEqual(6);
+    await page.locator('[data-kt-stage]').focus();
+    await page.keyboard.press('ArrowRight');
+
+    await page.locator('[data-kt-effect="scroll"]').click();
+    await expect(page.locator('.kt-scroll-hud')).toBeVisible();
+    await expect(page.locator('[data-kt-scroll-fill]')).toBeAttached();
+    await page.locator('#kt-scrub').fill('80');
+    await page.locator('#kt-scrub').dispatchEvent('input');
+    await expect(page.locator('[data-kt-scroll-pct]')).toHaveText('80%');
+
+    await page.locator('[data-kt-effect="interactive"]').click();
+    await expect(page.locator('.kt-token--interactive').first()).toBeVisible();
+    expect(await page.locator('.kt-token--interactive').count()).toBeGreaterThanOrEqual(10);
+    await page.locator('[data-kt-stage]').focus();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(100);
 
     // Escape + isolated execution test across ALL 10 treatments with hostile input (#12)
     await page.fill('#kt-text', hostileText);
@@ -547,6 +558,7 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
       'motion-branding',
       'kinetic-typography',
       'kinetic-snippets',
+      'kinetic-spatial',
       'art-direction',
       'graphics',
       'scroll-video',

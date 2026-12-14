@@ -194,6 +194,11 @@ export function mountKineticTypography(section: HTMLElement): void {
   let isPaused = false;
   let userPausedVideo = false;
   let holdFluidAtSlider = false;
+  let activeSpatial: {
+    setScrub: (pct: number) => void;
+    setPaused: (paused: boolean) => void;
+  } | null = null;
+  let effectRenderSeq = 0;
   let lastStageWidth = Math.round(stage.clientWidth);
   let latestSnippetCode = '';
   let snippetSeq = 0;
@@ -229,6 +234,7 @@ export function mountKineticTypography(section: HTMLElement): void {
     effectObserver = null;
     effectResizeObserver?.disconnect();
     effectResizeObserver = null;
+    activeSpatial = null;
     if (activeVideo) {
       activeVideo.pause();
       activeVideo = null;
@@ -468,7 +474,8 @@ export function mountKineticTypography(section: HTMLElement): void {
       effect === 'marquee' ||
       effect === 'fluid' ||
       effect === 'image-mask' ||
-      effect === 'video-mask';
+      effect === 'video-mask' ||
+      effect === '3d';
     if (pauseBtn) {
       pauseBtn.disabled = reducedMotion.matches || empty || !pauseable;
     }
@@ -674,6 +681,7 @@ export function mountKineticTypography(section: HTMLElement): void {
       return;
     }
 
+    const renderSeq = ++effectRenderSeq;
     const abort = new AbortController();
     effectAbort = abort;
     const cssEasing = getEasingValue(p.easing);
@@ -929,185 +937,50 @@ export function mountKineticTypography(section: HTMLElement): void {
       }
     } else if (p.effect === 'image-mask' || p.effect === 'video-mask') {
       mountMediaMask(p.effect, trimmed);
-    } else if (p.effect === '3d') {
-      const wrap = document.createElement('div');
-      wrap.className = 'kt-3d-wrap';
-      const body = document.createElement('span');
-      body.className = 'kt-3d-body kt-phrase';
-      body.textContent = trimmed;
-      wrap.appendChild(body);
-      visualEl.replaceChildren(wrap);
+    } else if (p.effect === '3d' || p.effect === 'scroll' || p.effect === 'interactive') {
+      const badgeFallback =
+        p.effect === '3d'
+          ? 'Extrusão 3D · 8 camadas'
+          : p.effect === 'interactive'
+            ? `${segmentGraphemes(trimmed).filter((x) => x.isToken).length} grafemas`
+            : reducedMotion.matches
+              ? '100%'
+              : `${p.scrub}%`;
+      syncReadouts(1, false, badgeFallback);
 
-      const applyTilt = (nx: number, ny: number) => {
-        if (reducedMotion.matches) {
-          body.style.setProperty('--kt-rx', '0deg');
-          body.style.setProperty('--kt-ry', '0deg');
-          return;
-        }
-        const limit = p.intensity === 'subtle' ? 10 : p.intensity === 'expressive' ? 24 : 16;
-        body.style.setProperty('--kt-rx', `${(-ny * limit).toFixed(1)}deg`);
-        body.style.setProperty('--kt-ry', `${(nx * limit * 1.25).toFixed(1)}deg`);
-      };
-
-      const initialRatio = (p.scrub - 50) / 50;
-      applyTilt(initialRatio * 0.7, -initialRatio * 0.45);
-
-      if (!reducedMotion.matches) {
-        const anim = body.animate(
-          [
-            { transform: 'rotateX(22deg) rotateY(-18deg) scale(0.95)', opacity: 0.6 },
-            {
-              transform: `rotateX(var(--kt-rx, 8deg)) rotateY(var(--kt-ry, -12deg)) scale(1)`,
-              opacity: 1,
-            },
-          ],
-          { duration: p.duration, easing: cssEasing },
-        );
-        activeAnimations.push(anim);
-
-        stage.addEventListener(
-          'pointermove',
-          (ev) => {
-            if (ev.pointerType === 'touch') return;
-            const r = stage.getBoundingClientRect();
-            const nx = (ev.clientX - r.left) / Math.max(1, r.width) - 0.5;
-            const ny = (ev.clientY - r.top) / Math.max(1, r.height) - 0.5;
-            applyTilt(nx * 2, ny * 2);
-          },
-          { signal: abort.signal },
-        );
-        stage.addEventListener('pointerleave', () => applyTilt(0.3, -0.25), {
-          signal: abort.signal,
-        });
-        stage.addEventListener(
-          'keydown',
-          (ev) => {
-            if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home'].includes(ev.key))
-              return;
-            ev.preventDefault();
-            let val = Number(scrubInput?.value ?? 50);
-            if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') val = Math.max(0, val - 10);
-            if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') val = Math.min(100, val + 10);
-            if (ev.key === 'Home') val = 50;
-            if (scrubInput) scrubInput.value = String(val);
-            if (scrubValueEl) scrubValueEl.textContent = `${val}%`;
-            const ratio = (val - 50) / 50;
-            applyTilt(ratio, -ratio * 0.6);
-          },
-          { signal: abort.signal },
-        );
-      }
-      syncReadouts(1, false, 'CSS 3D perspective');
-    } else if (p.effect === 'scroll' || p.effect === 'interactive') {
-      const tokens = buildSplitLikeTokens(
-        p.rawText,
-        p.unit === 'line' ? 'word' : p.unit,
-        null,
-        p.effect === 'scroll' ? 'kt-token--scroll' : 'kt-token--interactive',
-      );
-      const liftMax = p.intensity === 'subtle' ? 8 : p.intensity === 'expressive' ? 24 : 16;
-
-      const applyFocal = (ratio: number) => {
-        const clamped = Math.min(1, Math.max(0, ratio));
-        tokens.forEach((tk, idx) => {
-          if (reducedMotion.matches) {
-            tk.style.transform = 'none';
-            tk.style.opacity = '1';
-            tk.classList.remove('kt-token--accent');
-            return;
-          }
-          const pos = tokens.length > 1 ? idx / (tokens.length - 1) : 0;
-          if (p.effect === 'scroll') {
-            const local = Math.min(1, Math.max(0, (clamped - pos * 0.55) / 0.45));
-            const y = (1 - local) * liftMax;
-            tk.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${(0.92 + local * 0.08).toFixed(3)})`;
-            tk.style.opacity = (0.35 + local * 0.65).toFixed(2);
-            tk.classList.toggle('kt-token--accent', Math.abs(pos - clamped) < 0.22);
-          } else {
-            const proximity = Math.max(0, 1 - Math.abs(pos - clamped) * 3.1);
-            tk.style.transform = `translate3d(0, ${(-proximity * liftMax).toFixed(1)}px, 0) scale(${(1 + proximity * 0.16).toFixed(3)})`;
-            tk.style.opacity = '1';
-            tk.classList.toggle('kt-token--accent', proximity > 0.35);
-          }
-        });
-        if (countBadge) countBadge.textContent = `${Math.round(clamped * 100)}%`;
-      };
-
-      applyFocal(reducedMotion.matches ? 1 : p.scrub / 100);
-
-      if (!reducedMotion.matches) {
-        if (p.effect === 'interactive') {
-          let pendingRatio: number | null = null;
-          stage.addEventListener(
-            'pointermove',
-            (ev) => {
-              if (ev.pointerType === 'touch') return;
-              const r = stage.getBoundingClientRect();
-              pendingRatio = (ev.clientX - r.left) / Math.max(1, r.width);
-              if (!effectRaf) {
-                effectRaf = requestAnimationFrame(() => {
-                  effectRaf = 0;
-                  if (pendingRatio !== null) applyFocal(pendingRatio);
-                });
-              }
-            },
-            { signal: abort.signal },
-          );
-          stage.addEventListener(
-            'pointerleave',
-            () => applyFocal((Number(scrubInput?.value ?? 50) || 50) / 100),
-            { signal: abort.signal },
-          );
-        } else {
-          let visible = true;
-          const onScroll = () => {
-            if (!visible || effectRaf) return;
-            effectRaf = requestAnimationFrame(() => {
-              effectRaf = 0;
-              const r = stage.getBoundingClientRect();
-              const ratio = Math.min(
-                1,
-                Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)),
-              );
-              if (scrubInput) scrubInput.value = String(Math.round(ratio * 100));
-              if (scrubValueEl) scrubValueEl.textContent = `${Math.round(ratio * 100)}%`;
-              applyFocal(ratio);
-            });
+      const spatialMode = p.effect;
+      void import('./kinetic-spatial').then(
+        ({ mount3dEffect, mountInteractiveEffect, mountScrollEffect }) => {
+          if (abort.signal.aborted || renderSeq !== effectRenderSeq) return;
+          const spatialCtx = {
+            stage,
+            visualEl,
+            rawText: p.rawText,
+            trimmed,
+            unit: p.unit,
+            duration: p.duration,
+            intensity: p.intensity,
+            direction: p.direction,
+            reducedMotion: reducedMotion.matches,
+            scrub: p.scrub,
+            scrubInput,
+            scrubValueEl,
+            countBadge,
+            signal: abort.signal,
+            isPaused: () => isPaused,
+            segmentGraphemes,
+            segmentWords,
+            buildTokens: (u: KineticUnit, extraClass: string) =>
+              buildSplitLikeTokens(p.rawText, u, null, extraClass),
           };
-          window.addEventListener('scroll', onScroll, { passive: true, signal: abort.signal });
-          if ('IntersectionObserver' in window) {
-            effectObserver = new IntersectionObserver(
-              ([entry]) => {
-                visible = entry?.isIntersecting ?? true;
-              },
-              { threshold: 0 },
-            );
-            effectObserver.observe(stage);
-          }
-        }
-
-        stage.addEventListener(
-          'keydown',
-          (ev) => {
-            if (
-              !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(ev.key)
-            )
-              return;
-            ev.preventDefault();
-            let val = Number(scrubInput?.value ?? 50);
-            if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') val = Math.max(0, val - 10);
-            if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') val = Math.min(100, val + 10);
-            if (ev.key === 'Home') val = 0;
-            if (ev.key === 'End') val = 100;
-            if (scrubInput) scrubInput.value = String(val);
-            if (scrubValueEl) scrubValueEl.textContent = `${val}%`;
-            applyFocal(val / 100);
-          },
-          { signal: abort.signal },
-        );
-      }
-
-      syncReadouts(tokens.length, false, reducedMotion.matches ? '100%' : `${p.scrub}%`);
+          activeSpatial =
+            spatialMode === '3d'
+              ? mount3dEffect(spatialCtx)
+              : spatialMode === 'scroll'
+                ? mountScrollEffect(spatialCtx)
+                : mountInteractiveEffect(spatialCtx);
+        },
+      );
     }
 
     refreshSnippet();
@@ -1122,6 +995,14 @@ export function mountKineticTypography(section: HTMLElement): void {
       else void activeVideo.play().catch(() => {});
       if (pauseBtn) pauseBtn.setAttribute('aria-pressed', String(isPaused));
       syncReadouts(1, false);
+      return;
+    }
+
+    if (activeEffect === '3d' && activeSpatial) {
+      isPaused = !isPaused;
+      activeSpatial.setPaused(isPaused);
+      if (pauseBtn) pauseBtn.setAttribute('aria-pressed', String(isPaused));
+      syncReadouts(1, false, 'Extrusão 3D · 8 camadas');
       return;
     }
 
@@ -1184,9 +1065,19 @@ export function mountKineticTypography(section: HTMLElement): void {
   resetBtn?.addEventListener('click', resetDefaults);
 
   textInput.addEventListener('input', () => renderEffect(false));
-  for (const input of [durationInput, staggerInput, scrubInput]) {
+  for (const input of [durationInput, staggerInput]) {
     input?.addEventListener('input', () => renderEffect(false));
   }
+  scrubInput?.addEventListener('input', () => {
+    const val = Number(scrubInput.value ?? 50);
+    if (scrubValueEl) scrubValueEl.textContent = `${val}%`;
+    if (activeSpatial) {
+      activeSpatial.setScrub(val);
+      refreshSnippet();
+    } else {
+      renderEffect(false);
+    }
+  });
   fluidWidthInput?.addEventListener('input', () => {
     holdFluidAtSlider = true;
     renderEffect(false);
