@@ -272,7 +272,6 @@ export function mountPortraitStudio(section: HTMLElement): void {
     });
   });
 
-  let dragging = false;
   const updateFromPointer = (clientX: number) => {
     const rect = stage.getBoundingClientRect();
     if (!rect.width) return;
@@ -281,25 +280,16 @@ export function mountPortraitStudio(section: HTMLElement): void {
   };
 
   stage.addEventListener('pointerdown', (event) => {
-    dragging = true;
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
     stage.setPointerCapture(event.pointerId);
     updateFromPointer(event.clientX);
   });
 
   stage.addEventListener('pointermove', (event) => {
-    if (!dragging) return;
+    if (!stage.hasPointerCapture(event.pointerId)) return;
     updateFromPointer(event.clientX);
   });
-
-  const endDrag = (event: PointerEvent) => {
-    if (!dragging) return;
-    dragging = false;
-    if (stage.hasPointerCapture(event.pointerId)) {
-      stage.releasePointerCapture(event.pointerId);
-    }
-  };
-  stage.addEventListener('pointerup', endDrag);
-  stage.addEventListener('pointercancel', endDrag);
 
   gallery.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
