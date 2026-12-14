@@ -1,3 +1,5 @@
+@import './commercial-ui.css';
+
 .lamp-hero-card {
   min-width: 0;
   display: grid;

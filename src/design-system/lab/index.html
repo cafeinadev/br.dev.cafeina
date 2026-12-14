@@ -18,39 +18,15 @@
       @import './creative-coding.css';
       @import './native-css.css';
       @import './native-glass.css';
-      @import './portrait-studio.css';
-      @import './automation-studio.css';
-      @import './motion-branding.css';
-      @import './kinetic-typography.css';
-      @import './art-direction.css';
-      @import './product-studio.css';
-      @import './industrial-pilot.css';
     </style>
     <script type="module" src="./lab.ts"></script>
   </head>
   <body>
-    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-    <header class="experience-header">
-      <div class="experience-wrap experience-header__inner">
-        <a class="experience-brand" href="/" aria-label="Design System da Cafeína Dev">
-          <img
-            src="/brand/logo-horizontal-branco-336.webp"
-            width="168"
-            height="26"
-            alt="Cafeína Dev"
-          />
-        </a>
-        <nav aria-label="Áreas do Design System">
-          <a href="/" lang="en">Foundations</a>
-          <a href="/lab/" aria-current="page" lang="en">Creative Lab</a>
-          <a href="/engineering/" lang="en">Engineering</a>
-        </nav>
-      </div>
-    </header>
+    <!-- @include partials/experience-header-lab.html -->
     <main id="conteudo" class="experience-wrap" tabindex="-1">
       <header class="lab-hero">
         <div class="lab-hero__copy">
-          <p class="experience-kicker">Design System 2.7</p>
+          <p class="experience-kicker">Design System 2.8 · Modular Lab</p>
           <h1 lang="en">Creative Lab<span aria-hidden="true">.</span></h1>
           <p>
             Experimente como tempo, luz, código, perspectiva e rolagem mudam a mesma linguagem
@@ -68,61 +44,7 @@
           />
         </figure>
       </header>
-      <nav class="experience-index" aria-label="Experimentos por especialidade">
-        <div class="experience-index__group" role="group" aria-labelledby="nav-spec-motion">
-          <p class="experience-index__label" id="nav-spec-motion" lang="en">
-            Motion &amp; Interaction
-          </p>
-          <div class="experience-index__links">
-            <a href="#movimento" lang="en">Motion</a>
-            <a href="#scroll-experiences" lang="en">Scroll Experiences</a>
-            <a href="#css-nativo">CSS nativo</a>
-            <a class="experience-index__route" href="/lab/css/">
-              Rota isolada: CSS experimental ↗
-            </a>
-          </div>
-        </div>
-        <div class="experience-index__group" role="group" aria-labelledby="nav-spec-photo">
-          <p class="experience-index__label" id="nav-spec-photo" lang="en">
-            Photography &amp; Film
-          </p>
-          <div class="experience-index__links">
-            <a href="#portrait-studio" lang="en">Portrait Studio</a>
-            <a href="#cinematography" lang="en">Cinematography</a>
-            <a href="#cinematography-studio" lang="en">Cinematography Studio</a>
-          </div>
-        </div>
-        <div class="experience-index__group" role="group" aria-labelledby="nav-spec-3d">
-          <p class="experience-index__label" id="nav-spec-3d" lang="en">Creative Coding &amp; 3D</p>
-          <div class="experience-index__links">
-            <a href="#creative-coding" lang="en">Creative Coding</a>
-            <a href="#spatial-design" lang="en">Spatial Design &amp; WebGL</a>
-          </div>
-        </div>
-        <div class="experience-index__group" role="group" aria-labelledby="nav-spec-brand">
-          <p class="experience-index__label" id="nav-spec-brand" lang="en">
-            Brand &amp; Typography
-          </p>
-          <div class="experience-index__links">
-            <a href="#motion-branding" lang="en">SVG &amp; Motion Branding</a>
-            <a href="#kinetic-typography" lang="en">Kinetic Typography</a>
-            <a href="#art-direction" lang="en">Art Direction Studio</a>
-            <a href="#industrial-pilot" lang="en">Industrial Pilot</a>
-            <a class="experience-index__route" href="/lab/typography/" lang="en">
-              Rota isolada: Typography ↗
-            </a>
-          </div>
-        </div>
-        <div class="experience-index__group" role="group" aria-labelledby="nav-spec-auto">
-          <p class="experience-index__label" id="nav-spec-auto" lang="en">Creative Automation</p>
-          <div class="experience-index__links">
-            <a href="#creative-automation" lang="en">Creative Automation</a>
-            <a href="/engineering/#performance-accessibility" lang="en">
-              Performance &amp; Accessibility
-            </a>
-          </div>
-        </div>
-      </nav>
+      <!-- @include partials/lab-specialty-nav.html -->
       <noscript
         ><p>
           As descrições, o vídeo e as cenas estáticas funcionam sem JavaScript. Ative-o para
@@ -333,287 +255,52 @@
       </section>
 
       <section
-        class="experiment cinema-studio"
+        class="experiment studio-card"
         id="cinematography-studio"
         aria-labelledby="cinema-studio-title"
       >
-        <header class="experiment__intro">
-          <h2 id="cinema-studio-title" lang="en">Cinematography Studio</h2>
-          <p id="lamp-shot">
-            Composição de produto <strong>Luz de estúdio</strong> integrando headline com máscara de
-            vídeo, fotografias inicial e final, capítulos de câmera, modo opcional guiado por
-            rolagem e cena 3D em WebGL.
+        <div class="experiment__intro">
+          <p class="experience-kicker">Photography &amp; Film · Produto</p>
+          <h2 id="cinema-studio-title" data-vt="cinema-studio" lang="en">Cinematography Studio</h2>
+          <p>
+            Composição completa do case Luz de estúdio integrando máscara de vídeo em estêncil
+            nativo, fotografias inicial e final, salto rápido por capítulo no player e exploração
+            opcional guiada por rolagem.
           </p>
-        </header>
-
-        <div class="lamp-hero-card">
-          <div class="lamp-hero-card__meta">
-            <span class="ad-badge">Filme de produto com IA</span>
-            <span class="kt-badge" id="lamp-chapter-readout">01 · Silhueta — 0.0 s</span>
-          </div>
-
-          <h3 class="lamp-sr-only">Luz de estúdio — Vidro âmbar e metal grafite</h3>
-          <div
-            class="lamp-mask-visual"
-            id="lamp-mask-stage"
-            data-video-active="false"
-            aria-hidden="true"
-          >
-            <div class="lamp-mask-visual__media">
-              <video
-                id="lamp-mask-video"
-                muted
-                playsinline
-                preload="none"
-                loop
-                tabindex="-1"
-                width="1280"
-                height="720"
-                poster="./media/luz-de-estudio-poster.webp"
-                src="./media/luz-de-estudio.mp4"
-              ></video>
-            </div>
-            <p class="lamp-mask-visual__stencil">Luz de estúdio.</p>
-            <div class="lamp-mask-visual__bg"></div>
-          </div>
-
-          <div class="lamp-mask-toolbar">
-            <button
-              type="button"
-              id="lamp-mask-toggle"
-              disabled
-              aria-pressed="false"
-              aria-controls="lamp-mask-video"
-            >
-              Ativar vídeo na máscara
-            </button>
-            <a class="ad-link" id="lamp-webgl-link" href="#spatial-design">
-              Explorar a luminária em 3D
-            </a>
-          </div>
-          <p class="experiment__note" id="lamp-manual-status" role="status" aria-live="polite">
-            Headline em máscara estática (0 requests de vídeo na carga inicial). Ative a máscara ou
-            navegue pelos capítulos do player manual.
-          </p>
+          <dl class="experiment__notes">
+            <dt>Mídia sob demanda</dt>
+            <dd>
+              Zero bytes de vídeo na carga inicial (preload="none"), warm-up por intenção e pausa
+              automática fora da tela.
+            </dd>
+            <dt>Continuidade multimodelo</dt>
+            <dd>
+              Integração entre stills em estúdio, filme Veo 3.1 e atalho para inspeção 3D em WebGL.
+            </dd>
+          </dl>
         </div>
-
-        <div class="cinema-studio__comparison">
-          <figure>
-            <video
-              id="lamp-default-video"
-              controls
-              muted
-              playsinline
-              preload="none"
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
+            <img
+              src="./media/luz-de-estudio-poster.webp"
               width="1280"
               height="720"
-              poster="./media/luz-de-estudio-poster.webp"
-              src="./media/luz-de-estudio.mp4"
-              aria-label="Luz de estúdio, filme de produto sem áudio"
-              aria-describedby="lamp-shot"
-            >
-              <a href="./media/luz-de-estudio.mp4">Abrir o filme Luz de estúdio</a>
-            </video>
-            <div
-              class="lamp-chapters-bar"
-              role="group"
-              aria-label="Salto rápido por capítulo no player manual"
-            >
-              <button
-                type="button"
-                class="ad-btn--ghost"
-                data-lamp-jump="0"
-                data-lamp-time="0"
-                aria-pressed="true"
-                disabled
-              >
-                01 · Silhueta (0.0 s)
-              </button>
-              <button
-                type="button"
-                class="ad-btn--ghost"
-                data-lamp-jump="1"
-                data-lamp-time="4"
-                aria-pressed="false"
-                disabled
-              >
-                02 · Vidro âmbar (4.0 s)
-              </button>
-              <button
-                type="button"
-                class="ad-btn--ghost"
-                data-lamp-jump="2"
-                data-lamp-time="7.4"
-                aria-pressed="false"
-                disabled
-              >
-                03 · Encaixe da base (7.4 s)
-              </button>
-            </div>
-            <figcaption>
-              <strong>Filme de produto</strong>Veo 3.1 Lite · 8 s · sem áudio · salto direto por
-              capítulo
-            </figcaption>
+              loading="lazy"
+              decoding="async"
+              alt="Luminária âmbar Luz de estúdio sobre mesa texturizada escura"
+            />
           </figure>
-          <div class="cinema-studio__references">
-            <figure>
-              <a
-                href="/brand/portfolio/luz-de-estudio-1056.webp"
-                aria-label="Ampliar a fotografia de plano aberto"
-              >
-                <img
-                  src="/brand/portfolio/luz-de-estudio-528.webp"
-                  srcset="
-                    /brand/portfolio/luz-de-estudio-528.webp   528w,
-                    /brand/portfolio/luz-de-estudio-1056.webp 1056w
-                  "
-                  sizes="(min-width: 1230px) 320px, (min-width: 620px) 28vw, (min-width: 368px) 47vw, 92vw"
-                  width="1056"
-                  height="704"
-                  loading="lazy"
-                  decoding="async"
-                  alt="Luminária com alça fina e cúpula de vidro âmbar, acesa sobre a mesa."
-                />
-              </a>
-              <figcaption><strong>Plano aberto</strong>Referência inicial · ImageGen</figcaption>
-            </figure>
-            <figure>
-              <a
-                href="/brand/portfolio/luz-de-estudio-detalhe-1056.webp"
-                aria-label="Ampliar a fotografia de detalhe"
-              >
-                <img
-                  src="/brand/portfolio/luz-de-estudio-detalhe-528.webp"
-                  srcset="
-                    /brand/portfolio/luz-de-estudio-detalhe-528.webp   528w,
-                    /brand/portfolio/luz-de-estudio-detalhe-1056.webp 1056w
-                  "
-                  sizes="(min-width: 1230px) 320px, (min-width: 620px) 28vw, (min-width: 368px) 47vw, 92vw"
-                  width="1056"
-                  height="704"
-                  loading="lazy"
-                  decoding="async"
-                  alt="Detalhe do vidro âmbar liso e do difusor aceso junto à base grafite."
-                />
-              </a>
-              <figcaption><strong>Detalhe</strong>Referência final · Nano Banana Pro</figcaption>
-            </figure>
-          </div>
-        </div>
-        <div class="cinema-studio__actions">
-          <button
-            type="button"
-            id="lamp-scroll-toggle"
-            disabled
-            aria-pressed="false"
-            aria-controls="lamp-scroll-stage"
-          >
-            Explorar pela rolagem
-          </button>
-          <p class="experiment__note" id="lamp-scroll-status" role="status">
-            Player manual ativo. Use os capítulos acima ou ative Explorar pela rolagem para conduzir
-            o filme.
-          </p>
-        </div>
-        <div class="lamp-scroll" id="lamp-scroll-stage" hidden>
-          <div class="lamp-scroll__track" id="lamp-scroll-track">
-            <div class="lamp-scroll__pin" id="lamp-scroll-pin">
-              <div class="lamp-scroll__stage">
-                <video
-                  id="lamp-scroll-video"
-                  muted
-                  playsinline
-                  preload="none"
-                  width="1280"
-                  height="720"
-                  poster="./media/luz-de-estudio-poster.webp"
-                  src="./media/luz-de-estudio.mp4"
-                  aria-label="Luz de estúdio conduzido pela rolagem, sem áudio"
-                >
-                  <a href="./media/luz-de-estudio.mp4">Abrir o filme Luz de estúdio</a>
-                </video>
-                <div class="lamp-scroll__progress" aria-hidden="true"><span></span></div>
-              </div>
-              <aside class="lamp-scroll__hud" aria-label="Capítulos da tomada Luz de estúdio">
-                <p class="lamp-scroll__eyebrow">Scroll-driven Video · GSAP + ScrollTrigger</p>
-                <h4 id="lamp-scroll-caption-title">Silhueta</h4>
-                <p id="lamp-scroll-caption-text">
-                  A luz lateral desenha o contorno inteiro da luminária sobre a mesa texturizada.
-                </p>
-                <nav class="lamp-scroll__chapters" aria-label="Enquadramentos do filme">
-                  <button type="button" data-lamp-chapter="0" aria-current="step">
-                    <span>01</span> Silhueta
-                  </button>
-                  <button type="button" data-lamp-chapter="1"><span>02</span> Vidro âmbar</button>
-                  <button type="button" data-lamp-chapter="2">
-                    <span>03</span> Encaixe da base
-                  </button>
-                </nav>
-                <button type="button" id="lamp-scroll-exit">Voltar ao player manual</button>
-                <p class="experiment__note" id="lamp-scroll-time">0.0 s / 8.0 s</p>
-              </aside>
-            </div>
-          </div>
-        </div>
-
-        <div class="lamp-commercial">
-          <ul class="ad-proof" role="list">
-            <li>
-              <strong>0 MB na carga</strong>
-              <span>Vídeos com preload="none" e warm-up só por intenção.</span>
-            </li>
-            <li>
-              <strong>4 modelos/APIs</strong>
-              <span>ImageGen, Nano Banana Pro, Veo 3.1 Lite e WebGL2.</span>
-            </li>
-            <li>
-              <strong>GSAP sob demanda</strong>
-              <span>Carregado apenas ao clicar em Explorar pela rolagem.</span>
-            </li>
+          <ul class="studio-card__pills" role="list">
+            <li>Estêncil em vídeo</li>
+            <li>Player nativo</li>
+            <li>Capítulos diretos</li>
+            <li>GSAP opt-in</li>
           </ul>
-          <div class="ad-offers" aria-label="Pipeline multimodelo de produto">
-            <details class="ad-offers__item" name="lamp-pipeline" open>
-              <summary>01 · Direção fotográfica e continuidade de produto</summary>
-              <p>
-                Plano aberto e plano de detalhe três quartos mantendo geometria, vidro âmbar liso e
-                base cilíndrica grafite entre stills e vídeo.
-              </p>
-            </details>
-            <details class="ad-offers__item" name="lamp-pipeline">
-              <summary>02 · Estêncil tipográfico, player manual e cena 3D WebGL</summary>
-              <p>
-                Máscara de vídeo em estêncil nativo (#10), salto direto aos capítulos no player e
-                inspeção orbital em shaders GLSL no módulo 3D.
-              </p>
-            </details>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/imaging/#cinematography-studio"
+              >Abrir estúdio Cinematography <span aria-hidden="true">↗</span></a
+            >
           </div>
-          <div class="ad-ctas">
-            <button type="button" id="lamp-open-dialog">Solicitar produção de produto</button>
-            <a class="ad-link" href="/#componentes">Briefing em Foundations</a>
-            <a class="ad-link" href="#spatial-design">Cena 3D WebGL</a>
-          </div>
-          <dialog class="ad-dialog" id="lamp-product-dialog" aria-labelledby="lamp-dialog-title">
-            <div class="ad-dialog__head">
-              <h4 id="lamp-dialog-title">Escopo de produto · Luz de estúdio</h4>
-              <button
-                type="button"
-                class="ad-dialog__close"
-                data-lamp-dialog-close
-                aria-label="Fechar janela"
-              >
-                ✕
-              </button>
-            </div>
-            <ul class="ad-dialog__list">
-              <li>Ensaio inicial e plano de detalhe consistentes entre câmera e IA.</li>
-              <li>Filme em MP4 leve com player acessível, capítulos e máscara tipográfica.</li>
-              <li>Cena interativa WebGL + componentes comerciais nativos sem dependência extra.</li>
-            </ul>
-            <form method="dialog" class="ad-dialog__actions">
-              <a class="ad-link" href="/#componentes">Abrir formulário em Foundations</a>
-              <button type="submit">Fechar resumo</button>
-            </form>
-          </dialog>
         </div>
       </section>
 
@@ -716,106 +403,49 @@
         </div>
       </section>
 
-      <section class="experiment" id="spatial-design" aria-labelledby="spatial-title">
+      <section class="experiment studio-card" id="spatial-design" aria-labelledby="spatial-title">
         <div class="experiment__intro">
-          <h2 id="spatial-title" lang="en">Spatial Design &amp; WebGL</h2>
+          <p class="experience-kicker">Creative Coding &amp; 3D</p>
+          <h2 id="spatial-title" data-vt="spatial-design" lang="en">Spatial Design &amp; WebGL</h2>
           <p>
-            Rotacione a escultura ou o case Luz de estúdio em tempo real para testar perspectiva,
-            iluminação direcional e materiais físicos direto na GPU.
+            Motor tridimensional próprio em WebGL2 e WebGL com shaders GLSL para materiais metálico,
+            fosco e vidro âmbar translúcido, além de comparativo direto em Canvas 2D.
           </p>
           <dl class="experiment__notes">
-            <dt>Câmera e Pointer</dt>
+            <dt>Shaders &amp; iluminação</dt>
             <dd>
-              Arraste sobre o palco com mouse ou toque via <code>Pointer Events</code> ou ajuste
-              rotação, inclinação e distância focal pelo teclado.
+              Cálculo de luz difusa, especular Blinn-Phong e Fresnel na GPU sem bibliotecas
+              externas.
             </dd>
-            <dt>Shaders e materiais</dt>
+            <dt>Órbita acessível</dt>
             <dd>
-              Shaders GLSL nativos calculam luz difusa, brilho especular Blinn-Phong e borda Fresnel
-              nos modos metálico, fosco e vidro âmbar translúcido.
-            </dd>
-            <dt>Motor e fallback</dt>
-            <dd>
-              Renderizado em <code>WebGL2 / WebGL</code> sem bibliotecas externas, com comparativo
-              direto para <code>Canvas 2D</code> e imagem estática quando necessário.
+              Arraste por Pointer Events, ajuste fino por teclado e pausa automática fora da área
+              visível.
             </dd>
           </dl>
-          <details>
-            <summary>Fragment shader GLSL (iluminação, especular e Fresnel)</summary>
-            <pre><code>float ndotl = max(dot(normal, lightDir), 0.0);
-float spec = pow(max(dot(normal, halfVec), 0.0), uShininess) * uSpecStrength;
-float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 2.6) * uFresnelStrength;
-vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
-  + vec3(1.0, 0.96, 0.84) * spec + uRimColor * fresnel;</code></pre>
-          </details>
         </div>
-        <div class="experiment__panel">
-          <div
-            class="experiment__stage spatial-stage"
-            role="img"
-            aria-label="Três anéis dourados inclinados em 3D com iluminação lateral e perspectiva"
-          >
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
             <img
-              class="experiment__fallback"
               src="./media/aneis.webp"
               width="1280"
               height="720"
               loading="lazy"
-              alt=""
+              decoding="async"
+              alt="Escultura metálica de três anéis iluminada em perspectiva"
             />
-            <canvas
-              id="spatial-webgl-canvas"
-              width="640"
-              height="360"
-              aria-hidden="true"
-              hidden
-            ></canvas>
-            <canvas id="spatial-canvas" width="640" height="360" aria-hidden="true" hidden></canvas>
+          </figure>
+          <ul class="studio-card__pills" role="list">
+            <li>WebGL2 + GLSL</li>
+            <li>Blinn-Phong &amp; Fresnel</li>
+            <li>Vidro âmbar</li>
+            <li>Canvas 2D fallback</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/spatial/#spatial-design"
+              >Abrir estúdio Spatial 3D <span aria-hidden="true">↗</span></a
+            >
           </div>
-          <div class="experiment__controls">
-            <label
-              >Cena
-              <select id="spatial-scene">
-                <option value="rings">Escultura de anéis</option>
-                <option value="lamp">Luz de estúdio 3D</option>
-              </select>
-            </label>
-            <label
-              >Motor
-              <select id="spatial-engine">
-                <option value="webgl">WebGL + GLSL</option>
-                <option value="canvas2d">Canvas 2D</option>
-              </select>
-            </label>
-            <label
-              >Rotação <input type="range" id="spatial-angle" min="0" max="360" value="28"
-            /></label>
-            <label
-              >Inclinação <input type="range" id="spatial-pitch" min="-55" max="55" value="14"
-            /></label>
-            <label
-              >Lente <input type="range" id="spatial-lens" min="260" max="570" value="420"
-            /></label>
-            <label
-              >Luz <input type="range" id="spatial-light" min="-100" max="100" value="-55"
-            /></label>
-            <label
-              >Material
-              <select id="spatial-material">
-                <option value="metal">Metálico</option>
-                <option value="matte">Fosco</option>
-                <option value="glass">Vidro âmbar</option>
-              </select>
-            </label>
-            <button type="button" class="spatial-btn" id="spatial-orbit" aria-pressed="false">
-              Órbita suave
-            </button>
-            <button type="button" class="spatial-btn" id="spatial-reset">Resetar câmera</button>
-          </div>
-          <p class="experiment__note" id="spatial-status" role="status" aria-live="polite">
-            Arraste o palco para orbitar ou ajuste os controles. Renderização em WebGL com fallback
-            para Canvas 2D.
-          </p>
         </div>
       </section>
 
@@ -1272,7 +902,9 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
         </div>
         <aside class="native-frontier-teaser" aria-labelledby="native-frontier-teaser-title">
           <div>
-            <h3 id="native-frontier-teaser-title">Fronteira experimental</h3>
+            <h3 id="native-frontier-teaser-title" data-vt="native-frontier">
+              Fronteira experimental
+            </h3>
             <p>
               22 recursos recentes ou em teste, como <code>if()</code>, <code>@function</code>,
               carrossel só com CSS e <code>reading-flow</code>, cada um com selo de suporte e
@@ -1285,1797 +917,310 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
         </aside>
       </section>
 
-      <section
-        class="experiment experiment--portrait"
-        id="portrait-studio"
-        aria-labelledby="portrait-title"
-      >
+      <section class="experiment studio-card" id="portrait-studio" aria-labelledby="portrait-title">
         <div class="experiment__intro">
           <p class="experience-kicker">Photography &amp; AI Imaging · Personal Branding</p>
-          <h2 id="portrait-title" lang="en">Portrait Studio</h2>
+          <h2 id="portrait-title" data-vt="portrait-studio" lang="en">Portrait Studio</h2>
           <p>
-            Série de 8 direções fotográficas de Thiago Prazeres guiadas pela análise de coloração
-            pessoal <strong>Outono Profundo</strong> — calibrando figurino, iluminação, lente e
-            enquadramento sem perder geometria facial, textura real de pele, barba e cabelo.
+            Série de 8 direções fotográficas guiadas pela paleta Outono Profundo com comparador
+            Antes/Depois por arraste e teclado, matriz de prompts e critérios de fidelidade
+            anatômica.
           </p>
+          <dl class="experiment__notes">
+            <dt>Auditoria visual</dt>
+            <dd>
+              Comparativo lado a lado preservando textura real de pele, barba, cabelo e geometria
+              facial.
+            </dd>
+            <dt>Registro técnico</dt>
+            <dd>
+              Lentes 35 mm / 50 mm / 85 mm, iluminação Rembrandt/âmbar e exportação dos prompts.
+            </dd>
+          </dl>
         </div>
-
-        <div class="portrait-studio">
-          <div class="portrait-studio__top">
-            <div class="portrait-studio__panel">
-              <h3 class="portrait-studio__subhead">Comparador interativo: Antes e Depois</h3>
-              <div class="portrait-compare" id="portrait-compare-stage">
-                <figure class="portrait-compare__layer portrait-compare__layer--before">
-                  <img
-                    id="portrait-before-img"
-                    draggable="false"
-                    src="./media/portraits/baseline.webp"
-                    alt="Retrato base de Thiago Prazeres com camiseta verde-oliva sobre fundo neutro"
-                    width="800"
-                    height="1000"
-                    loading="lazy"
-                  />
-                  <figcaption class="portrait-compare__badge">Antes · Referência Base</figcaption>
-                </figure>
-                <figure class="portrait-compare__layer portrait-compare__layer--after">
-                  <img
-                    id="portrait-after-img"
-                    draggable="false"
-                    src="./media/portraits/creative-developer.webp"
-                    alt="Retrato de Thiago Prazeres com sobrecamisa Deep Olive e recorte de luz âmbar sobre fundo grafite escuro"
-                    width="800"
-                    height="1000"
-                    loading="lazy"
-                  />
-                  <figcaption class="portrait-compare__badge" id="portrait-after-badge">
-                    Creative Developer · 50mm
-                  </figcaption>
-                </figure>
-                <span class="portrait-compare__divider" aria-hidden="true"></span>
-              </div>
-
-              <div class="portrait-compare__controls">
-                <label class="portrait-compare__slider-wrap">
-                  Posição do comparador
-                  <input type="range" id="portrait-compare-range" min="0" max="100" value="50" />
-                </label>
-                <div
-                  class="portrait-compare__presets"
-                  role="group"
-                  aria-label="Atalhos de comparação"
-                >
-                  <button type="button" class="portrait-btn--ghost" data-compare-preset="0">
-                    Antes (0%)
-                  </button>
-                  <button type="button" class="portrait-btn--ghost" data-compare-preset="50">
-                    Dividido (50%)
-                  </button>
-                  <button type="button" class="portrait-btn--ghost" data-compare-preset="100">
-                    Depois (100%)
-                  </button>
-                </div>
-              </div>
-              <p class="experiment__note" id="portrait-compare-status" role="status">
-                Comparador em 50% · Antes: Referência Base · Depois: Creative Developer.
-              </p>
-            </div>
-
-            <div class="portrait-studio__panel">
-              <h3 class="portrait-studio__subhead">Parâmetros ópticos e avaliação de fidelidade</h3>
-              <dl class="portrait-specs" data-portrait-specs>
-                <div>
-                  <dt>Direção</dt>
-                  <dd>Creative Developer</dd>
-                </div>
-                <div>
-                  <dt>Aplicação</dt>
-                  <dd>Landing da Cafeína Dev</dd>
-                </div>
-                <div>
-                  <dt>Iluminação</dt>
-                  <dd>Key light suave + recorte âmbar (#fdda0d) à esquerda</dd>
-                </div>
-                <div>
-                  <dt>Lente simulada</dt>
-                  <dd>50mm (f/1.8)</dd>
-                </div>
-                <div>
-                  <dt>Enquadramento</dt>
-                  <dd>Meio-busto · 4:5</dd>
-                </div>
-                <div>
-                  <dt>Figurino</dt>
-                  <dd>Sobrecamisa Deep Olive (#3E4B26) aberta sobre camiseta grafite</dd>
-                </div>
-              </dl>
-
-              <p class="experiment__note" id="portrait-fidelity-summary" role="status">
-                Avaliação nos 8 critérios de fidelidade visual (sem óculos neste set de referência).
-              </p>
-              <ul class="portrait-fidelity" data-portrait-fidelity role="list">
-                <li class="portrait-fidelity__item">
-                  <div class="portrait-fidelity__head">
-                    <strong>Geometria facial</strong><span>5/5</span>
-                  </div>
-                  <p>Distância interpupilar, ponte nasal, sobrancelhas e maxilar preservados.</p>
-                </li>
-                <li class="portrait-fidelity__item">
-                  <div class="portrait-fidelity__head">
-                    <strong>Textura natural da pele</strong><span>5/5</span>
-                  </div>
-                  <p>Poros e sardas sutis mantidos sem suavização artificial.</p>
-                </li>
-                <li class="portrait-fidelity__item">
-                  <div class="portrait-fidelity__head">
-                    <strong>Barba, cabelo e óculos</strong><span>5/5</span>
-                  </div>
-                  <p>Sem óculos na referência; fios grisalhos na barba e topete preservados.</p>
-                </li>
-                <li class="portrait-fidelity__item">
-                  <div class="portrait-fidelity__head">
-                    <strong>Proporções anatômicas</strong><span>5/5</span>
-                  </div>
-                  <p>Escala coerente entre cabeça, pescoço e ombros.</p>
-                </li>
-                <li class="portrait-fidelity__item">
-                  <div class="portrait-fidelity__head">
-                    <strong>Iluminação plausível</strong><span>5/5</span>
-                  </div>
-                  <p>Direção de luz e recorte consistentes com a cena.</p>
-                </li>
-                <li class="portrait-fidelity__item">
-                  <div class="portrait-fidelity__head">
-                    <strong>Naturalidade das expressões</strong><span>5/5</span>
-                  </div>
-                  <p>Olhar direto e postura relaxada sem rigidez.</p>
-                </li>
-                <li class="portrait-fidelity__item">
-                  <div class="portrait-fidelity__head">
-                    <strong>Consistência entre retratos</strong><span>5/5</span>
-                  </div>
-                  <p>Reconhecimento imediato em todas as 8 direções.</p>
-                </li>
-                <li class="portrait-fidelity__item">
-                  <div class="portrait-fidelity__head">
-                    <strong>Ausência de aspecto artificial</strong><span>5/5</span>
-                  </div>
-                  <p>Sem halos de HDR ou textura sintética.</p>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="portrait-studio__panel">
-            <h3 class="portrait-studio__subhead">Referência cromática · Outono Profundo</h3>
-            <p class="experiment__note">
-              Tons terrosos profundos e quentes orientam figurino e luz; cores frias ou pastéis
-              ficam marcadas para evitar perda de contraste facial.
-            </p>
-            <ul class="portrait-palette" data-palette-list role="list"></ul>
-          </div>
-
-          <div class="portrait-studio__panel">
-            <h3 class="portrait-studio__subhead">Galeria de direções fotográficas</h3>
-            <div class="experiment__controls">
-              <label>
-                Iluminação
-                <select id="portrait-filter-lighting">
-                  <option value="all">Todas</option>
-                  <option value="studio-soft">Estúdio suave (Rembrandt)</option>
-                  <option value="rim-warm">Recorte âmbar / quente</option>
-                  <option value="natural">Luz natural direcional</option>
-                  <option value="monochrome">Monocromático alto contraste</option>
-                  <option value="stylized">Volumétrica espacial 3D</option>
-                </select>
-              </label>
-              <label>
-                Lente simulada
-                <select id="portrait-filter-lens">
-                  <option value="all">Todas</option>
-                  <option value="35mm">35 mm</option>
-                  <option value="50mm">50 mm</option>
-                  <option value="85mm">85 mm</option>
-                </select>
-              </label>
-              <label>
-                Enquadramento
-                <select id="portrait-filter-framing">
-                  <option value="all">Todos</option>
-                  <option value="close-up">Close-up</option>
-                  <option value="meio-busto">Meio-busto</option>
-                  <option value="plano-medio">Plano médio</option>
-                </select>
-              </label>
-              <button type="button" class="portrait-btn--ghost" id="portrait-filter-reset">
-                Limpar filtros
-              </button>
-            </div>
-            <p class="experiment__note" id="portrait-filter-status" role="status">
-              8 direções fotográficas disponíveis.
-            </p>
-            <div class="portrait-gallery" data-portrait-gallery></div>
-          </div>
-
-          <div class="portrait-studio__panel">
-            <h3 class="portrait-studio__subhead">Comparação entre modelos e passagens</h3>
-            <div class="experiment__controls">
-              <label>
-                Passagem A
-                <select id="portrait-compare-a"></select>
-              </label>
-              <label>
-                Passagem B
-                <select id="portrait-compare-b"></select>
-              </label>
-            </div>
-            <div data-model-comparison></div>
-          </div>
-
-          <div class="portrait-studio__panel">
-            <details open>
-              <summary>Registro de prompts e parâmetros utilizados</summary>
-              <div class="portrait-prompt-box">
-                <p class="experiment__note">
-                  <strong>Modelo / origem:</strong>
-                  <span data-portrait-model>Nano Banana · Passagem DS 2.1 (3:4 → 4:5)</span>
-                </p>
-                <p class="experiment__note">
-                  <strong>Parâmetros:</strong>
-                  <code data-portrait-params
-                    >aspect_ratio=3:4→4:5 · lens=50mm · aperture=f/1.8 · rim=#fdda0d</code
-                  >
-                </p>
-                <pre><code data-portrait-prompt>Editorial developer portrait of Thiago Prazeres in a matte Deep Olive (#3E4B26) cotton overshirt over charcoal tee. 50mm f/1.8, deep matte graphite studio (#191b16) with directional warm amber / Energy Yellow (#fdda0d) rim light on left hair and shoulder, authentic skin texture, no glasses.</code></pre>
-                <div class="portrait-prompt-box__actions">
-                  <button type="button" id="portrait-copy-prompt">Copiar prompt</button>
-                  <span class="experiment__note" id="portrait-copy-status" role="status"></span>
-                </div>
-              </div>
-            </details>
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
+            <img
+              src="./media/portraits/creative-developer.webp"
+              width="800"
+              height="1000"
+              loading="lazy"
+              decoding="async"
+              alt="Retrato Creative Developer de Thiago Prazeres com recorte âmbar"
+            />
+            <img
+              src="./media/portraits/cinematic.webp"
+              width="800"
+              height="1000"
+              loading="lazy"
+              decoding="async"
+              alt="Retrato Cinematic Portrait de alto contraste"
+            />
+          </figure>
+          <ul class="studio-card__pills" role="list">
+            <li>Comparador Antes/Depois</li>
+            <li>8 direções fotográficas</li>
+            <li>Outono Profundo</li>
+            <li>Prompts auditados</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/imaging/#portrait-studio"
+              >Abrir Portrait Studio <span aria-hidden="true">↗</span></a
+            >
           </div>
         </div>
       </section>
 
       <section
-        class="experiment experiment--automation"
+        class="experiment studio-card"
         id="creative-automation"
         aria-labelledby="automation-title"
       >
         <div class="experiment__intro">
-          <h2 id="automation-title" lang="en">Creative Automation</h2>
+          <p class="experience-kicker">Design Systems &amp; Automação</p>
+          <h2 id="automation-title" data-vt="creative-automation" lang="en">Creative Automation</h2>
           <p>
-            Transforme tokens vivos do Design System em peças prontas para múltiplos canais e audite
-            o contraste antes de publicar.
+            Estúdio paramétrico alimentado diretamente pelos tokens CSS e contrato W3C DTCG para
+            gerar peças Open Graph, Feed 1:1, Story 9:16 e Thumbnail com auditoria de contraste.
           </p>
           <dl class="experiment__notes">
-            <dt>Fonte única de tokens</dt>
+            <dt>Saída multiformato</dt>
             <dd>
-              O mesmo arquivo <code>src/shared/tokens.css</code> alimenta a prévia em tempo real e
-              gera o contrato W3C DTCG em <a href="/brand/tokens.json"><code>tokens.json</code></a
-              >.
+              Mesmo briefing deriva os quatro formatos com semente determinística e exportação
+              SVG/PNG.
             </dd>
-            <dt>Adaptação multiformato</dt>
-            <dd>
-              Um único brief redesenha Open Graph (1200 × 630), Feed 1:1, Stories 9:16 e Thumbnail
-              16:9 com geometria determinística por semente.
-            </dd>
-            <dt>Exportação e CI</dt>
-            <dd>
-              Baixe em SVG vetorial ou PNG rasterizado no navegador, copie o manifesto JSON ou rode
-              <code>npm run tokens:export</code> com validação WCAG no build.
-            </dd>
+            <dt>Gate de acessibilidade</dt>
+            <dd>Pares de cor auditados contra WCAG AA/AAA com manifesto JSON copiável.</dd>
           </dl>
         </div>
-
-        <div class="automation-studio">
-          <div class="automation-studio__workspace">
-            <div class="automation-panel">
-              <div class="automation-panel__head">
-                <h3 class="automation-panel__subhead">Prévia paramétrica em tempo real</h3>
-                <span class="automation-badge" id="auto-contrast-badge"
-                  >Contraste 16.23:1 (AAA)</span
-                >
-              </div>
-              <div class="automation-stage" data-auto-stage>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="1200"
-                  height="630"
-                  viewBox="0 0 1200 630"
-                  role="img"
-                  aria-label="Open Graph / LinkedIn — Automação criativa com tokens vivos"
-                >
-                  <rect width="1200" height="630" fill="#191b16" />
-                  <line x1="82" y1="76" x2="82" y2="554" stroke="rgba(255,255,255,0.14)" />
-                  <line x1="341" y1="76" x2="341" y2="554" stroke="rgba(255,255,255,0.14)" />
-                  <line x1="600" y1="76" x2="600" y2="554" stroke="rgba(255,255,255,0.14)" />
-                  <line x1="859" y1="76" x2="859" y2="554" stroke="rgba(255,255,255,0.14)" />
-                  <line x1="1118" y1="76" x2="1118" y2="554" stroke="rgba(255,255,255,0.14)" />
-                  <rect x="82" y="189" width="8" height="239" rx="4" fill="#fdda0d" />
-                  <rect x="82" y="34" width="44" height="44" rx="11" fill="#fdda0d" />
-                  <polygon points="106,41 94,58 103,58 100,71 114,54 105,54" fill="#000000" />
-                  <text
-                    x="142"
-                    y="65"
-                    fill="#ffffff"
-                    font-family="'Friends', Arial, sans-serif"
-                    font-size="24"
-                    font-weight="800"
-                  >
-                    CAFEÍNA DEV
-                  </text>
-                  <text
-                    x="110"
-                    y="227"
-                    fill="#fdda0d"
-                    font-family="'Friends', Arial, sans-serif"
-                    font-size="22"
-                    font-weight="600"
-                    letter-spacing="2"
-                  >
-                    DESIGN SYSTEM 2.7
-                  </text>
-                  <text
-                    x="110"
-                    y="305"
-                    fill="#ffffff"
-                    font-family="'Friends', Arial, sans-serif"
-                    font-size="66"
-                    font-weight="800"
-                  >
-                    Automação criativa
-                    <tspan x="110" y="376">com tokens vivos</tspan>
-                  </text>
-                  <text
-                    x="110"
-                    y="432"
-                    fill="#d2d4cb"
-                    font-family="'Friends', Arial, sans-serif"
-                    font-size="28"
-                  >
-                    Uma mesma fonte CSS gera peças multiformato, JSON DTCG e auditoria WCAG.
-                  </text>
-                  <text
-                    x="82"
-                    y="583"
-                    fill="#ffffff"
-                    font-family="'Friends', Arial, sans-serif"
-                    font-size="22"
-                    font-weight="600"
-                  >
-                    cafeina.dev.br
-                  </text>
-                  <text
-                    x="1118"
-                    y="583"
-                    text-anchor="end"
-                    fill="#d2d4cb"
-                    font-family="'Friends', Arial, sans-serif"
-                    font-size="20"
-                  >
-                    DS 2.7 · Creative Automation
-                  </text>
-                </svg>
-              </div>
-              <div class="automation-actions">
-                <button type="button" id="auto-download-svg">Exportar SVG</button>
-                <button type="button" class="automation-btn--ghost" id="auto-download-png">
-                  Exportar PNG
-                </button>
-                <button
-                  type="button"
-                  class="automation-btn--ghost"
-                  id="auto-grid-toggle"
-                  aria-pressed="false"
-                >
-                  Gerar todos os 4 formatos
-                </button>
-                <button type="button" class="automation-btn--ghost" id="auto-copy-manifest">
-                  Copiar manifesto JSON
-                </button>
-              </div>
-              <p class="experiment__note" id="auto-status" role="status" aria-live="polite">
-                Open Graph / LinkedIn (1200 × 630) · Ative o JavaScript para editar e exportar
-                peças.
-              </p>
-            </div>
-
-            <div class="automation-panel">
-              <h3 class="automation-panel__subhead">Briefing e parâmetros</h3>
-              <div class="automation-presets" aria-label="Presets de campanha">
-                <button
-                  type="button"
-                  class="automation-btn--ghost"
-                  data-auto-preset="release"
-                  aria-pressed="true"
-                >
-                  Release DS 2.7
-                </button>
-                <button
-                  type="button"
-                  class="automation-btn--ghost"
-                  data-auto-preset="lamp"
-                  aria-pressed="false"
-                >
-                  Case Luz de estúdio
-                </button>
-                <button
-                  type="button"
-                  class="automation-btn--ghost"
-                  data-auto-preset="fde"
-                  aria-pressed="false"
-                >
-                  Posicionamento B2B
-                </button>
-              </div>
-              <form class="automation-form">
-                <div class="automation-form__row">
-                  <label>
-                    Formato
-                    <select id="auto-format">
-                      <option value="og">Open Graph / LinkedIn (1200 × 630)</option>
-                      <option value="square">Instagram Feed 1:1 (1080 × 1080)</option>
-                      <option value="story">Story / Reels 9:16 (1080 × 1920)</option>
-                      <option value="thumb">YouTube / Case 16:9 (1280 × 720)</option>
-                    </select>
-                  </label>
-                  <label>
-                    Template
-                    <select id="auto-template">
-                      <option value="editorial">Grid modular</option>
-                      <option value="spotlight">Luz &amp; órbita</option>
-                      <option value="kinetic">Barras cinéticas</option>
-                    </select>
-                  </label>
-                </div>
-                <div class="automation-form__row">
-                  <label>
-                    Tema cromático
-                    <select id="auto-theme">
-                      <option value="dark">Grafite (#191b16)</option>
-                      <option value="deep">Fundo profundo (#111209)</option>
-                      <option value="energy">Amarelo Energia (#fdda0d)</option>
-                    </select>
-                  </label>
-                  <label>
-                    <span class="automation-form__label-head"
-                      >Variação (seed) <span id="auto-seed-value">#25</span></span
-                    >
-                    <input type="range" id="auto-seed" min="1" max="99" value="25" />
-                  </label>
-                </div>
-                <label>
-                  Selo / Kicker
-                  <input type="text" id="auto-kicker" value="Design System 2.7" maxlength="44" />
-                </label>
-                <label>
-                  Título principal
-                  <input
-                    type="text"
-                    id="auto-headline"
-                    value="Automação criativa com tokens vivos"
-                    maxlength="72"
-                  />
-                </label>
-                <label>
-                  Linha de apoio
-                  <textarea id="auto-subline" rows="2" maxlength="140">
-Uma mesma fonte CSS gera peças multiformato, JSON DTCG e auditoria WCAG.</textarea>
-                </label>
-              </form>
-            </div>
-          </div>
-
-          <div class="automation-panel automation-batch" id="auto-batch" hidden>
-            <div class="automation-panel__head">
-              <h3 class="automation-panel__subhead">Derivação simultânea em 4 formatos</h3>
-              <span class="experiment__note">Cada card herda o mesmo briefing e semente.</span>
-            </div>
-            <div class="automation-batch__grid" data-auto-batch-grid></div>
-          </div>
-
-          <div class="automation-panel">
-            <div class="automation-panel__head">
-              <h3 class="automation-panel__subhead">Auditoria automática de tokens e contraste</h3>
-              <a href="/brand/tokens.json">Abrir <code>tokens.json</code> (W3C DTCG)</a>
-            </div>
-            <ul class="automation-audit" role="list">
-              <li>
-                <div class="automation-audit__pair">
-                  <strong>Energy / Page BG</strong><span>12.57:1 · AAA</span>
-                </div>
-                <small><code>#fdda0d</code> sobre <code>#191b16</code></small>
-              </li>
-              <li>
-                <div class="automation-audit__pair">
-                  <strong>Black / Energy</strong><span>15.21:1 · AAA</span>
-                </div>
-                <small><code>#000000</code> sobre <code>#fdda0d</code></small>
-              </li>
-              <li>
-                <div class="automation-audit__pair">
-                  <strong>Primary / Surface</strong><span>16.23:1 · AAA</span>
-                </div>
-                <small><code>#ffffff</code> sobre <code>#1f211d</code></small>
-              </li>
-              <li>
-                <div class="automation-audit__pair">
-                  <strong>Muted / Page BG</strong><span>9.43:1 · AAA</span>
-                </div>
-                <small><code>rgba(255,255,255,0.72)</code> sobre <code>#191b16</code></small>
-              </li>
-              <li>
-                <div class="automation-audit__pair">
-                  <strong>Primary / Deep BG</strong><span>18.85:1 · AAA</span>
-                </div>
-                <small><code>#ffffff</code> sobre <code>#111209</code></small>
-              </li>
-            </ul>
-            <details>
-              <summary>Pipeline de build e verificação automática (DTCG + WCAG)</summary>
-              <pre><code>npm run sync:design       # sincroniza tokens.css → DESIGN.md
-npm run tokens:export     # gera public/brand/tokens.json + gate WCAG AA
-npm run build:design-system  # verifica sync, DTCG --check, TypeScript estrito e Vite</code></pre>
-            </details>
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
+            <img
+              src="./media/particulas.svg"
+              width="640"
+              height="360"
+              loading="lazy"
+              decoding="async"
+              alt="Diagrama vetorial paramétrico da automação criativa"
+            />
+          </figure>
+          <ul class="studio-card__pills" role="list">
+            <li>W3C DTCG</li>
+            <li>SVG + PNG no navegador</li>
+            <li>4 formatos simultâneos</li>
+            <li>Auditoria WCAG AAA</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/automation/#creative-automation"
+              >Abrir Creative Automation <span aria-hidden="true">↗</span></a
+            >
           </div>
         </div>
       </section>
 
       <section
-        class="experiment experiment--motion-branding"
+        class="experiment studio-card"
         id="motion-branding"
         aria-labelledby="motion-branding-title"
       >
         <div class="experiment__intro">
-          <h2 id="motion-branding-title" lang="en">SVG &amp; Motion Branding</h2>
+          <p class="experience-kicker">Brand &amp; Typography</p>
+          <h2 id="motion-branding-title" data-vt="motion-branding" lang="en">
+            SVG &amp; Motion Branding
+          </h2>
           <p>
-            Identidade visual em movimento com SVG nativo, filtros vetoriais e Web Animations API —
-            zero dependências externas em produção.
+            Doze experimentos vetoriais nativos sem dependências: seis leituras autorais do símbolo
+            da Cafeína Dev e os dois padrões de produção em clientes (SVG inline estruturado e
+            revelação em camadas).
           </p>
           <dl class="experiment__notes">
-            <dt>Geometria oficial</dt>
+            <dt>Controle vetorial</dt>
+            <dd>Path drawing com getTotalLength(), WAAPI, morphing procedural e filtros SVG.</dd>
+            <dt>Segurança visual</dt>
             <dd>
-              O símbolo da Cafeína Dev em quatro lâminas vetoriais recebe seis leituras cinéticas
-              sem alterar seu desenho final.
-            </dd>
-            <dt>Dois padrões de entrega</dt>
-            <dd>
-              SVG inline estruturado (<em>ref. Dra. Luiza Moneta</em>) para coreografar paths por
-              camada, ou revelação cinematográfica em arquivo externo intacto (<em
-                >ref. Bravo Equipamentos</em
-              >).
-            </dd>
-            <dt>100% nativo e resiliente</dt>
-            <dd>
-              Sem JavaScript, as marcas permanecem visíveis desde o primeiro byte (<code
-                >clip-path: none</code
-              >); com movimento reduzido, a geometria final aparece de imediato.
+              Garantia de visibilidade sem JavaScript e estado final imediato em movimento reduzido.
             </dd>
           </dl>
         </div>
-
-        <div class="mb-studio">
-          <div class="mb-panel">
-            <div class="mb-panel__head">
-              <h3 class="mb-panel__subhead">Piloto autoral · 6 leituras do símbolo Cafeína Dev</h3>
-              <span class="mb-badge" id="mb-symbol-tech"
-                >getTotalLength() + stroke-dashoffset + feGaussianBlur</span
-              >
-            </div>
-            <div class="mb-symbol-layout">
-              <div class="mb-stage-col">
-                <div class="mb-symbol-stage" data-mb-stage data-mode="electric" data-grid="false">
-                  <svg
-                    class="mb-symbol-svg"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="175 176 130 120"
-                    role="img"
-                    aria-label="Símbolo oficial da Cafeína Dev em quatro lâminas vetoriais"
-                  >
-                    <defs>
-                      <filter id="mb-glow-filter" x="-40%" y="-40%" width="180%" height="180%">
-                        <feGaussianBlur stdDeviation="2.6" result="blur" />
-                        <feMerge>
-                          <feMergeNode in="blur" />
-                          <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                      </filter>
-                      <filter id="mb-gooey-filter" x="-25%" y="-25%" width="150%" height="150%">
-                        <feGaussianBlur in="SourceGraphic" stdDeviation="3.6" result="blur" />
-                        <feColorMatrix
-                          in="blur"
-                          mode="matrix"
-                          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
-                          result="goo"
-                        />
-                        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-                      </filter>
-                    </defs>
-
-                    <g
-                      class="mb-blueprint"
-                      aria-hidden="true"
-                      fill="none"
-                      stroke="#fdda0d"
-                      stroke-width="0.45"
-                    >
-                      <polygon points="240,190 280,213 280,259 240,282 200,259 200,213" />
-                      <circle cx="240" cy="236" r="36" stroke-dasharray="2.5 2.5" />
-                      <line x1="186" y1="236" x2="294" y2="236" stroke-dasharray="2 2" />
-                      <line x1="240" y1="184" x2="240" y2="288" stroke-dasharray="2 2" />
-                      <line x1="194" y1="263" x2="286" y2="209" />
-                      <line x1="208" y1="190" x2="272" y2="282" />
-                    </g>
-
-                    <g class="mb-extrude" aria-hidden="true">
-                      <g class="mb-extrude-layer" fill="#242620">
-                        <path
-                          d="M232.189,203.142c-3.684,5.298-7.407,10.583-10.888,16.012-1.671,2.606-3.426,5.343-4.952,8.025-1.497,2.633-4.162,7.234-3.27,10.239,1.571,5.287,10.38,3.977,14.578,3.898,1.56-.03,3.125.027,4.685.008,1.063-.013,2.206-.225,3.282-.103.542.062.911.503.943,1.015l.299,14.413h-23.585c-.015-.166-.097-.31-.181-.451-2.902-4.83-5.893-9.639-8.693-14.524-2.244-3.915-3.162-6.548-.896-10.831,4.479-7.214,8.553-14.675,13.036-21.884,1.262-2.03,2.212-3.571,4.466-4.736.659-.34,2.578-1.08,3.264-1.08h7.911Z"
-                        />
-                        <path
-                          d="M265.277,214.326l10.218,16.999c1.377,2.81,1.322,5.969-.2,8.71l-14.266,23.875c-1.793,2.455-4.589,3.857-7.689,4.023-1.548.083-4.724.184-6.176-.004-.138-.018-.172.053-.146-.143,3.572-5.227,7.17-10.449,10.588-15.773,1.738-2.707,3.574-5.524,5.151-8.314,1.893-3.351,5.19-8.748,1.225-11.824-3.84-2.979-14.208-1.319-19.208-1.734-.812-.067-1.349-.325-1.348-1.209.003-4.736.316-9.519.202-14.273l.154-.333h21.495Z"
-                        />
-                        <path
-                          d="M263.934,212.108c-6.781-.084-13.574.112-20.355.005-.882-.014-.93-.362-1.62.446l-18.172,26.55c-.143.083-1.599.193-1.899.193-1.29,0-3.265-.229-4.479-.68-3.532-1.311-1.891-4.625-.73-7.074,1.758-3.711,4.374-7.651,6.612-11.14,3.75-5.849,7.757-11.546,11.783-17.217l19.061-.051c3.456.388,5.753,2.186,7.527,4.952.608.948,1.778,2.703,2.194,3.659.052.12.105.221.078.358Z"
-                        />
-                        <path
-                          d="M214.774,258.962h23.237c.069,0,.375-.171.45-.238l16.373-26.076c.07-.119.156-.171.295-.197.287-.052,1.169-.104,1.491-.104,1.825,0,5.823.373,6.669,2.222.696,1.523-.557,4.099-1.26,5.531-1.677,3.42-4.045,6.944-6.114,10.177-3.813,5.956-7.79,11.826-11.885,17.601l-18.662.053c-3.327-.187-6.222-1.778-7.988-4.505l-2.606-4.464Z"
-                        />
-                      </g>
-                      <g class="mb-extrude-layer" fill="#3a3718">
-                        <path
-                          d="M232.189,203.142c-3.684,5.298-7.407,10.583-10.888,16.012-1.671,2.606-3.426,5.343-4.952,8.025-1.497,2.633-4.162,7.234-3.27,10.239,1.571,5.287,10.38,3.977,14.578,3.898,1.56-.03,3.125.027,4.685.008,1.063-.013,2.206-.225,3.282-.103.542.062.911.503.943,1.015l.299,14.413h-23.585c-.015-.166-.097-.31-.181-.451-2.902-4.83-5.893-9.639-8.693-14.524-2.244-3.915-3.162-6.548-.896-10.831,4.479-7.214,8.553-14.675,13.036-21.884,1.262-2.03,2.212-3.571,4.466-4.736.659-.34,2.578-1.08,3.264-1.08h7.911Z"
-                        />
-                        <path
-                          d="M265.277,214.326l10.218,16.999c1.377,2.81,1.322,5.969-.2,8.71l-14.266,23.875c-1.793,2.455-4.589,3.857-7.689,4.023-1.548.083-4.724.184-6.176-.004-.138-.018-.172.053-.146-.143,3.572-5.227,7.17-10.449,10.588-15.773,1.738-2.707,3.574-5.524,5.151-8.314,1.893-3.351,5.19-8.748,1.225-11.824-3.84-2.979-14.208-1.319-19.208-1.734-.812-.067-1.349-.325-1.348-1.209.003-4.736.316-9.519.202-14.273l.154-.333h21.495Z"
-                        />
-                        <path
-                          d="M263.934,212.108c-6.781-.084-13.574.112-20.355.005-.882-.014-.93-.362-1.62.446l-18.172,26.55c-.143.083-1.599.193-1.899.193-1.29,0-3.265-.229-4.479-.68-3.532-1.311-1.891-4.625-.73-7.074,1.758-3.711,4.374-7.651,6.612-11.14,3.75-5.849,7.757-11.546,11.783-17.217l19.061-.051c3.456.388,5.753,2.186,7.527,4.952.608.948,1.778,2.703,2.194,3.659.052.12.105.221.078.358Z"
-                        />
-                        <path
-                          d="M214.774,258.962h23.237c.069,0,.375-.171.45-.238l16.373-26.076c.07-.119.156-.171.295-.197.287-.052,1.169-.104,1.491-.104,1.825,0,5.823.373,6.669,2.222.696,1.523-.557,4.099-1.26,5.531-1.677,3.42-4.045,6.944-6.114,10.177-3.813,5.956-7.79,11.826-11.885,17.601l-18.662.053c-3.327-.187-6.222-1.778-7.988-4.505l-2.606-4.464Z"
-                        />
-                      </g>
-                      <g class="mb-extrude-layer" fill="#5e5110">
-                        <path
-                          d="M232.189,203.142c-3.684,5.298-7.407,10.583-10.888,16.012-1.671,2.606-3.426,5.343-4.952,8.025-1.497,2.633-4.162,7.234-3.27,10.239,1.571,5.287,10.38,3.977,14.578,3.898,1.56-.03,3.125.027,4.685.008,1.063-.013,2.206-.225,3.282-.103.542.062.911.503.943,1.015l.299,14.413h-23.585c-.015-.166-.097-.31-.181-.451-2.902-4.83-5.893-9.639-8.693-14.524-2.244-3.915-3.162-6.548-.896-10.831,4.479-7.214,8.553-14.675,13.036-21.884,1.262-2.03,2.212-3.571,4.466-4.736.659-.34,2.578-1.08,3.264-1.08h7.911Z"
-                        />
-                        <path
-                          d="M265.277,214.326l10.218,16.999c1.377,2.81,1.322,5.969-.2,8.71l-14.266,23.875c-1.793,2.455-4.589,3.857-7.689,4.023-1.548.083-4.724.184-6.176-.004-.138-.018-.172.053-.146-.143,3.572-5.227,7.17-10.449,10.588-15.773,1.738-2.707,3.574-5.524,5.151-8.314,1.893-3.351,5.19-8.748,1.225-11.824-3.84-2.979-14.208-1.319-19.208-1.734-.812-.067-1.349-.325-1.348-1.209.003-4.736.316-9.519.202-14.273l.154-.333h21.495Z"
-                        />
-                        <path
-                          d="M263.934,212.108c-6.781-.084-13.574.112-20.355.005-.882-.014-.93-.362-1.62.446l-18.172,26.55c-.143.083-1.599.193-1.899.193-1.29,0-3.265-.229-4.479-.68-3.532-1.311-1.891-4.625-.73-7.074,1.758-3.711,4.374-7.651,6.612-11.14,3.75-5.849,7.757-11.546,11.783-17.217l19.061-.051c3.456.388,5.753,2.186,7.527,4.952.608.948,1.778,2.703,2.194,3.659.052.12.105.221.078.358Z"
-                        />
-                        <path
-                          d="M214.774,258.962h23.237c.069,0,.375-.171.45-.238l16.373-26.076c.07-.119.156-.171.295-.197.287-.052,1.169-.104,1.491-.104,1.825,0,5.823.373,6.669,2.222.696,1.523-.557,4.099-1.26,5.531-1.677,3.42-4.045,6.944-6.114,10.177-3.813,5.956-7.79,11.826-11.885,17.601l-18.662.053c-3.327-.187-6.222-1.778-7.988-4.505l-2.606-4.464Z"
-                        />
-                      </g>
-                      <g class="mb-extrude-layer" fill="#8f790c">
-                        <path
-                          d="M232.189,203.142c-3.684,5.298-7.407,10.583-10.888,16.012-1.671,2.606-3.426,5.343-4.952,8.025-1.497,2.633-4.162,7.234-3.27,10.239,1.571,5.287,10.38,3.977,14.578,3.898,1.56-.03,3.125.027,4.685.008,1.063-.013,2.206-.225,3.282-.103.542.062.911.503.943,1.015l.299,14.413h-23.585c-.015-.166-.097-.31-.181-.451-2.902-4.83-5.893-9.639-8.693-14.524-2.244-3.915-3.162-6.548-.896-10.831,4.479-7.214,8.553-14.675,13.036-21.884,1.262-2.03,2.212-3.571,4.466-4.736.659-.34,2.578-1.08,3.264-1.08h7.911Z"
-                        />
-                        <path
-                          d="M265.277,214.326l10.218,16.999c1.377,2.81,1.322,5.969-.2,8.71l-14.266,23.875c-1.793,2.455-4.589,3.857-7.689,4.023-1.548.083-4.724.184-6.176-.004-.138-.018-.172.053-.146-.143,3.572-5.227,7.17-10.449,10.588-15.773,1.738-2.707,3.574-5.524,5.151-8.314,1.893-3.351,5.19-8.748,1.225-11.824-3.84-2.979-14.208-1.319-19.208-1.734-.812-.067-1.349-.325-1.348-1.209.003-4.736.316-9.519.202-14.273l.154-.333h21.495Z"
-                        />
-                        <path
-                          d="M263.934,212.108c-6.781-.084-13.574.112-20.355.005-.882-.014-.93-.362-1.62.446l-18.172,26.55c-.143.083-1.599.193-1.899.193-1.29,0-3.265-.229-4.479-.68-3.532-1.311-1.891-4.625-.73-7.074,1.758-3.711,4.374-7.651,6.612-11.14,3.75-5.849,7.757-11.546,11.783-17.217l19.061-.051c3.456.388,5.753,2.186,7.527,4.952.608.948,1.778,2.703,2.194,3.659.052.12.105.221.078.358Z"
-                        />
-                        <path
-                          d="M214.774,258.962h23.237c.069,0,.375-.171.45-.238l16.373-26.076c.07-.119.156-.171.295-.197.287-.052,1.169-.104,1.491-.104,1.825,0,5.823.373,6.669,2.222.696,1.523-.557,4.099-1.26,5.531-1.677,3.42-4.045,6.944-6.114,10.177-3.813,5.956-7.79,11.826-11.885,17.601l-18.662.053c-3.327-.187-6.222-1.778-7.988-4.505l-2.606-4.464Z"
-                        />
-                      </g>
-                      <g class="mb-extrude-layer" fill="#c9ab0a">
-                        <path
-                          d="M232.189,203.142c-3.684,5.298-7.407,10.583-10.888,16.012-1.671,2.606-3.426,5.343-4.952,8.025-1.497,2.633-4.162,7.234-3.27,10.239,1.571,5.287,10.38,3.977,14.578,3.898,1.56-.03,3.125.027,4.685.008,1.063-.013,2.206-.225,3.282-.103.542.062.911.503.943,1.015l.299,14.413h-23.585c-.015-.166-.097-.31-.181-.451-2.902-4.83-5.893-9.639-8.693-14.524-2.244-3.915-3.162-6.548-.896-10.831,4.479-7.214,8.553-14.675,13.036-21.884,1.262-2.03,2.212-3.571,4.466-4.736.659-.34,2.578-1.08,3.264-1.08h7.911Z"
-                        />
-                        <path
-                          d="M265.277,214.326l10.218,16.999c1.377,2.81,1.322,5.969-.2,8.71l-14.266,23.875c-1.793,2.455-4.589,3.857-7.689,4.023-1.548.083-4.724.184-6.176-.004-.138-.018-.172.053-.146-.143,3.572-5.227,7.17-10.449,10.588-15.773,1.738-2.707,3.574-5.524,5.151-8.314,1.893-3.351,5.19-8.748,1.225-11.824-3.84-2.979-14.208-1.319-19.208-1.734-.812-.067-1.349-.325-1.348-1.209.003-4.736.316-9.519.202-14.273l.154-.333h21.495Z"
-                        />
-                        <path
-                          d="M263.934,212.108c-6.781-.084-13.574.112-20.355.005-.882-.014-.93-.362-1.62.446l-18.172,26.55c-.143.083-1.599.193-1.899.193-1.29,0-3.265-.229-4.479-.68-3.532-1.311-1.891-4.625-.73-7.074,1.758-3.711,4.374-7.651,6.612-11.14,3.75-5.849,7.757-11.546,11.783-17.217l19.061-.051c3.456.388,5.753,2.186,7.527,4.952.608.948,1.778,2.703,2.194,3.659.052.12.105.221.078.358Z"
-                        />
-                        <path
-                          d="M214.774,258.962h23.237c.069,0,.375-.171.45-.238l16.373-26.076c.07-.119.156-.171.295-.197.287-.052,1.169-.104,1.491-.104,1.825,0,5.823.373,6.669,2.222.696,1.523-.557,4.099-1.26,5.531-1.677,3.42-4.045,6.944-6.114,10.177-3.813,5.956-7.79,11.826-11.885,17.601l-18.662.053c-3.327-.187-6.222-1.778-7.988-4.505l-2.606-4.464Z"
-                        />
-                      </g>
-                    </g>
-
-                    <g class="mb-blades-group" fill="#fdda0d">
-                      <path
-                        class="mb-blade"
-                        d="M232.189,203.142c-3.684,5.298-7.407,10.583-10.888,16.012-1.671,2.606-3.426,5.343-4.952,8.025-1.497,2.633-4.162,7.234-3.27,10.239,1.571,5.287,10.38,3.977,14.578,3.898,1.56-.03,3.125.027,4.685.008,1.063-.013,2.206-.225,3.282-.103.542.062.911.503.943,1.015l.299,14.413h-23.585c-.015-.166-.097-.31-.181-.451-2.902-4.83-5.893-9.639-8.693-14.524-2.244-3.915-3.162-6.548-.896-10.831,4.479-7.214,8.553-14.675,13.036-21.884,1.262-2.03,2.212-3.571,4.466-4.736.659-.34,2.578-1.08,3.264-1.08h7.911Z"
-                      />
-                      <path
-                        class="mb-blade"
-                        d="M265.277,214.326l10.218,16.999c1.377,2.81,1.322,5.969-.2,8.71l-14.266,23.875c-1.793,2.455-4.589,3.857-7.689,4.023-1.548.083-4.724.184-6.176-.004-.138-.018-.172.053-.146-.143,3.572-5.227,7.17-10.449,10.588-15.773,1.738-2.707,3.574-5.524,5.151-8.314,1.893-3.351,5.19-8.748,1.225-11.824-3.84-2.979-14.208-1.319-19.208-1.734-.812-.067-1.349-.325-1.348-1.209.003-4.736.316-9.519.202-14.273l.154-.333h21.495Z"
-                      />
-                      <path
-                        class="mb-blade"
-                        d="M263.934,212.108c-6.781-.084-13.574.112-20.355.005-.882-.014-.93-.362-1.62.446l-18.172,26.55c-.143.083-1.599.193-1.899.193-1.29,0-3.265-.229-4.479-.68-3.532-1.311-1.891-4.625-.73-7.074,1.758-3.711,4.374-7.651,6.612-11.14,3.75-5.849,7.757-11.546,11.783-17.217l19.061-.051c3.456.388,5.753,2.186,7.527,4.952.608.948,1.778,2.703,2.194,3.659.052.12.105.221.078.358Z"
-                      />
-                      <path
-                        class="mb-blade"
-                        d="M214.774,258.962h23.237c.069,0,.375-.171.45-.238l16.373-26.076c.07-.119.156-.171.295-.197.287-.052,1.169-.104,1.491-.104,1.825,0,5.823.373,6.669,2.222.696,1.523-.557,4.099-1.26,5.531-1.677,3.42-4.045,6.944-6.114,10.177-3.813,5.956-7.79,11.826-11.885,17.601l-18.662.053c-3.327-.187-6.222-1.778-7.988-4.505l-2.606-4.464Z"
-                      />
-                    </g>
-
-                    <g
-                      class="mb-electric-overlay"
-                      aria-hidden="true"
-                      fill="none"
-                      stroke="#fff6b0"
-                      stroke-width="2.2"
-                      stroke-linecap="round"
-                      opacity="0"
-                    >
-                      <path
-                        d="M232.189,203.142c-3.684,5.298-7.407,10.583-10.888,16.012-1.671,2.606-3.426,5.343-4.952,8.025-1.497,2.633-4.162,7.234-3.27,10.239,1.571,5.287,10.38,3.977,14.578,3.898,1.56-.03,3.125.027,4.685.008,1.063-.013,2.206-.225,3.282-.103.542.062.911.503.943,1.015l.299,14.413h-23.585c-.015-.166-.097-.31-.181-.451-2.902-4.83-5.893-9.639-8.693-14.524-2.244-3.915-3.162-6.548-.896-10.831,4.479-7.214,8.553-14.675,13.036-21.884,1.262-2.03,2.212-3.571,4.466-4.736.659-.34,2.578-1.08,3.264-1.08h7.911Z"
-                      />
-                      <path
-                        d="M265.277,214.326l10.218,16.999c1.377,2.81,1.322,5.969-.2,8.71l-14.266,23.875c-1.793,2.455-4.589,3.857-7.689,4.023-1.548.083-4.724.184-6.176-.004-.138-.018-.172.053-.146-.143,3.572-5.227,7.17-10.449,10.588-15.773,1.738-2.707,3.574-5.524,5.151-8.314,1.893-3.351,5.19-8.748,1.225-11.824-3.84-2.979-14.208-1.319-19.208-1.734-.812-.067-1.349-.325-1.348-1.209.003-4.736.316-9.519.202-14.273l.154-.333h21.495Z"
-                      />
-                      <path
-                        d="M263.934,212.108c-6.781-.084-13.574.112-20.355.005-.882-.014-.93-.362-1.62.446l-18.172,26.55c-.143.083-1.599.193-1.899.193-1.29,0-3.265-.229-4.479-.68-3.532-1.311-1.891-4.625-.73-7.074,1.758-3.711,4.374-7.651,6.612-11.14,3.75-5.849,7.757-11.546,11.783-17.217l19.061-.051c3.456.388,5.753,2.186,7.527,4.952.608.948,1.778,2.703,2.194,3.659.052.12.105.221.078.358Z"
-                      />
-                      <path
-                        d="M214.774,258.962h23.237c.069,0,.375-.171.45-.238l16.373-26.076c.07-.119.156-.171.295-.197.287-.052,1.169-.104,1.491-.104,1.825,0,5.823.373,6.669,2.222.696,1.523-.557,4.099-1.26,5.531-1.677,3.42-4.045,6.944-6.114,10.177-3.813,5.956-7.79,11.826-11.885,17.601l-18.662.053c-3.327-.187-6.222-1.778-7.988-4.505l-2.606-4.464Z"
-                      />
-                    </g>
-                  </svg>
-                </div>
-
-                <div class="experiment__controls">
-                  <button type="button" id="mb-symbol-play">Reproduzir</button>
-                  <label>
-                    Velocidade
-                    <select id="mb-symbol-speed">
-                      <option value="0.5">0.5×</option>
-                      <option value="1" selected>1×</option>
-                      <option value="1.5">1.5×</option>
-                    </select>
-                  </label>
-                  <label class="experiment__check">
-                    <input type="checkbox" id="mb-symbol-grid" /> Malha geométrica
-                  </label>
-                </div>
-                <p class="experiment__note" id="mb-symbol-status" role="status" aria-live="polite">
-                  Electric — Pulso de energia percorre os quatro contornos antes de estabilizar o
-                  preenchimento.
-                </p>
-              </div>
-
-              <div class="mb-controls-col">
-                <div class="mb-modes" role="group" aria-label="Leituras cinéticas do símbolo">
-                  <button
-                    type="button"
-                    class="mb-btn--ghost mb-mode-btn"
-                    data-mb-mode="electric"
-                    aria-pressed="true"
-                  >
-                    <strong>Electric</strong>
-                    <small>Pulso nos contornos</small>
-                  </button>
-                  <button
-                    type="button"
-                    class="mb-btn--ghost mb-mode-btn"
-                    data-mb-mode="assembly"
-                    aria-pressed="false"
-                  >
-                    <strong>Assembly</strong>
-                    <small>Encaixe em 60°</small>
-                  </button>
-                  <button
-                    type="button"
-                    class="mb-btn--ghost mb-mode-btn"
-                    data-mb-mode="signature"
-                    aria-pressed="false"
-                  >
-                    <strong>Signature</strong>
-                    <small>Desenho dos traços</small>
-                  </button>
-                  <button
-                    type="button"
-                    class="mb-btn--ghost mb-mode-btn"
-                    data-mb-mode="precision"
-                    aria-pressed="false"
-                  >
-                    <strong>Precision</strong>
-                    <small>Construção hexagonal</small>
-                  </button>
-                  <button
-                    type="button"
-                    class="mb-btn--ghost mb-mode-btn"
-                    data-mb-mode="liquid"
-                    aria-pressed="false"
-                  >
-                    <strong>Liquid</strong>
-                    <small>Filtro gooey nativo</small>
-                  </button>
-                  <button
-                    type="button"
-                    class="mb-btn--ghost mb-mode-btn"
-                    data-mb-mode="spatial"
-                    aria-pressed="false"
-                  >
-                    <strong>Spatial</strong>
-                    <small>Relevo + Pointer</small>
-                  </button>
-                </div>
-                <p class="experiment__note">
-                  Todas as interpretações partem exatamente das mesmas coordenadas de
-                  <code>simbolo-amarelo.svg</code>. No modo <strong>Spatial</strong>, mova o cursor
-                  ou toque o palco para inclinar a extrusão.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div class="mb-panel">
-            <div class="mb-panel__head">
-              <h3 class="mb-panel__subhead">Padrões técnicos de produção · Cases de referência</h3>
-              <span class="experiment__note">Três métodos portáveis conforme o projeto</span>
-            </div>
-
-            <div class="mb-patterns-grid">
-              <article class="mb-pattern-card">
-                <div class="mb-pattern-card__head">
-                  <h4>1. Vetorial estruturado (SVG inline)</h4>
-                  <span>Ref. Dra. Luiza Moneta</span>
-                </div>
-                <div class="mb-pattern-stage">
-                  <svg
-                    class="mb-inline-svg"
-                    id="mb-inline-svg"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="52 174 396 78"
-                    role="img"
-                    aria-label="Logotipo horizontal Cafeína Dev com paths estruturados"
-                  >
-                    <g id="mb-inline-isotype" fill="#fdda0d">
-                      <path
-                        d="M89.266,186.166c-2.973,4.275-5.977,8.539-8.786,12.92-1.349,2.103-2.765,4.311-3.995,6.476-1.208,2.124-3.359,5.837-2.638,8.262,1.267,4.266,8.376,3.209,11.763,3.145,1.259-.024,2.521.022,3.781.006.857-.011,1.78-.182,2.648-.083.437.05.735.406.761.819l.241,11.63h-19.031c-.012-.134-.078-.25-.146-.364-2.342-3.897-4.755-7.778-7.014-11.72-1.811-3.159-2.551-5.284-.723-8.74,3.614-5.821,6.901-11.841,10.519-17.659,1.019-1.638,1.785-2.881,3.604-3.821.531-.275,2.08-.872,2.633-.872h6.384Z"
-                      />
-                      <path
-                        d="M115.966,195.19l8.245,13.716c1.111,2.267,1.067,4.816-.161,7.029l-11.511,19.265c-1.447,1.981-3.703,3.112-6.204,3.246-1.249.067-3.812.148-4.984-.004-.111-.014-.139.043-.118-.115,2.882-4.218,5.785-8.431,8.544-12.727,1.403-2.184,2.884-4.457,4.156-6.709,1.527-2.704,4.188-7.059.988-9.541-3.098-2.404-11.465-1.064-15.499-1.399-.655-.054-1.088-.262-1.088-.975.002-3.822.255-7.681.163-11.517l.125-.268h17.345Z"
-                      />
-                      <path
-                        d="M114.881,193.4c-5.472-.068-10.953.091-16.425.004-.712-.011-.75-.292-1.307.36l-14.663,21.424c-.115.067-1.29.156-1.532.156-1.041,0-2.635-.185-3.614-.548-2.85-1.058-1.526-3.732-.589-5.708,1.419-2.995,3.53-6.173,5.335-8.989,3.026-4.72,6.26-9.317,9.508-13.893l15.381-.041c2.788.313,4.642,1.764,6.073,3.996.49.765,1.434,2.181,1.77,2.953.042.097.085.178.063.289Z"
-                      />
-                      <path
-                        d="M75.214,231.207h18.75c.056,0,.303-.138.363-.192l13.211-21.041c.056-.096.126-.138.238-.159.232-.042.943-.084,1.203-.084,1.473,0,4.699.301,5.381,1.793.562,1.229-.45,3.308-1.016,4.463-1.353,2.76-3.264,5.603-4.934,8.212-3.076,4.806-6.286,9.542-9.59,14.203l-15.058.043c-2.685-.151-5.02-1.434-6.445-3.635l-2.103-3.602Z"
-                      />
-                    </g>
-                    <g id="mb-inline-wordmark" fill="#ffffff">
-                      <path
-                        d="M152.415,229.34c-3.031,0-5.693-.679-7.985-2.034-2.293-1.355-4.067-3.25-5.324-5.683-1.256-2.432-1.884-5.284-1.884-8.554s.628-6.121,1.884-8.554c1.256-2.432,3.03-4.327,5.324-5.683,2.292-1.355,4.955-2.034,7.985-2.034,2.552,0,4.865.479,6.939,1.436,2.073.957,3.788,2.293,5.144,4.007,1.355,1.715,2.213,3.729,2.572,6.042h-6.759c-.399-1.634-1.316-2.951-2.751-3.948-1.436-.996-3.11-1.496-5.025-1.496-2.672,0-4.795.938-6.37,2.812-1.576,1.875-2.363,4.347-2.363,7.417s.787,5.554,2.363,7.447c1.575,1.895,3.698,2.841,6.37,2.841,1.915,0,3.589-.509,5.025-1.525,1.436-1.017,2.353-2.323,2.751-3.918h6.759c-.359,2.273-1.217,4.268-2.572,5.981-1.356,1.715-3.071,3.051-5.144,4.008-2.074.957-4.387,1.436-6.939,1.436Z"
-                      />
-                      <path
-                        d="M184.076,196.8c3.908,0,6.948,1.087,9.122,3.26,2.173,2.174,3.26,5.195,3.26,9.062v19.381h-6.161v-4.666h-.658c-.998,1.755-2.383,3.11-4.157,4.067-1.775.957-3.839,1.436-6.191,1.436-2.792,0-5.005-.718-6.64-2.153-1.635-1.436-2.452-3.489-2.452-6.161,0-3.509,1.564-6.141,4.695-7.896,3.13-1.754,8.165-2.671,15.104-2.751v-1.196c0-2.113-.568-3.788-1.705-5.024-1.136-1.236-2.702-1.854-4.695-1.854-1.715,0-3.161.449-4.337,1.346-1.177.897-1.865,2.164-2.063,3.798h-6.4c.518-3.429,1.983-6.061,4.396-7.896,2.412-1.834,5.373-2.751,8.883-2.751ZM181.624,224.196c2.592,0,4.636-.857,6.131-2.572,1.495-1.714,2.243-4.027,2.243-6.939v-.598c-4.706.041-8.156.549-10.349,1.525-2.193.978-3.29,2.463-3.29,4.457,0,1.316.458,2.333,1.375,3.051.917.718,2.213,1.077,3.888,1.077Z"
-                      />
-                      <path
-                        d="M213.985,189.801c-.957,0-1.436.479-1.436,1.436v6.46h6.999v5.623h-6.999v25.183h-6.46v-25.183h-5.862v-5.623h5.862v-7.238c0-2.153.508-3.739,1.525-4.755,1.017-1.017,2.602-1.525,4.755-1.525h7.178v5.623h-5.563Z"
-                      />
-                      <path
-                        d="M251.567,213.07v1.854h-23.867c.319,2.792,1.295,4.985,2.931,6.58,1.635,1.595,3.769,2.393,6.4,2.393,1.914,0,3.568-.428,4.965-1.286,1.396-.857,2.393-2.023,2.991-3.499h6.102c-.479,1.995-1.386,3.769-2.722,5.324-1.337,1.555-2.991,2.762-4.965,3.619-1.974.857-4.178,1.286-6.61,1.286-3.031,0-5.693-.679-7.985-2.034-2.294-1.355-4.078-3.25-5.354-5.683-1.276-2.432-1.914-5.284-1.914-8.554s.628-6.121,1.884-8.554c1.256-2.432,3-4.327,5.234-5.683,2.233-1.355,4.845-2.034,7.836-2.034,3.03,0,5.672.678,7.926,2.034,2.252,1.356,4.008,3.25,5.264,5.683,1.256,2.433,1.884,5.284,1.884,8.554ZM236.493,202.303c-2.433,0-4.426.768-5.981,2.303-1.555,1.536-2.493,3.659-2.812,6.371h17.646c-.32-2.711-1.256-4.835-2.812-6.371-1.555-1.535-3.569-2.303-6.042-2.303Z"
-                      />
-                      <path d="M260.104,228.503v-25.183h-5.383v-5.623h11.844v30.806h-6.46Z" />
-                      <polygon
-                        points="256.156 193.327 254.721 189.737 267.941 183.756 269.974 189.379 256.156 193.327"
-                      />
-                      <path
-                        d="M290.132,196.8c2.113,0,3.978.469,5.593,1.405,1.615.938,2.88,2.253,3.798,3.948.917,1.695,1.375,3.679,1.375,5.952v20.397h-6.46v-17.706c0-2.312-.608-4.167-1.824-5.563-1.217-1.396-2.822-2.094-4.815-2.094-2.194,0-3.969.888-5.324,2.662-1.356,1.775-2.034,4.098-2.034,6.969v15.732h-6.46v-30.806h6.102v4.785h.658c.917-1.754,2.203-3.14,3.858-4.157,1.654-1.017,3.499-1.525,5.533-1.525Z"
-                      />
-                      <path
-                        d="M319.04,196.8c3.908,0,6.948,1.087,9.122,3.26,2.173,2.174,3.26,5.195,3.26,9.062v19.381h-6.161v-4.666h-.658c-.998,1.755-2.383,3.11-4.157,4.067-1.775.957-3.839,1.436-6.191,1.436-2.792,0-5.005-.718-6.64-2.153-1.635-1.436-2.452-3.489-2.452-6.161,0-3.509,1.564-6.141,4.695-7.896,3.13-1.754,8.165-2.671,15.104-2.751v-1.196c0-2.113-.568-3.788-1.705-5.024-1.136-1.236-2.702-1.854-4.695-1.854-1.715,0-3.161.449-4.337,1.346-1.177.897-1.865,2.164-2.063,3.798h-6.4c.518-3.429,1.983-6.061,4.396-7.896,2.412-1.834,5.373-2.751,8.883-2.751ZM316.588,224.196c2.592,0,4.636-.857,6.131-2.572,1.495-1.714,2.243-4.027,2.243-6.939v-.598c-4.706.041-8.156.549-10.349,1.525-2.193.978-3.29,2.463-3.29,4.457,0,1.316.458,2.333,1.375,3.051.917.718,2.213,1.077,3.888,1.077Z"
-                      />
-                    </g>
-                    <g id="mb-inline-dev" fill="#fdda0d">
-                      <path
-                        d="M361.341,183.76h6.46v44.324h-6.46v-4.486h-.598c-.877,1.596-2.124,2.881-3.739,3.858-1.615.977-3.539,1.465-5.772,1.465-2.593,0-4.885-.679-6.879-2.034-1.995-1.355-3.55-3.26-4.666-5.712-1.117-2.453-1.675-5.294-1.675-8.524s.558-6.071,1.675-8.524c1.116-2.453,2.671-4.356,4.666-5.712,1.994-1.355,4.286-2.034,6.879-2.034,2.153,0,4.038.469,5.652,1.405,1.615.938,2.861,2.184,3.739,3.739h.718v-17.766ZM352.907,222.94c2.512,0,4.536-.947,6.071-2.841,1.535-1.894,2.303-4.376,2.303-7.447s-.769-5.542-2.303-7.417c-1.536-1.874-3.559-2.812-6.071-2.812-2.473,0-4.477.938-6.012,2.812-1.536,1.875-2.303,4.347-2.303,7.417s.767,5.554,2.303,7.447c1.535,1.895,3.539,2.841,6.012,2.841Z"
-                      />
-                      <path
-                        d="M402.169,212.652v1.854h-23.867c.319,2.792,1.295,4.985,2.931,6.58,1.635,1.595,3.769,2.393,6.4,2.393,1.914,0,3.568-.428,4.965-1.286,1.396-.857,2.393-2.023,2.991-3.499h6.102c-.479,1.995-1.386,3.769-2.722,5.324-1.337,1.555-2.991,2.762-4.965,3.619-1.974.857-4.178,1.286-6.61,1.286-3.031,0-5.693-.679-7.985-2.034-2.294-1.355-4.078-3.25-5.354-5.683-1.276-2.432-1.914-5.284-1.914-8.554s.628-6.121,1.884-8.554c1.256-2.432,3-4.327,5.234-5.683,2.233-1.355,4.845-2.034,7.836-2.034,3.03,0,5.672.678,7.926,2.034,2.252,1.356,4.008,3.25,5.264,5.683,1.256,2.433,1.884,5.284,1.884,8.554ZM387.095,201.884c-2.433,0-4.426.768-5.981,2.303-1.555,1.536-2.493,3.659-2.812,6.371h17.646c-.32-2.711-1.256-4.835-2.812-6.371-1.555-1.535-3.569-2.303-6.042-2.303Z"
-                      />
-                      <path
-                        d="M427.634,197.278h7.297l-10.886,30.806h-8.674l-10.827-30.806h7.417l7.357,23.688h1.017l7.298-23.688Z"
-                      />
-                    </g>
-                  </svg>
-                </div>
-                <div class="mb-pattern-meta">
-                  <p class="experiment__note">
-                    Elementos internos (<code>#isotype</code>, <code>#wordmark</code>,
-                    <code>#dev</code>) animados por caminho com <code>stagger</code> e controle
-                    fino.
-                  </p>
-                  <button type="button" id="mb-play-structured">Executar padrão estruturado</button>
-                </div>
-              </article>
-
-              <article class="mb-pattern-card">
-                <div class="mb-pattern-card__head">
-                  <h4>2. Revelação em camadas (SVG externo)</h4>
-                  <span>Ref. Bravo Equipamentos</span>
-                </div>
-                <div class="mb-pattern-stage">
-                  <div class="mb-bravo" id="mb-bravo">
-                    <div class="mb-bravo__mask">
-                      <img
-                        class="mb-bravo__img"
-                        src="/brand/logos/horizontal-branco.svg"
-                        width="404"
-                        height="96"
-                        loading="lazy"
-                        alt="Cafeína Dev"
-                      />
-                    </div>
-                    <div class="mb-bravo__shimmer" aria-hidden="true"></div>
-                    <span class="mb-bravo__line" aria-hidden="true"></span>
-                  </div>
-                </div>
-                <div class="mb-pattern-meta">
-                  <p class="experiment__note">
-                    Preserva o arquivo original: mask wipe (1,10 s) + golden shimmer (0,60 s) +
-                    linha dourada (0,45 s).
-                  </p>
-                  <button type="button" class="mb-btn--ghost" id="mb-play-cinematic">
-                    Executar revelação cinematográfica
-                  </button>
-                </div>
-              </article>
-
-              <article class="mb-pattern-card">
-                <div class="mb-pattern-card__head">
-                  <h4>3. SVG animado autocontido</h4>
-                  <span>Sem JavaScript</span>
-                </div>
-                <div class="mb-pattern-stage">
-                  <img
-                    class="mb-standalone__img"
-                    id="mb-standalone-img"
-                    src="/brand/motion/logo-animado.svg"
-                    width="396"
-                    height="78"
-                    loading="lazy"
-                    alt="Cafeína Dev"
-                  />
-                </div>
-                <div class="mb-pattern-meta">
-                  <p class="experiment__note">
-                    A animação vive em um <code>&lt;style&gt;</code> dentro do próprio arquivo e
-                    respeita <code>prefers-reduced-motion</code>. Anima como
-                    <code>&lt;img&gt;</code>, em README, Notion e páginas de terceiros.
-                  </p>
-                  <div class="mb-pattern-actions">
-                    <button type="button" class="mb-btn--ghost" id="mb-play-standalone">
-                      Executar SVG autocontido
-                    </button>
-                    <a
-                      class="mb-download"
-                      href="/brand/motion/logo-animado.svg"
-                      download="cafeina-dev-logo-animado.svg"
-                      >Baixar SVG (8,7 kB)</a
-                    >
-                  </div>
-                </div>
-              </article>
-            </div>
-
-            <div class="mb-compare">
-              <button type="button" id="mb-play-all">Executar os três juntos</button>
-              <label class="mb-scrub">
-                <span>Linha do tempo dos padrões 1 e 2</span>
-                <input
-                  type="range"
-                  id="mb-patterns-scrub"
-                  min="0"
-                  max="1000"
-                  step="1"
-                  value="1000"
-                  aria-valuetext="Fim da animação"
-                />
-              </label>
-            </div>
-            <p class="experiment__note" id="mb-patterns-status" role="status" aria-live="polite">
-              Compare os três padrões aplicados à identidade oficial da Cafeína Dev. Arraste a linha
-              do tempo para revisar os padrões 1 e 2 quadro a quadro.
-            </p>
-
-            <ul class="mb-matrix" role="list">
-              <li>
-                <strong>Controle por path</strong>
-                <span
-                  >Estruturado: sim (stagger por glifo) · Camadas: não (bloco inteiro) ·
-                  Autocontido: sim, definido no arquivo</span
-                >
-              </li>
-              <li>
-                <strong>Preparo do arquivo</strong>
-                <span
-                  >Estruturado: alto (IDs no SVG) · Camadas: mínimo (SVG intacto) · Autocontido:
-                  médio (classes + <code>&lt;style&gt;</code>)</span
-                >
-              </li>
-              <li>
-                <strong>Peso</strong>
-                <span
-                  >Estruturado: paths no HTML + módulo JS · Camadas: SVG de 7,4 kB + módulo JS ·
-                  Autocontido: 8,7 kB (3,3 kB gzip), zero JS</span
-                >
-              </li>
-              <li>
-                <strong>Onde funciona</strong>
-                <span
-                  >Estruturado e Camadas: páginas próprias com JS · Autocontido: qualquer lugar que
-                  aceite SVG como imagem</span
-                >
-              </li>
-              <li>
-                <strong>Quando a marca muda</strong>
-                <span
-                  >Estruturado: refazer paths e IDs · Camadas: trocar o arquivo · Autocontido:
-                  regenerar o arquivo</span
-                >
-              </li>
-              <li>
-                <strong>Controle em tempo real</strong>
-                <span
-                  >Estruturado e Camadas: pausa, velocidade e linha do tempo via WAAPI ·
-                  Autocontido: só reiniciar</span
-                >
-              </li>
-              <li>
-                <strong>Resiliência sem JS</strong>
-                <span
-                  >Os três mantêm a marca 100% visível; só o autocontido também anima sem JS</span
-                >
-              </li>
-            </ul>
-
-            <details>
-              <summary>
-                Código dos três padrões (WAAPI, clip-path e SVG autocontido) e equivalente GSAP
-              </summary>
-              <pre><code>// 1. Estruturado: cada lâmina entra pelo próprio vetor, depois letras e "dev"
-isotypePaths.forEach((path, i) =&gt; {
-  const [dx, dy] = VETORES[i];
-  path.animate(
-    [
-      { transform: `translate(${dx}px, ${dy}px) scale(0.85)`, opacity: 0 },
-      { transform: 'translate(0, 0) scale(1.04)', opacity: 1, offset: 0.78 },
-      { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-    ],
-    { duration: 540, delay: i * 70, easing: entrada, fill: 'backwards' },
-  );
-});
-wordmark.forEach((letra, i) =&gt;
-  letra.animate(
-    [{ transform: 'translateY(10px) scale(0.92)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-    { duration: 460, delay: 180 + i * 38, easing: entrada, fill: 'backwards' },
-  ),
-);
-
-// 2. Camadas: o arquivo externo fica intacto; anima-se só a máscara por fora
-mascara.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], {
-  duration: 1100,
-  easing: entrada,
-  fill: 'backwards',
-});
-
-/* 3. Autocontido: dentro do próprio logo-animado.svg */
-&lt;style&gt;
-  .isotipo &gt; * { animation: entrar 0.54s cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .isotipo &gt; :nth-child(2) { animation-delay: 70ms; }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
-&lt;/style&gt;
-
-// Equivalente com GSAP Timeline
-gsap.timeline({ defaults: { ease: 'expo.out' } })
-  .from('#mb-inline-isotype path', { x: (i) =&gt; VETORES[i][0], y: (i) =&gt; VETORES[i][1],
-    scale: 0.85, opacity: 0, duration: 0.54, stagger: 0.07 })
-  .from('#mb-inline-wordmark &gt; *', { y: 10, scale: 0.92, opacity: 0, stagger: 0.038 }, 0.18);</code></pre>
-            </details>
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
+            <img
+              src="./media/aneis.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="Estudo de iluminação e movimento de marca"
+            />
+          </figure>
+          <ul class="studio-card__pills" role="list">
+            <li>6 leituras do símbolo</li>
+            <li>Padrão Luiza Moneta</li>
+            <li>Padrão Bravo</li>
+            <li>WAAPI nativo</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/branding/#motion-branding"
+              >Abrir SVG & Motion Branding <span aria-hidden="true">↗</span></a
+            >
           </div>
         </div>
       </section>
 
       <section
-        class="experiment experiment--kinetic"
+        class="experiment studio-card"
         id="kinetic-typography"
         aria-labelledby="kinetic-title"
       >
         <div class="experiment__intro">
-          <h2 id="kinetic-title" lang="en">Kinetic Typography Studio</h2>
+          <p class="experience-kicker">Brand &amp; Typography</p>
+          <h2 id="kinetic-title" data-vt="kinetic-typography" lang="en">
+            Kinetic Typography Studio
+          </h2>
           <p>
-            Edite a frase ao vivo e compare dez tratamentos tipográficos em <strong>Friends</strong>
-            com APIs 100% nativas e exportação segura para produção.
+            Estúdio editável em Friends com dez tratamentos tipográficos (Split, Mask Reveal,
+            Scramble, Marquee, Fluid, Image/Video Mask, 3D, Scroll e Interactive) e código
+            HTML/CSS/JS copiável.
           </p>
           <dl class="experiment__notes">
-            <dt>Segmentação e fluidez</dt>
+            <dt>APIs 100% nativas</dt>
+            <dd>Intl.Segmenter em pt-BR, WAAPI, CSS 3D preserve-3d, cqi e física de mola 2D.</dd>
+            <dt>Snippets seguros</dt>
             <dd>
-              <code>Intl.Segmenter</code> em <code>pt-BR</code> preserva acentos e emojis; linhas
-              recalculam após fonte pronta e <code>Fluid Typography</code> usa
-              <code>clamp()</code> com unidades <code>cqi</code>.
-            </dd>
-            <dt>Máscaras, 3D e acessibilidade</dt>
-            <dd>
-              <code>Image Mask</code> (<code>background-clip: text</code>) e
-              <code>Video Mask</code> (estêncil tipográfico sob demanda) mantêm alinhamento exato no
-              layout; spans fragmentados ficam em <code>aria-hidden="true"</code> sobre um nó único
-              e congelam com <code>prefers-reduced-motion</code>.
-            </dd>
-            <dt>Código reutilizável</dt>
-            <dd>
-              Cada tratamento gera HTML/CSS/JS autossuficiente com <code>0</code> dependências,
-              lista de tokens <code>--cd-*</code> e escape de strings para cópia direta.
+              Exportação autossuficiente com escape contra &lt;/script&gt; e foco completo por
+              teclado.
             </dd>
           </dl>
         </div>
-
-        <div class="kt-studio">
-          <div class="kt-panel">
-            <div class="kt-panel__head">
-              <h3 class="kt-panel__subhead">Palco editorial · Friends UltraBold</h3>
-              <span class="kt-badge" id="kt-count-badge">4 palavras</span>
-            </div>
-            <div class="kt-effects" role="group" aria-label="Tratamentos tipográficos">
-              <button
-                type="button"
-                class="kt-effect-btn"
-                data-kt-effect="split"
-                aria-pressed="true"
-                lang="en"
-              >
-                Split Text
-              </button>
-              <button
-                type="button"
-                class="kt-effect-btn"
-                data-kt-effect="mask-reveal"
-                aria-pressed="false"
-                lang="en"
-              >
-                Mask Reveal
-              </button>
-              <button
-                type="button"
-                class="kt-effect-btn"
-                data-kt-effect="scramble"
-                aria-pressed="false"
-                lang="en"
-              >
-                Text Scramble
-              </button>
-              <button
-                type="button"
-                class="kt-effect-btn"
-                data-kt-effect="marquee"
-                aria-pressed="false"
-                lang="en"
-              >
-                Marquee
-              </button>
-              <button
-                type="button"
-                class="kt-effect-btn"
-                data-kt-effect="fluid"
-                aria-pressed="false"
-                lang="en"
-              >
-                Fluid Typography
-              </button>
-              <button
-                type="button"
-                class="kt-effect-btn"
-                data-kt-effect="image-mask"
-                aria-pressed="false"
-                lang="en"
-              >
-                Image Mask
-              </button>
-              <button
-                type="button"
-                class="kt-effect-btn"
-                data-kt-effect="video-mask"
-                aria-pressed="false"
-                lang="en"
-              >
-                Video Mask
-              </button>
-              <button
-                type="button"
-                class="kt-effect-btn"
-                data-kt-effect="3d"
-                aria-pressed="false"
-                lang="en"
-              >
-                3D Typography
-              </button>
-              <button
-                type="button"
-                class="kt-effect-btn"
-                data-kt-effect="scroll"
-                aria-pressed="false"
-                lang="en"
-              >
-                Scroll Typography
-              </button>
-              <button
-                type="button"
-                class="kt-effect-btn"
-                data-kt-effect="interactive"
-                aria-pressed="false"
-                lang="en"
-              >
-                Interactive Typography
-              </button>
-            </div>
-            <div
-              class="kt-stage"
-              data-kt-stage
-              role="region"
-              aria-label="Palco interativo de tipografia cinética"
-              tabindex="0"
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
+            <img
+              src="./media/portraits/editorial.webp"
+              width="800"
+              height="1000"
+              loading="lazy"
+              decoding="async"
+              alt="Estudo editorial tipográfico e retrato"
+            />
+          </figure>
+          <ul class="studio-card__pills" role="list">
+            <li>10 tratamentos</li>
+            <li>Texto editável pt-BR</li>
+            <li>Física magnética 2D</li>
+            <li>Código copiável</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/typography/#kinetic-typography"
+              >Abrir Kinetic Typography <span aria-hidden="true">↗</span></a
             >
-              <p class="kt-phrase" data-kt-fallback>Código que ganha movimento.</p>
-              <p class="kt-sr-only" data-kt-sr>Código que ganha movimento.</p>
-              <div class="kt-visual kt-phrase" data-kt-visual aria-hidden="true" hidden></div>
-            </div>
-            <div class="kt-actions">
-              <button type="button" id="kt-play">Reproduzir</button>
-              <button type="button" class="kt-btn--ghost" id="kt-pause" aria-pressed="false">
-                Pausar
-              </button>
-              <button type="button" class="kt-btn--ghost" id="kt-restart">Reiniciar</button>
-              <button type="button" class="kt-btn--ghost" id="kt-reset">Restaurar padrões</button>
-            </div>
-            <p class="experiment__note" id="kt-status" role="status" aria-live="polite">
-              4 unidades por palavra · 450 ms · stagger 40 ms · direção up · curva entrance.
-            </p>
-          </div>
-
-          <div class="kt-panel">
-            <h3 class="kt-panel__subhead">Texto e parâmetros de movimento</h3>
-            <form class="kt-form" id="kt-form">
-              <label for="kt-text">
-                Texto editável (aceita quebras de linha e emojis)
-                <textarea id="kt-text" rows="2" maxlength="160">
-Código que ganha movimento.</textarea>
-              </label>
-              <div class="kt-form__row">
-                <label for="kt-unit">
-                  Divisão
-                  <select id="kt-unit">
-                    <option value="word" selected>Palavra</option>
-                    <option value="grapheme">Grafema</option>
-                    <option value="line">Linha</option>
-                  </select>
-                </label>
-                <label for="kt-easing">
-                  Curva (easing)
-                  <select id="kt-easing">
-                    <option value="entrance" selected>Entrada</option>
-                    <option value="standard">Padrão</option>
-                    <option value="accelerate">Aceleração</option>
-                    <option value="linear">Linear</option>
-                  </select>
-                </label>
-              </div>
-              <div class="kt-form__row">
-                <label for="kt-direction">
-                  Direção
-                  <select id="kt-direction">
-                    <option value="up" selected>De baixo para cima</option>
-                    <option value="down">De cima para baixo</option>
-                    <option value="left">Da direita para a esquerda</option>
-                    <option value="right">Da esquerda para a direita</option>
-                  </select>
-                </label>
-                <label for="kt-intensity">
-                  Intensidade
-                  <select id="kt-intensity">
-                    <option value="subtle">Sutil (12 px)</option>
-                    <option value="standard" selected>Média (24 px)</option>
-                    <option value="expressive">Expressiva (44 px)</option>
-                  </select>
-                </label>
-              </div>
-              <div class="kt-form__row">
-                <label for="kt-duration">
-                  <span class="kt-form__label-head"
-                    >Duração <span id="kt-duration-value">450 ms</span></span
-                  >
-                  <input type="range" id="kt-duration" min="200" max="1200" step="50" value="450" />
-                </label>
-                <label for="kt-stagger">
-                  <span class="kt-form__label-head"
-                    >Intervalo (stagger) <span id="kt-stagger-value">40 ms</span></span
-                  >
-                  <input type="range" id="kt-stagger" min="0" max="120" step="10" value="40" />
-                </label>
-              </div>
-              <p class="experiment__note kt-params-note" id="kt-params-note" hidden></p>
-              <div class="kt-form__contextual" id="kt-media-row" hidden>
-                <label for="kt-image-fill" id="kt-image-fill-wrap">
-                  Preenchimento fotográfico
-                  <select id="kt-image-fill">
-                    <option value="cinematic" selected>Cinematic Portrait · Hero</option>
-                    <option value="creative-developer">Creative Developer · Landing</option>
-                    <option value="editorial">Editorial · Outono Profundo</option>
-                    <option value="experimental-3d">Experimental 3D · Lab</option>
-                    <option value="studio-lamp">Luz de estúdio · Âmbar</option>
-                  </select>
-                </label>
-                <p class="experiment__note" id="kt-video-note" hidden>
-                  Filme Luz de estúdio (Veo 3.1 · 720p MP4 sem áudio), carregado sob demanda e
-                  pausado fora da tela.
-                </p>
-              </div>
-              <div class="kt-form__contextual" id="kt-fluid-row" hidden>
-                <label for="kt-fluid-width">
-                  <span class="kt-form__label-head"
-                    >Largura do contêiner fluido <span id="kt-fluid-width-value">100%</span></span
-                  >
-                  <input type="range" id="kt-fluid-width" min="40" max="100" step="5" value="100" />
-                </label>
-              </div>
-              <div class="kt-form__contextual" id="kt-scrub-row" hidden>
-                <label for="kt-scrub">
-                  <span class="kt-form__label-head"
-                    >Controle manual por teclado/toque <span id="kt-scrub-value">50%</span></span
-                  >
-                  <input type="range" id="kt-scrub" min="0" max="100" step="1" value="50" />
-                </label>
-              </div>
-            </form>
-          </div>
-
-          <div class="kt-panel kt-code-panel" id="kt-code-panel">
-            <div class="kt-panel__head">
-              <h3 class="kt-panel__subhead">Código reutilizável do tratamento</h3>
-              <span class="kt-badge" id="kt-code-deps"
-                >0 dependências · HTML + CSS + Web APIs nativas</span
-              >
-            </div>
-            <div class="kt-code-meta">
-              <span class="kt-code-meta__label">Tokens necessários:</span>
-              <ul class="kt-token-pills" id="kt-code-tokens" role="list"></ul>
-            </div>
-            <div class="kt-actions">
-              <button type="button" id="kt-copy-code">Copiar código</button>
-              <button type="button" class="kt-btn--ghost" id="kt-select-code">
-                Selecionar código
-              </button>
-              <span
-                class="experiment__note"
-                id="kt-copy-status"
-                role="status"
-                aria-live="polite"
-              ></span>
-            </div>
-            <pre
-              class="kt-code-pre"
-              id="kt-code-pre"
-              tabindex="0"
-            ><code id="kt-code-output"></code></pre>
           </div>
         </div>
       </section>
       <section
-        class="experiment experiment--art-direction"
+        class="experiment studio-card"
         id="art-direction"
         aria-labelledby="art-direction-title"
       >
         <div class="experiment__intro">
-          <h2 id="art-direction-title" lang="en">Art Direction Studio</h2>
+          <p class="experience-kicker">Brand &amp; Typography · Prévia Landing 3.0</p>
+          <h2 id="art-direction-title" data-vt="art-direction" lang="en">Art Direction Studio</h2>
           <p>
-            Piloto de abertura experimental para a Landing 3.0 em prévia isolada no Creative Lab.
-            Integra retrato autoral de Thiago Prazeres, assinatura vetorial da DS 2.6, tipografia
-            cinética e componentes comerciais nativos com LCP 100% estático.
+            Composição de abertura institucional combinando assinatura SVG animada, retrato autoral
+            em 4:5 com parallax sutil e componentes comerciais nativos com LCP estático.
           </p>
           <dl class="experiment__notes">
-            <dt>LCP estático sem bloqueio</dt>
+            <dt>Primeiro byte rápido</dt>
             <dd>
-              Headline em <strong>Friends UltraBold</strong> e retrato 4:5 chegam em HTML/CSS puro;
-              JavaScript entra sob demanda apenas para interações opcionais.
+              Headline e fotografia chegam prontos em HTML/CSS antes de qualquer execução de script.
             </dd>
-            <dt>Composições integradas</dt>
+            <dt>Componentes comerciais</dt>
             <dd>
-              Combina <a href="#motion-branding">Motion Branding</a> (DS 2.6), revelação por máscara
-              de <a href="#kinetic-typography">Kinetic Typography</a> e componentes de
-              <a href="/#componentes">Foundations</a>.
+              Reutilização direta de dialog, acordeão exclusivo e provas sem bibliotecas externas.
             </dd>
           </dl>
         </div>
-
-        <div class="ad-studio">
-          <div class="ad-hero">
-            <div class="ad-hero__content">
-              <div class="ad-brand">
-                <svg
-                  class="ad-brand__svg"
-                  id="ad-brand-svg"
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="52 174 396 78"
-                  role="img"
-                  aria-label="Assinatura Cafeína Dev"
-                >
-                  <use href="#mb-inline-isotype" />
-                  <use href="#mb-inline-wordmark" />
-                  <use href="#mb-inline-dev" />
-                </svg>
-                <span class="ad-badge">Prévia Landing 3.0 · Personal Branding</span>
-              </div>
-
-              <h3 class="ad-hero__headline" id="ad-hero-headline">
-                <span class="ad-mask-line"><span>Código que ganha</span></span>
-                <span class="ad-mask-line"><span class="ad-accent">movimento.</span></span>
-              </h3>
-
-              <p class="ad-hero__lead">
-                Engenharia frontend autoral, direção de arte e fotografia com IA combinadas para
-                experiências digitais que carregam no primeiro byte e convertem em qualquer tela.
-              </p>
-
-              <div class="ad-ctas">
-                <button type="button" id="ad-open-briefing">Solicitar diagnóstico técnico</button>
-                <button type="button" class="ad-btn--ghost" id="ad-replay-hero">
-                  Reproduzir entrada
-                </button>
-                <button
-                  type="button"
-                  class="ad-btn--ghost"
-                  id="ad-parallax-toggle"
-                  aria-pressed="true"
-                >
-                  Parallax sutil: ativo
-                </button>
-                <a class="ad-link" href="/#componentes">Ver componentes base</a>
-              </div>
-
-              <ul class="ad-proof" role="list">
-                <li>
-                  <strong>LCP estático</strong>
-                  <span>Retrato e headline prontos antes de qualquer JS.</span>
-                </li>
-                <li>
-                  <strong>0 deps base</strong>
-                  <span>SVG, WAAPI e tokens compartilhados nativos.</span>
-                </li>
-                <li>
-                  <strong>AAA / AA</strong>
-                  <span>Contraste auditado e foco visível por teclado.</span>
-                </li>
-              </ul>
-
-              <div class="ad-offers" aria-label="Escopos disponíveis nesta prévia">
-                <details class="ad-offers__item" name="ad-offer" open>
-                  <summary>Pacote Autoral · Direção de Arte + Motion</summary>
-                  <p>
-                    Landing page sob tokens da marca com assinatura SVG animada, retrato autoral e
-                    suporte completo a movimento reduzido.
-                  </p>
-                </details>
-                <details class="ad-offers__item" name="ad-offer">
-                  <summary>Pacote Full Studio · WebGL + AI Imaging + E2E</summary>
-                  <p>
-                    Operação completa com catálogo fotográfico, cenas 3D em GPU, DTCG e regressão
-                    automatizada com Playwright + axe-core.
-                  </p>
-                </details>
-              </div>
-              <p class="experiment__note" id="ad-status" role="status" aria-live="polite">
-                Composição em validação no Lab antes da aprovação para a landing principal (3.0).
-              </p>
-            </div>
-
-            <div class="ad-media-col">
-              <figure class="ad-portrait-card">
-                <div class="ad-portrait-frame">
-                  <img
-                    id="ad-portrait-img"
-                    src="./media/portraits/creative-developer.webp"
-                    width="800"
-                    height="1000"
-                    loading="lazy"
-                    decoding="async"
-                    alt="Retrato Creative Developer de Thiago Prazeres com camiseta escura e recorte de luz âmbar para a abertura experimental"
-                  />
-                </div>
-                <figcaption id="ad-portrait-caption">
-                  <strong>Creative Developer · Landing 3.0</strong>
-                  Retrato principal para abertura institucional · luz âmbar e 50 mm f/1.8.
-                </figcaption>
-              </figure>
-              <div class="ad-switcher" role="group" aria-label="Direções de retrato da abertura">
-                <button
-                  type="button"
-                  class="ad-btn--ghost"
-                  data-ad-portrait="creative-developer"
-                  aria-pressed="true"
-                >
-                  Creative Developer
-                </button>
-                <button
-                  type="button"
-                  class="ad-btn--ghost"
-                  data-ad-portrait="cinematic"
-                  aria-pressed="false"
-                >
-                  Cinematic Hero
-                </button>
-                <button
-                  type="button"
-                  class="ad-btn--ghost"
-                  data-ad-portrait="editorial"
-                  aria-pressed="false"
-                >
-                  Editorial
-                </button>
-              </div>
-            </div>
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
+            <img
+              src="./media/portraits/creative-developer.webp"
+              width="800"
+              height="1000"
+              loading="lazy"
+              decoding="async"
+              alt="Composição principal com retrato autoral e direção da Landing 3.0"
+            />
+          </figure>
+          <ul class="studio-card__pills" role="list">
+            <li>LCP estático</li>
+            <li>Assinatura SVG</li>
+            <li>Switch de retratos</li>
+            <li>Dialog comercial nativo</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/branding/#art-direction"
+              >Abrir Art Direction Studio <span aria-hidden="true">↗</span></a
+            >
           </div>
-
-          <dialog class="ad-dialog" id="ad-briefing-dialog" aria-labelledby="ad-dialog-title">
-            <div class="ad-dialog__head">
-              <h4 id="ad-dialog-title">Prévia comercial · Landing 3.0</h4>
-              <button
-                type="button"
-                class="ad-dialog__close"
-                data-ad-dialog-close
-                aria-label="Fechar janela"
-              >
-                ✕
-              </button>
-            </div>
-            <ul class="ad-dialog__list">
-              <li>Abertura estática em HTML/CSS preservando LCP imediato.</li>
-              <li>Assinatura SVG da DS 2.6 + revelação por máscara da DS 2.7.</li>
-              <li>Componentes nativos de Foundations reutilizados sem bibliotecas externas.</li>
-            </ul>
-            <form method="dialog" class="ad-dialog__actions">
-              <a class="ad-link" href="/#componentes">Abrir formulário em Foundations</a>
-              <button type="submit">Fechar prévia</button>
-            </form>
-          </dialog>
         </div>
       </section>
 
       <section
-        class="experiment experiment--industrial"
+        class="experiment studio-card"
         id="industrial-pilot"
         aria-labelledby="industrial-pilot-title"
       >
         <div class="experiment__intro">
-          <h2 id="industrial-pilot-title" lang="en">Industrial Direction Pilot</h2>
+          <p class="experience-kicker">Brand &amp; Typography · Setor Industrial</p>
+          <h2 id="industrial-pilot-title" data-vt="industrial-pilot" lang="en">
+            Industrial Direction Pilot
+          </h2>
           <p>
-            Piloto industrial com <strong>Bravo Equipamentos</strong> e
-            <strong>Mega Equipamentos</strong> combinando malha técnica, tipografia condensada
-            <code>Barlow Condensed</code> auto-hospedada (<code>SIL OFL 1.1</code>), máscaras
-            geométricas e movimento associado ao equipamento.
+            Piloto industrial com Bravo Equipamentos e Mega Equipamentos reunindo malha blueprint,
+            Barlow Condensed auto-hospedada (SIL OFL 1.1), máscaras chanfradas e comparação plano
+            aberto/detalhe.
           </p>
           <dl class="experiment__notes">
-            <dt>Autorização e licença confirmadas</dt>
+            <dt>Ativos autorizados</dt>
             <dd>
-              Fotografias em plano aberto e detalhe obtidas diretamente dos repositórios oficiais
-              autorizados de Bravo e Mega no GitHub; família condensada licenciada sob
-              <a href="/brand/fonts/BarlowCondensed-OFL.txt">SIL Open Font License 1.1</a>.
+              Fotografias reais em WebP (&lt; 90 KB) e licença tipográfica documentada em
+              /brand/fonts/.
             </dd>
-            <dt>Validação de escala, materiais e CTA</dt>
+            <dt>Direção sob medida</dt>
             <dd>
-              Alterne empresa e enquadramento (<em>Plano aberto + Detalhe</em>,
-              <em>Plano aberto</em> ou <em>Detalhe</em>) para inspecionar leitura da cota,
-              acabamento dos materiais e chamada comercial direta.
+              Troca entre operação de contêineres ISO 20' e geradores 5 kVA com CTAs comerciais.
             </dd>
           </dl>
         </div>
-
-        <div class="ind-stage" id="ind-stage" data-brand="bravo">
-          <div class="ind-stage__controls">
-            <span class="ind-brand-badge">
-              <img
-                id="ind-brand-logo"
-                src="/brand/portfolio/bravo.webp"
-                width="24"
-                height="24"
-                alt=""
-              />
-              <span id="ind-brand-name">Bravo Equipamentos · Recife/PE</span>
-            </span>
-            <div class="ind-btn-group" role="group" aria-label="Selecionar empresa do piloto">
-              <button
-                type="button"
-                class="ind-btn--ghost"
-                data-ind-brand="bravo"
-                aria-pressed="true"
-              >
-                Bravo Equipamentos
-              </button>
-              <button
-                type="button"
-                class="ind-btn--ghost"
-                data-ind-brand="mega"
-                aria-pressed="false"
-              >
-                Mega Equipamentos
-              </button>
-            </div>
-            <div class="ind-btn-group" role="group" aria-label="Modo de enquadramento industrial">
-              <button type="button" class="ind-btn--ghost" data-ind-view="both" aria-pressed="true">
-                Plano aberto + Detalhe
-              </button>
-              <button
-                type="button"
-                class="ind-btn--ghost"
-                data-ind-view="wide"
-                aria-pressed="false"
-              >
-                Plano aberto
-              </button>
-              <button
-                type="button"
-                class="ind-btn--ghost"
-                data-ind-view="detail"
-                aria-pressed="false"
-              >
-                Detalhe
-              </button>
-            </div>
-          </div>
-
-          <div class="ind-scale-ruler" aria-label="Especificação dimensional e material">
-            <span class="ind-scale-ruler__ticks" aria-hidden="true"></span>
-            <code id="ind-scale-readout">
-              ISO 20' · 6.060 × 2.438 × 2.591 mm · Aço Corten + Painel Termoacústico
-            </code>
-          </div>
-
-          <h3 class="ind-headline" id="ind-headline">
-            <span class="ind-headline__line">Módulo habitacional</span>
-            <span class="ind-headline__line ind-headline__accent">pronto para obra.</span>
-          </h3>
-          <p class="ind-lead" id="ind-lead">
-            Direção industrial com corte chanfrado 20 px em aço Corten, movimento horizontal de
-            comporta modular e leitura técnica para locação e venda em Recife.
-          </p>
-
-          <div class="ind-frames" id="ind-frames" data-view="both">
-            <figure class="ind-frame-card" data-ind-frame="wide">
-              <div class="ind-geo-shell">
-                <div class="ind-geo-frame">
-                  <img
-                    id="ind-wide-img"
-                    src="./media/industrial/bravo-wide.webp"
-                    width="960"
-                    height="640"
-                    loading="lazy"
-                    decoding="async"
-                    alt="Módulo escritório com WC da Bravo Equipamentos em contêiner amarelo com estrutura azul em pátio aberto"
-                  />
-                </div>
-                <span class="ind-beam-line" aria-hidden="true"></span>
-              </div>
-              <figcaption>
-                <strong id="ind-wide-title">Plano aberto · Escritório com WC</strong>
-                <span id="ind-wide-caption">
-                  Envoltória externa amarela com longarinas escuras e vãos de esquadria.
-                </span>
-                <span class="ind-frame-meta" id="ind-wide-meta">
-                  Escala 1:50 · Foto autorizada (bravoequipamentos)
-                </span>
-              </figcaption>
-            </figure>
-
-            <figure class="ind-frame-card" data-ind-frame="detail">
-              <div class="ind-geo-shell">
-                <div class="ind-geo-frame">
-                  <img
-                    id="ind-detail-img"
-                    src="./media/industrial/bravo-detail.webp"
-                    width="960"
-                    height="960"
-                    loading="lazy"
-                    decoding="async"
-                    alt="Interior climatizado do módulo Bravo com bancada, luminárias LED, ar-condicionado e porta para sanitário"
-                  />
-                </div>
-                <span class="ind-beam-line" aria-hidden="true"></span>
-              </div>
-              <figcaption>
-                <strong id="ind-detail-title">Detalhe construtivo · Revestimento interno</strong>
-                <span id="ind-detail-caption">
-                  Painéis termoacústicos brancos, climatização split, iluminação LED e sanitário.
-                </span>
-                <span class="ind-frame-meta" id="ind-detail-meta">
-                  Detalhe de acabamento · Piso vinílico industrial
-                </span>
-              </figcaption>
-            </figure>
-          </div>
-
-          <ul class="ind-specs" id="ind-specs" role="list">
-            <li>
-              <strong>Máscara estrutural</strong>
-              <span>Chanfro geométrico de 20 px simulando travamento de canto ISO.</span>
-            </li>
-            <li>
-              <strong>Barlow Condensed</strong>
-              <span>Headline técnica auto-hospedada (.woff2, SIL OFL 1.1) + UI em Friends.</span>
-            </li>
-            <li>
-              <strong>Movimento associado</strong>
-              <span>Abertura lateral sincronizada com viga amarela (.ind-beam-line).</span>
-            </li>
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
+            <img
+              src="./media/industrial/bravo-wide.webp"
+              width="960"
+              height="640"
+              loading="lazy"
+              decoding="async"
+              alt="Módulo escritório em contêiner ISO da Bravo Equipamentos"
+            />
+            <img
+              src="./media/industrial/mega-wide.webp"
+              width="960"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="Gerador 5 kVA da Mega Equipamentos em operação"
+            />
+          </figure>
+          <ul class="studio-card__pills" role="list">
+            <li>Bravo &amp; Mega</li>
+            <li>Barlow Condensed OFL</li>
+            <li>Chanfro geométrico</li>
+            <li>Escala &amp; materiais</li>
           </ul>
-
-          <div class="ad-offers" aria-label="Governança de licenças e validação do piloto">
-            <details class="ad-offers__item" name="ind-ledger" open>
-              <summary>01 · Autorização de imagens e licença tipográfica confirmadas</summary>
-              <p>
-                Ativos oficiais de <code>bravoequipamentos</code> e
-                <code>mega-equipamentos</code> otimizados em WebP local (&lt; 90 KB) e família
-                <code>Barlow Condensed</code> empacotada sob licença aberta SIL OFL 1.1 em
-                <code>/brand/fonts/</code>.
-              </p>
-            </details>
-            <details class="ad-offers__item" name="ind-ledger">
-              <summary>02 · Escala, materiais e leitura comercial auditadas</summary>
-              <p>
-                Alternância instantânea entre vista completa e detalhe construtivo, contraste WCAG
-                AAA nos rótulos e CTAs dedicados por operação regional.
-              </p>
-            </details>
-          </div>
-
-          <div class="ad-ctas">
-            <a
-              class="experience-action"
-              id="ind-client-cta"
-              href="https://bravoequipamentos.com/"
-              target="_blank"
-              rel="noopener noreferrer"
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/branding/#industrial-pilot"
+              >Abrir Piloto Industrial <span aria-hidden="true">↗</span></a
             >
-              Orçar módulo na Bravo Equipamentos ↗
-            </a>
-            <button type="button" class="ind-btn--ghost" id="ind-replay-motion">
-              Reproduzir movimento do equipamento
-            </button>
-            <button type="button" class="ind-btn--ghost" id="ind-open-dialog">
-              Ver ficha de validação &amp; licenças
-            </button>
           </div>
-          <p class="experiment__note" id="ind-status" role="status" aria-live="polite">
-            Bravo Equipamentos · abertura de comporta modular + viga estrutural.
-          </p>
-
-          <dialog class="ad-dialog" id="ind-spec-dialog" aria-labelledby="ind-dialog-title">
-            <div class="ad-dialog__head">
-              <h4 id="ind-dialog-title">Validação &amp; Licenças · Piloto Industrial</h4>
-              <button
-                type="button"
-                class="ad-dialog__close"
-                data-ind-dialog-close
-                aria-label="Fechar janela"
-              >
-                ✕
-              </button>
-            </div>
-            <ul class="ad-dialog__list">
-              <li>Empresas confirmadas: Bravo Equipamentos e Mega Equipamentos.</li>
-              <li>
-                Fonte condensada: Barlow Condensed (pesos 700 e 800) sob licença
-                <a href="/brand/fonts/BarlowCondensed-OFL.txt">SIL OFL 1.1</a>.
-              </li>
-              <li>
-                Ativos otimizados em WebP a partir dos repositórios oficiais no GitHub, com fallback
-                estático para movimento reduzido e sem JavaScript.
-              </li>
-            </ul>
-            <form method="dialog" class="ad-dialog__actions">
-              <a class="ad-link" href="#motion-branding">Ver Motion Branding (Bravo DS 2.6)</a>
-              <button type="submit">Fechar ficha</button>
-            </form>
-          </dialog>
         </div>
       </section>
     </main>

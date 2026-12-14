@@ -19,24 +19,7 @@
     <script type="module" src="./typography.ts"></script>
   </head>
   <body>
-    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-    <header class="experience-header">
-      <div class="experience-wrap experience-header__inner">
-        <a class="experience-brand" href="/" aria-label="Design System da Cafeína Dev">
-          <img
-            src="/brand/logo-horizontal-branco-336.webp"
-            width="168"
-            height="26"
-            alt="Cafeína Dev"
-          />
-        </a>
-        <nav aria-label="Áreas do Design System">
-          <a href="/" lang="en">Foundations</a>
-          <a href="/lab/" aria-current="page" lang="en">Creative Lab</a>
-          <a href="/engineering/" lang="en">Engineering</a>
-        </nav>
-      </div>
-    </header>
+    <!-- @include partials/experience-header-lab.html -->
     <main id="conteudo" class="experience-wrap" tabindex="-1">
       <header class="engineering-hero">
         <p class="experience-kicker">Design System 2.7 · Brand &amp; Typography</p>
@@ -51,8 +34,8 @@
           <p class="experience-index__label" id="typo-nav-hub" lang="en">Brand &amp; Typography</p>
           <div class="experience-index__links">
             <a href="/lab/">← Todos os estúdios (/lab/)</a>
-            <a href="/lab/#motion-branding" lang="en">SVG &amp; Motion Branding</a>
-            <a href="/lab/#art-direction" lang="en">Art Direction Studio</a>
+            <a href="/lab/branding/#motion-branding" lang="en">SVG &amp; Motion Branding</a>
+            <a href="/lab/branding/#art-direction" lang="en">Art Direction Studio</a>
           </div>
         </div>
         <div class="experience-index__group" role="group" aria-labelledby="typo-nav-eng">
@@ -76,7 +59,9 @@
         aria-labelledby="kinetic-title"
       >
         <div class="experiment__intro">
-          <h2 id="kinetic-title" lang="en">Kinetic Typography Studio</h2>
+          <h2 id="kinetic-title" data-vt="kinetic-typography" lang="en">
+            Kinetic Typography Studio
+          </h2>
           <p>
             Edite a frase ao vivo e compare dez tratamentos tipográficos em <strong>Friends</strong>
             com APIs 100% nativas e exportação segura para produção.
@@ -353,8 +338,6 @@ Código que ganha movimento.</textarea>
         </div>
       </section>
     </main>
-    <footer class="experience-wrap experience-footer">
-      <a href="/lab/">Voltar ao Creative Lab completo</a>
-    </footer>
+    <!-- @include partials/studio-footer.html -->
   </body>
 </html>

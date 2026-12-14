@@ -3,22 +3,24 @@ import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const DIST_ROOT = resolve('dist/design-system');
-const LAB_HTML = resolve(DIST_ROOT, 'lab/index.html');
 const ASSETS_DIR = resolve(DIST_ROOT, 'assets');
 
-const MAX_INITIAL_LAB_RAW = 15_000;
-const MAX_INITIAL_LAB_GZIP = 6_000;
+const MAX_INITIAL_LAB_RAW = 8_000;
+const MAX_INITIAL_LAB_GZIP = 3_500;
+const MAX_SUBROUTE_JS_RAW = 5_000;
 const MAX_LAZY_MODULE_RAW = 25_000;
 const MAX_LAZY_MODULE_GZIP = 9_000;
 
-// HTML + CSS per route (CSS is inlined by Vite, so it is measured with the HTML). Limits leave
-// ~10% headroom over the 2.7 baseline; raise them on purpose, never silently (#22).
+// HTML + CSS por rota (Vite embute o CSS no HTML). Limites calibrados para a arquitetura multi-rota (2.8 / #26).
 const ROUTE_BUDGETS = [
   { page: 'index.html', route: '/', maxRaw: 70_000, maxGzip: 14_000 },
-  // Inclui o piloto industrial #15 e seus @font-face de Barlow Condensed em /lab/.
-  { page: 'lab/index.html', route: '/lab/', maxRaw: 265_000, maxGzip: 51_000 },
+  { page: 'lab/index.html', route: '/lab/', maxRaw: 125_000, maxGzip: 26_000 },
+  { page: 'lab/imaging/index.html', route: '/lab/imaging/', maxRaw: 85_000, maxGzip: 18_000 },
+  { page: 'lab/spatial/index.html', route: '/lab/spatial/', maxRaw: 45_000, maxGzip: 11_000 },
+  { page: 'lab/branding/index.html', route: '/lab/branding/', maxRaw: 115_000, maxGzip: 24_000 },
   { page: 'lab/typography/index.html', route: '/lab/typography/', maxRaw: 60_000, maxGzip: 12_000 },
   { page: 'lab/css/index.html', route: '/lab/css/', maxRaw: 95_000, maxGzip: 18_000 },
+  { page: 'lab/automation/index.html', route: '/lab/automation/', maxRaw: 60_000, maxGzip: 13_000 },
   { page: 'engineering/index.html', route: '/engineering/', maxRaw: 40_000, maxGzip: 10_000 },
 ];
 
@@ -94,6 +96,7 @@ function measurePageInitial(pagePath) {
     totalGzip: gzipSync(htmlBuf).length + cssGzip + jsGzip,
   };
 }
+
 const labMetrics = measurePageInitial('lab/index.html');
 const typoMetrics = measurePageInitial('lab/typography/index.html');
 const initialLabRefs = labMetrics.jsHrefs;
@@ -105,9 +108,6 @@ if (initialLabRefs.length === 0) {
   process.exit(1);
 }
 
-let initialRawSum = 0;
-let initialGzipSum = 0;
-
 for (const href of initialLabRefs) {
   const forbiddenMatch = FORBIDDEN_INITIAL_MODULES.find((name) => href.includes(name));
   if (forbiddenMatch) {
@@ -116,16 +116,11 @@ for (const href of initialLabRefs) {
     );
     process.exit(1);
   }
-  const relPath = href.replace(/^\//, '');
-  const fullPath = resolve(DIST_ROOT, relPath);
-  const content = readFileSync(fullPath);
-  initialRawSum += content.length;
-  initialGzipSum += gzipSync(content).length;
 }
 
-if (initialRawSum > MAX_INITIAL_LAB_RAW || initialGzipSum > MAX_INITIAL_LAB_GZIP) {
+if (labMetrics.jsRaw > MAX_INITIAL_LAB_RAW || labMetrics.jsGzip > MAX_INITIAL_LAB_GZIP) {
   console.error(
-    `Orçamento inicial do /lab/ excedido: ${formatKb(initialRawSum)} raw / ${formatKb(initialGzipSum)} gzip (limite ${MAX_INITIAL_LAB_RAW} B raw / ${MAX_INITIAL_LAB_GZIP} B gzip).`,
+    `Orçamento inicial de JS do /lab/ excedido: ${formatKb(labMetrics.jsRaw)} raw / ${formatKb(labMetrics.jsGzip)} gzip (limite ${MAX_INITIAL_LAB_RAW} B raw / ${MAX_INITIAL_LAB_GZIP} B gzip).`,
   );
   process.exit(1);
 }
@@ -135,41 +130,42 @@ for (const { page, route, maxRaw, maxGzip } of ROUTE_BUDGETS) {
   const metrics = measurePageInitial(page);
   const raw = metrics.htmlRaw + metrics.cssRaw;
   const gzip = metrics.htmlGzip + metrics.cssGzip;
+
   if (raw > maxRaw || gzip > maxGzip) {
     console.error(
       `Orçamento de HTML + CSS excedido em ${route}: ${formatKb(raw)} raw / ${formatKb(gzip)} gzip (limite ${maxRaw} B raw / ${maxGzip} B gzip).`,
     );
     process.exit(1);
   }
-  routeLines.push(
-    `  - ${route}: ${formatKb(raw)} raw (${Math.round((raw / maxRaw) * 100)}% do limite) | ${formatKb(gzip)} gzip (${Math.round((gzip / maxGzip) * 100)}%)`,
-  );
-}
 
-for (const pagePath of [
-  'index.html',
-  'engineering/index.html',
-  'lab/typography/index.html',
-  'lab/css/index.html',
-]) {
-  const html = readFileSync(resolve(DIST_ROOT, pagePath), 'utf8');
-  for (const href of getInitialJsHrefs(html)) {
+  for (const href of metrics.jsHrefs) {
     const forbidden = FORBIDDEN_INITIAL_MODULES.find((name) => href.includes(name));
     if (forbidden) {
       console.error(
-        `Orçamento violado: ${pagePath} referencia dependência opcional ${forbidden} no carregamento inicial (${href}).`,
+        `Orçamento violado: ${page} referencia dependência opcional ${forbidden} no carregamento inicial (${href}).`,
       );
       process.exit(1);
     }
   }
+
+  if (page.startsWith('lab/') && page !== 'lab/index.html' && metrics.jsRaw > MAX_SUBROUTE_JS_RAW) {
+    console.error(
+      `Orçamento de JS inicial excedido em ${route}: ${formatKb(metrics.jsRaw)} raw (limite ${MAX_SUBROUTE_JS_RAW} B raw).`,
+    );
+    process.exit(1);
+  }
+
+  routeLines.push(
+    `  - ${route}: ${formatKb(raw)} raw (${Math.round((raw / maxRaw) * 100)}% do limite) | ${formatKb(gzip)} gzip (${Math.round((gzip / maxGzip) * 100)}%) | initJS ${formatKb(metrics.jsRaw)}`,
+  );
 }
 
 const jsFiles = readdirSync(ASSETS_DIR).filter((file) => file.endsWith('.js'));
 const reportLines = [
-  `Initial /lab/ JS (${initialLabRefs.length} files): ${formatKb(initialRawSum)} raw | ${formatKb(initialGzipSum)} gzip`,
-  'HTML + CSS por rota:',
+  `Initial /lab/ JS (${initialLabRefs.length} files): ${formatKb(labMetrics.jsRaw)} raw | ${formatKb(labMetrics.jsGzip)} gzip`,
+  'Rotas MPA (HTML + CSS + JS inicial):',
   ...routeLines,
-  `Route comparison /lab/ -> /lab/typography/: HTML+CSS+initJS ${formatKb(labMetrics.totalRaw)} (${formatKb(labMetrics.totalGzip)} gzip) -> ${formatKb(typoMetrics.totalRaw)} (${formatKb(typoMetrics.totalGzip)} gzip) | HTML ${formatKb(labMetrics.htmlRaw)} -> ${formatKb(typoMetrics.htmlRaw)} | CSS ${formatKb(labMetrics.cssRaw)} -> ${formatKb(typoMetrics.cssRaw)} | initJS ${formatKb(labMetrics.jsRaw)} -> ${formatKb(typoMetrics.jsRaw)}`,
+  `Route comparison /lab/ -> /lab/typography/: HTML+CSS+initJS ${formatKb(labMetrics.totalRaw)} (${formatKb(labMetrics.totalGzip)} gzip) -> ${formatKb(typoMetrics.totalRaw)} (${formatKb(typoMetrics.totalGzip)} gzip)`,
 ];
 
 for (const file of jsFiles) {
@@ -177,7 +173,6 @@ for (const file of jsFiles) {
   const rawBytes = statSync(fullPath).size;
   const gzipBytes = gzipSync(readFileSync(fullPath)).length;
 
-  // Vendor opt-in GSAP + ScrollTrigger (carregados apenas ao ativar #lamp-scroll-toggle)
   const isOptInVendor = file.startsWith('gsap-') || file.startsWith('ScrollTrigger-');
   reportLines.push(
     `  - ${file}: ${formatKb(rawBytes)} raw | ${formatKb(gzipBytes)} gzip${isOptInVendor ? ' [opt-in vendor]' : ''}`,
@@ -191,5 +186,5 @@ for (const file of jsFiles) {
   }
 }
 
-console.log('✓ Orçamentos 2.7 aprovados (HTML, CSS e JS):');
+console.log('✓ Orçamentos 2.8 aprovados (HTML, CSS e JS):');
 for (const line of reportLines) console.log(line);

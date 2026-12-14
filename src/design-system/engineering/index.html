@@ -184,9 +184,10 @@
         <ul class="engineering-checks">
           <li>
             <strong>JavaScript inicial do <code>/lab/</code></strong
-            >: limite máximo de <code>15 kB raw</code> (<code>6 kB gzip</code>), com
+            >: limite máximo de <code>8 kB raw</code> (<code>3,5 kB gzip</code>), com
             <strong>0</strong> dependências obrigatórias e exclusão total de módulos opcionais,
-            vídeo e <code>GSAP</code> no carregamento inicial.
+            vídeo e <code>GSAP</code> no carregamento inicial (<code>4,69 kB raw</code> medidos no
+            hub 2.8; sub-rotas até <code>5 kB raw</code>).
           </li>
           <li>
             <strong>Módulos sob demanda</strong>: limite máximo de <code>25 kB raw</code> (<code
@@ -194,12 +195,14 @@
             >) por estúdio carregado ao entrar na área de visão (<code>IntersectionObserver</code>).
           </li>
           <li>
-            <strong>HTML + CSS por rota</strong>: o CSS vai embutido no HTML, então os dois são
-            medidos juntos, com limites de <code>265 kB</code> (<code>51 kB gzip</code>) no
-            <code>/lab/</code> (ajustado propositalmente com a entrada do piloto industrial #15),
-            <code>95 kB</code> (<code>18 kB gzip</code>) no <code>/lab/css/</code> e
-            <code>60 kB</code> (<code>12 kB gzip</code>) no <code>/lab/typography/</code>. O build
-            falha quando uma rota passa do limite.
+            <strong>HTML + CSS por rota (Arquitetura Multi-Rota 2.8, #26)</strong>: parciais nativas
+            em <code>src/design-system/partials/</code> via <code>vite.config.js</code> reduziram o
+            hub <code>/lab/</code> de <code>245 kB</code> para <code>99,3 kB</code> (limite
+            <code>125 kB</code> / <code>26 kB gzip</code>). As rotas dedicadas mantêm limites
+            próprios: <code>85 kB</code> em <code>/lab/imaging/</code>, <code>45 kB</code> em
+            <code>/lab/spatial/</code>, <code>115 kB</code> em <code>/lab/branding/</code>,
+            <code>60 kB</code> em <code>/lab/typography/</code>, <code>95 kB</code> em
+            <code>/lab/css/</code> e <code>60 kB</code> em <code>/lab/automation/</code>.
           </li>
           <li>
             <strong>Referências visuais e estabilidade</strong>: capturas automatizadas em
@@ -211,40 +214,35 @@
       </section>
       <section class="engineering-section" id="rotas-lab" aria-labelledby="routes-title">
         <h2 id="routes-title">
-          Rota única (<code>/lab/</code>) vs. rotas isoladas (<code>/lab/typography/</code> e
-          <code>/lab/css/</code>)
+          Hub modular (<code>/lab/</code>) e rotas dedicadas por especialidade (2.8 · #26)
         </h2>
         <p>
-          Na Sprint 2.7 (#16), além de reorganizar o índice do <a href="/lab/">Creative Lab</a> em
-          cinco especialidades preservando todas as âncoras existentes, medimos uma entrada MPA
-          independente em <a href="/lab/typography/"><code>/lab/typography/</code></a> com apenas o
-          estúdio tipográfico e seus estilos próprios:
+          Com parciais HTML em tempo de build e
+          <em>Cross-Document View Transitions</em> (<code>@view-transition</code>), cada
+          especialidade pesada foi isolada em sua própria entrada MPA mantendo 100% das âncoras
+          originais no <a href="/lab/">Hub do Lab</a>:
         </p>
         <ul class="engineering-checks">
           <li>
-            <strong>Hub integrado (<code>/lab/</code>)</strong>: cerca de <code>245 kB</code> de
-            HTML + CSS inline (<code>46,3 kB</code> gzip, já incluindo o piloto industrial #15) e
-            <code>9,8 kB</code> de JS inicial (<code>4,1 kB</code> gzip) para coordenar todos os
-            estúdios sob demanda via <code>IntersectionObserver</code>.
+            <strong>Hub integrado (<code>/lab/</code>)</strong>: caiu de <code>245 kB</code> para
+            <code>99,3 kB</code> de HTML + CSS inline (<code>20,8 kB</code> gzip, redução de ~60%) e
+            <code>4,7 kB</code> de JS inicial (<code>2,4 kB</code> gzip), preservando os demos base
+            e cartões-vitrine para cada especialidade.
           </li>
           <li>
-            <strong>Rota isolada (<code>/lab/typography/</code>)</strong>: <code>50,3 kB</code> de
-            HTML + CSS inline (<code>10,3 kB</code> gzip) e <code>3,0 kB</code> de JS inicial —
-            redução de cerca de <code>75%</code> na carga inicial antes da interação.
+            <strong>Rotas isoladas dos estúdios</strong>:
+            <a href="/lab/imaging/"><code>/lab/imaging/</code></a> (<code>64,2 kB</code>),
+            <a href="/lab/spatial/"><code>/lab/spatial/</code></a> (<code>27,5 kB</code>),
+            <a href="/lab/branding/"><code>/lab/branding/</code></a> (<code>100,5 kB</code>),
+            <a href="/lab/typography/"><code>/lab/typography/</code></a> (<code>49,2 kB</code>),
+            <a href="/lab/css/"><code>/lab/css/</code></a> (<code>80,6 kB</code>) e
+            <a href="/lab/automation/"><code>/lab/automation/</code></a> (<code>40,4 kB</code>)
+            carregam exclusivamente o CSS e os módulos sob demanda do respectivo estúdio.
           </li>
           <li>
-            <strong>Rota isolada (<code>/lab/css/</code>, #22)</strong>: a Fronteira experimental,
-            com 22 recursos de CSS recentes ou em teste, saiu do <code>/lab/</code> e ocupa
-            <code>81,8 kB</code> de HTML + CSS inline (<code>15,9 kB</code> gzip). O
-            <code>/lab/</code> caiu de <code>259 kB</code> para <code>218 kB</code> e mantém um
-            convite para a rota.
-          </li>
-          <li>
-            <strong>Decisão arquitetural</strong>: manter <code>/lab/</code> como vitrine unificada
-            compatível com as âncoras da landing e de Engineering, consolidar
-            <code>/lab/typography/</code> no build (<code>vite.config.js</code>) e no
-            <code>sitemap.xml</code> como piloto MPA, e extrair parciais de cabeçalho/layout na 3.0
-            antes de desmembrar os demais estúdios em rotas próprias.
+            <strong>Produtividade de engenharia (#27)</strong>: novas rotas nascem padronizadas com
+            <code>npm run lab:new -- &lt;slug&gt;</code> (HTML com parciais, TS estrito, registro no
+            Vite, orçamento, sitemap e teste E2E base).
           </li>
         </ul>
       </section>
@@ -252,13 +250,18 @@
         <h2 id="quality-title">Automação e qualidade</h2>
         <ul class="engineering-checks">
           <li>
-            O build do Design System verifica o TypeScript em modo estrito e gera as três páginas.
+            O build do Design System verifica o TypeScript em modo estrito e gera todas as rotas MPA
+            a partir das parciais em <code>src/design-system/partials/</code>.
           </li>
           <li>
-            Confira os builds com <code>npm run build</code>, <code>npm run tokens:export</code>,
-            <code>npm run budgets:check</code> e <code>npm run build:design-system</code> (que
-            valida <code>sync:design --check</code>, <code>export-tokens.mjs --check</code>,
-            TypeScript estrito e orçamentos de JS antes de publicar).
+            Use <code>npm run doctor</code> antes de cada commit para rodar
+            <code>sync:design</code>, <code>tokens:export</code>, TypeScript estrito, auditoria de
+            peso de mídia, builds, paridade de sitemap, <code>npm run budgets:check</code> e
+            verificação <code>320 px</code> em fonte fallback.
+          </li>
+          <li>
+            Use <code>npm run lab:new -- &lt;slug&gt;</code> para criar um novo estúdio já conectado
+            ao <code>vite.config.js</code>, aos orçamentos, ao sitemap e à suíte E2E.
           </li>
           <li>
             Rode <code>npm run test:e2e</code> (Playwright + <code>axe-core</code>) em

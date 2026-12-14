@@ -20,28 +20,11 @@
     <script type="module" src="./css.ts"></script>
   </head>
   <body>
-    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-    <header class="experience-header">
-      <div class="experience-wrap experience-header__inner">
-        <a class="experience-brand" href="/" aria-label="Design System da Cafeína Dev">
-          <img
-            src="/brand/logo-horizontal-branco-336.webp"
-            width="168"
-            height="26"
-            alt="Cafeína Dev"
-          />
-        </a>
-        <nav aria-label="Áreas do Design System">
-          <a href="/" lang="en">Foundations</a>
-          <a href="/lab/" aria-current="page" lang="en">Creative Lab</a>
-          <a href="/engineering/" lang="en">Engineering</a>
-        </nav>
-      </div>
-    </header>
+    <!-- @include partials/experience-header-lab.html -->
     <main id="conteudo" class="experience-wrap" tabindex="-1">
       <header class="engineering-hero">
-        <p class="experience-kicker">Design System 2.7 · Motion &amp; Interaction</p>
-        <h1>CSS experimental<span aria-hidden="true">.</span></h1>
+        <p class="experience-kicker">Design System 2.8 · Motion &amp; Interaction</p>
+        <h1 data-vt="native-frontier">CSS experimental<span aria-hidden="true">.</span></h1>
         <p>
           Rota independente com a Fronteira experimental da seção
           <a href="/lab/#css-nativo">CSS nativo</a>: recursos recentes ou ainda em teste, separados
@@ -592,8 +575,6 @@ h5 { font-size: --fluido(1rem, 2.75rem); }</code></pre>
         </div>
       </section>
     </main>
-    <footer class="experience-wrap experience-footer">
-      <a href="/lab/">Voltar ao Creative Lab completo</a>
-    </footer>
+    <!-- @include partials/studio-footer.html -->
   </body>
 </html>

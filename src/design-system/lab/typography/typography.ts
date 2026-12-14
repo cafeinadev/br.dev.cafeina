@@ -1,11 +1,8 @@
-const section = document.querySelector<HTMLElement>('#kinetic-typography');
+import { observeSections } from '../route-mount';
 
-if (section) {
-  void import('../kinetic-typography')
-    .then(({ mountKineticTypography }) => {
-      mountKineticTypography(section);
-    })
-    .catch(() => {
-      // O texto estático permanece visível se o módulo opcional falhar.
-    });
-}
+observeSections({
+  'kinetic-typography': async (section) => {
+    const { mountKineticTypography } = await import('../kinetic-typography');
+    mountKineticTypography(section);
+  },
+});

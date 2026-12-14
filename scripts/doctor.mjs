@@ -1,0 +1,176 @@
+import { execFileSync, spawn } from 'node:child_process';
+import { copyFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { get as httpGet } from 'node:http';
+import { join, resolve } from 'node:path';
+
+const skipBrowser = process.argv.includes('--skip-browser');
+const MAX_WEBP_BYTES = 96 * 1024;
+const MAX_MP4_BYTES = 2 * 1024 * 1024;
+const MAX_SVG_BYTES = 32 * 1024;
+
+function runStep(label, fn) {
+  const start = performance.now();
+  try {
+    const detail = fn();
+    const ms = Math.round(performance.now() - start);
+    console.log(`[PASS] ${label} (${ms} ms)${detail ? ` — ${detail}` : ''}`);
+    return true;
+  } catch (err) {
+    const ms = Math.round(performance.now() - start);
+    console.error(
+      `[FAIL] ${label} (${ms} ms): ${err instanceof Error ? err.message : String(err)}`,
+    );
+    return false;
+  }
+}
+
+async function runAsyncStep(label, fn) {
+  const start = performance.now();
+  try {
+    const detail = await fn();
+    const ms = Math.round(performance.now() - start);
+    console.log(`[PASS] ${label} (${ms} ms)${detail ? ` — ${detail}` : ''}`);
+    return true;
+  } catch (err) {
+    const ms = Math.round(performance.now() - start);
+    console.error(
+      `[FAIL] ${label} (${ms} ms): ${err instanceof Error ? err.message : String(err)}`,
+    );
+    return false;
+  }
+}
+
+function walkFiles(dir, out = []) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) walkFiles(full, out);
+    else if (entry.isFile()) out.push(full);
+  }
+  return out;
+}
+
+function execNode(cmd, args, extraEnv = {}) {
+  execFileSync(cmd, args, {
+    stdio: 'pipe',
+    env: { ...process.env, ...extraEnv },
+  });
+}
+
+function waitForHttp(url, timeoutMs = 15_000) {
+  const start = Date.now();
+  return new Promise((resolveReady, rejectReady) => {
+    const attempt = () => {
+      const req = httpGet(url, (res) => {
+        res.resume();
+        resolveReady();
+      });
+      req.on('error', () => {
+        if (Date.now() - start > timeoutMs) {
+          rejectReady(new Error(`Timeout aguardando ${url}`));
+          return;
+        }
+        setTimeout(attempt, 150);
+      });
+    };
+    attempt();
+  });
+}
+
+let allOk = true;
+
+allOk =
+  runStep('Tokens DTCG & DESIGN.md sync', () => {
+    execNode('node', ['scripts/sync-design.mjs', '--check']);
+    execNode('node', ['scripts/export-tokens.mjs', '--check']);
+    return 'sync:design + tokens:export OK';
+  }) && allOk;
+
+allOk =
+  runStep('TypeScript strict check (design-system)', () => {
+    execNode('./node_modules/.bin/tsc', ['-p', 'tsconfig.design-system.json']);
+    return '0 erros';
+  }) && allOk;
+
+allOk =
+  runStep('Media weight audit (src/design-system/lab/media)', () => {
+    const files = walkFiles(resolve('src/design-system/lab/media'));
+    const violations = [];
+    for (const file of files) {
+      const size = statSync(file).size;
+      if (file.endsWith('.webp') && size > MAX_WEBP_BYTES) {
+        violations.push(`${file}: ${Math.round(size / 1024)} KiB (> 96 KiB)`);
+      } else if (file.endsWith('.mp4') && size > MAX_MP4_BYTES) {
+        violations.push(`${file}: ${(size / (1024 * 1024)).toFixed(2)} MiB (> 2 MiB)`);
+      } else if (file.endsWith('.svg') && size > MAX_SVG_BYTES) {
+        violations.push(`${file}: ${Math.round(size / 1024)} KiB (> 32 KiB)`);
+      }
+    }
+    if (violations.length > 0) throw new Error(violations.join('; '));
+    return `${files.length} arquivos dentro do limite`;
+  }) && allOk;
+
+let discoveredRoutes = ['/'];
+allOk =
+  runStep('Landing & DS builds, sitemap parity e budgets', () => {
+    execNode('./node_modules/.bin/vite', ['build'], { APP: 'landing' });
+    execNode('./node_modules/.bin/vite', ['build'], { APP: 'design-system' });
+    copyFileSync(
+      resolve('src/design-system/sitemap.xml'),
+      resolve('dist/design-system/sitemap.xml'),
+    );
+    const budgetOut = execFileSync('node', ['scripts/check-budgets.mjs'], {
+      encoding: 'utf8',
+    });
+    const budgetsSrc = readFileSync(resolve('scripts/check-budgets.mjs'), 'utf8');
+    discoveredRoutes = Array.from(budgetsSrc.matchAll(/route:\s*'([^']+)'/g), (m) => m[1]);
+    const sitemap = readFileSync(resolve('src/design-system/sitemap.xml'), 'utf8');
+    const missing = discoveredRoutes.filter(
+      (r) => !sitemap.includes(`https://design-system.cafeina.dev.br${r}<`),
+    );
+    if (missing.length > 0) {
+      throw new Error(`Rotas ausentes em sitemap.xml: ${missing.join(', ')}`);
+    }
+    const summaryLine = budgetOut.split('\n')[0] ?? 'budgets OK';
+    return `${discoveredRoutes.length} rotas no sitemap · ${summaryLine}`;
+  }) && allOk;
+
+if (!skipBrowser) {
+  allOk =
+    (await runAsyncStep('Chromium 320px overflow check (fallback Verdana)', async () => {
+      const { chromium } = await import('playwright');
+      const cleanEnv = { ...process.env, APP: 'design-system' };
+      delete cleanEnv.http_proxy;
+      delete cleanEnv.https_proxy;
+      delete cleanEnv.HTTP_PROXY;
+      delete cleanEnv.HTTPS_PROXY;
+
+      const srv = spawn(
+        './node_modules/.bin/vite',
+        ['preview', '--bypass-lock', '--host', '127.0.0.1', '--port', '4399', '--strictPort'],
+        { env: cleanEnv, stdio: 'ignore' },
+      );
+
+      let browser;
+      try {
+        await waitForHttp('http://127.0.0.1:4399/');
+        browser = await chromium.launch();
+        const page = await browser.newPage({ viewport: { width: 320, height: 568 } });
+        const failed = [];
+        for (const route of discoveredRoutes) {
+          await page.goto(`http://127.0.0.1:4399${route}`);
+          await page.addStyleTag({ content: '* { font-family: Verdana, sans-serif !important; }' });
+          await page.waitForTimeout(80);
+          const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+          if (scrollWidth > 320) failed.push(`${route}=${scrollWidth}px`);
+        }
+        if (failed.length > 0) throw new Error(`Overflow em 320px: ${failed.join(', ')}`);
+        return `${discoveredRoutes.length}/${discoveredRoutes.length} rotas com scrollWidth=320`;
+      } finally {
+        await browser?.close();
+        srv.kill();
+      }
+    })) && allOk;
+}
+
+if (!allOk) process.exit(1);
+console.log('✓ Doctor aprovado: workspace pronto para commit/deploy.');

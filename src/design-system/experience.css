@@ -722,3 +722,130 @@ fieldset.experiment__controls {
     padding: var(--cd-space-12);
   }
 }
+
+/* Cartões-vitrine dos estúdios em /lab/ e Cross-Document View Transitions (#26) */
+.studio-card__panel {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cd-space-16);
+  padding: var(--cd-space-16);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-lg);
+  background: var(--cd-color-surface-elevated-dark);
+}
+
+.studio-card__preview {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--cd-space-12);
+  margin: 0;
+}
+
+.studio-card__preview img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-background-deep);
+}
+
+.studio-card__pills {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-card__pills li {
+  padding: var(--cd-space-4) var(--cd-space-12);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  border-radius: var(--cd-radius-pill);
+  background: var(--cd-color-background-deep);
+  color: var(--cd-color-brand-energy);
+  font-size: 0.8rem;
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.studio-card__actions {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cd-space-12);
+}
+
+.studio-card__secondary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: var(--cd-space-8) var(--cd-space-12);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-pill);
+  color: var(--cd-color-text-primary);
+  font-weight: var(--cd-font-weight-semibold);
+  text-decoration: none;
+}
+
+.studio-card__secondary:hover {
+  border-color: var(--cd-color-brand-energy);
+  color: var(--cd-color-brand-energy);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+.experience-header {
+  view-transition-name: ds-header;
+}
+
+[data-vt='cinema-studio'] {
+  view-transition-name: vt-cinema-studio;
+}
+
+[data-vt='portrait-studio'] {
+  view-transition-name: vt-portrait-studio;
+}
+
+[data-vt='spatial-design'] {
+  view-transition-name: vt-spatial-design;
+}
+
+[data-vt='motion-branding'] {
+  view-transition-name: vt-motion-branding;
+}
+
+[data-vt='art-direction'] {
+  view-transition-name: vt-art-direction;
+}
+
+[data-vt='industrial-pilot'] {
+  view-transition-name: vt-industrial-pilot;
+}
+
+[data-vt='kinetic-typography'] {
+  view-transition-name: vt-kinetic-typography;
+}
+
+[data-vt='native-frontier'] {
+  view-transition-name: vt-native-frontier;
+}
+
+[data-vt='creative-automation'] {
+  view-transition-name: vt-creative-automation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-header,
+  [data-vt] {
+    view-transition-name: none !important;
+  }
+}

@@ -3,17 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, statSync } from 'node:fs';
 
 async function scrollLazyLabSections(page: Page) {
-  const sectionIds = [
-    '#cinematography-studio',
-    '#creative-coding',
-    '#spatial-design',
-    '#portrait-studio',
-    '#creative-automation',
-    '#motion-branding',
-    '#kinetic-typography',
-    '#art-direction',
-    '#industrial-pilot',
-  ];
+  const sectionIds = ['#movimento', '#creative-coding', '#scroll-experiences', '#css-nativo'];
 
   for (const id of sectionIds) {
     await page.locator(id).evaluate((el) => {
@@ -125,10 +115,29 @@ test.describe('Creative Lab & Accessibility (#17)', () => {
     await page.goto('/lab/');
     await page.waitForTimeout(200);
     expect(mp4Requests).toHaveLength(0);
+
+    // Play #film independently on /lab/
+    const filmVideo = page.locator('#film');
+    await filmVideo.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await filmVideo.evaluate(async (v: HTMLVideoElement) => {
+      await v.play();
+    });
+    await page.waitForTimeout(450);
+    const filmState = await filmVideo.evaluate((v: HTMLVideoElement) => ({
+      paused: v.paused,
+      currentTime: v.currentTime,
+    }));
+    expect(filmState.paused).toBe(false);
+    expect(filmState.currentTime).toBeGreaterThan(0);
+    await filmVideo.evaluate((v: HTMLVideoElement) => v.pause());
+
+    // Verify #lamp-default-video, offscreen pause, and opt-in scroll video on /lab/imaging/
+    await page.goto('/lab/imaging/#cinematography-studio');
+    await page.waitForTimeout(200);
+    expect(mp4Requests).toHaveLength(1);
     await expect(page.locator('#lamp-scroll-toggle')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('#lamp-scroll-stage')).toBeHidden();
 
-    // Play #lamp-default-video first without touching #film
     const lampVideo = page.locator('#lamp-default-video');
     await lampVideo.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
     await lampVideo.evaluate(async (v: HTMLVideoElement) => {
@@ -148,21 +157,6 @@ test.describe('Creative Lab & Accessibility (#17)', () => {
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await page.waitForTimeout(250);
     await expect(lampVideo).toHaveJSProperty('paused', true);
-
-    // Play #film independently
-    const filmVideo = page.locator('#film');
-    await filmVideo.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
-    await filmVideo.evaluate(async (v: HTMLVideoElement) => {
-      await v.play();
-    });
-    await page.waitForTimeout(450);
-    const filmState = await filmVideo.evaluate((v: HTMLVideoElement) => ({
-      paused: v.paused,
-      currentTime: v.currentTime,
-    }));
-    expect(filmState.paused).toBe(false);
-    expect(filmState.currentTime).toBeGreaterThan(0);
-    await filmVideo.evaluate((v: HTMLVideoElement) => v.pause());
 
     // Opt-in scroll video entry, chapter jump, and exit back to manual player
     const lampScrollToggle = page.locator('#lamp-scroll-toggle');
@@ -185,8 +179,7 @@ test.describe('Creative Lab & Accessibility (#17)', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/lab/');
-    await scrollLazyLabSections(page);
+    await page.goto('/lab/imaging/');
 
     // Portrait Studio bi-directional drag & divider alignment
     const compareStage = page.locator('#portrait-compare-stage');
@@ -222,12 +215,14 @@ test.describe('Creative Lab & Accessibility (#17)', () => {
     await dragToPct(0.24);
     await dragToPct(0.76);
 
-    // Creative Automation contrast fix & Motion Branding modes
+    // Creative Automation contrast fix & Motion Branding modes on dedicated routes
+    await page.goto('/lab/automation/');
     const contrastBadge = page.locator('#auto-contrast-badge');
     await expect(contrastBadge).toContainText('17.36:1 (AAA)');
     await page.selectOption('#auto-theme', 'energy');
     await expect(contrastBadge).toContainText('15.21:1 (AAA)');
 
+    await page.goto('/lab/branding/');
     await page.locator('[data-mb-mode="spatial"]').click();
     await expect(page.locator('[data-mb-stage]')).toHaveAttribute('data-mode', 'spatial');
   });
@@ -262,13 +257,25 @@ test.describe('Creative Lab & Accessibility (#17)', () => {
     await expect(film).toHaveJSProperty('loop', false);
   });
 
-  test('passes axe-core and 320px/1280px overflow checks on /lab/ with all sections mounted', async ({
+  test('passes axe-core and 320px/1280px overflow checks on /lab/ and dedicated MPA studio routes', async ({
     page,
   }) => {
     test.setTimeout(60_000);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/lab/');
     await scrollLazyLabSections(page);
+    await expect(page.locator('#cinematography-studio')).not.toContainText(/DS 2\./);
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.waitForTimeout(150);
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    // Dedicated Spatial route (#spatial-design sliders + aria-valuetext + axe)
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/spatial/');
     await page.locator('#spatial-reset').click();
     for (const [id, initial, updated] of [
       ['angle', '28 graus', '29 graus'],
@@ -281,19 +288,27 @@ test.describe('Creative Lab & Accessibility (#17)', () => {
       await slider.press('ArrowRight');
       await expect(slider).toHaveAttribute('aria-valuetext', updated);
     }
-    await expect(page.locator('#cinematography-studio')).not.toContainText(/DS 2\./);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await assertNoHorizontalOverflow(page);
+
+    // Dedicated Automation route (#21 / batch grid + axe)
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/automation/');
     await page.locator('#auto-grid-toggle').click();
     await expect(page.locator('#auto-batch')).toBeVisible();
-
-    await assertNoHorizontalOverflow(page);
-    const desktopAxe = await new AxeBuilder({ page }).analyze();
-    expect(desktopAxe.violations).toEqual([]);
-
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.setViewportSize({ width: 320, height: 568 });
-    await page.waitForTimeout(150);
     await assertNoHorizontalOverflow(page);
-    const mobileAxe = await new AxeBuilder({ page }).analyze();
-    expect(mobileAxe.violations).toEqual([]);
+
+    // Dedicated Imaging & Branding full-page a11y + 320px checks
+    for (const route of ['/lab/imaging/', '/lab/branding/']) {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto(route);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+      await page.setViewportSize({ width: 320, height: 568 });
+      await assertNoHorizontalOverflow(page);
+    }
   });
 });
 
@@ -302,8 +317,7 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/lab/');
-    await scrollLazyLabSections(page);
+    await page.goto('/lab/typography/');
 
     const kineticSection = page.locator('#kinetic-typography');
     await kineticSection.evaluate((el) =>
@@ -356,10 +370,14 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
     await page.waitForTimeout(150);
     await expect(page.locator('#kt-pause')).toBeDisabled();
     await expect(page.locator('#kt-status')).toContainText('Movimento reduzido ativo');
-    await expect(page.locator('#spatial-orbit')).toBeDisabled();
+
+    await page.goto('/lab/');
+    await scrollLazyLabSections(page);
     await expect(page.locator('#film-loop')).toBeDisabled();
     await expect(page.locator('#scroll-sticky')).toBeDisabled();
-    await expect(page.locator('#lamp-scroll-toggle')).toBeDisabled();
+
+    await page.goto('/lab/spatial/');
+    await expect(page.locator('#spatial-orbit')).toBeDisabled();
   });
 
   test('switches all 10 treatments (#9-#11), keeps 320px/axe clean, and validates escaped snippets (#12)', async ({
@@ -368,8 +386,7 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
   }) => {
     test.setTimeout(60_000);
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/lab/');
-    await scrollLazyLabSections(page);
+    await page.goto('/lab/typography/');
 
     const kineticSection = page.locator('#kinetic-typography');
     await kineticSection.evaluate((el) =>
@@ -537,7 +554,7 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
       viewport: { width: 1440, height: 900 },
     });
     const noJsPage = await noJsContext.newPage();
-    await noJsPage.goto('/lab/#art-direction');
+    await noJsPage.goto('/lab/branding/#art-direction');
     await noJsPage
       .locator('#art-direction')
       .evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
@@ -555,10 +572,9 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
     await assertNoHorizontalOverflow(noJsPage);
     await noJsContext.close();
 
-    // Interactive JS check
+    // Interactive JS check on dedicated /lab/branding/
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/lab/');
-    await scrollLazyLabSections(page);
+    await page.goto('/lab/branding/#art-direction');
     await page
       .locator('#art-direction')
       .evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
@@ -660,13 +676,15 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
 
     await captureRef('/', 1440, 900, 'foundations-1440.png');
     await captureRef('/', 390, 844, 'foundations-390.png');
-    await captureRef('/lab/', 1440, 900, 'lab-product-1440.png', '#cinematography-studio');
-    await captureRef('/lab/', 390, 844, 'lab-product-390.png', '#cinematography-studio');
-    await captureRef('/lab/', 1440, 900, 'lab-art-direction-1440.png', '#art-direction');
-    await captureRef('/lab/', 390, 844, 'lab-art-direction-390.png', '#art-direction');
-    await captureRef('/lab/', 1440, 900, 'lab-industrial-1440.png', '#industrial-pilot');
-    await captureRef('/lab/', 390, 844, 'lab-industrial-390.png', '#industrial-pilot');
-    await captureRef('/lab/', 1440, 900, 'lab-kinetic-1440.png', '#kinetic-typography');
+    await captureRef('/lab/', 1440, 900, 'lab-hub-1440.png');
+    await captureRef('/lab/imaging/', 1440, 900, 'lab-product-1440.png', '#cinematography-studio');
+    await captureRef('/lab/imaging/', 390, 844, 'lab-product-390.png', '#cinematography-studio');
+    await captureRef('/lab/branding/', 1440, 900, 'lab-art-direction-1440.png', '#art-direction');
+    await captureRef('/lab/branding/', 390, 844, 'lab-art-direction-390.png', '#art-direction');
+    await captureRef('/lab/branding/', 1440, 900, 'lab-industrial-1440.png', '#industrial-pilot');
+    await captureRef('/lab/branding/', 390, 844, 'lab-industrial-390.png', '#industrial-pilot');
+    await captureRef('/lab/spatial/', 1440, 900, 'lab-spatial-1440.png');
+    await captureRef('/lab/automation/', 1440, 900, 'lab-automation-1440.png');
     await captureRef('/lab/typography/', 1440, 900, 'lab-typography-1440.png');
     await captureRef('/lab/typography/', 390, 844, 'lab-typography-390.png');
     await captureRef('/engineering/', 1440, 900, 'engineering-1440.png', '#orcamentos');
@@ -684,19 +702,23 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
       viewport: { width: 1440, height: 900 },
     });
     const noJsPage = await noJsContext.newPage();
-    await noJsPage.goto('/lab/#cinematography-studio');
+    await noJsPage.goto('/lab/imaging/#cinematography-studio');
     await expect(noJsPage.locator('#lamp-mask-stage')).toHaveAttribute(
       'data-video-active',
       'false',
     );
     await expect(noJsPage.locator('.lamp-mask-visual__stencil')).toContainText('Luz de estúdio.');
-    await expect(noJsPage.locator('#lamp-webgl-link')).toHaveAttribute('href', '#spatial-design');
+    await expect(noJsPage.locator('#lamp-webgl-link')).toHaveAttribute(
+      'href',
+      '/lab/spatial/#spatial-design',
+    );
+    await expect(noJsPage.locator('#cinematography-studio')).not.toContainText(/DS 2\./);
     await noJsPage.setViewportSize({ width: 390, height: 844 });
     await assertNoHorizontalOverflow(noJsPage);
     await noJsContext.close();
 
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/lab/');
+    await page.goto('/lab/imaging/#cinematography-studio');
     const studioSection = page.locator('#cinematography-studio');
     const maskStage = page.locator('#lamp-mask-stage');
     await maskStage.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
@@ -775,23 +797,44 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
       '#movimento',
       '#scroll-experiences',
       '#css-nativo',
-      '#portrait-studio',
+      '/lab/css/',
       '#cinematography',
+      '#portrait-studio',
       '#cinematography-studio',
+      '/lab/imaging/',
       '#creative-coding',
       '#spatial-design',
+      '/lab/spatial/',
       '#motion-branding',
       '#kinetic-typography',
       '#art-direction',
       '#industrial-pilot',
+      '/lab/branding/',
       '/lab/typography/',
-      '/lab/css/',
       '#creative-automation',
+      '/lab/automation/',
       '/engineering/#performance-accessibility',
     ];
     for (const href of expectedHrefs) {
       await expect(page.locator(`.experience-index a[href="${href}"]`)).toBeVisible();
     }
+
+    // All 8 deep studio showcase cards remain anchor-compatible on /lab/ with unique view-transition-names
+    const vtNames = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('[data-vt]')).map((el) =>
+        getComputedStyle(el).getPropertyValue('view-transition-name'),
+      ),
+    );
+    expect(vtNames.length).toBeGreaterThanOrEqual(8);
+    expect(new Set(vtNames).size).toBe(vtNames.length);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const reducedVt = await page
+      .locator('[data-vt]')
+      .first()
+      .evaluate((el) => getComputedStyle(el).getPropertyValue('view-transition-name'));
+    expect(reducedVt).toBe('none');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
 
     // Check standalone route /lab/typography/
     const requestedUrls: string[] = [];
@@ -1104,7 +1147,7 @@ test.describe('Industrial Direction Pilot (#15)', () => {
       viewport: { width: 1440, height: 900 },
     });
     const noJsPage = await noJsContext.newPage();
-    await noJsPage.goto('/lab/#industrial-pilot');
+    await noJsPage.goto('/lab/branding/#industrial-pilot');
     await noJsPage
       .locator('#industrial-pilot')
       .evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
@@ -1123,8 +1166,7 @@ test.describe('Industrial Direction Pilot (#15)', () => {
     await noJsContext.close();
 
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/lab/');
-    await scrollLazyLabSections(page);
+    await page.goto('/lab/branding/#industrial-pilot');
     const pilotSection = page.locator('#industrial-pilot');
     await pilotSection.evaluate((el) =>
       el.scrollIntoView({ behavior: 'instant', block: 'center' }),

@@ -11,9 +11,9 @@ Instale as dependências com `npm ci`.
 | Landing       | `npm run dev` (porta 4200)               | `npm run build` → `dist/landing`                     |
 | Design system | `npm run dev:design-system` (porta 4300) | `npm run build:design-system` → `dist/design-system` |
 
-O código fica em `src/landing/` e `src/design-system/`. Os tokens ficam em `src/shared/` e os assets da marca em `public/brand/`. O Design System tem cinco entradas: Foundations em `/`, Creative Lab em `/lab/`, rotas isoladas de tipografia em `/lab/typography/` e de CSS experimental em `/lab/css/`, e Engineering em `/engineering/`.
+O código fica em `src/landing/` e `src/design-system/`. Os tokens ficam em `src/shared/` e os assets da marca em `public/brand/`. O Design System usa parciais HTML em `src/design-system/partials/` via `vite.config.js` e oferece Foundations em `/`, Hub do Creative Lab em `/lab/`, rotas isoladas por especialidade (`/lab/imaging/`, `/lab/spatial/`, `/lab/branding/`, `/lab/typography/`, `/lab/css/` e `/lab/automation/`) e Engineering em `/engineering/`.
 
-Ao editar os tokens compartilhados, execute `npm run sync:design` e `npm run tokens:export` para atualizar o `DESIGN.md` e `public/brand/tokens.json`. O build do Design System verifica ambos (`--check`), executa TypeScript estrito e valida, com `npm run budgets:check`, os orçamentos de JavaScript e de HTML + CSS por rota. Os testes de interação e acessibilidade rodam com `npm run test:e2e` (Playwright + `axe-core`).
+Ao editar os tokens compartilhados, execute `npm run sync:design` e `npm run tokens:export` para atualizar o `DESIGN.md` e `public/brand/tokens.json`. Para criar uma nova rota do Lab use `npm run lab:new -- <slug>`. O pré-voo completo para agentes e CI roda com `npm run doctor` (tokens, TypeScript estrito, auditoria de peso de mídia, builds, orçamentos em `npm run budgets:check` e verificação `scrollWidth === 320` sob fallback `Verdana`); a suíte completa de acessibilidade e interações roda com `npm run test:e2e` (Playwright + `axe-core`).
 
 ## Publicação
 
