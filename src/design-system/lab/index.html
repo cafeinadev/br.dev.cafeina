@@ -11,6 +11,21 @@
     <meta name="color-scheme" content="dark" />
     <title>Creative Lab | Cafeína Dev Design System</title>
     <link rel="icon" href="/favicon.ico" sizes="any" />
+    <!-- Fontes do h1 e da navegação pré-carregadas: a troca tardia deslocava o layout (CLS, #53). -->
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-SemiBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-UltraBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <style>
       @import '../experience.css';
       @import './motion-lab.css';

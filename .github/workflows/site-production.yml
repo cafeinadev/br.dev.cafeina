@@ -44,6 +44,9 @@ jobs:
         run: npm run doctor
       - name: Run Design System E2E & axe-core checks
         run: npm run test:e2e
+      - name: Web Vitals report (LCP, CLS, INP por rota)
+        if: always()
+        run: npm run vitals:report
       - name: Upload Visual References 2.8
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

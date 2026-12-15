@@ -42,6 +42,7 @@ Manifesto JSON: https://design-system.cafeina.dev.br/brand/registry.json · Toke
 https://design-system.cafeina.dev.br/
 Design System da Cafeína Dev: cores, tipografia, logotipo, símbolo, grid, componentes, experimentos e critérios de qualidade.
 Orçamento HTML + CSS: 70 kB raw / 14 kB gzip.
+Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Visão geral: https://design-system.cafeina.dev.br/#overview
 - Cores: https://design-system.cafeina.dev.br/#cores
 - Tipografia: https://design-system.cafeina.dev.br/#tipografia
@@ -55,6 +56,7 @@ Orçamento HTML + CSS: 70 kB raw / 14 kB gzip.
 https://design-system.cafeina.dev.br/lab/
 Experimentos da Cafeína Dev 2.8 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa.
 Orçamento HTML + CSS: 125 kB raw / 26 kB gzip.
+Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Motion: https://design-system.cafeina.dev.br/lab/#movimento
 - Cinematography: https://design-system.cafeina.dev.br/lab/#cinematography
 - Cinematography Studio: https://design-system.cafeina.dev.br/lab/#cinematography-studio
@@ -78,6 +80,7 @@ Orçamento HTML + CSS: 125 kB raw / 26 kB gzip.
 https://design-system.cafeina.dev.br/lab/imaging/
 Estúdios de retratos com IA (Outono Profundo) e composição audiovisual multimodelo Luz de estúdio no Creative Lab.
 Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
+Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Portrait Studio: https://design-system.cafeina.dev.br/lab/imaging/#portrait-studio
 - Cinematography Studio: https://design-system.cafeina.dev.br/lab/imaging/#cinematography-studio
 
@@ -85,12 +88,14 @@ Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
 https://design-system.cafeina.dev.br/lab/spatial/
 Estúdio 3D em WebGL2/WebGL nativo e shaders GLSL próprios com materiais metálico, fosco e vidro âmbar.
 Orçamento HTML + CSS: 45 kB raw / 11 kB gzip.
+Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Spatial Design & WebGL: https://design-system.cafeina.dev.br/lab/spatial/#spatial-design
 
 ### Branding, Art Direction & Industrial Pilot (/lab/branding/)
 https://design-system.cafeina.dev.br/lab/branding/
 Identidade em movimento SVG, piloto de abertura para a Landing 3.0 e piloto industrial com Bravo e Mega Equipamentos.
 Orçamento HTML + CSS: 115 kB raw / 24 kB gzip.
+Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - SVG & Motion Branding: https://design-system.cafeina.dev.br/lab/branding/#motion-branding
 - Art Direction Studio: https://design-system.cafeina.dev.br/lab/branding/#art-direction
 - Industrial Direction Pilot: https://design-system.cafeina.dev.br/lab/branding/#industrial-pilot
@@ -99,24 +104,28 @@ Orçamento HTML + CSS: 115 kB raw / 24 kB gzip.
 https://design-system.cafeina.dev.br/lab/typography/
 Rota dedicada do Kinetic Typography Studio (Design System 2.8): dez tratamentos tipográficos em Friends com código reutilizável sem dependências.
 Orçamento HTML + CSS: 60 kB raw / 12 kB gzip.
+Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Kinetic Typography Studio: https://design-system.cafeina.dev.br/lab/typography/#kinetic-typography
 
 ### CSS experimental (/lab/css/)
 https://design-system.cafeina.dev.br/lab/css/
 Fronteira experimental do CSS (Design System 2.8): 22 recursos recentes ou em teste, com selo de suporte e alternativa estática.
 Orçamento HTML + CSS: 95 kB raw / 18 kB gzip.
+Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Fronteira experimental do CSS: https://design-system.cafeina.dev.br/lab/css/#css-experimental
 
 ### Creative Automation Studio (/lab/automation/)
 https://design-system.cafeina.dev.br/lab/automation/
 Gerador paramétrico determinístico multiformato alimentado pelos tokens CSS e contrato W3C DTCG do Design System.
 Orçamento HTML + CSS: 60 kB raw / 13 kB gzip.
+Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Creative Automation: https://design-system.cafeina.dev.br/lab/automation/#creative-automation
 
 ### Awwwards Showcase (/lab/showcase/)
 https://design-system.cafeina.dev.br/lab/showcase/
 Awwwards Showcase: abertura editorial com cortina WAAPI, spotlight @property, textura óptica SVG e galeria horizontal pinned com FLIP e View Transitions.
 Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
+Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Direção criativa em escala de produção.: https://design-system.cafeina.dev.br/lab/showcase/#showreel-hero
 - Galeria Editorial & Case Studies: https://design-system.cafeina.dev.br/lab/showcase/#editorial-reel
 
@@ -124,6 +133,7 @@ Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
 https://design-system.cafeina.dev.br/lab/interaction/
 Pilar B — Command Palette universal (⌘K), Dock Magnético com CSS Anchor Positioning e mola WAAPI, Split Inspector com snap points e Sonic Lab procedural opt-in.
 Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
+Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Command Palette Universal (⌘K): https://design-system.cafeina.dev.br/lab/interaction/#command-palette
 - Dock Magnético & CSS Anchor: https://design-system.cafeina.dev.br/lab/interaction/#magnetic-dock
 - Split Inspector & Gaveta Adaptativa: https://design-system.cafeina.dev.br/lab/interaction/#split-inspector
@@ -133,6 +143,7 @@ Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
 https://design-system.cafeina.dev.br/lab/vfx/
 Pilar C — Bancada nativa WebGL2/GLSL sem bibliotecas externas com quatro fragment shaders da marca, Depth Parallax 2.5D sobre fotografias reais e exportação PNG 1080p.
 Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
+Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - GLSL Shader Bench (4 Presets): https://design-system.cafeina.dev.br/lab/vfx/#vfx-bench
 - Depth Parallax 2.5D em GPU: https://design-system.cafeina.dev.br/lab/vfx/#depth-parallax
 
@@ -140,6 +151,7 @@ Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
 https://design-system.cafeina.dev.br/lab/commerce/
 Pilar E — Configurador B2B de Escopo e Cotação sem backend, Simulador Executivo de ROI e Performance Web em SVG com tabela acessível e Case Study Conversion Theater com diálogo comercial nativo.
 Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
+Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Configurador B2B de Escopo & Cotação: https://design-system.cafeina.dev.br/lab/commerce/#scope-configurator
 - Simulador Executivo de ROI & Performance Web: https://design-system.cafeina.dev.br/lab/commerce/#roi-simulator
 - Case Study Conversion Theater: https://design-system.cafeina.dev.br/lab/commerce/#case-theater
@@ -148,15 +160,18 @@ Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
 https://design-system.cafeina.dev.br/lab/ai-studio/
 Pilar D — Prompt & Art Direction Matrix Builder com JSON técnico de câmera, lente e luz, e Inspetor Multimodelo com lupa óptica 2,5× e histograma de luminância em Canvas 2D.
 Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
+Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Prompt & Art Direction Matrix: https://design-system.cafeina.dev.br/lab/ai-studio/#prompt-matrix
 - Inspetor Multimodelo: https://design-system.cafeina.dev.br/lab/ai-studio/#model-inspector
 
 ### Engineering (/engineering/)
 https://design-system.cafeina.dev.br/engineering/
 Critérios de performance, acessibilidade e qualidade do Design System da Cafeína Dev.
-Orçamento HTML + CSS: 42 kB raw / 10.5 kB gzip.
+Orçamento HTML + CSS: 46 kB raw / 11.5 kB gzip.
+Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Performance & Accessibility: https://design-system.cafeina.dev.br/engineering/#performance-accessibility
 - Orçamentos de HTML, CSS, JavaScript e regressão visual (2.8): https://design-system.cafeina.dev.br/engineering/#orcamentos
+- Web Vitals de laboratório por rota (2.9): https://design-system.cafeina.dev.br/engineering/#web-vitals
 - Hub modular (/lab/) e rotas dedicadas por especialidade (2.8 · #26): https://design-system.cafeina.dev.br/engineering/#rotas-lab
 - Automação e qualidade: https://design-system.cafeina.dev.br/engineering/#qualidade
 
@@ -229,7 +244,7 @@ Contraste auditado (WCAG):
 - <details name>: Acordeão exclusivo sem JavaScript. Rotas: /, /lab/imaging/, /lab/branding/.
 - <form> + :user-invalid: Validação HTML nativa com :user-invalid e aria-live. Rotas: /, /lab/imaging/, /lab/branding/, /lab/typography/, /lab/automation/, /lab/interaction/, /lab/commerce/, /lab/ai-studio/.
 - <output>: Resultados calculados anunciados por tecnologia assistiva. Rotas: /lab/commerce/, /lab/ai-studio/.
-- <table>: Tabela semântica como alternativa acessível a gráficos. Rotas: /lab/commerce/, /lab/ai-studio/.
+- <table>: Tabela semântica como alternativa acessível a gráficos. Rotas: /lab/commerce/, /lab/ai-studio/, /engineering/.
 - <canvas>: Canvas 2D/WebGL com alternativa estática. Rotas: /lab/, /lab/spatial/, /lab/interaction/, /lab/vfx/, /lab/ai-studio/.
 - <filter>: Filtros SVG (refração, gooey, displacement). Rotas: /lab/, /lab/branding/, /lab/showcase/, /lab/ai-studio/.
 
@@ -266,6 +281,7 @@ Contraste auditado (WCAG):
 
 - Acessibilidade: WCAG 2.2 AA, 0 violações axe, 0 px de overflow em 320 px (fonte Verdana). Estado final imediato; experiências do Creative Lab oferecem alternativa estática. Conteúdo base legível com JavaScript desativado. Todos os controles operáveis por teclado com foco visível.
 - JS inicial do Hub: 8 kB raw / 3.5 kB gzip; sub-rotas: 5 kB; módulos sob demanda: 25 kB raw / 9 kB gzip.
+- Web Vitals de laboratório: padrão LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms em toda rota e na landing, medidos por tests/web-vitals.spec.ts (PerformanceObserver no Playwright).
 - Mídia: fotos até 90 KiB, vídeos até 2 MiB, larguras 528, 960, 1344w.
 - Zero dependências novas de produção; GSAP só no filme Luz de estúdio, sob demanda.
 
