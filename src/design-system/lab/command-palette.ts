@@ -64,6 +64,14 @@ const ROUTES: CmdItem[] = [
     href: '/lab/vfx/',
   },
   {
+    id: 'r-com',
+    category: 'route',
+    title: 'Commerce Studio B2B (/lab/commerce/)',
+    meta: 'Escopo & Cotação, Simulador de ROI e Case Theater',
+    keywords: 'pilar e commerce b2b cotacao orcamento roi lcp case whatsapp crm',
+    href: '/lab/commerce/',
+  },
+  {
     id: 'r-spa',
     category: 'route',
     title: 'Spatial 3D Pro (/lab/spatial/)',
@@ -114,6 +122,30 @@ const ROUTES: CmdItem[] = [
 ];
 
 const EXPERIMENTS: CmdItem[] = [
+  {
+    id: 'e-quote',
+    category: 'experiment',
+    title: 'Configurador de Escopo (#scope-configurator)',
+    meta: 'Cotação em tempo real com payload WhatsApp, e-mail ou CRM',
+    keywords: 'pilar e cotacao escopo bravo mega whatsapp crm json',
+    href: '/lab/commerce/#scope-configurator',
+  },
+  {
+    id: 'e-roi',
+    category: 'experiment',
+    title: 'Simulador de ROI (#roi-simulator)',
+    meta: 'LCP, TTFB e Slow 4G em SVG com tabela acessível',
+    keywords: 'pilar e roi lcp ttfb 4g performance receita',
+    href: '/lab/commerce/#roi-simulator',
+  },
+  {
+    id: 'e-case',
+    category: 'experiment',
+    title: 'Case Theater (#case-theater)',
+    meta: 'Desafio, arquitetura, prova, métricas e dialog comercial',
+    keywords: 'pilar e case study theater dialog conversao',
+    href: '/lab/commerce/#case-theater',
+  },
   {
     id: 'e-vfx',
     category: 'experiment',

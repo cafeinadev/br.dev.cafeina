@@ -1530,3 +1530,120 @@ test.describe('Spatial 3D Studio Pro (/lab/spatial/) (#33)', () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 });
+
+test.describe('Commerce Studio B2B (/lab/commerce/) (#36)', () => {
+  test('renders static price tables without JS, quotes both presets, syncs ROI chart with table and runs the case theater dialog', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 1440, height: 900 },
+    });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/commerce/');
+    await expect(noJsPage.locator('[data-cm-preset="software"]')).toBeVisible();
+    await expect(noJsPage.locator('[data-cm-preset="industrial"]')).toBeVisible();
+    await expect(noJsPage.locator('#roi-table')).toContainText('LCP');
+    await expect(noJsPage.locator('#case-theater .cm-steps > li')).toHaveCount(15);
+    for (const width of [1440, 320]) {
+      await noJsPage.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(noJsPage);
+    }
+    await noJsContext.close();
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/lab/commerce/');
+    await page.evaluate(() => document.fonts.ready);
+
+    // Configurador: software preset defaults (1 landing + 1 imaging) = R$ 7.200
+    await expect(page.locator('#cm-total')).toHaveText(/7\.200/);
+    await expect(page.locator('[data-cm-preset="industrial"]')).toBeHidden();
+    await page.locator('input[name="item"][value="care"]').check();
+    // + 690 × 6 meses
+    await expect(page.locator('#cm-total')).toHaveText(/11\.340/);
+    await page.selectOption('#cm-urgency', 'priority');
+    await expect(page.locator('#cm-total')).toHaveText(/13\.608/);
+    await expect(page.locator('#cm-breakdown')).toContainText('prioritário');
+
+    // Validation blocks empty contact
+    await page.locator('#cm-generate').click();
+    await expect(page.locator('#cm-status')).toContainText('Revise os campos');
+    await expect(page.locator('#cm-payload')).toBeHidden();
+
+    await page.fill('#cm-name', 'Dot7 Tecnologia');
+    await page.fill('#cm-email', 'contato@dot7.com.br');
+    await page.locator('#cm-generate').click();
+    await expect(page.locator('#cm-payload')).toBeVisible();
+    await expect(page.locator('#cm-send')).toHaveAttribute('href', /^https:\/\/wa\.me\//);
+    await expect(page.locator('#cm-payload-text')).toHaveValue(/Total estimado: R\$\s?13\.608/);
+
+    // Industrial preset: 2 × 1.450 × 6 + 890 × 6 + 3 × 1.200 = 26.340
+    await page.locator('input[name="preset"][value="industrial"]').check();
+    await page.selectOption('#cm-urgency', 'standard');
+    await expect(page.locator('[data-cm-preset="software"]')).toBeHidden();
+    await expect(page.locator('#cm-total')).toHaveText(/26\.340/);
+    await page.locator('input[name="channel"][value="crm"]').check();
+    await page.locator('#cm-generate').click();
+    const json = JSON.parse(await page.locator('#cm-payload-text').inputValue());
+    expect(json.schema).toBe('cafeina.quote/v1');
+    expect(json.preset).toBe('industrial');
+    expect(json.total).toBe(26340);
+    await expect(page.locator('#cm-send')).toHaveAttribute('download', /\.json$/);
+
+    // ROI: table mirrors inputs and drives chart highlight
+    const roi = page.locator('#roi-simulator');
+    await roi.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'start' }));
+    await expect(page.locator('#roi-chart g[data-roi-metric]')).toHaveCount(4);
+    await page.locator('#roi-lcp-cur').fill('6');
+    await page.locator('#roi-lcp-cur').dispatchEvent('change');
+    await expect(page.locator('[data-roi-metric="lcp"] td').first()).toHaveText('6,0 s');
+    await expect(page.locator('[data-roi-metric="bounce"] td').first()).toHaveText('+106%');
+    await expect(page.locator('#roi-status')).toContainText('LCP de 6,0 s');
+    await page.locator('tr[data-roi-metric="transfer"]').focus();
+    await expect(page.locator('#roi-chart')).toHaveAttribute('data-focus', 'transfer');
+
+    mkdirSync('test-results/visual-references', { recursive: true });
+    await page.screenshot({
+      path: 'test-results/visual-references/lab-commerce-1440.png',
+      fullPage: false,
+    });
+
+    // Case Theater: stepper, live audit and native dialog
+    const theater = page.locator('#case-theater');
+    await theater.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'start' }));
+    await expect(page.locator('[data-cm-case-panel="ds"] .cm-steps > li:visible')).toHaveCount(1);
+    for (let i = 0; i < 4; i += 1) await page.locator('#cm-step-next').click();
+    await expect(page.locator('#cm-step-next')).toBeDisabled();
+    await expect(page.locator('#cm-step-status')).toContainText('Etapa 5 de 5');
+    await page.locator('[data-cm-case-panel="ds"] [data-cm-measure]').click();
+    await expect(page.locator('[data-cm-case-panel="ds"] [data-cm-measure-out]')).toContainText(
+      'arquivos JS',
+    );
+
+    const dialog = page.locator('#cm-dialog');
+    await page.locator('[data-cm-case-panel="ds"] [data-cm-dialog-open]').click();
+    await expect(dialog).toHaveJSProperty('open', true);
+    await expect(page.locator('#cm-dialog-case')).toContainText('Design System');
+    await expect(page.locator('#cm-dialog-name')).toBeFocused();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveJSProperty('open', false);
+    await expect(page.locator('[data-cm-case-panel="ds"] [data-cm-dialog-open]')).toBeFocused();
+
+    await page.locator('[data-cm-case="industrial"]').click();
+    await expect(page.locator('[data-cm-case="industrial"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page.locator('#cm-step-status')).toContainText('Etapa 1 de 5');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.waitForTimeout(120);
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+});
