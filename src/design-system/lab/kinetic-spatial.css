@@ -1,0 +1,182 @@
+/* Modos 3D, rolagem e interativo do Kinetic Typography: carregados com kinetic-spatial.ts (#54). */
+/* 3D Typography (extrusão volumétrica CSS 3D preserve-3d) */
+.kt-3d-wrap {
+  position: relative;
+  min-width: 0;
+  padding-block: var(--cd-space-16);
+  perspective: 950px;
+}
+
+.kt-3d-grid {
+  position: absolute;
+  inset: -10% -4%;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      circle at var(--kt-light-x, 50%) var(--kt-light-y, 40%),
+      rgba(253, 218, 13, 0.16),
+      transparent 55%
+    ),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 28px);
+  mask-image: radial-gradient(ellipse at center, #000 45%, transparent 82%);
+  transform: rotateX(58deg) translateY(34%);
+}
+
+.kt-3d-rig {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--kt-rx, 8deg)) rotateY(var(--kt-ry, -12deg));
+  will-change: transform;
+}
+
+.kt-3d-face,
+.kt-3d-slice {
+  grid-area: 1 / 1;
+  display: block;
+}
+
+.kt-3d-face {
+  position: relative;
+  z-index: 3;
+  color: var(--cd-color-text-primary);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  transform: translateZ(0);
+}
+
+.kt-3d-slice {
+  pointer-events: none;
+  user-select: none;
+  transform: translateZ(var(--kt-z, -4px));
+}
+
+.kt-3d-slice--bevel {
+  color: var(--cd-color-brand-energy);
+  opacity: 0.92;
+}
+
+.kt-3d-slice--body {
+  color: #7d6b10;
+  opacity: 0.72;
+}
+
+.kt-3d-slice--shadow {
+  color: rgba(0, 0, 0, 0.78);
+  filter: blur(4px);
+}
+
+/* Scroll Typography (barra de progresso + outline para preenchimento sólido) */
+.kt-scroll-stage {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cd-space-16);
+}
+
+.kt-scroll-hud {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--cd-space-12);
+  color: var(--cd-color-text-muted-on-dark);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.kt-scroll-hud strong {
+  color: var(--cd-color-brand-energy);
+}
+
+.kt-scroll-bar {
+  height: 0.35rem;
+  overflow: hidden;
+  border-radius: var(--cd-radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.kt-scroll-bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--cd-color-brand-energy);
+  transform: scaleX(0);
+  transform-origin: left;
+  will-change: transform;
+}
+
+.kt-scroll-body {
+  min-width: 0;
+}
+
+.kt-token--scroll {
+  display: inline-block;
+  will-change: transform, color;
+  transition: color 140ms linear;
+}
+
+.kt-token--scroll[data-scroll-state='outline'] {
+  color: transparent;
+  -webkit-text-stroke: 1.25px rgba(255, 255, 255, 0.42);
+}
+
+.kt-token--scroll[data-scroll-state='crest'] {
+  color: var(--cd-color-brand-energy);
+  text-shadow: 0 0 18px rgba(253, 218, 13, 0.4);
+}
+
+.kt-token--scroll[data-scroll-state='solid'] {
+  color: var(--cd-color-text-primary);
+}
+
+/* Interactive Typography (campo magnético 2D por grafema + halo luminoso) */
+.kt-interactive-stage {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cd-space-12);
+}
+
+.kt-interactive-halo {
+  position: absolute;
+  inset: calc(var(--kt-hy, 50%) - 9rem) auto auto calc(var(--kt-hx, 50%) - 9rem);
+  width: 18rem;
+  height: 18rem;
+  border-radius: var(--cd-radius-pill);
+  background: radial-gradient(circle, rgba(253, 218, 13, 0.18), transparent 68%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--cd-motion-duration-feedback) linear;
+}
+
+.kt-interactive-halo[data-active='true'] {
+  opacity: 1;
+}
+
+.kt-interactive-hint {
+  margin: 0;
+  color: var(--cd-color-text-muted-on-dark);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+}
+
+.kt-interactive-text {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-3d-rig {
+    transform: none !important;
+  }
+
+  .kt-3d-slice--shadow,
+  .kt-interactive-halo {
+    display: none;
+  }
+}

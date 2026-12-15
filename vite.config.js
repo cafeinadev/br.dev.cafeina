@@ -43,16 +43,50 @@ function htmlPartialsPlugin(baseRoot) {
   };
 }
 
+// Remove a indentação entre tags no build (#54). A renderização não muda: um espaço em branco
+// antes de uma tag continua sendo um espaço. Blocos sensíveis a espaço ficam intactos.
+const PROTECTED_BLOCK = /<(pre|textarea|script|style)\b[\s\S]*?<\/\1>/gi;
+
+export function collapseHtmlIndentation(html) {
+  let out = '';
+  let last = 0;
+  for (const match of html.matchAll(PROTECTED_BLOCK)) {
+    out += html
+      .slice(last, match.index)
+      .replace(/\n[ \t]+/g, '\n')
+      .replace(/\n{2,}/g, '\n');
+    out += match[0];
+    last = match.index + match[0].length;
+  }
+  return (
+    out +
+    html
+      .slice(last)
+      .replace(/\n[ \t]+/g, '\n')
+      .replace(/\n{2,}/g, '\n')
+  );
+}
+
+function htmlIndentationPlugin() {
+  return {
+    name: 'cafeina-html-indentation',
+    apply: 'build',
+    transformIndexHtml: { order: 'post', handler: collapseHtmlIndentation },
+  };
+}
+
 export default defineConfig({
   root: appRoot,
   publicDir: resolve(root, 'public'),
   base: '/',
   appType: 'mpa',
-  plugins: [htmlPartialsPlugin(appRoot)],
+  plugins: [htmlPartialsPlugin(appRoot), htmlIndentationPlugin()],
   build: {
     outDir: resolve(root, 'dist', app),
     emptyOutDir: true,
     target: 'es2022',
+    // Todos os navegadores-alvo têm modulepreload nativo: o polyfill só pesava no JS inicial (#54).
+    modulePreload: { polyfill: false },
     rolldownOptions: {
       input: (app === 'design-system'
         ? [

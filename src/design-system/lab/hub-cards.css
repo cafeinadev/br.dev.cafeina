@@ -1,0 +1,140 @@
+/* Só no hub /lab/: quadros do Cinematography e cartões-vitrine dos estúdios (#26, #54). */
+.film-frames {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--cd-space-12);
+}
+
+.film-frames figure {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.film-frames figure div {
+  overflow: hidden;
+  border-radius: var(--cd-radius-md);
+  margin-bottom: var(--cd-space-4);
+}
+
+.film-frames figure:last-child img,
+.film-stage video[data-frame='detail'] {
+  object-position: center;
+  transform: scale(2);
+}
+
+/* Recorte só a imagem para manter os controles nativos no tamanho do palco. */
+@supports (object-view-box: inset(25%)) {
+  .film-stage video[data-frame='detail'] {
+    transform: none;
+    object-view-box: inset(25%);
+  }
+}
+
+#cinematography .experiment__check {
+  gap: var(--cd-space-8);
+  padding-inline: var(--cd-space-12);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-background-page);
+  cursor: pointer;
+}
+
+#film-loop {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+}
+
+.studio-card__panel {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cd-space-16);
+  padding: var(--cd-space-16);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-lg);
+  background: var(--cd-color-surface-elevated-dark);
+}
+
+.studio-card__preview {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--cd-space-12);
+  margin: 0;
+}
+
+.studio-card__preview img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-background-deep);
+}
+
+/* Prévia só tipográfica (sem fotografia) para os cards de Brand & Typography. */
+.studio-card__type {
+  min-width: 0;
+  display: grid;
+  align-items: end;
+  aspect-ratio: 16 / 10;
+  padding: var(--cd-space-16);
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-brand-energy);
+  color: var(--cd-color-background-deep);
+  container-type: inline-size;
+  font-family: var(--cd-font-family-brand);
+  font-weight: var(--cd-font-weight-ultrabold);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+/* cqi do filho mede o próprio card (o container é o pai). */
+.studio-card__type > span {
+  font-size: 11cqi;
+}
+
+.studio-card__type--dark {
+  background: var(--cd-color-background-deep);
+  color: var(--cd-color-text-primary);
+}
+
+.studio-card__type em {
+  font-style: normal;
+  color: var(--cd-color-brand-energy);
+}
+
+.studio-card__type > .studio-card__mono {
+  font-size: 34cqi;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+}
+
+.studio-card__pills {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-card__pills li {
+  padding: var(--cd-space-4) var(--cd-space-12);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  border-radius: var(--cd-radius-pill);
+  background: var(--cd-color-background-deep);
+  color: var(--cd-color-brand-energy);
+  font-size: 0.8rem;
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.studio-card__actions {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cd-space-12);
+}
