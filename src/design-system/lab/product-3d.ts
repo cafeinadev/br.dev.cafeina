@@ -159,7 +159,7 @@ export function mountProduct3d(section: HTMLElement): void {
   spinBtn.addEventListener('click', () => setSpin(!spin));
   resetBtn.addEventListener('click', () => {
     setSpin(false);
-    scene?.setView({ azimuth: -18, elevation: 16, zoom: 1 });
+    scene?.setView({ azimuth: -18, elevation: 16, zoom: 1, panX: 0 });
     announce();
   });
 

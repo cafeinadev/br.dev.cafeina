@@ -30,6 +30,7 @@
     <style>
       @import '../../experience.css';
       @import '../product-studio.css';
+      @import '../scroll-narrative.css';
     </style>
     <script type="module" src="./film.ts"></script>
     <!-- og:start (gerado por npm run og:export) -->
@@ -60,7 +61,8 @@
         <h1>Film &amp; Cinematography<span aria-hidden="true">.</span></h1>
         <p>
           Filme de produto Luz de estúdio: headline com máscara de vídeo, capítulos de câmera,
-          exploração opcional pela rolagem e cena 3D em WebGL.
+          exploração opcional pela rolagem e cena 3D em WebGL. E uma narrativa de rolagem com câmera
+          3D guiada, do símbolo à caneca Cafeína Dev.
         </p>
       </header>
       <nav class="experience-index" aria-label="Navegação da especialidade Motion & Film">
@@ -69,6 +71,7 @@
           <div class="experience-index__links">
             <a href="/lab/">← Todos os estúdios (/lab/)</a>
             <a href="#cinematography-studio" lang="en">Cinematography Studio</a>
+            <a href="#scroll-narrative">Narrativa de rolagem</a>
             <a href="/lab/showcase/" lang="en">Showcase ↗</a>
           </div>
         </div>
@@ -368,6 +371,178 @@
               <button type="submit">Fechar resumo</button>
             </form>
           </dialog>
+        </div>
+      </section>
+      <section class="experiment narrative" id="scroll-narrative" aria-labelledby="narrative-title">
+        <header class="experiment__intro">
+          <h2 id="narrative-title">Narrativa de rolagem: do símbolo à caneca</h2>
+          <p>
+            O case da caneca Cafeína Dev em cinco cenas. A rolagem conduz câmera, luz e tipografia
+            sobre o modelo do Blender, sem prender o scroll: use o índice para pular de cena.
+          </p>
+          <p class="experiment__note" id="nv-status" role="status" aria-live="polite">
+            Storyboard estático: cada cena mostra o quadro renderizado no Blender.
+          </p>
+        </header>
+        <nav class="narrative__index" aria-label="Cenas da narrativa">
+          <ol>
+            <li>
+              <a href="#cena-simbolo"><span aria-hidden="true">01</span> Símbolo</a>
+            </li>
+            <li>
+              <a href="#cena-modelagem"><span aria-hidden="true">02</span> Modelagem</a>
+            </li>
+            <li>
+              <a href="#cena-material"><span aria-hidden="true">03</span> Material</a>
+            </li>
+            <li>
+              <a href="#cena-luz"><span aria-hidden="true">04</span> Luz de estúdio</a>
+            </li>
+            <li>
+              <a href="#cena-produto"><span aria-hidden="true">05</span> Produto</a>
+            </li>
+          </ol>
+        </nav>
+        <div class="narrative__track">
+          <div class="narrative__stage" id="nv-stage" aria-hidden="true" hidden>
+            <img
+              id="nv-frame"
+              src="../media/narrativa-simbolo.webp"
+              width="960"
+              height="540"
+              alt=""
+            />
+            <canvas id="nv-canvas" width="960" height="540" hidden></canvas>
+            <p class="narrative__word" id="nv-word">Símbolo</p>
+          </div>
+          <ol class="narrative__scenes">
+            <li
+              class="narrative__scene"
+              id="cena-simbolo"
+              data-shot="simbolo"
+              data-word="Símbolo"
+              tabindex="-1"
+            >
+              <figure class="narrative__frame">
+                <img
+                  src="../media/narrativa-simbolo.webp"
+                  width="960"
+                  height="540"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Close do símbolo Cafeína Dev em relevo amarelo sobre a caneca grafite"
+                />
+              </figure>
+              <div class="narrative__copy">
+                <h3><span aria-hidden="true">01 · </span>Símbolo</h3>
+                <p>
+                  O ponto de partida é o símbolo oficial em SVG: o hexágono com o raio no espaço
+                  negativo, a mesma geometria do favicon e dos selos.
+                </p>
+              </div>
+            </li>
+            <li
+              class="narrative__scene"
+              id="cena-modelagem"
+              data-shot="modelagem"
+              data-word="Malha"
+              tabindex="-1"
+            >
+              <figure class="narrative__frame">
+                <img
+                  src="../media/narrativa-modelagem.webp"
+                  width="960"
+                  height="540"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Malha em wireframe da caneca vista de cima, com a alça e o emblema"
+                />
+              </figure>
+              <div class="narrative__copy">
+                <h3><span aria-hidden="true">02 · </span>Modelagem</h3>
+                <p>
+                  No Blender, um script gira o perfil da caneca, cria a alça e curva o emblema sobre
+                  a parede. São cerca de 9 mil triângulos, sem modelagem manual.
+                </p>
+              </div>
+            </li>
+            <li
+              class="narrative__scene"
+              id="cena-material"
+              data-shot="material"
+              data-word="Material"
+              tabindex="-1"
+            >
+              <figure class="narrative__frame">
+                <img
+                  src="../media/narrativa-material.webp"
+                  width="960"
+                  height="540"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Caneca em esmalte amarelo com o emblema grafite, vista de lado"
+                />
+              </figure>
+              <div class="narrative__copy">
+                <h3><span aria-hidden="true">03 · </span>Material</h3>
+                <p>
+                  Os acabamentos são materiais PBR com nome fixo no glTF. A rolagem troca o grafite
+                  pelo esmalte amarelo e o emblema passa a grafite.
+                </p>
+              </div>
+            </li>
+            <li
+              class="narrative__scene"
+              id="cena-luz"
+              data-shot="luz"
+              data-word="Luz"
+              tabindex="-1"
+            >
+              <figure class="narrative__frame">
+                <img
+                  src="../media/narrativa-luz.webp"
+                  width="960"
+                  height="540"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Caneca vista por trás, iluminada por uma luz âmbar de recorte"
+                />
+              </figure>
+              <div class="narrative__copy">
+                <h3><span aria-hidden="true">04 · </span>Luz de estúdio</h3>
+                <p>
+                  Uma luz âmbar de recorte desenha a silhueta, como no filme Luz de estúdio. A
+                  câmera dá a volta e sobe para ler a borda.
+                </p>
+              </div>
+            </li>
+            <li
+              class="narrative__scene"
+              id="cena-produto"
+              data-shot="produto"
+              data-word="Produto"
+              tabindex="-1"
+            >
+              <figure class="narrative__frame">
+                <img
+                  src="../media/narrativa-produto.webp"
+                  width="960"
+                  height="540"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Caneca grafite com o símbolo amarelo, enquadramento final de produto"
+                />
+              </figure>
+              <div class="narrative__copy">
+                <h3><span aria-hidden="true">05 · </span>Produto</h3>
+                <p>
+                  O glTF comprimido com meshopt pesa 69 KiB. O mesmo modelo gera o pôster, este
+                  storyboard e a cena interativa do Spatial.
+                  <a href="/lab/spatial/#product-3d">Abrir a caneca interativa</a>.
+                </p>
+              </div>
+            </li>
+          </ol>
         </div>
       </section>
     </main>

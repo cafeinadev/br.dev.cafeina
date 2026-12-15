@@ -650,6 +650,7 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
       'graphics',
       'scroll-video',
       'product-3d',
+      'scroll-narrative',
       '.glb',
       '.mp4',
     ];
@@ -1516,6 +1517,76 @@ test.describe('Produto 3D: Blender + Three.js (/lab/spatial/) (#71)', () => {
     await expect(page.locator('#p3d-poster')).toBeVisible();
     await expect(page.locator('#p3d-canvas')).toBeHidden();
     await expect(page.locator('#p3d-stage')).toHaveAttribute('data-backend', 'poster');
+  });
+});
+
+test.describe('Narrativa de rolagem com câmera 3D (/lab/film/) (#73)', () => {
+  test('storyboard sem JS e com movimento reduzido; câmera guiada pela rolagem, índice por teclado e axe', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/film/#scroll-narrative');
+    await expect(noJsPage.locator('.narrative__frame img')).toHaveCount(5);
+    await expect(noJsPage.locator('#nv-stage')).toBeHidden();
+    await expect(noJsPage.locator('.narrative__index a')).toHaveCount(5);
+    await noJsContext.close();
+
+    const requested: string[] = [];
+    page.on('request', (req) => requested.push(req.url()));
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/lab/film/');
+    const section = page.locator('#scroll-narrative');
+    await section.scrollIntoViewIfNeeded();
+    await expect(page.locator('#nv-status')).toContainText('Movimento reduzido');
+    await expect(section).not.toHaveAttribute('data-mode', 'film');
+    await expect(page.locator('#nv-stage')).toBeHidden();
+    await expect(page.locator('#cena-material .narrative__frame img')).toBeVisible();
+    expect(requested.filter((url) => /product-3d-scene|\.glb/.test(url))).toEqual([]);
+    expect(
+      (await new AxeBuilder({ page }).include('#scroll-narrative').analyze()).violations,
+    ).toEqual([]);
+
+    // Índice: âncora nativa leva o foco para a cena.
+    await page.locator('.narrative__index a[href="#cena-luz"]').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#cena-luz')).toBeFocused();
+
+    // Movimento permitido: palco fixo, a rolagem troca as cenas.
+    await setReducedMotion(page, 'no-preference');
+    await expect(section).toHaveAttribute('data-mode', 'film');
+    await expect(page.locator('#nv-stage')).toBeVisible();
+    await expect(page.locator('#nv-stage')).toHaveAttribute(
+      'data-backend',
+      /^(WebGPU|WebGL2|storyboard)$/,
+      { timeout: 30_000 },
+    );
+    for (const id of ['material', 'produto']) {
+      await page.locator(`#cena-${id}`).evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        window.scrollBy(0, rect.top + rect.height / 2 - window.innerHeight / 2);
+      });
+      await expect(section).toHaveAttribute('data-scene', id);
+      await expect(page.locator(`.narrative__index a[href="#cena-${id}"]`)).toHaveAttribute(
+        'aria-current',
+        'step',
+      );
+    }
+    await expect(page.locator('#nv-word')).toHaveText('Produto');
+    expect(
+      (await new AxeBuilder({ page }).include('#scroll-narrative').analyze()).violations,
+    ).toEqual([]);
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(page);
+    }
+
+    // Voltar a reduzir o movimento devolve o storyboard.
+    await setReducedMotion(page, 'reduce');
+    await expect(section).not.toHaveAttribute('data-mode', 'film');
+    await expect(page.locator('#nv-stage')).toBeHidden();
   });
 });
 

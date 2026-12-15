@@ -35,6 +35,8 @@ export interface ProductView {
   elevation: number;
   /** 1 = enquadramento inicial; maior aproxima. */
   zoom: number;
+  /** Deslocamento lateral do alvo da câmera, em unidades do modelo (narrativa #73). */
+  panX: number;
 }
 
 export interface ProductScene {
@@ -42,13 +44,18 @@ export interface ProductScene {
   view(): ProductView;
   setView(next: Partial<ProductView>): void;
   setFinish(id: FinishId): void;
+  /** Mistura dois acabamentos (0 = from, 1 = to); usado pela narrativa de rolagem (#73). */
+  blendFinish(from: FinishId, to: FinishId, t: number): void;
+  /** Multiplicadores da luz principal e do recorte âmbar. */
+  setLighting(key: number, rim: number): void;
+  setWireframe(on: boolean): void;
   setSpin(on: boolean): void;
   setRunning(on: boolean): void;
   resize(): void;
   dispose(): void;
 }
 
-export const INITIAL_VIEW: ProductView = { azimuth: -18, elevation: 16, zoom: 1 };
+export const INITIAL_VIEW: ProductView = { azimuth: -18, elevation: 16, zoom: 1, panX: 0 };
 export const ELEVATION_RANGE = [-10, 60] as const;
 export const ZOOM_RANGE = [0.7, 2.2] as const;
 
@@ -120,11 +127,11 @@ export async function createProductScene(
     const distance = baseDistance / view.zoom;
     // O emblema fica em +Z no glTF (o Blender exporta -Y como +Z); azimute 0 olha para ele.
     camera.position.set(
-      Math.sin(az) * Math.cos(el) * distance,
+      view.panX + Math.sin(az) * Math.cos(el) * distance,
       Math.sin(el) * distance,
       Math.cos(az) * Math.cos(el) * distance,
     );
-    camera.lookAt(0, 0, 0);
+    camera.lookAt(view.panX, 0, 0);
   };
 
   const resize = () => {
@@ -152,15 +159,30 @@ export async function createProductScene(
     void renderer.setAnimationLoop(on ? frame : null);
   };
 
-  const setFinish = (id: FinishId) => {
-    const finish = FINISHES[id];
+  const colorA = new Color();
+  const colorB = new Color();
+  const blendFinish = (from: FinishId, to: FinishId, t: number) => {
+    const a = FINISHES[from];
+    const b = FINISHES[to];
     const body = materials.get('corpo');
     const emblem = materials.get('emblema');
     if (body) {
-      body.color.set(finish.body);
-      body.roughness = finish.roughness;
+      body.color.lerpColors(colorA.set(a.body), colorB.set(b.body), t);
+      body.roughness = a.roughness + (b.roughness - a.roughness) * t;
     }
-    emblem?.color.set(finish.emblem);
+    emblem?.color.lerpColors(colorA.set(a.emblem), colorB.set(b.emblem), t);
+  };
+  const setFinish = (id: FinishId) => blendFinish(id, id, 1);
+  const KEY_INTENSITY = key.intensity;
+  const RIM_INTENSITY = rim.intensity;
+  // Várias mudanças no mesmo quadro (rolagem, teclado) viram um único desenho.
+  let pending = 0;
+  const redraw = () => {
+    if (running || pending) return;
+    pending = requestAnimationFrame((time) => {
+      pending = 0;
+      frame(time);
+    });
   };
 
   resize();
@@ -205,11 +227,25 @@ export async function createProductScene(
       if (next.azimuth !== undefined) view.azimuth = ((next.azimuth % 360) + 360) % 360;
       if (next.elevation !== undefined) view.elevation = clamp(next.elevation, ELEVATION_RANGE);
       if (next.zoom !== undefined) view.zoom = clamp(next.zoom, ZOOM_RANGE);
-      if (!running) frame(performance.now());
+      if (next.panX !== undefined) view.panX = next.panX;
+      redraw();
     },
     setFinish(id) {
       setFinish(id);
-      if (!running) frame(performance.now());
+      redraw();
+    },
+    blendFinish(from, to, t) {
+      blendFinish(from, to, Math.min(1, Math.max(0, t)));
+      redraw();
+    },
+    setLighting(keyScale, rimScale) {
+      key.intensity = KEY_INTENSITY * keyScale;
+      rim.intensity = RIM_INTENSITY * rimScale;
+      redraw();
+    },
+    setWireframe(on) {
+      for (const material of materials.values()) material.wireframe = on;
+      redraw();
     },
     setSpin(on) {
       spin = on;
@@ -217,10 +253,11 @@ export async function createProductScene(
     setRunning,
     resize() {
       resize();
-      if (!running) frame(performance.now());
+      redraw();
     },
     dispose() {
       setRunning(false);
+      cancelAnimationFrame(pending);
       pmrem.dispose();
       renderer.dispose();
     },
