@@ -52,9 +52,22 @@ export function readBudgets(root) {
       ],
     ),
   );
+  const vitals = (body) => {
+    const field = (name) =>
+      Number(body.match(new RegExp(`${name}: ([\\d_.]+)`))?.[1].replaceAll('_', ''));
+    return { lcpMs: field('lcpMs'), cls: field('cls'), inpMs: field('inpMs') };
+  };
+  const webVitals = Array.from(
+    source.matchAll(/\{ app: '([\w-]+)', route: '([^']+)', (lcpMs[^}]+)\}/g),
+    ([, app, route, body]) => ({ app, route, ...vitals(body) }),
+  );
   const forbidden = source.match(/FORBIDDEN_INITIAL_MODULES = \[([\s\S]*?)\];/)?.[1] ?? '';
   return {
     routes,
+    webVitals: {
+      default: vitals(source.match(/WEB_VITALS_DEFAULT = \{([^}]+)\}/)?.[1] ?? ''),
+      routes: webVitals,
+    },
     js: {
       initialHubRawBytes: constant('MAX_INITIAL_LAB_RAW'),
       initialHubGzipBytes: constant('MAX_INITIAL_LAB_GZIP'),
@@ -259,6 +272,11 @@ const CLI = [
   },
 ];
 
+function vitalsFor(budgets, app, route) {
+  const match = budgets.webVitals.routes.find((v) => v.app === app && v.route === route);
+  return match ? { lcpMs: match.lcpMs, cls: match.cls, inpMs: match.inpMs } : null;
+}
+
 export function buildRegistry(root = process.cwd()) {
   const tokens = JSON.parse(read(root, 'public/brand/tokens.json'));
   const budgets = readBudgets(root);
@@ -275,6 +293,7 @@ export function buildRegistry(root = process.cwd()) {
           ? 'creative-lab'
           : 'engineering',
     budget: budgets.routes[page.entry.replace(`${DS_ROOT}/`, '')] ?? null,
+    webVitals: vitalsFor(budgets, 'design-system', page.path),
   }));
 
   const components = NATIVE_COMPONENTS.map(({ pattern, ...c }) => ({
@@ -312,7 +331,14 @@ export function buildRegistry(root = process.cwd()) {
         noJavaScript: 'Conteúdo base legível com JavaScript desativado.',
         keyboard: 'Todos os controles operáveis por teclado com foco visível.',
       },
-      budgets: { js: budgets.js },
+      budgets: {
+        js: budgets.js,
+        webVitals: {
+          default: budgets.webVitals.default,
+          landing: vitalsFor(budgets, 'landing', '/'),
+          measuredBy: 'tests/web-vitals.spec.ts (PerformanceObserver no Playwright)',
+        },
+      },
       media: {
         photoMaxBytes: MAX_PHOTO_BYTES,
         videoMaxBytes: MAX_VIDEO_BYTES,
@@ -349,6 +375,10 @@ export function buildLlmsFull(registry, root = process.cwd()) {
       lines.push(
         `Orçamento HTML + CSS: ${kb(r.budget.htmlCssRawBytes)} raw / ${kb(r.budget.htmlCssGzipBytes)} gzip.`,
       );
+    if (r.webVitals)
+      lines.push(
+        `Web Vitals de laboratório: LCP ≤ ${r.webVitals.lcpMs} ms, CLS ≤ ${r.webVitals.cls}, INP ≤ ${r.webVitals.inpMs} ms.`,
+      );
     for (const s of r.sections) lines.push(`- ${s.title}: ${r.url}#${s.id}`);
   }
   lines.push('', `## Tokens CSS (${registry.tokens.source})`, '');
@@ -378,6 +408,7 @@ export function buildLlmsFull(registry, root = process.cwd()) {
     '',
     `- Acessibilidade: ${a.standard}, ${a.axeViolations} violações axe, ${a.horizontalOverflowPx} px de overflow em ${a.minViewportPx} px (fonte ${a.fallbackFont}). ${a.reducedMotion} ${a.noJavaScript} ${a.keyboard}`,
     `- JS inicial do Hub: ${kb(js.initialHubRawBytes)} raw / ${kb(js.initialHubGzipBytes)} gzip; sub-rotas: ${kb(js.initialSubrouteRawBytes)}; módulos sob demanda: ${kb(js.lazyModuleRawBytes)} raw / ${kb(js.lazyModuleGzipBytes)} gzip.`,
+    `- Web Vitals de laboratório: padrão LCP ≤ ${registry.contracts.budgets.webVitals.default.lcpMs} ms, CLS ≤ ${registry.contracts.budgets.webVitals.default.cls}, INP ≤ ${registry.contracts.budgets.webVitals.default.inpMs} ms em toda rota e na landing, medidos por ${registry.contracts.budgets.webVitals.measuredBy}.`,
     `- Mídia: fotos até ${kib(registry.contracts.media.photoMaxBytes)}, vídeos até ${kib(registry.contracts.media.videoMaxBytes)}, larguras ${registry.contracts.media.widths.join(', ')}w.`,
     `- ${registry.contracts.dependencies}`,
     '',

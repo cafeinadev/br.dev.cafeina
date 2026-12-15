@@ -314,6 +314,11 @@
         "route": "/",
         "htmlCssRawBytes": 70000,
         "htmlCssGzipBytes": 14000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
       }
     },
     {
@@ -401,6 +406,11 @@
         "route": "/lab/",
         "htmlCssRawBytes": 125000,
         "htmlCssGzipBytes": 26000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
       }
     },
     {
@@ -424,6 +434,11 @@
         "route": "/lab/imaging/",
         "htmlCssRawBytes": 85000,
         "htmlCssGzipBytes": 18000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
       }
     },
     {
@@ -443,6 +458,11 @@
         "route": "/lab/spatial/",
         "htmlCssRawBytes": 45000,
         "htmlCssGzipBytes": 11000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
       }
     },
     {
@@ -470,6 +490,11 @@
         "route": "/lab/branding/",
         "htmlCssRawBytes": 115000,
         "htmlCssGzipBytes": 24000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
       }
     },
     {
@@ -489,6 +514,11 @@
         "route": "/lab/typography/",
         "htmlCssRawBytes": 60000,
         "htmlCssGzipBytes": 12000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
       }
     },
     {
@@ -508,6 +538,11 @@
         "route": "/lab/css/",
         "htmlCssRawBytes": 95000,
         "htmlCssGzipBytes": 18000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
       }
     },
     {
@@ -527,6 +562,11 @@
         "route": "/lab/automation/",
         "htmlCssRawBytes": 60000,
         "htmlCssGzipBytes": 13000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
       }
     },
     {
@@ -550,6 +590,11 @@
         "route": "/lab/showcase/",
         "htmlCssRawBytes": 85000,
         "htmlCssGzipBytes": 18000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
       }
     },
     {
@@ -581,6 +626,11 @@
         "route": "/lab/interaction/",
         "htmlCssRawBytes": 85000,
         "htmlCssGzipBytes": 18000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
       }
     },
     {
@@ -604,6 +654,11 @@
         "route": "/lab/vfx/",
         "htmlCssRawBytes": 85000,
         "htmlCssGzipBytes": 18000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
       }
     },
     {
@@ -631,6 +686,11 @@
         "route": "/lab/commerce/",
         "htmlCssRawBytes": 85000,
         "htmlCssGzipBytes": 18000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
       }
     },
     {
@@ -654,6 +714,11 @@
         "route": "/lab/ai-studio/",
         "htmlCssRawBytes": 85000,
         "htmlCssGzipBytes": 18000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
       }
     },
     {
@@ -672,6 +737,10 @@
           "title": "Orçamentos de HTML, CSS, JavaScript e regressão visual (2.8)"
         },
         {
+          "id": "web-vitals",
+          "title": "Web Vitals de laboratório por rota (2.9)"
+        },
+        {
           "id": "rotas-lab",
           "title": "Hub modular (/lab/) e rotas dedicadas por especialidade (2.8 · #26)"
         },
@@ -683,8 +752,13 @@
       "area": "engineering",
       "budget": {
         "route": "/engineering/",
-        "htmlCssRawBytes": 42000,
-        "htmlCssGzipBytes": 10500
+        "htmlCssRawBytes": 46000,
+        "htmlCssGzipBytes": 11500
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
       }
     }
   ],
@@ -751,7 +825,8 @@
       "note": "Tabela semântica como alternativa acessível a gráficos.",
       "routes": [
         "/lab/commerce/",
-        "/lab/ai-studio/"
+        "/lab/ai-studio/",
+        "/engineering/"
       ]
     },
     {
@@ -923,6 +998,19 @@
           "ai-matrix",
           "ai-inspector"
         ]
+      },
+      "webVitals": {
+        "default": {
+          "lcpMs": 2500,
+          "cls": 0.1,
+          "inpMs": 200
+        },
+        "landing": {
+          "lcpMs": 2500,
+          "cls": 0.1,
+          "inpMs": 200
+        },
+        "measuredBy": "tests/web-vitals.spec.ts (PerformanceObserver no Playwright)"
       }
     },
     "media": {

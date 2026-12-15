@@ -11,6 +11,21 @@
     <meta name="color-scheme" content="dark" />
     <title>Engineering | Cafeína Dev Design System</title>
     <link rel="icon" href="/favicon.ico" sizes="any" />
+    <!-- Fontes do h1 e da navegação pré-carregadas: a troca tardia deslocava o layout (CLS, #53). -->
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-SemiBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-UltraBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <style>
       @import '../experience.css';
     </style>
@@ -235,6 +250,42 @@
             overflow horizontal em <code>320 px</code>.
           </li>
         </ul>
+      </section>
+      <section class="engineering-section" id="web-vitals" aria-labelledby="vitals-title">
+        <h2 id="vitals-title">Web Vitals de laboratório por rota (2.9)</h2>
+        <p>
+          <code>tests/web-vitals.spec.ts</code> mede LCP, CLS e INP com
+          <code>PerformanceObserver</code>, sem dependências, na landing e em toda rota do sitemap:
+          carrega a página, interage com clique e teclado e rola até o fim para que as seções sob
+          demanda contem no CLS. Os limites ficam em <code>scripts/check-budgets.mjs</code> (padrão
+          LCP ≤ 2,5 s, CLS ≤ 0,1 e INP ≤ 200 ms), seguem para o <code>registry.json</code> e o
+          relatório de cada execução aparece no resumo do job de verificação da CI.
+        </p>
+        <!-- vitals:start (gerado por npm run vitals:report -- --write) -->
+        <div class="engineering-table-wrap" role="region" aria-labelledby="vitals-caption" tabindex="0">
+          <table class="engineering-table">
+            <caption id="vitals-caption">Medição de laboratório em 15/12/2026 (Chromium, 1440 × 900). Limites: LCP ≤ 2,50 s, CLS ≤ 0,1 e INP ≤ 200 ms.</caption>
+            <thead><tr><th scope="col">Rota</th><th scope="col">LCP</th><th scope="col">CLS</th><th scope="col">INP</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>Landing /</code></th><td>0,48 s</td><td>0,000</td><td>96 ms</td></tr>
+              <tr><th scope="row"><code>/</code></th><td>0,35 s</td><td>0,000</td><td>32 ms</td></tr>
+              <tr><th scope="row"><code>/lab/</code></th><td>0,35 s</td><td>0,000</td><td>32 ms</td></tr>
+              <tr><th scope="row"><code>/lab/imaging/</code></th><td>0,29 s</td><td>0,003</td><td>24 ms</td></tr>
+              <tr><th scope="row"><code>/lab/spatial/</code></th><td>0,18 s</td><td>0,000</td><td>48 ms</td></tr>
+              <tr><th scope="row"><code>/lab/branding/</code></th><td>0,26 s</td><td>0,000</td><td>24 ms</td></tr>
+              <tr><th scope="row"><code>/lab/typography/</code></th><td>0,23 s</td><td>0,001</td><td>56 ms</td></tr>
+              <tr><th scope="row"><code>/lab/css/</code></th><td>0,25 s</td><td>0,000</td><td>40 ms</td></tr>
+              <tr><th scope="row"><code>/lab/automation/</code></th><td>0,17 s</td><td>0,000</td><td>32 ms</td></tr>
+              <tr><th scope="row"><code>/lab/showcase/</code></th><td>0,35 s</td><td>0,005</td><td>120 ms</td></tr>
+              <tr><th scope="row"><code>/lab/interaction/</code></th><td>0,29 s</td><td>0,000</td><td>48 ms</td></tr>
+              <tr><th scope="row"><code>/lab/vfx/</code></th><td>0,32 s</td><td>0,000</td><td>112 ms</td></tr>
+              <tr><th scope="row"><code>/lab/commerce/</code></th><td>0,26 s</td><td>0,000</td><td>48 ms</td></tr>
+              <tr><th scope="row"><code>/lab/ai-studio/</code></th><td>0,31 s</td><td>0,000</td><td>32 ms</td></tr>
+              <tr><th scope="row"><code>/engineering/</code></th><td>0,26 s</td><td>0,008</td><td>24 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- vitals:end -->
       </section>
       <section class="engineering-section" id="rotas-lab" aria-labelledby="routes-title">
         <h2 id="routes-title">

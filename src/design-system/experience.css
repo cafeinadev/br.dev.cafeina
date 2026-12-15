@@ -660,6 +660,32 @@ fieldset.experiment__controls {
   scroll-margin-top: var(--cd-space-24);
 }
 
+.engineering-table-wrap {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.engineering-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.engineering-table caption {
+  padding-bottom: var(--cd-space-8);
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.85rem;
+  text-align: start;
+}
+
+.engineering-table :is(th, td) {
+  padding: var(--cd-space-8);
+  border-bottom: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  text-align: start;
+  white-space: nowrap;
+}
+
 .engineering-hero {
   padding-block: var(--cd-space-64) var(--cd-space-24);
 }

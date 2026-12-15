@@ -32,7 +32,29 @@ const ROUTE_BUDGETS = [
   { page: 'lab/commerce/index.html', route: '/lab/commerce/', maxRaw: 85_000, maxGzip: 18_000 },
   { page: 'lab/ai-studio/index.html', route: '/lab/ai-studio/', maxRaw: 85_000, maxGzip: 18_000 },
   // +2 kB / +0,5 kB no 2.9 (#52): metatags OG/Twitter e JSON-LD gerados por og:export.
-  { page: 'engineering/index.html', route: '/engineering/', maxRaw: 42_000, maxGzip: 10_500 },
+  // +4 kB / +1 kB no 2.9 (#53): tabela de Web Vitals por rota e preload das fontes.
+  { page: 'engineering/index.html', route: '/engineering/', maxRaw: 46_000, maxGzip: 11_500 },
+];
+
+// Web Vitals de laboratório por rota (2.9 / #53), medidos por tests/web-vitals.spec.ts com
+// PerformanceObserver. Nenhuma rota pode passar do padrão "bom" do Core Web Vitals.
+const WEB_VITALS_DEFAULT = { lcpMs: 2_500, cls: 0.1, inpMs: 200 };
+const WEB_VITALS_BUDGETS = [
+  { app: 'landing', route: '/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
+  { app: 'design-system', route: '/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
+  { app: 'design-system', route: '/lab/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
+  { app: 'design-system', route: '/lab/imaging/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
+  { app: 'design-system', route: '/lab/spatial/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
+  { app: 'design-system', route: '/lab/branding/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
+  { app: 'design-system', route: '/lab/typography/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
+  { app: 'design-system', route: '/lab/css/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
+  { app: 'design-system', route: '/lab/automation/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
+  { app: 'design-system', route: '/lab/showcase/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
+  { app: 'design-system', route: '/lab/interaction/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
+  { app: 'design-system', route: '/lab/vfx/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
+  { app: 'design-system', route: '/lab/commerce/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
+  { app: 'design-system', route: '/lab/ai-studio/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
+  { app: 'design-system', route: '/engineering/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
 ];
 
 const FORBIDDEN_INITIAL_MODULES = [
@@ -264,5 +286,36 @@ reportLines.push(
   `Landing (/): ${formatKb(landingRaw)} raw (${Math.round((landingRaw / LANDING_BUDGET.maxRaw) * 100)}% do limite) | ${formatKb(landingGzip)} gzip (${Math.round((landingGzip / LANDING_BUDGET.maxGzip) * 100)}%) | JS 0 B | ${landingImages.size} imagens, ${formatKb(landingImageBytes)} (cada uma ≤ 90 KiB)`,
 );
 
-console.log('✓ Orçamentos 2.8 aprovados (HTML, CSS e JS):');
+// Web Vitals (#53): toda rota dos sitemaps tem limite, e nenhum limite passa do padrão "bom".
+const sitemapRoutes = (file, origin) =>
+  Array.from(readFileSync(resolve(file), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g), (m) =>
+    m[1].replace(origin, ''),
+  );
+const vitalsExpected = [
+  ...sitemapRoutes('src/landing/sitemap.xml', 'https://cafeina.dev.br').map((r) => `landing ${r}`),
+  ...sitemapRoutes('src/design-system/sitemap.xml', 'https://design-system.cafeina.dev.br').map(
+    (r) => `design-system ${r}`,
+  ),
+];
+const vitalsDeclared = WEB_VITALS_BUDGETS.map(({ app, route }) => `${app} ${route}`);
+const vitalsMissing = vitalsExpected.filter((key) => !vitalsDeclared.includes(key));
+if (vitalsMissing.length) {
+  console.error(`Rotas sem orçamento de Web Vitals: ${vitalsMissing.join(', ')}.`);
+  process.exit(1);
+}
+for (const b of WEB_VITALS_BUDGETS) {
+  if (
+    b.lcpMs > WEB_VITALS_DEFAULT.lcpMs ||
+    b.cls > WEB_VITALS_DEFAULT.cls ||
+    b.inpMs > WEB_VITALS_DEFAULT.inpMs
+  ) {
+    console.error(`Orçamento de Web Vitals de ${b.app} ${b.route} acima do padrão "bom".`);
+    process.exit(1);
+  }
+}
+reportLines.push(
+  `Web Vitals de laboratório: ${WEB_VITALS_BUDGETS.length} rotas com limites (padrão LCP ≤ ${WEB_VITALS_DEFAULT.lcpMs} ms, CLS ≤ ${WEB_VITALS_DEFAULT.cls}, INP ≤ ${WEB_VITALS_DEFAULT.inpMs} ms), medidos em tests/web-vitals.spec.ts`,
+);
+
+console.log('✓ Orçamentos 2.9 aprovados (HTML, CSS, JS e Web Vitals):');
 for (const line of reportLines) console.log(line);
