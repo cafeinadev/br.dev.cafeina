@@ -97,6 +97,7 @@ const FORBIDDEN_INITIAL_MODULES = [
   'vfx-wgsl',
   'vfx-particles',
   'sdf-field',
+  'spatial-audio',
   'product-3d',
   'scroll-narrative',
   'studio-3d',

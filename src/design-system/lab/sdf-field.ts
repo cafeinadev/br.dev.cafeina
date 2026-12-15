@@ -9,6 +9,7 @@
  */
 import { SDF_GLSL_FRAGMENT, SDF_GLSL_VERTEX, SDF_UNIFORM_FLOATS } from './sdf-field-shaders';
 import type { SdfGpuRenderer } from './sdf-field-gpu';
+import { mountAudioControl, PENTATONIC } from './spatial-audio';
 
 export type SdfBackend = 'WebGPU' | 'WebGL2';
 
@@ -39,6 +40,12 @@ export interface SdfFieldOptions {
   onStatus?(text: string): void;
   /** Leitura de desempenho (backend, fps, resolução e passos), para um readout visual. */
   onStats?(text: string): void;
+  /** Nível externo lido a cada quadro (o som espacial do #76), 0–1. */
+  energySource?(): number;
+  /** Ponteiro no palco, x e y em -1..1 (esquerda/direita, baixo/cima). */
+  onPointer?(x: number, y: number): void;
+  /** Clique ou toque no palco, com a mesma posição normalizada. */
+  onPulse?(x: number, y: number): void;
 }
 
 export interface SdfField {
@@ -125,7 +132,7 @@ export async function mountSdfField(
 ): Promise<SdfField | null> {
   let canvas = host.querySelector<HTMLCanvasElement>('.sdf-bg__canvas');
   if (!canvas) return null;
-  const { toggle, onStatus, onStats } = options;
+  const { toggle, onStatus, onStats, energySource, onPointer, onPulse } = options;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const uniforms = new Float32Array(SDF_UNIFORM_FLOATS);
 
@@ -187,7 +194,7 @@ export async function mountSdfField(
       still ? STATIC_TIME : time,
       still ? STATIC_SCROLL : scroll,
       SDF_QUALITY[quality].steps,
-      still ? 0 : Math.max(pulse, level),
+      still ? 0 : Math.max(pulse, level, energySource?.() ?? 0),
     ]);
     active.render(uniforms, width, height);
     host.dataset.sdfQuality = String(quality);
@@ -286,19 +293,26 @@ export async function mountSdfField(
   void active.lost?.then((reason) => fallBackToGl(`dispositivo perdido, ${reason}`));
 
   // Interações: ponteiro no espaço do shader (altura = 2), clique pulsa a energia.
-  const onPointerMove = (event: PointerEvent) => {
+  const normalized = (event: PointerEvent) => {
     const rect = host.getBoundingClientRect();
-    const a = rect.width / Math.max(rect.height, 1);
-    pointer = [
-      (((event.clientX - rect.left) / rect.width) * 2 - 1) * a,
-      1 - ((event.clientY - rect.top) / rect.height) * 2,
-    ];
+    return {
+      x: ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      y: 1 - ((event.clientY - rect.top) / rect.height) * 2,
+      aspect: rect.width / Math.max(rect.height, 1),
+    };
+  };
+  const onPointerMove = (event: PointerEvent) => {
+    const { x, y, aspect: a } = normalized(event);
+    pointer = [x * a, y];
+    onPointer?.(x, y);
   };
   const onPointerLeave = () => {
     pointer = null;
   };
-  const onPointerDown = () => {
+  const onPointerDown = (event: PointerEvent) => {
     pulse = 1;
+    const { x, y } = normalized(event);
+    onPulse?.(x, y);
   };
   const onScroll = () => {
     if (inView) measureScroll();
@@ -394,7 +408,15 @@ export function mountSdfDemo(section: HTMLElement): void {
   const status = section.querySelector<HTMLElement>('#sdf-status');
   const readout = section.querySelector<HTMLElement>('#sdf-readout');
   if (!host) return;
+  const control = section.querySelector<HTMLElement>('.audio-control');
+  const audio = control ? mountAudioControl(control) : null;
   void mountSdfField(host, {
+    energySource: () => audio?.level() ?? 0,
+    onPointer: (x, y) => audio?.setPadPosition(x, y),
+    onPulse: (x, y) => {
+      const note = PENTATONIC[Math.round(((y + 1) / 2) * (PENTATONIC.length - 1))] ?? 440;
+      audio?.ping(x, y, note, 'Pulso');
+    },
     toggle: section.querySelector<HTMLButtonElement>('#sdf-toggle'),
     onStatus: (text) => {
       if (status) status.textContent = text;

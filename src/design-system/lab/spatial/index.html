@@ -30,6 +30,7 @@
     <style>
       @import '../../experience.css';
       @import './spatial.css';
+      @import '../audio-control.css';
     </style>
     <script type="module" src="./spatial.ts"></script>
     <!-- og:start (gerado por npm run og:export) -->
@@ -305,6 +306,11 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
               A lista ao lado traz os mesmos projetos, com ou sem JavaScript, com movimento reduzido
               e para leitores de tela.
             </dd>
+            <dt>Som espacial (opcional)</dt>
+            <dd>
+              Desligado por padrão. Ligado, cada objeto toca uma nota no lugar dele na cena, em
+              HRTF, e a posição acompanha a câmera. Uma legenda mostra o som para quem não ouve.
+            </dd>
           </dl>
         </div>
         <div class="experiment__panel">
@@ -334,6 +340,17 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
             <button type="button" class="spatial-btn" id="st-reset" hidden>
               Enquadramento do estúdio
             </button>
+          </div>
+          <div class="audio-control" hidden>
+            <button type="button" class="audio-control__toggle" aria-pressed="false">
+              Ligar som espacial
+            </button>
+            <label>
+              Volume
+              <input class="audio-control__volume" type="range" min="0" max="100" value="60" />
+            </label>
+            <span class="audio-control__meter" aria-hidden="true"></span>
+            <p class="audio-control__caption" aria-hidden="true"></p>
           </div>
           <p class="experiment__note" id="st-status" role="status" aria-live="polite">
             Pôster renderizado no Blender. A lista abaixo traz todos os projetos.
