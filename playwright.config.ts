@@ -1,7 +1,17 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// O projeto "visual" (#55) só roda quando PW_VISUAL=1: as baselines dependem das fontes e do
+// antialias da imagem Docker do Playwright usada na CI e em `npm run visual:update`.
+const visualProject = {
+  name: 'visual',
+  use: { ...devices['Desktop Chrome'] },
+  testMatch: /visual\.spec\.ts/,
+};
+
 export default defineConfig({
   testDir: './tests',
+  snapshotPathTemplate: 'tests/visual/{arg}{ext}',
+  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, threshold: 0.2 } },
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
@@ -15,7 +25,7 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      testIgnore: /webgpu\.spec\.ts/,
+      testIgnore: /(webgpu|visual)\.spec\.ts/,
     },
     {
       // WebGPU em software (SwiftShader): compila o WGSL com o Tint e renderiza sem GPU física (#57).
@@ -27,6 +37,7 @@ export default defineConfig({
       },
       testMatch: /webgpu\.spec\.ts/,
     },
+    ...(process.env.PW_VISUAL === '1' ? [visualProject] : []),
   ],
   webServer: [
     {
