@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
@@ -205,6 +205,63 @@ for (const file of jsFiles) {
     process.exit(1);
   }
 }
+
+// Landing (#50): HTML + CSS sem JavaScript de módulo e imagens dentro do teto de mídia.
+const LANDING_ROOT = resolve('dist/landing');
+const LANDING_BUDGET = { maxRaw: 65_000, maxGzip: 13_000, maxImageBytes: 90 * 1024 };
+
+if (!existsSync(resolve(LANDING_ROOT, 'index.html'))) {
+  console.error('dist/landing/index.html não encontrado: rode npm run build antes dos orçamentos.');
+  process.exit(1);
+}
+
+const landingHtml = readFileSync(resolve(LANDING_ROOT, 'index.html'));
+const landingCssBufs = getInitialCssHrefs(landingHtml.toString('utf8')).map((href) =>
+  readFileSync(resolve(LANDING_ROOT, href.replace(/^\//, ''))),
+);
+const landingJs = getInitialJsHrefs(landingHtml.toString('utf8'));
+const landingRaw = landingHtml.length + landingCssBufs.reduce((sum, buf) => sum + buf.length, 0);
+const landingGzip =
+  gzipSync(landingHtml).length + landingCssBufs.reduce((sum, buf) => sum + gzipSync(buf).length, 0);
+
+if (landingJs.length > 0) {
+  console.error(`A landing deve funcionar sem JavaScript de módulo: ${landingJs.join(', ')}.`);
+  process.exit(1);
+}
+if (landingRaw > LANDING_BUDGET.maxRaw || landingGzip > LANDING_BUDGET.maxGzip) {
+  console.error(
+    `Orçamento de HTML + CSS excedido na landing: ${formatKb(landingRaw)} raw / ${formatKb(landingGzip)} gzip (limite ${LANDING_BUDGET.maxRaw} B raw / ${LANDING_BUDGET.maxGzip} B gzip).`,
+  );
+  process.exit(1);
+}
+
+const landingImages = new Set();
+for (const match of landingHtml.toString('utf8').matchAll(/(?:src|srcset|poster)="([^"]+)"/g)) {
+  for (const candidate of match[1].split(',')) {
+    const url = candidate.trim().split(/\s+/)[0];
+    if (url.startsWith('/') && /\.(webp|avif|png|jpe?g|gif|svg)$/.test(url)) landingImages.add(url);
+  }
+}
+let landingImageBytes = 0;
+for (const url of landingImages) {
+  const file = resolve(LANDING_ROOT, url.replace(/^\//, ''));
+  if (!existsSync(file)) {
+    console.error(`Imagem referenciada pela landing não existe no build: ${url}.`);
+    process.exit(1);
+  }
+  const bytes = statSync(file).size;
+  landingImageBytes += bytes;
+  if (bytes > LANDING_BUDGET.maxImageBytes) {
+    console.error(
+      `Imagem da landing acima do teto de ${LANDING_BUDGET.maxImageBytes} B: ${url} (${bytes} B).`,
+    );
+    process.exit(1);
+  }
+}
+
+reportLines.push(
+  `Landing (/): ${formatKb(landingRaw)} raw (${Math.round((landingRaw / LANDING_BUDGET.maxRaw) * 100)}% do limite) | ${formatKb(landingGzip)} gzip (${Math.round((landingGzip / LANDING_BUDGET.maxGzip) * 100)}%) | JS 0 B | ${landingImages.size} imagens, ${formatKb(landingImageBytes)} (cada uma ≤ 90 KiB)`,
+);
 
 console.log('✓ Orçamentos 2.8 aprovados (HTML, CSS e JS):');
 for (const line of reportLines) console.log(line);

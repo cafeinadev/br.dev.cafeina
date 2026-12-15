@@ -1,0 +1,134 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+
+// Landing (#50): mesma matriz de qualidade das rotas do Design System.
+const LANDING = 'http://127.0.0.1:4201/';
+const REF_DIR = 'test-results/visual-references';
+
+async function assertNoHorizontalOverflow(page: Page) {
+  const { scrollWidth, innerWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+}
+
+/** Percorre a página para carregar imagens lazy e assentar as animações por rolagem. */
+async function revealAllSections(page: Page) {
+  const total = await page.evaluate(() => document.documentElement.scrollHeight);
+  const step = Math.max(400, Math.floor((await page.evaluate(() => window.innerHeight)) * 0.8));
+  for (let y = 0; y <= total; y += step) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+    await page.waitForTimeout(40);
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+}
+
+test.describe('Landing · matriz de qualidade (#50)', () => {
+  test('axe sem violações, sem overflow em 1440/390/320 px (Verdana) e capturas 390/1440', async ({
+    browser,
+  }) => {
+    mkdirSync(REF_DIR, { recursive: true });
+    const context = await browser.newContext({
+      reducedMotion: 'reduce',
+      viewport: { width: 1440, height: 900 },
+    });
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+
+    await page.goto(LANDING);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1')).toBeVisible();
+    await revealAllSections(page);
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.screenshot({ path: `${REF_DIR}/landing-1440.png` });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(LANDING);
+    await revealAllSections(page);
+    await assertNoHorizontalOverflow(page);
+    await page.screenshot({ path: `${REF_DIR}/landing-390.png` });
+
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto(LANDING);
+    await page.addStyleTag({ content: '* { font-family: Verdana, sans-serif !important; }' });
+    await revealAllSections(page);
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+  test('funciona sem JavaScript: conteúdo, navegação e contatos presentes', async ({ browser }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 320, height: 720 },
+    });
+    const page = await context.newPage();
+    await page.goto(LANDING);
+    await expect(page.locator('h1')).toBeVisible();
+    for (const id of ['#portfolio', '#metodo', '#sobre', '#contato', '#canais']) {
+      await expect(page.locator(id)).toBeAttached();
+    }
+    await expect(page.locator('#contato a[href^="https://wa.me/"]').first()).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+    await context.close();
+  });
+
+  test('movimento reduzido para as animações decorativas e mantém o foco visível', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      reducedMotion: 'reduce',
+      viewport: { width: 1440, height: 900 },
+    });
+    const page = await context.newPage();
+    await page.goto(LANDING);
+    await expect(page.locator('h1')).toBeVisible();
+    const infinite = await page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter(
+            (animation) =>
+              animation.playState === 'running' &&
+              animation.effect?.getComputedTiming().iterations === Infinity,
+          ).length,
+    );
+    expect(infinite).toBe(0);
+
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.skip-link')).toBeFocused();
+    const outline = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      return el ? getComputedStyle(el).outlineStyle : 'none';
+    });
+    expect(outline).not.toBe('none');
+    await context.close();
+  });
+
+  test('sem movimento reduzido, o hero anima (controle do teste anterior)', async ({ browser }) => {
+    const context = await browser.newContext({
+      reducedMotion: 'no-preference',
+      viewport: { width: 1440, height: 900 },
+    });
+    const page = await context.newPage();
+    await page.goto(LANDING);
+    const infinite = await page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter((animation) => animation.effect?.getComputedTiming().iterations === Infinity)
+          .length,
+    );
+    expect(infinite).toBeGreaterThan(0);
+    await context.close();
+  });
+});
