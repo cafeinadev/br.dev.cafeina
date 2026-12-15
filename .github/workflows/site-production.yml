@@ -76,9 +76,37 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
+  visual:
+    name: Visual diff (390/1440 px)
+    runs-on: ubuntu-latest
+    # Mesma imagem de `npm run visual:update`: fontes e antialias idênticos às baselines (#55).
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npm run build:design-system
+      - name: Compare screenshots with tests/visual baselines
+        run: npx playwright test --project=visual
+        env:
+          PW_VISUAL: '1'
+      - name: Upload visual diffs on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-diffs
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 14
+
   deploy:
     name: Deploy to Cloudflare Pages
-    needs: verify
+    needs: [verify, visual]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:

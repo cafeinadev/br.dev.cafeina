@@ -21,6 +21,8 @@
     "preview": "APP=landing vite preview",
     "typecheck:design-system": "tsc -p tsconfig.design-system.json",
     "test:e2e": "playwright test",
+    "visual:check": "node scripts/visual.mjs",
+    "visual:update": "node scripts/visual.mjs --update",
     "test:scripts": "node --test scripts/*.test.mjs"
   },
   "devDependencies": {
