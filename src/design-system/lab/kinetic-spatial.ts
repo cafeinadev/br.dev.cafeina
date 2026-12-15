@@ -1,3 +1,4 @@
+import './kinetic-spatial.css';
 import type { KineticDirection, KineticIntensity, KineticUnit } from './kinetic-snippets';
 
 export interface SpatialSegmentPart {

@@ -1,0 +1,116 @@
+/* Base compartilhada da seção CSS nativo: hub /lab/ e rota /lab/css/ (#54). */
+@layer lab-native {
+  .css-native {
+    --native-light: color-mix(in srgb, var(--cd-color-brand-energy) 18%, transparent);
+    --native-grid: var(--cd-color-border-on-dark);
+    scroll-margin-top: var(--cd-space-24);
+    padding-block: var(--cd-space-48);
+    border-bottom: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+
+    & h2,
+    & h3,
+    & p {
+      margin: 0;
+    }
+
+    & h2 {
+      font-size: clamp(1.8rem, 5vw, 3.25rem);
+      line-height: var(--cd-line-height-tight);
+    }
+
+    & h3 {
+      font-size: 1.25rem;
+      line-height: var(--cd-line-height-tight);
+    }
+
+    & p {
+      color: var(--cd-color-text-muted-on-dark);
+      line-height: var(--cd-line-height-relaxed);
+    }
+
+    & :is(h2, h3) + p {
+      margin-block-start: var(--cd-space-8);
+    }
+
+    & summary {
+      cursor: pointer;
+      font-weight: var(--cd-font-weight-semibold);
+    }
+
+    & pre {
+      margin-block-end: 0;
+      padding: var(--cd-space-12);
+      border-radius: var(--cd-radius-md);
+      background: var(--cd-color-background-deep);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    & button {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      justify-content: center;
+      padding: var(--cd-space-8) var(--cd-space-16);
+      border: 1px solid transparent;
+      border-radius: var(--cd-radius-pill);
+      background: var(--cd-color-brand-energy);
+      color: var(--cd-color-neutral-black);
+      font-weight: var(--cd-font-weight-semibold);
+      cursor: pointer;
+
+      &:hover {
+        background: var(--cd-color-button-primary-hover);
+      }
+    }
+
+    & .native-btn--ghost,
+    & .native-anchor,
+    & #native-layout-toggle[aria-pressed='false'] {
+      background: transparent;
+      border-color: var(--cd-color-border-on-dark-strong);
+      color: var(--cd-color-text-primary);
+
+      &:hover {
+        background: var(--cd-color-surface-elevated-dark-hover);
+        border-color: var(--cd-color-brand-energy);
+        color: var(--cd-color-brand-energy);
+      }
+    }
+  }
+
+  @supports (color: oklch(from yellow l c h)) {
+    .css-native {
+      --native-light: oklch(from var(--cd-color-brand-energy) l calc(c * 0.65) h / 0.22);
+    }
+  }
+
+  .native-sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (interpolate-size: allow-keywords) {
+      .css-native {
+        interpolate-size: allow-keywords;
+      }
+
+      .css-native details::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition:
+          block-size var(--cd-motion-duration-transition) var(--cd-motion-easing-standard),
+          content-visibility var(--cd-motion-duration-transition) allow-discrete;
+      }
+
+      .css-native details[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+}

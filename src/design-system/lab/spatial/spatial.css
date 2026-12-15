@@ -1,0 +1,37 @@
+/* Palco e botões do Spatial Design, só em /lab/spatial/ (#54). */
+.spatial-stage[data-interactive] {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.spatial-stage[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+.spatial-stage canvas {
+  object-fit: contain;
+  border-radius: var(--cd-radius-md);
+}
+
+.experiment .spatial-btn {
+  border-color: var(--cd-color-border-on-dark-strong);
+  background: var(--cd-color-background-page);
+  color: var(--cd-color-text-primary);
+}
+
+.experiment .spatial-btn:hover:not(:disabled):not([aria-pressed='true']) {
+  border-color: var(--cd-color-brand-energy);
+  background: var(--cd-color-surface-elevated-dark-hover);
+}
+
+.experiment .spatial-btn[aria-pressed='true'] {
+  border-color: var(--cd-color-brand-energy);
+  background: var(--cd-color-brand-energy);
+  color: var(--cd-color-neutral-black);
+}
+
+.experiment .spatial-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
