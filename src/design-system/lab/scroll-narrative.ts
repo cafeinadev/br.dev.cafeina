@@ -120,10 +120,13 @@ export function mountScrollNarrative(section: HTMLElement): void {
           return;
         }
         stage.dataset.backend = scene3d.backend;
+        // O canvas é transparente: com o 3D ativo, o quadro do storyboard sai de trás dele.
+        frame.hidden = true;
         apply();
         setStatus(`Câmera 3D guiada pela rolagem em ${scene3d.backend}.`);
       } catch {
         stage.querySelector('canvas')?.setAttribute('hidden', '');
+        frame.hidden = false;
         stage.dataset.backend = 'storyboard';
         setStatus('Câmera 3D indisponível: o palco segue com os quadros do storyboard.');
       }
@@ -202,6 +205,7 @@ export function mountScrollNarrative(section: HTMLElement): void {
     loading3d = null;
     const current = stage.querySelector('canvas');
     if (current) current.hidden = true;
+    frame.hidden = false;
     setStatus('Movimento reduzido: storyboard estático com os quadros renderizados no Blender.');
   };
 

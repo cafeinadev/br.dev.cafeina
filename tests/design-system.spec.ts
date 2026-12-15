@@ -1563,6 +1563,15 @@ test.describe('Narrativa de rolagem com câmera 3D (/lab/film/) (#73)', () => {
       /^(WebGPU|WebGL2|storyboard)$/,
       { timeout: 30_000 },
     );
+    // Com a cena 3D ativa, só o canvas aparece no palco (o quadro do storyboard sai de trás).
+    if (
+      /WebGPU|WebGL2/.test((await page.locator('#nv-stage').getAttribute('data-backend')) ?? '')
+    ) {
+      await expect(page.locator('#nv-frame')).toBeHidden();
+      await expect(page.locator('#nv-stage canvas')).toBeVisible();
+    } else {
+      await expect(page.locator('#nv-frame')).toBeVisible();
+    }
     for (const id of ['material', 'produto']) {
       await page.locator(`#cena-${id}`).evaluate((el) => {
         const rect = el.getBoundingClientRect();

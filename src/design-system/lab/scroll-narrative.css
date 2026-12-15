@@ -101,6 +101,7 @@
 
 .narrative[data-mode='film'] .narrative__stage {
   position: sticky;
+  aspect-ratio: 16 / 9; /* mantém o palco quando o quadro sai e só o canvas fica */
   top: var(--cd-space-96);
   overflow: hidden;
   border-radius: var(--cd-radius-md);
