@@ -794,6 +794,44 @@ fieldset.experiment__controls {
   background: var(--cd-color-background-deep);
 }
 
+/* Prévia só tipográfica (sem fotografia) para os cards de Brand & Typography. */
+.studio-card__type {
+  min-width: 0;
+  display: grid;
+  align-items: end;
+  aspect-ratio: 16 / 10;
+  padding: var(--cd-space-16);
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-brand-energy);
+  color: var(--cd-color-background-deep);
+  container-type: inline-size;
+  font-family: var(--cd-font-family-brand);
+  font-weight: var(--cd-font-weight-ultrabold);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+/* cqi do filho mede o próprio card (o container é o pai). */
+.studio-card__type > span {
+  font-size: 11cqi;
+}
+
+.studio-card__type--dark {
+  background: var(--cd-color-background-deep);
+  color: var(--cd-color-text-primary);
+}
+
+.studio-card__type em {
+  font-style: normal;
+  color: var(--cd-color-brand-energy);
+}
+
+.studio-card__type > .studio-card__mono {
+  font-size: 34cqi;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+}
+
 .studio-card__pills {
   min-width: 0;
   display: flex;

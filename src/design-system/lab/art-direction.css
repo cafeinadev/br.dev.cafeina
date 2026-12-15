@@ -89,7 +89,7 @@
   gap: var(--cd-space-12);
 }
 
-.ad-portrait-card {
+.ad-poster-card {
   min-width: 0;
   margin: 0;
   display: grid;
@@ -101,31 +101,104 @@
   background: var(--cd-color-background-deep);
 }
 
-.ad-portrait-frame {
+.ad-poster-frame {
   position: relative;
   overflow: hidden;
   border-radius: var(--cd-radius-md);
   aspect-ratio: 4 / 5;
   background: var(--cd-color-background-page);
+  container-type: inline-size;
 }
 
-.ad-portrait-frame img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+/* Pôster tipográfico 4:5 em três direções, só com tokens e Friends; sem fotografia. */
+.ad-poster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: space-between;
+  padding: 7cqi;
+  background: var(--cd-color-brand-energy);
+  color: var(--cd-color-background-deep);
+  font-family: var(--cd-font-family-brand);
+  font-weight: var(--cd-font-weight-ultrabold);
   transform: translate3d(0, var(--ad-parallax-y, 0px), 0) scale(1.04);
-  transition: transform var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard);
+  transition:
+    transform var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard),
+    background-color var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard);
   will-change: transform;
 }
 
-.ad-portrait-card figcaption {
+.ad-poster__mono {
+  font-size: 58cqi;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+}
+
+.ad-poster__words {
+  display: none;
+  font-size: 15cqi;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+}
+
+.ad-poster__words > span {
+  display: block;
+}
+
+.ad-poster__index {
+  font-size: 3.6cqi;
+  font-weight: var(--cd-font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ad-poster .ad-accent {
+  color: inherit;
+}
+
+.ad-poster[data-ad-direction='manifesto'] {
+  background: var(--cd-color-background-deep);
+  color: var(--cd-color-text-primary);
+}
+
+.ad-poster[data-ad-direction='manifesto'] .ad-accent {
+  color: var(--cd-color-brand-energy);
+}
+
+.ad-poster[data-ad-direction='manifesto'] .ad-poster__mono,
+.ad-poster[data-ad-direction='contorno'] .ad-poster__mono {
+  display: none;
+}
+
+.ad-poster[data-ad-direction='manifesto'] .ad-poster__words,
+.ad-poster[data-ad-direction='contorno'] .ad-poster__words {
+  display: block;
+}
+
+.ad-poster[data-ad-direction='contorno'] {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 calc(12.5% - 1px),
+      var(--cd-color-border-on-dark) calc(12.5% - 1px) 12.5%
+    ),
+    var(--cd-color-background-page);
+  color: transparent;
+  -webkit-text-stroke: 0.35cqi var(--cd-color-brand-energy);
+}
+
+.ad-poster[data-ad-direction='contorno'] .ad-poster__index {
+  color: var(--cd-color-text-muted-on-dark);
+  -webkit-text-stroke: 0;
+}
+
+.ad-poster-card figcaption {
   color: var(--cd-color-text-muted-on-dark);
   font-size: 0.84rem;
   line-height: var(--cd-line-height-normal);
 }
 
-.ad-portrait-card figcaption strong {
+.ad-poster-card figcaption strong {
   display: block;
   color: var(--cd-color-text-primary);
 }
@@ -144,7 +217,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ad-portrait-frame img {
+  .ad-poster {
     transform: none !important;
     transition: none;
   }

@@ -34,7 +34,7 @@ const ROUTES: CmdItem[] = [
   {
     id: 'r-show',
     category: 'route',
-    title: 'Awwwards Showcase (/lab/showcase/)',
+    title: 'Showcase (/lab/showcase/)',
     meta: 'Showreel Hero & Galeria Horizontal FLIP',
     keywords: 'pilar a showreel showcase flip',
     href: '/lab/showcase/',

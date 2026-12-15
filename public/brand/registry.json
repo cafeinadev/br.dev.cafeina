@@ -381,8 +381,8 @@
           "title": "Industrial Direction Pilot"
         },
         {
-          "id": "awwwards-showcase",
-          "title": "Awwwards Showcase"
+          "id": "showcase",
+          "title": "Showcase"
         },
         {
           "id": "interaction-studio",
@@ -573,8 +573,8 @@
       "path": "/lab/showcase/",
       "url": "https://design-system.cafeina.dev.br/lab/showcase/",
       "entry": "src/design-system/lab/showcase/index.html",
-      "title": "Awwwards Showcase",
-      "description": "Awwwards Showcase: abertura editorial com cortina WAAPI, spotlight @property, textura óptica SVG e galeria horizontal pinned com FLIP e View Transitions.",
+      "title": "Showcase",
+      "description": "Showcase: abertura editorial com cortina WAAPI, spotlight @property, textura óptica SVG e galeria horizontal pinned com FLIP e View Transitions.",
       "sections": [
         {
           "id": "showreel-hero",

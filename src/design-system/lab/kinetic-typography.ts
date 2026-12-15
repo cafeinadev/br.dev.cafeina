@@ -8,10 +8,9 @@ import type {
 } from './kinetic-snippets';
 import luzPosterSrc from './media/luz-de-estudio-poster.webp';
 import luzVideoSrc from './media/luz-de-estudio.mp4';
-import cinematicSrc from './media/portraits/cinematic.webp';
-import creativeDeveloperSrc from './media/portraits/creative-developer.webp';
-import editorialSrc from './media/portraits/editorial.webp';
-import experimental3dSrc from './media/portraits/experimental-3d.webp';
+import aneisSrc from './media/aneis.webp';
+import bravoSrc from './media/industrial/bravo-wide.webp';
+import particulasSrc from './media/particulas.svg';
 
 export type {
   KineticDirection,
@@ -21,8 +20,8 @@ export type {
   KineticUnit,
 } from './kinetic-snippets';
 
-type ImageFillKey =
-  'cinematic' | 'creative-developer' | 'editorial' | 'experimental-3d' | 'studio-lamp';
+// Preenchimentos sem retratos: texturas e objetos que servem à tipografia.
+type ImageFillKey = 'studio-lamp' | 'aneis' | 'particulas' | 'bravo';
 
 const DEFAULT_TEXT = 'Código que ganha movimento.';
 const SCRAMBLE_POOL = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*⚡+';
@@ -35,17 +34,16 @@ const DEFAULTS = {
   direction: 'up' as KineticDirection,
   stagger: 40,
   easing: 'entrance' as KineticEasing,
-  imageFill: 'cinematic' as ImageFillKey,
+  imageFill: 'studio-lamp' as ImageFillKey,
   fluidWidth: 100,
   scrub: 50,
 };
 
 const IMAGE_FILLS: Record<ImageFillKey, { src: string; label: string }> = {
-  cinematic: { src: cinematicSrc, label: 'Cinematic Portrait' },
-  'creative-developer': { src: creativeDeveloperSrc, label: 'Creative Developer' },
-  editorial: { src: editorialSrc, label: 'Editorial Outono Profundo' },
-  'experimental-3d': { src: experimental3dSrc, label: 'Experimental 3D' },
   'studio-lamp': { src: luzPosterSrc, label: 'Luz de estúdio · Âmbar' },
+  aneis: { src: aneisSrc, label: 'Anéis · Linhas âmbar' },
+  particulas: { src: particulasSrc, label: 'Partículas · Generative' },
+  bravo: { src: bravoSrc, label: 'Container Bravo · Amarelo industrial' },
 };
 
 const EFFECT_LABELS: Record<KineticEffect, string> = {
