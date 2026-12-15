@@ -1707,6 +1707,9 @@ test.describe('AI Studio (/lab/ai-studio/) (#34)', () => {
     await inspector.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'start' }));
     await expect(page.locator('#ai-lens')).toBeVisible();
     await expect(page.locator('#ai-histogram')).toBeVisible();
+    // Liquid glass: SVG refraction map sized to the lens, settling back to rest
+    await expect(page.locator('#ai-lens')).toHaveAttribute('data-liquid', 'on');
+    await expect(page.locator('#ai-liquid feImage')).toHaveAttribute('href', /^data:image\/png/);
     await page.locator('#ai-stage').focus();
     await page.keyboard.press('Shift+ArrowLeft');
     await page.keyboard.press('ArrowUp');
@@ -1728,6 +1731,15 @@ test.describe('AI Studio (/lab/ai-studio/) (#34)', () => {
     });
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    const glass = page.locator('#ai-liquid feDisplacementMap').first();
+    await expect(glass).toHaveAttribute('scale', /^34(\.0)?$/);
+    if (stage) {
+      await page.mouse.move(stage.x + stage.width * 0.1, stage.y + stage.height * 0.5);
+      await page.mouse.move(stage.x + stage.width * 0.9, stage.y + stage.height * 0.5, {
+        steps: 2,
+      });
+    }
+    await expect(glass).toHaveAttribute('scale', /^34(\.0)?$/);
     await assertNoHorizontalOverflow(page);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.setViewportSize({ width: 320, height: 568 });
