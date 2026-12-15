@@ -23,8 +23,8 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         channel: 'chromium',
+        // Vulkan em SwiftShader: sem ele o canvas WebGPU derruba a instância no modo headless.
         launchOptions: {
-          // Vulkan em SwiftShader: o canvas WebGPU apresenta e o toDataURL lê o quadro.
           args: [
             '--enable-unsafe-webgpu',
             '--use-webgpu-adapter=swiftshader',

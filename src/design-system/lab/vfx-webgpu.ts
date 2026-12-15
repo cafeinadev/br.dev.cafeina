@@ -13,6 +13,10 @@ const STAGE_FRAGMENT = 0x2;
 const TEXTURE_COPY_DST = 0x02;
 const TEXTURE_BINDING = 0x04;
 const TEXTURE_RENDER_ATTACHMENT = 0x10;
+const TEXTURE_COPY_SRC = 0x01;
+const BUFFER_MAP_READ = 0x01;
+const MAP_READ = 0x1;
+const SNAPSHOT_FORMAT: GPUTextureFormat = 'rgba8unorm';
 
 export interface VfxUniforms {
   time: number;
@@ -25,9 +29,13 @@ export interface VfxUniforms {
 
 export interface WebGpuRenderer {
   adapterLabel: string;
+  /** Resolve com o motivo quando o dispositivo WebGPU é perdido (driver, GPU process). */
+  lost: Promise<string>;
   render(id: ShaderId, uniforms: VfxUniforms, width: number, height: number): boolean;
   setTexture(source: HTMLCanvasElement): void;
   compilationErrors(id: ShaderId): Promise<string[]>;
+  /** Renderiza fora da tela e lê os pixels: export sem depender da leitura do canvas WebGPU. */
+  snapshot(id: ShaderId, uniforms: VfxUniforms, width: number, height: number): Promise<ImageData>;
 }
 
 export type WebGpuResult = { renderer: WebGpuRenderer } | { reason: string };
@@ -90,25 +98,61 @@ export async function createWebGpuRenderer(
   setTexture(texture);
 
   const modules: Partial<Record<ShaderId, GPUShaderModule>> = {};
-  const pipelines: Partial<Record<ShaderId, GPURenderPipeline | null>> = {};
+  const pipelines = new Map<string, GPURenderPipeline>();
   const moduleFor = (id: ShaderId) =>
     (modules[id] ??= device.createShaderModule({ label: `vfx-${id}`, code: wgslSource(id) }));
-  const pipelineFor = (id: ShaderId) => {
-    if (pipelines[id] !== undefined) return pipelines[id];
-    const module = moduleFor(id);
-    pipelines[id] = device.createRenderPipeline({
-      layout: pipelineLayout,
-      vertex: { module, entryPoint: 'vs_main' },
-      fragment: { module, entryPoint: 'fs_main', targets: [{ format }] },
-      primitive: { topology: 'triangle-list' },
-    });
-    return pipelines[id];
+  const pipelineFor = (id: ShaderId, target: GPUTextureFormat) => {
+    const key = `${id}:${target}`;
+    let pipeline = pipelines.get(key);
+    if (!pipeline) {
+      const module = moduleFor(id);
+      pipeline = device.createRenderPipeline({
+        layout: pipelineLayout,
+        vertex: { module, entryPoint: 'vs_main' },
+        fragment: { module, entryPoint: 'fs_main', targets: [{ format: target }] },
+        primitive: { topology: 'triangle-list' },
+      });
+      pipelines.set(key, pipeline);
+    }
+    return pipeline;
   };
 
   const data = new Float32Array(UNIFORM_FLOATS);
+  const encodeFrame = (
+    id: ShaderId,
+    uniforms: VfxUniforms,
+    width: number,
+    height: number,
+    view: GPUTextureView,
+    target: GPUTextureFormat,
+  ) => {
+    data.set([
+      width,
+      height,
+      uniforms.pointerX,
+      uniforms.pointerY,
+      uniforms.time,
+      uniforms.seed,
+      uniforms.freq,
+      uniforms.intensity,
+    ]);
+    device.queue.writeBuffer(uniformBuffer, 0, data);
+    const encoder = device.createCommandEncoder();
+    const pass = encoder.beginRenderPass({
+      colorAttachments: [
+        { view, clearValue: { r: 0, g: 0, b: 0, a: 1 }, loadOp: 'clear', storeOp: 'store' },
+      ],
+    });
+    pass.setPipeline(pipelineFor(id, target));
+    pass.setBindGroup(0, bindGroup);
+    pass.draw(3);
+    pass.end();
+    return encoder;
+  };
   return {
     renderer: {
       adapterLabel: adapter.info?.vendor || adapter.info?.architecture || 'GPU',
+      lost: device.lost.then((info) => info.message || 'dispositivo WebGPU perdido'),
       setTexture,
       async compilationErrors(id) {
         const info = await moduleFor(id).getCompilationInfo();
@@ -117,40 +161,50 @@ export async function createWebGpuRenderer(
           .map((m) => `${m.lineNum}:${m.linePos} ${m.message}`);
       },
       render(id, uniforms, width, height) {
-        const pipeline = pipelineFor(id);
-        if (!pipeline || !bindGroup) return false;
+        if (!bindGroup) return false;
         if (canvas.width !== width || canvas.height !== height) {
           canvas.width = width;
           canvas.height = height;
         }
-        data.set([
+        const view = context.getCurrentTexture().createView();
+        device.queue.submit([encodeFrame(id, uniforms, width, height, view, format).finish()]);
+        return true;
+      },
+      async snapshot(id, uniforms, width, height) {
+        const target = device.createTexture({
+          size: [width, height],
+          format: SNAPSHOT_FORMAT,
+          usage: TEXTURE_RENDER_ATTACHMENT | TEXTURE_COPY_SRC,
+        });
+        // bytesPerRow precisa ser múltiplo de 256.
+        const bytesPerRow = Math.ceil((width * 4) / 256) * 256;
+        const readback = device.createBuffer({
+          size: bytesPerRow * height,
+          usage: BUFFER_MAP_READ | BUFFER_COPY_DST,
+        });
+        const encoder = encodeFrame(
+          id,
+          uniforms,
           width,
           height,
-          uniforms.pointerX,
-          uniforms.pointerY,
-          uniforms.time,
-          uniforms.seed,
-          uniforms.freq,
-          uniforms.intensity,
+          target.createView(),
+          SNAPSHOT_FORMAT,
+        );
+        encoder.copyTextureToBuffer({ texture: target }, { buffer: readback, bytesPerRow }, [
+          width,
+          height,
         ]);
-        device.queue.writeBuffer(uniformBuffer, 0, data);
-        const encoder = device.createCommandEncoder();
-        const pass = encoder.beginRenderPass({
-          colorAttachments: [
-            {
-              view: context.getCurrentTexture().createView(),
-              clearValue: { r: 0, g: 0, b: 0, a: 1 },
-              loadOp: 'clear',
-              storeOp: 'store',
-            },
-          ],
-        });
-        pass.setPipeline(pipeline);
-        pass.setBindGroup(0, bindGroup);
-        pass.draw(3);
-        pass.end();
         device.queue.submit([encoder.finish()]);
-        return true;
+        await readback.mapAsync(MAP_READ);
+        const rows = new Uint8Array(readback.getMappedRange());
+        const pixels = new Uint8ClampedArray(width * height * 4);
+        for (let y = 0; y < height; y++) {
+          pixels.set(rows.subarray(y * bytesPerRow, y * bytesPerRow + width * 4), y * width * 4);
+        }
+        readback.unmap();
+        readback.destroy();
+        target.destroy();
+        return new ImageData(pixels, width, height);
       },
     },
   };

@@ -437,21 +437,43 @@ export function mountVfxBench(section: HTMLElement): void {
     updateStatus('Parâmetros restaurados');
   });
 
+  const download = (url: string, name: string) => {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+  };
+
   exportBtn?.addEventListener('click', () => {
     if (!gl && !gpu) {
       updateStatus('Sem GPU para exportar');
       return;
     }
-    renderAt(1920, 1080);
+    const base = `cafeina-vfx-${activeShader}-seed-${seedIn?.value ?? 42}`;
     // Exporta o backend em destaque: WebGPU quando ativo (também no lado a lado), senão WebGL.
-    const fromGpu = usesGpu() && gpuCanvas;
-    const dataUrl = (fromGpu ? gpuCanvas : canvas).toDataURL('image/png');
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = `cafeina-vfx-${activeShader}-seed-${seedIn?.value ?? 42}${fromGpu ? '-webgpu' : ''}-1920x1080.png`;
-    a.click();
+    if (usesGpu() && gpu) {
+      // Render fora da tela + leitura de pixels: não depende da leitura do canvas WebGPU.
+      void gpu
+        .snapshot(activeShader, readUniforms(), 1920, 1080)
+        .then((pixels) => {
+          const out = document.createElement('canvas');
+          out.width = 1920;
+          out.height = 1080;
+          out.getContext('2d')?.putImageData(pixels, 0, 0);
+          download(out.toDataURL('image/png'), `${base}-webgpu-1920x1080.png`);
+          updateStatus('PNG 1920×1080 exportado (WGSL)');
+        })
+        .catch((error: unknown) =>
+          updateStatus(
+            `Falha ao exportar pelo WebGPU${error instanceof Error ? `: ${error.message}` : ''}`,
+          ),
+        );
+      return;
+    }
+    renderAt(1920, 1080);
+    download(canvas.toDataURL('image/png'), `${base}-1920x1080.png`);
     renderViewport();
-    updateStatus(`PNG 1920×1080 exportado (${fromGpu ? 'WGSL' : 'GLSL'})`);
+    updateStatus('PNG 1920×1080 exportado (GLSL)');
   });
 
   const copy = async (language: 'GLSL' | 'WGSL') => {
@@ -520,6 +542,14 @@ export function mountVfxBench(section: HTMLElement): void {
     }
     gpu = result.renderer;
     checkGpuShader(activeShader);
+    // Dispositivo perdido: volta para o WebGL2 e explica o motivo.
+    void gpu.lost.then((message) => {
+      gpu = null;
+      gpuReason = `dispositivo perdido (${message})`;
+      setBackendAvailability();
+      selectBackend('webgl');
+      syncPlay();
+    });
   };
   void initGpu()
     .catch((error: unknown) => {
@@ -527,7 +557,7 @@ export function mountVfxBench(section: HTMLElement): void {
     })
     .finally(() => {
       setBackendAvailability();
-      selectBackend(gpu ? 'webgpu' : gl ? 'webgl' : 'webgl');
+      selectBackend(gpu ? 'webgpu' : 'webgl');
       syncPlay();
     });
 }
