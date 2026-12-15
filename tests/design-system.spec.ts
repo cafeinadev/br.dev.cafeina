@@ -455,14 +455,15 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
     expect(wideSize).toBeGreaterThan(narrowSize);
 
-    // Image Mask (background-clip: text) + Portrait selector
+    // Image Mask (background-clip: text) + seletor de preenchimento sem retratos
     await page.locator('[data-kt-effect="image-mask"]').click();
     const imgMask = page.locator('.kt-image-knockout');
     await expect(imgMask).toBeVisible();
-    await page.selectOption('#kt-image-fill', 'experimental-3d');
-    await expect(page.locator('#kt-count-badge')).toHaveText('Experimental 3D');
+    await page.selectOption('#kt-image-fill', 'aneis');
+    await expect(page.locator('#kt-count-badge')).toHaveText('Anéis · Linhas âmbar');
     const maskBg = await imgMask.evaluate((el) => getComputedStyle(el).backgroundImage);
-    expect(maskBg).toContain('experimental-3d');
+    expect(maskBg).toContain('aneis');
+    expect(maskBg).not.toContain('portraits');
 
     // Video Mask: warm-up on intent, stencil cutout + #kt-mask-video, offscreen pause, reduced motion
     const videoBtn = page.locator('[data-kt-effect="video-mask"]');
@@ -563,7 +564,7 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
 });
 
 test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () => {
-  test('renders static hero LCP without JS and supports portrait switching, modal, and reduced motion (#13)', async ({
+  test('renders static hero LCP without JS and supports typographic directions, modal, and reduced motion (#13)', async ({
     browser,
     page,
   }) => {
@@ -580,12 +581,10 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
     await expect(noJsPage.locator('#ad-hero-headline')).toContainText(
       'Código que ganha movimento.',
     );
-    await expect(noJsPage.locator('#ad-portrait-img')).toBeVisible();
-    await expect(noJsPage.locator('#ad-portrait-img')).toHaveJSProperty('complete', true);
-    const natWidth = await noJsPage
-      .locator('#ad-portrait-img')
-      .evaluate((img: HTMLImageElement) => img.naturalWidth);
-    expect(natWidth).toBeGreaterThan(0);
+    // Pôster só tipográfico, sem fotografia (pedido do Thiago): pronto em HTML/CSS.
+    await expect(noJsPage.locator('#ad-poster')).toBeVisible();
+    await expect(noJsPage.locator('#ad-poster')).toContainText('Cd.');
+    await expect(noJsPage.locator('#art-direction img')).toHaveCount(0);
     await expect(noJsPage.locator('#ad-brand-svg')).toBeVisible();
     await noJsPage.setViewportSize({ width: 390, height: 844 });
     await assertNoHorizontalOverflow(noJsPage);
@@ -598,9 +597,13 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
       .locator('#art-direction')
       .evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
 
-    await page.locator('[data-ad-portrait="cinematic"]').click();
-    await expect(page.locator('#ad-portrait-caption')).toContainText('Cinematic Portrait · Hero');
-    await expect(page.locator('#ad-portrait-img')).toHaveAttribute('src', /cinematic/);
+    await page.locator('button[data-ad-direction="manifesto"]').click();
+    await expect(page.locator('#ad-poster-caption')).toContainText('Manifesto · Hero');
+    await expect(page.locator('#ad-poster')).toHaveAttribute('data-ad-direction', 'manifesto');
+    await expect(page.locator('button[data-ad-direction="manifesto"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
 
     await page.locator('#ad-open-briefing').click();
     await expect(page.locator('#ad-briefing-dialog')).toHaveJSProperty('open', true);
@@ -1231,7 +1234,7 @@ test.describe('Industrial Direction Pilot (#15)', () => {
   });
 });
 
-test.describe('Awwwards Showcase (/lab/showcase/) (#28, #29)', () => {
+test.describe('Showcase (/lab/showcase/) (#28, #29)', () => {
   test('renders static LCP and 4 case cards without JS, drives pinned reel, FLIP/VT expansion and reduced motion', async ({
     browser,
     page,
@@ -1244,7 +1247,8 @@ test.describe('Awwwards Showcase (/lab/showcase/) (#28, #29)', () => {
     await noJsPage.goto('/lab/showcase/');
     await expect(noJsPage.locator('#sr-hero-title')).toContainText('Direção criativa');
     await expect(noJsPage.locator('#sr-hero-img')).toBeVisible();
-    await expect(noJsPage.locator('.reel-card')).toHaveCount(4);
+    await expect(noJsPage.locator('.reel-card')).toHaveCount(8);
+    await expect(noJsPage.locator('[data-reel-jump]')).toHaveCount(8);
     for (const width of [1440, 320]) {
       await noJsPage.setViewportSize({ width, height: 800 });
       await assertNoHorizontalOverflow(noJsPage);
@@ -1317,6 +1321,15 @@ test.describe('Awwwards Showcase (/lab/showcase/) (#28, #29)', () => {
     await page.locator('#case-theater-close').click();
     await expect(dialog).toHaveJSProperty('open', false);
     await expect(bravoBtn).toBeFocused();
+
+    // Gallery grows past the original four cases: later cards jump and open too
+    await page.locator('[data-reel-jump="5"]').click();
+    await expect(page.locator('#reel-status')).toContainText('06 / 08');
+    await page.locator('[data-case-open="vfx-bench"]').click();
+    await expect(dialog).toHaveJSProperty('open', true);
+    await expect(page.locator('#case-theater-title')).toHaveText('VFX Bench');
+    await page.locator('#case-theater-close').click();
+    await expect(dialog).toHaveJSProperty('open', false);
 
     // Reduced motion turns pinned rail into static grid and disables curtain replay
     await setReducedMotion(page, 'reduce');

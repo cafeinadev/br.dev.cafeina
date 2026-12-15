@@ -70,7 +70,7 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Kinetic Typography Studio: https://design-system.cafeina.dev.br/lab/#kinetic-typography
 - Art Direction Studio: https://design-system.cafeina.dev.br/lab/#art-direction
 - Industrial Direction Pilot: https://design-system.cafeina.dev.br/lab/#industrial-pilot
-- Awwwards Showcase: https://design-system.cafeina.dev.br/lab/#awwwards-showcase
+- Showcase: https://design-system.cafeina.dev.br/lab/#showcase
 - Interaction & Sonic Lab: https://design-system.cafeina.dev.br/lab/#interaction-studio
 - GLSL Shader & VFX Bench: https://design-system.cafeina.dev.br/lab/#vfx-bench
 - AI Studio: https://design-system.cafeina.dev.br/lab/#ai-studio
@@ -121,9 +121,9 @@ Orçamento HTML + CSS: 60 kB raw / 13 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Creative Automation: https://design-system.cafeina.dev.br/lab/automation/#creative-automation
 
-### Awwwards Showcase (/lab/showcase/)
+### Showcase (/lab/showcase/)
 https://design-system.cafeina.dev.br/lab/showcase/
-Awwwards Showcase: abertura editorial com cortina WAAPI, spotlight @property, textura óptica SVG e galeria horizontal pinned com FLIP e View Transitions.
+Showcase: abertura editorial com cortina WAAPI, spotlight @property, textura óptica SVG e galeria horizontal pinned com FLIP e View Transitions.
 Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Direção criativa em escala de produção.: https://design-system.cafeina.dev.br/lab/showcase/#showreel-hero

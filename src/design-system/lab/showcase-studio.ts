@@ -74,6 +74,63 @@ const CASES: Record<string, CaseDetail> = {
     metric: '8 direções calibradas · Comparador bidirecional',
     href: '/lab/imaging/#portrait-studio',
   },
+  // Cases 05–08: detalhes por URL pública (sem import), para não criar chunk compartilhado.
+  'commerce-studio': {
+    id: 'commerce-studio',
+    index: 4,
+    kicker: '05 · Commerce B2B',
+    title: 'Commerce Studio',
+    desc: 'Configurador de escopo e cotação sem backend, simulador de ROI a partir de LCP, TTFB e Slow 4G e tabelas comparativas acessíveis para vender serviço técnico.',
+    primaryAlt: 'Configurador de escopo do Commerce Studio com cotação em tempo real',
+    detailSrc: '/brand/og/lab-commerce.jpg',
+    detailAlt: 'Peça de compartilhamento do Commerce Studio gerada pelo Creative Automation',
+    direction: 'Grafite e âmbar com dados em tabular-nums',
+    stack: 'Formulários nativos · SVG acessível · Dialog',
+    metric: 'Cotação instantânea sem servidor',
+    href: '/lab/commerce/#scope-configurator',
+  },
+  'vfx-bench': {
+    id: 'vfx-bench',
+    index: 5,
+    kicker: '06 · GPU & Shaders',
+    title: 'VFX Bench',
+    desc: 'Liquid Amber FBM, vidro canelado, Bayer 8×8 e halo cromático em WGSL no WebGPU e em GLSL no WebGL2, comparados lado a lado com fallback estático.',
+    primaryAlt: 'Anéis âmbar procedurais renderizados na GPU',
+    detailSrc: '/brand/og/lab-vfx.jpg',
+    detailAlt: 'Peça de compartilhamento do VFX Bench gerada pelo Creative Automation',
+    direction: 'Luz âmbar procedural sobre grafite profundo',
+    stack: 'WebGPU · WGSL · WebGL2 · GLSL',
+    metric: '4 shaders · PNG 1920×1080 nos dois backends',
+    href: '/lab/vfx/#vfx-bench',
+  },
+  'generative-art': {
+    id: 'generative-art',
+    index: 6,
+    kicker: '07 · Creative Coding',
+    title: 'Arte generativa',
+    desc: 'Campo de partículas por semente reproduzível, com exportação em SVG e PNG e quadro congelado em prefers-reduced-motion.',
+    primaryAlt: 'Campo de partículas âmbar gerado por algoritmo',
+    detailSrc: '/brand/og/lab.jpg',
+    detailAlt: 'Peça de compartilhamento do Creative Lab gerada pelo Creative Automation',
+    direction: 'Braços espirais em âmbar sobre fundo profundo',
+    stack: 'Canvas 2D · SVG · Semente determinística',
+    metric: 'Mesma semente, mesmo quadro',
+    href: '/lab/#creative-coding',
+  },
+  'creative-automation': {
+    id: 'creative-automation',
+    index: 7,
+    kicker: '08 · Automação de campanhas',
+    title: 'Creative Automation',
+    desc: 'Kit de peças por formato gerado a partir dos tokens da marca; as imagens de compartilhamento das 15 páginas do site saem deste estúdio via npm run og:export.',
+    primaryAlt: 'Peça de campanha 1200 × 630 gerada pelo Creative Automation',
+    detailSrc: '/brand/og/lab-automation.jpg',
+    detailAlt: 'Outra peça 1200 × 630 da mesma campanha automatizada',
+    direction: 'Templates editorial, spotlight e kinetic',
+    stack: 'Tokens DTCG · Playwright · JPEG 1200×630',
+    metric: '15 peças geradas e verificadas no build',
+    href: '/lab/automation/',
+  },
 };
 
 const CURTAIN_KEYFRAMES: Record<string, Keyframe[]> = {
@@ -197,7 +254,7 @@ function mountEditorialReel(doc: Document, reducedMotion: MediaQueryList): void 
     });
     const detail = Object.values(CASES)[index];
     if (detail && statusEl) {
-      statusEl.textContent = `0${index + 1} / 0${cards.length} · ${detail.title}`;
+      statusEl.textContent = `${String(index + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')} · ${detail.title}`;
     }
   };
 

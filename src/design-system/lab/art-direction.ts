@@ -1,47 +1,27 @@
 import { readToken } from '../token-values';
-import cinematicSrc from './media/portraits/cinematic.webp';
-import creativeDeveloperSrc from './media/portraits/creative-developer.webp';
-import editorialSrc from './media/portraits/editorial.webp';
+// Direções do pôster tipográfico da abertura (sem fotografia: só tipografia e tokens).
+type DirectionId = 'monograma' | 'manifesto' | 'contorno';
 
-type PortraitId = 'creative-developer' | 'cinematic' | 'editorial';
-
-interface PortraitPreset {
-  id: PortraitId;
-  src: string;
-  alt: string;
-  title: string;
-  caption: string;
-}
-
-const PORTRAITS: Record<PortraitId, PortraitPreset> = {
-  'creative-developer': {
-    id: 'creative-developer',
-    src: creativeDeveloperSrc,
-    alt: 'Retrato Creative Developer de Thiago Prazeres com camiseta escura e recorte de luz âmbar para a abertura experimental',
-    title: 'Creative Developer · Landing 3.0',
-    caption: 'Retrato principal para abertura institucional · luz âmbar e 50 mm f/1.8.',
+const DIRECTIONS: Record<DirectionId, { title: string; caption: string }> = {
+  monograma: {
+    title: 'Monograma · Landing 3.0',
+    caption: 'Monograma Cd em Friends UltraBold sobre âmbar para a abertura institucional.',
   },
-  cinematic: {
-    id: 'cinematic',
-    src: cinematicSrc,
-    alt: 'Retrato Cinematic Portrait de Thiago Prazeres com iluminação lateral quente e alto contraste',
-    title: 'Cinematic Portrait · Hero',
-    caption: 'Direção dramática de alto contraste para seções hero e lançamentos.',
+  manifesto: {
+    title: 'Manifesto · Hero',
+    caption: 'Frase da marca em blocos sobre grafite, com acento âmbar para lançamentos.',
   },
-  editorial: {
-    id: 'editorial',
-    src: editorialSrc,
-    alt: 'Retrato Editorial de Thiago Prazeres com jaqueta oliva da paleta Outono Profundo',
-    title: 'Editorial · Outono Profundo',
-    caption: 'Paleta terrosa Outono Profundo aplicada a textos longos e autoridade.',
+  contorno: {
+    title: 'Contorno · Editorial',
+    caption: 'Letras vazadas em traço âmbar sobre grade de linhas para textos longos.',
   },
 };
 
 export function mountArtDirection(section: HTMLElement): void {
-  const portraitImg = section.querySelector<HTMLImageElement>('#ad-portrait-img');
-  const portraitCaption = section.querySelector<HTMLElement>('#ad-portrait-caption');
-  const portraitButtons = Array.from(
-    section.querySelectorAll<HTMLButtonElement>('[data-ad-portrait]'),
+  const poster = section.querySelector<HTMLElement>('#ad-poster');
+  const posterCaption = section.querySelector<HTMLElement>('#ad-poster-caption');
+  const directionButtons = Array.from(
+    section.querySelectorAll<HTMLButtonElement>('button[data-ad-direction]'),
   );
   const replayBtn = section.querySelector<HTMLButtonElement>('#ad-replay-hero');
   const parallaxBtn = section.querySelector<HTMLButtonElement>('#ad-parallax-toggle');
@@ -52,7 +32,7 @@ export function mountArtDirection(section: HTMLElement): void {
   const brandSvg = section.querySelector<SVGElement>('#ad-brand-svg');
   const maskSpans = Array.from(section.querySelectorAll<HTMLElement>('.ad-mask-line > span'));
 
-  if (!portraitImg) return;
+  if (!poster) return;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let parallaxActive = !reducedMotion.matches;
@@ -67,7 +47,7 @@ export function mountArtDirection(section: HTMLElement): void {
         parallaxActive && !reducedMotion.matches ? 'Parallax sutil: ativo' : 'Parallax sutil: off';
     }
     if (!parallaxActive || reducedMotion.matches) {
-      portraitImg.style.setProperty('--ad-parallax-y', '0px');
+      poster.style.setProperty('--ad-parallax-y', '0px');
     }
   };
 
@@ -78,7 +58,7 @@ export function mountArtDirection(section: HTMLElement): void {
     const progress =
       (innerHeight * 0.5 - (rect.top + rect.height * 0.5)) / Math.max(1, innerHeight);
     const offset = Math.max(-14, Math.min(14, progress * 24));
-    portraitImg.style.setProperty('--ad-parallax-y', `${offset.toFixed(1)}px`);
+    poster.style.setProperty('--ad-parallax-y', `${offset.toFixed(1)}px`);
   };
 
   const scheduleParallax = () => {
@@ -140,24 +120,23 @@ export function mountArtDirection(section: HTMLElement): void {
     }
   };
 
-  portraitButtons.forEach((btn) => {
+  directionButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const id = btn.dataset.adPortrait as PortraitId | undefined;
-      const preset = id ? PORTRAITS[id] : undefined;
-      if (!preset) return;
-      portraitImg.src = preset.src;
-      portraitImg.alt = preset.alt;
-      if (portraitCaption) {
-        portraitCaption.replaceChildren();
+      const id = btn.dataset.adDirection as DirectionId | undefined;
+      const preset = id ? DIRECTIONS[id] : undefined;
+      if (!id || !preset) return;
+      poster.dataset.adDirection = id;
+      if (posterCaption) {
+        posterCaption.replaceChildren();
         const strong = document.createElement('strong');
         strong.textContent = preset.title;
-        portraitCaption.append(strong, document.createTextNode(preset.caption));
+        posterCaption.append(strong, document.createTextNode(preset.caption));
       }
-      portraitButtons.forEach((item) => {
+      directionButtons.forEach((item) => {
         item.setAttribute('aria-pressed', String(item === btn));
       });
       if (statusEl) {
-        statusEl.textContent = `Retrato atualizado para ${preset.title}.`;
+        statusEl.textContent = `Direção tipográfica atualizada para ${preset.title}.`;
       }
     });
   });

@@ -659,14 +659,14 @@ gsap.timeline({ defaults: { ease: 'expo.out' } })
           <h2 id="art-direction-title" data-vt="art-direction" lang="en">Art Direction Studio</h2>
           <p>
             Piloto de abertura experimental para a Landing 3.0 em prévia isolada no Creative Lab.
-            Integra retrato autoral de Thiago Prazeres, assinatura vetorial da DS 2.6, tipografia
-            cinética e componentes comerciais nativos com LCP 100% estático.
+            Integra pôster tipográfico da marca, assinatura vetorial da DS 2.6, tipografia cinética
+            e componentes comerciais nativos com LCP 100% estático.
           </p>
           <dl class="experiment__notes">
             <dt>LCP estático sem bloqueio</dt>
             <dd>
-              Headline em <strong>Friends UltraBold</strong> e retrato 4:5 chegam em HTML/CSS puro;
-              JavaScript entra sob demanda apenas para interações opcionais.
+              Headline em <strong>Friends UltraBold</strong> e pôster tipográfico 4:5 chegam em
+              HTML/CSS puro; JavaScript entra sob demanda apenas para interações opcionais.
             </dd>
             <dt>Composições integradas</dt>
             <dd>
@@ -725,7 +725,7 @@ gsap.timeline({ defaults: { ease: 'expo.out' } })
               <ul class="ad-proof" role="list">
                 <li>
                   <strong>LCP estático</strong>
-                  <span>Retrato e headline prontos antes de qualquer JS.</span>
+                  <span>Pôster e headline prontos antes de qualquer JS.</span>
                 </li>
                 <li>
                   <strong>0 deps base</strong>
@@ -741,8 +741,8 @@ gsap.timeline({ defaults: { ease: 'expo.out' } })
                 <details class="ad-offers__item" name="ad-offer" open>
                   <summary>Pacote Autoral · Direção de Arte + Motion</summary>
                   <p>
-                    Landing page sob tokens da marca com assinatura SVG animada, retrato autoral e
-                    suporte completo a movimento reduzido.
+                    Landing page sob tokens da marca com assinatura SVG animada, pôster tipográfico
+                    e suporte completo a movimento reduzido.
                   </p>
                 </details>
                 <details class="ad-offers__item" name="ad-offer">
@@ -759,52 +759,56 @@ gsap.timeline({ defaults: { ease: 'expo.out' } })
             </div>
 
             <div class="ad-media-col">
-              <figure class="ad-portrait-card">
-                <div class="ad-portrait-frame">
-                  <img
-                    id="ad-portrait-img"
-                    src="../media/portraits/creative-developer.webp"
-                    width="800"
-                    height="1000"
-                    loading="lazy"
-                    decoding="async"
-                    alt="Retrato Creative Developer de Thiago Prazeres com camiseta escura e recorte de luz âmbar para a abertura experimental"
-                  />
+              <figure class="ad-poster-card">
+                <div class="ad-poster-frame">
+                  <div
+                    class="ad-poster"
+                    id="ad-poster"
+                    data-ad-direction="monograma"
+                    aria-hidden="true"
+                  >
+                    <span class="ad-poster__mono">Cd<span class="ad-accent">.</span></span>
+                    <span class="ad-poster__words">
+                      <span>Código</span>
+                      <span>que ganha</span>
+                      <span class="ad-accent">movimento.</span>
+                    </span>
+                    <span class="ad-poster__index">01 — Cafeína Dev · Landing 3.0</span>
+                  </div>
                 </div>
-                <figcaption id="ad-portrait-caption">
-                  <strong>Creative Developer · Landing 3.0</strong>
-                  Retrato principal para abertura institucional · luz âmbar e 50 mm f/1.8.
+                <figcaption id="ad-poster-caption">
+                  <strong>Monograma · Landing 3.0</strong>
+                  Monograma Cd em Friends UltraBold sobre âmbar para a abertura institucional.
                 </figcaption>
               </figure>
-              <div class="ad-switcher" role="group" aria-label="Direções de retrato da abertura">
+              <div class="ad-switcher" role="group" aria-label="Direções tipográficas da abertura">
                 <button
                   type="button"
                   class="ad-btn--ghost"
-                  data-ad-portrait="creative-developer"
+                  data-ad-direction="monograma"
                   aria-pressed="true"
                 >
-                  Creative Developer
+                  Monograma
                 </button>
                 <button
                   type="button"
                   class="ad-btn--ghost"
-                  data-ad-portrait="cinematic"
+                  data-ad-direction="manifesto"
                   aria-pressed="false"
                 >
-                  Cinematic Hero
+                  Manifesto
                 </button>
                 <button
                   type="button"
                   class="ad-btn--ghost"
-                  data-ad-portrait="editorial"
+                  data-ad-direction="contorno"
                   aria-pressed="false"
                 >
-                  Editorial
+                  Contorno
                 </button>
               </div>
             </div>
           </div>
-
           <dialog class="ad-dialog" id="ad-briefing-dialog" aria-labelledby="ad-dialog-title">
             <div class="ad-dialog__head">
               <h4 id="ad-dialog-title">Prévia comercial · Landing 3.0</h4>
