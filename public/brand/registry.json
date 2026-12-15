@@ -660,6 +660,10 @@
         {
           "id": "vfx-particles",
           "title": "Partículas em compute shader WGSL"
+        },
+        {
+          "id": "sdf-field",
+          "title": "Fundo SDF reativo"
         }
       ],
       "area": "creative-lab",
@@ -1047,6 +1051,29 @@
           "source": "src/design-system/lab/vfx-particles-gpu.ts"
         }
       ]
+    },
+    {
+      "id": "sdf-field",
+      "name": "Reactive SDF Field",
+      "stage": "fragment",
+      "route": "/lab/vfx/",
+      "language": "WGSL (WebGPU)",
+      "languages": [
+        "WGSL (WebGPU)",
+        "GLSL ES 3.0 (WebGL2)"
+      ],
+      "backends": [
+        {
+          "language": "WGSL",
+          "backend": "WebGPU",
+          "source": "src/design-system/lab/sdf-field-shaders.ts"
+        },
+        {
+          "language": "GLSL ES",
+          "backend": "WebGL2",
+          "source": "src/design-system/lab/sdf-field-shaders.ts"
+        }
+      ]
     }
   ],
   "artDirection": {
@@ -1129,6 +1156,7 @@
           "vfx-webgpu",
           "vfx-wgsl",
           "vfx-particles",
+          "sdf-field",
           "product-3d",
           "scroll-narrative",
           "studio-3d",

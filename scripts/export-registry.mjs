@@ -200,7 +200,31 @@ function readShaders(root) {
         backends,
       };
     },
-  ).concat(readComputeShaders(root));
+  )
+    .concat(readComputeShaders(root))
+    .concat(readSdfShaders(root));
+}
+
+/** Fundo SDF reativo (#75): o mesmo campo em WGSL (WebGPU) e GLSL ES 3.0 (WebGL2). */
+function readSdfShaders(root) {
+  const path = `${DS_ROOT}/lab/sdf-field-shaders.ts`;
+  if (!existsSync(resolve(root, path))) return [];
+  const match = read(root, path).match(/SDF_SHADER = \{ id: '([\w-]+)', name: '([^']+)' \}/);
+  if (!match) return [];
+  return [
+    {
+      id: match[1],
+      name: match[2],
+      stage: 'fragment',
+      route: '/lab/vfx/',
+      language: 'WGSL (WebGPU)',
+      languages: ['WGSL (WebGPU)', 'GLSL ES 3.0 (WebGL2)'],
+      backends: [
+        { language: 'WGSL', backend: 'WebGPU', source: path },
+        { language: 'GLSL ES', backend: 'WebGL2', source: path },
+      ],
+    },
+  ];
 }
 
 /** Compute shaders WGSL (#58): só WebGPU, com quadro estático como alternativa. */

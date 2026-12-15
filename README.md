@@ -51,6 +51,16 @@ A seção `#studio-3d` de `/lab/spatial/` é um estúdio virtual com seis objeto
 - **Lista equivalente:** a lista HTML dos projetos fica sempre visível, com ou sem JavaScript.
 - A cena só desenha quando a câmera ou o destaque mudam (sem laço contínuo) e, com `prefers-reduced-motion`, a câmera pula direto para o objeto em vez de deslizar.
 
+### Fundo SDF reativo (WGSL + GLSL)
+
+A seção `#sdf-field` de `/lab/vfx/` demonstra um componente de fundo reutilizável: o hexágono do símbolo, o raio e gotas de café descritos por _signed distance fields_ que se fundem com `smooth min`.
+
+- **Uso:** um contêiner `.sdf-bg` com `<canvas class="sdf-bg__canvas" aria-hidden="true" hidden>` e o conteúdo em `.sdf-bg__content`; `mountSdfField(host, { toggle, onStatus, onStats })` de `src/design-system/lab/sdf-field.ts` liga o campo. `setEnergy(0–1)` recebe um nível externo (o áudio do #76).
+- **Backends:** o mesmo campo em WGSL (WebGPU, chunk `sdf-field-gpu` baixado só com adaptador) e GLSL ES 3.0 (WebGL2), em `sdf-field-shaders.ts`. Se o dispositivo WebGPU cair, um canvas novo reabre em WebGL2. Sem GPU ou sem JavaScript fica o gradiente CSS equivalente do `.sdf-bg`.
+- **Reação:** a rolagem encaixa o raio no hexágono, o ponteiro arrasta uma gota e move a luz, e o clique dá um pulso de energia. A sombra suave é marchada sobre o próprio SDF.
+- **Qualidade adaptativa:** a cada 40 quadros o componente mede o tempo e troca resolução (50%, 75% ou 100%, com dpr até 1,5) e passos de marcha (12, 24 ou 40) para segurar 60 fps.
+- **Movimento e economia:** botão de pausa (WCAG 2.2.2), pausa fora da viewport e com a aba oculta, e um único quadro estático com `prefers-reduced-motion`. O texto fica numa placa escura com contraste AA sobre qualquer ponto do campo. `sdf-field` está na lista de módulos proibidos no JS inicial e nunca entra na landing.
+
 ## Publicação
 
 O workflow `.github/workflows/site-production.yml` tem três jobs. O `verify` roda em todo pull request e em cada push para o `main`, sem ambiente protegido: instala o Chromium do Playwright, executa `npm run doctor` (tokens, registry, TypeScript estrito, mídia, testes de scripts, builds, orçamentos e 320 px) e `npm run test:e2e` (Playwright + `axe-core`), e publica as referências visuais. O `visual` roda na imagem Docker do Playwright e compara as capturas com `tests/visual/`. O `deploy` roda só no push para o `main`, depois do `verify` e do `visual`, e publica na Cloudflare Pages exatamente o build verificado:
