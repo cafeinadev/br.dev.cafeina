@@ -286,7 +286,8 @@
   position: relative;
   z-index: 1;
   display: block;
-  width: clamp(8rem, 16vw, 10.5rem);
+  /* simbolo-amarelo.svg tem viewBox justo (78,28 de 500): mesmo tamanho visual de antes */
+  width: clamp(1.25rem, 2.5vw, 1.65rem);
   animation: hero-float 7s ease-in-out infinite alternate;
 }
 
