@@ -50,10 +50,18 @@ const ROUTES: CmdItem[] = [
   {
     id: 'r-img',
     category: 'route',
-    title: 'Imaging Studio (/lab/imaging/)',
-    meta: 'Portrait Studio & Cinematography',
-    keywords: 'portrait luz estudio video',
+    title: 'Photography & AI Imaging (/lab/imaging/)',
+    meta: 'Portrait Studio · Personal Branding',
+    keywords: 'portrait retrato personal branding outono profundo',
     href: '/lab/imaging/',
+  },
+  {
+    id: 'r-film',
+    category: 'route',
+    title: 'Film & Cinematography (/lab/film/)',
+    meta: 'Cinematography Studio · Luz de estúdio',
+    keywords: 'film cinema filme luz estudio video rolagem',
+    href: '/lab/film/',
   },
   {
     id: 'r-vfx',
@@ -272,7 +280,7 @@ const EXPERIMENTS: CmdItem[] = [
     title: 'Cinematography Studio (#cinematography-studio)',
     meta: 'Luz de estúdio multimodelo + Scroll Video',
     keywords: 'veo nano banana luz estudio',
-    href: '/lab/imaging/#cinematography-studio',
+    href: '/lab/film/#cinematography-studio',
   },
   {
     id: 'e-ind',

@@ -69,6 +69,7 @@ export default defineConfig({
             'lab/vfx/index.html',
             'lab/commerce/index.html',
             'lab/ai-studio/index.html',
+            'lab/film/index.html',
             'engineering/index.html',
           ]
         : ['index.html']

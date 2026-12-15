@@ -1,6 +1,5 @@
 import bravoDetailUrl from './media/industrial/bravo-detail.webp';
 import megaDetailUrl from './media/industrial/mega-detail.webp';
-import portraitDevUrl from './media/portraits/creative-developer.webp';
 
 interface CaseDetail {
   id: string;
@@ -30,7 +29,7 @@ const CASES: Record<string, CaseDetail> = {
     direction: 'Vidro âmbar translúcido e base cilíndrica grafite sob luz lateral quente',
     stack: 'Multi-model Imaging · WebGL2 · Native Video',
     metric: 'WebP < 95 KB · Vídeo sob demanda (0 B iniciais)',
-    href: '/lab/imaging/#cinematography-studio',
+    href: '/lab/film/#cinematography-studio',
   },
   'bravo-equipamentos': {
     id: 'bravo-equipamentos',
@@ -60,25 +59,11 @@ const CASES: Record<string, CaseDetail> = {
     metric: '100% operacional com JavaScript desligado',
     href: '/lab/branding/#industrial-pilot',
   },
-  'personal-branding': {
-    id: 'personal-branding',
-    index: 3,
-    kicker: '04 · Personal Branding & IA',
-    title: 'Personal Branding',
-    desc: 'Ensaio autoral de Thiago Prazeres em 8 estilos (Corporate, Creative Developer, Editorial, Cinematic, B&W, Lifestyle, Environmental e Experimental 3D) com preservação de traços.',
-    primaryAlt: 'Retrato editorial de Thiago Prazeres',
-    detailSrc: portraitDevUrl,
-    detailAlt: 'Retrato Creative Developer de Thiago Prazeres no ambiente de trabalho',
-    direction: 'Paleta Outono Profundo · Fidelidade facial auditada',
-    stack: 'Pointer Events Comparator · Native Range · WebP 4:5',
-    metric: '8 direções calibradas · Comparador bidirecional',
-    href: '/lab/imaging/#portrait-studio',
-  },
-  // Cases 05–08: detalhes por URL pública (sem import), para não criar chunk compartilhado.
+  // Cases 04–07: detalhes por URL pública (sem import), para não criar chunk compartilhado.
   'commerce-studio': {
     id: 'commerce-studio',
-    index: 4,
-    kicker: '05 · Commerce B2B',
+    index: 3,
+    kicker: '04 · Commerce B2B',
     title: 'Commerce Studio',
     desc: 'Configurador de escopo e cotação sem backend, simulador de ROI a partir de LCP, TTFB e Slow 4G e tabelas comparativas acessíveis para vender serviço técnico.',
     primaryAlt: 'Configurador de escopo do Commerce Studio com cotação em tempo real',
@@ -91,8 +76,8 @@ const CASES: Record<string, CaseDetail> = {
   },
   'vfx-bench': {
     id: 'vfx-bench',
-    index: 5,
-    kicker: '06 · GPU & Shaders',
+    index: 4,
+    kicker: '05 · GPU & Shaders',
     title: 'VFX Bench',
     desc: 'Liquid Amber FBM, vidro canelado, Bayer 8×8 e halo cromático em WGSL no WebGPU e em GLSL no WebGL2, comparados lado a lado com fallback estático.',
     primaryAlt: 'Anéis âmbar procedurais renderizados na GPU',
@@ -105,8 +90,8 @@ const CASES: Record<string, CaseDetail> = {
   },
   'generative-art': {
     id: 'generative-art',
-    index: 6,
-    kicker: '07 · Creative Coding',
+    index: 5,
+    kicker: '06 · Creative Coding',
     title: 'Arte generativa',
     desc: 'Campo de partículas por semente reproduzível, com exportação em SVG e PNG e quadro congelado em prefers-reduced-motion.',
     primaryAlt: 'Campo de partículas âmbar gerado por algoritmo',
@@ -119,8 +104,8 @@ const CASES: Record<string, CaseDetail> = {
   },
   'creative-automation': {
     id: 'creative-automation',
-    index: 7,
-    kicker: '08 · Automação de campanhas',
+    index: 6,
+    kicker: '07 · Automação de campanhas',
     title: 'Creative Automation',
     desc: 'Kit de peças por formato gerado a partir dos tokens da marca; as imagens de compartilhamento das 15 páginas do site saem deste estúdio via npm run og:export.',
     primaryAlt: 'Peça de campanha 1200 × 630 gerada pelo Creative Automation',
