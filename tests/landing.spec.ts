@@ -131,4 +131,34 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     expect(infinite).toBeGreaterThan(0);
     await context.close();
   });
+
+  test('portfólio vivo: cases do Commerce e do AI Studio com mídia, legenda de IA e CTAs (#51)', async ({
+    page,
+  }) => {
+    await page.goto(LANDING);
+    const cases = [
+      {
+        id: '#case-commerce',
+        lab: 'https://design-system.cafeina.dev.br/lab/commerce/#scope-configurator',
+      },
+      {
+        id: '#case-ai-studio',
+        lab: 'https://design-system.cafeina.dev.br/lab/ai-studio/#model-inspector',
+      },
+    ];
+    for (const { id, lab } of cases) {
+      const article = page.locator(id);
+      await article.scrollIntoViewIfNeeded();
+      await expect(article.locator('h4')).toBeVisible();
+      await expect(article.locator(`a[href="${lab}"]`)).toBeVisible();
+      await expect(article.locator('a[href="#contato"]')).toBeVisible();
+      const image = article.locator('img');
+      await expect(image).toHaveAttribute('srcset', /528w.*960w.*1344w/);
+      await expect(image).not.toHaveAttribute('alt', '');
+      await expect
+        .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+        .toBeGreaterThan(0);
+    }
+    await expect(page.locator('#case-ai-studio figcaption')).toContainText('gerado com IA');
+  });
 });

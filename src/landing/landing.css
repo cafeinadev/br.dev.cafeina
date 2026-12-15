@@ -409,6 +409,7 @@
 .section,
 .portfolio__group,
 .portfolio__feature--study,
+.portfolio__feature--case,
 .contact {
   scroll-margin-top: 5.5rem;
 }
@@ -595,11 +596,13 @@
   grid-column: 1 / -1;
 }
 
-.portfolio__feature--study figure {
+.portfolio__feature--study figure,
+.portfolio__feature--case figure {
   margin: 0;
 }
 
-.portfolio__feature--study figcaption {
+.portfolio__feature--study figcaption,
+.portfolio__feature--case figcaption {
   padding: var(--cd-space-12) var(--cd-space-16);
   color: var(--cd-color-text-muted-on-dark);
   font-size: 0.875rem;
