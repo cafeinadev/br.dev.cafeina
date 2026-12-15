@@ -29,7 +29,7 @@ Ao editar os tokens compartilhados, execute `npm run sync:design` e `npm run tok
 A seção `#product-3d` de `/lab/spatial/` mostra a caneca Cafeína Dev, modelada no Blender a partir do `simbolo-amarelo.svg` oficial.
 
 - **Pipeline:** `scripts/blender/caneca.py` gera o modelo (corpo em torno, alça, café e emblema do SVG curvado sobre a parede), exporta glTF e renderiza o pôster no Cycles. `npm run model:build` roda o Blender (`blender` no PATH, `BLENDER=/caminho/blender` ou `BLENDER_PYTHON=python3` com o módulo `bpy` do PyPI), comprime com `gltfpack -cc` (meshopt) e grava `src/design-system/lab/media/caneca.glb` e `caneca-poster.webp`. O build não precisa do Blender: os arquivos gerados são versionados.
-- **Exceção à regra de zero dependências:** `three` é dependência de produção, mas só existe no chunk `product-3d-scene`, baixado depois do clique em "Carregar cena 3D". O `budgets:check` proíbe `product-3d` no JS inicial de qualquer rota, limita esse chunk a `960 kB` raw / `260 kB` gzip e cada `.glb` a `120 KiB` (o `doctor` também audita o peso do modelo). A landing nunca carrega Three.js.
+- **Exceção à regra de zero dependências:** `three` é dependência de produção, mas só existe no chunk `three-runtime`, compartilhado pelas cenas 3D (#71, #73, #74) e baixado sob demanda. O `budgets:check` proíbe `product-3d` no JS inicial de qualquer rota, limita esse chunk a `960 kB` raw / `260 kB` gzip e cada `.glb` a `120 KiB` (o `doctor` também audita o peso do modelo). A landing nunca carrega Three.js.
 - **Renderer:** `WebGPURenderer` com o backend WebGPU quando há adaptador. Antes de mostrar a cena, uma prova de vida desenha e lê um quadro; se falhar, a mesma cena reabre em WebGL2 num canvas novo, com o motivo no status. Sem GPU, sem JavaScript, antes do clique ou com falha de rede, fica o pôster.
 - **Controles:** arrastar orbita, pinça e roda (com o palco em foco) dão zoom; no teclado, setas giram, `+`/`-` aproximam, `1`–`3` trocam o acabamento e `0` reinicia. O estado é anunciado num `role="status"`. O giro automático não liga com `prefers-reduced-motion` e pausa fora da viewport ou com a aba oculta.
 
@@ -41,6 +41,15 @@ A seção `#scroll-narrative` de `/lab/film/` conta o case da caneca em cinco ce
 - **Rolagem nativa:** uma timeline GSAP com `ScrollTrigger` e `scrub` acompanha a rolagem, sem fixar nem sequestrar o scroll. O índice de cenas é feito de âncoras (`#cena-<id>`) que levam o foco para a cena.
 - **Sem JS ou com movimento reduzido:** storyboard estático, com quadro e texto por cena. Com movimento permitido, o palco fixo mostra primeiro os quadros e pré-carrega o da próxima cena; o Three.js e o glTF chegam quando a seção se aproxima e a cena 3D entra por cima (WebGPU, WebGL2 ou, se falhar, os quadros).
 - Nada disso entra na landing nem no JS inicial: `scroll-narrative` e `product-3d` estão na lista de módulos proibidos do `budgets:check`.
+
+### Estúdio 3D navegável (Three.js)
+
+A seção `#studio-3d` de `/lab/spatial/` é um estúdio virtual com seis objetos sobre pedestais, cada um ligado a um projeto do portfólio (Jairo Rocha Imóveis, RU da UFPE, Mega Equipamentos, Luz de estúdio, Commerce Studio e a caneca).
+
+- **Modelo:** `scripts/blender/estudio.py` monta o estúdio (ciclorama, pedestais e objetos `obj-<id>`, com a caneca importada do `caneca.py`) e renderiza o pôster. `npm run model:build` gera `estudio.glb` com `gltfpack -cc -kn` (mantém os nós nomeados) e `estudio-poster.webp`.
+- **Acessível por construção:** sobre cada objeto fica um `<button>` HTML posicionado pela projeção da câmera. `Tab` percorre os objetos na ordem da cena com foco visível desenhado sobre o objeto e o nome anunciado; setas pulam entre objetos, `Enter` ou clique/toque abre o projeto num `<dialog>` e `Esc` volta ao enquadramento. Arrastar gira a câmera dentro de limites.
+- **Lista equivalente:** a lista HTML dos projetos fica sempre visível, com ou sem JavaScript.
+- A cena só desenha quando a câmera ou o destaque mudam (sem laço contínuo) e, com `prefers-reduced-motion`, a câmera pula direto para o objeto em vez de deslizar.
 
 ## Publicação
 

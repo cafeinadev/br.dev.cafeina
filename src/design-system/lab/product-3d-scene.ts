@@ -7,7 +7,6 @@
  * WebGL2 (forceWebGL) e, se nem isso abrir, o controlador mantém o pôster.
  */
 import {
-  NeutralToneMapping,
   Box3,
   Color,
   DirectionalLight,
@@ -15,16 +14,12 @@ import {
   type Mesh,
   type MeshStandardMaterial,
   PerspectiveCamera,
-  PMREMGenerator,
-  RenderTarget,
   Scene,
-  SRGBColorSpace,
   Vector3,
-  WebGPURenderer,
 } from 'three/webgpu';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { createRenderer, proveWebGpu, studioEnvironment } from './three-runtime';
 
 export type FinishId = 'grafite' | 'amarelo' | 'branco';
 
@@ -73,21 +68,9 @@ export async function createProductScene(
   modelUrl: string,
   forceWebGL: boolean,
 ): Promise<ProductScene> {
-  const renderer = new WebGPURenderer({ canvas, antialias: true, alpha: true, forceWebGL });
-  await renderer.init();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.toneMapping = NeutralToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.outputColorSpace = SRGBColorSpace;
-  const backendInfo = renderer.backend as { isWebGPUBackend?: boolean };
-  const backend = backendInfo.isWebGPUBackend ? 'WebGPU' : 'WebGL2';
-
+  const { renderer, backend } = await createRenderer(canvas, forceWebGL);
   const scene = new Scene();
-  const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  scene.environment = pmrem.fromScene(room, 0.04).texture;
-  scene.environmentIntensity = 0.55;
-  room.dispose();
+  const pmrem = studioEnvironment(renderer, scene, 0.55);
 
   const key = new DirectionalLight(new Color('#fff4e0'), 2.2);
   key.position.set(-2, 2.4, 2.2);
@@ -189,35 +172,7 @@ export async function createProductScene(
   place();
   setFinish('grafite');
 
-  if (backend === 'WebGPU') {
-    // Prova de vida: alguns drivers (e o SwiftShader) aceitam o WGSL mas derrubam o processo
-    // da GPU ao apresentar no canvas. Desenha no canvas, lê um quadro pequeno e, se a leitura
-    // falhar ou vier vazia, o controlador cai para WebGL2 com o motivo visível.
-    const probe = new RenderTarget(32, 18);
-    try {
-      renderer.render(scene, camera); // apresentação no canvas, onde o SwiftShader cai
-      renderer.setRenderTarget(probe);
-      renderer.render(scene, camera);
-      renderer.setRenderTarget(null);
-      const pixels = (await Promise.race([
-        renderer.readRenderTargetPixelsAsync(probe, 0, 0, 32, 18),
-        new Promise((_, reject) =>
-          window.setTimeout(() => reject(new Error('a leitura do quadro de teste expirou')), 4000),
-        ),
-      ])) as ArrayLike<number>;
-      let drawn = false;
-      for (let i = 3; i < pixels.length && !drawn; i += 4) drawn = pixels[i]! > 0;
-      if (!drawn) throw new Error('o quadro de teste saiu vazio');
-    } catch (error) {
-      renderer.setAnimationLoop(null);
-      renderer.dispose();
-      throw new Error(
-        `o desenho em WebGPU falhou: ${error instanceof Error ? error.message : String(error)}`,
-      );
-    } finally {
-      probe.dispose();
-    }
-  }
+  if (backend === 'WebGPU') await proveWebGpu(renderer, scene, camera);
   renderer.render(scene, camera);
 
   return {

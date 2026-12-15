@@ -71,6 +71,7 @@
             <a href="/lab/#creative-coding" lang="en">Creative Coding</a>
             <a class="experience-index__route" href="/lab/vfx/" lang="en">GLSL &amp; VFX ↗</a>
             <a href="#product-3d">Produto 3D (Blender + Three.js)</a>
+            <a href="#studio-3d">Estúdio 3D navegável</a>
             <a href="/lab/film/#cinematography-studio" lang="en">Luz de estúdio (Film)</a>
           </div>
         </div>
@@ -278,6 +279,137 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
             Pôster estático renderizado no Blender. Com JavaScript, carregue a cena 3D para
             manipular o modelo.
           </p>
+        </div>
+      </section>
+      <section class="experiment" id="studio-3d" aria-labelledby="studio-3d-title">
+        <div class="experiment__intro">
+          <h2 id="studio-3d-title">Estúdio 3D: cada objeto abre um projeto</h2>
+          <p>
+            Um estúdio virtual modelado no Blender, com seis objetos sobre pedestais. Cada objeto
+            representa um projeto do portfólio: aproxime-se e abra o case.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Teclado</dt>
+            <dd>
+              <kbd>Tab</kbd> percorre os objetos na ordem da cena, com foco desenhado sobre o objeto
+              e o nome anunciado. <kbd>Enter</kbd> abre o projeto e <kbd>Esc</kbd> volta ao
+              enquadramento do estúdio.
+            </dd>
+            <dt>Mouse e toque</dt>
+            <dd>
+              Toque ou clique num objeto para abrir o projeto. Arraste o palco para girar a câmera,
+              dentro de limites que mantêm o estúdio sempre enquadrado.
+            </dd>
+            <dt>Sempre em HTML</dt>
+            <dd>
+              A lista ao lado traz os mesmos projetos, com ou sem JavaScript, com movimento reduzido
+              e para leitores de tela.
+            </dd>
+          </dl>
+        </div>
+        <div class="experiment__panel">
+          <div class="experiment__stage st-stage" id="st-stage">
+            <img
+              id="st-poster"
+              src="../media/estudio-poster.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              alt="Estúdio com seis objetos sobre pedestais: casa, bandeja, engrenagem, luminária, sacola e caneca"
+            />
+            <canvas id="st-canvas" width="1280" height="720" aria-hidden="true" hidden></canvas>
+            <div
+              class="st-hotspots"
+              id="st-hotspots"
+              tabindex="-1"
+              role="group"
+              aria-label="Objetos do estúdio 3D"
+              hidden
+            ></div>
+          </div>
+          <div class="experiment__controls">
+            <button type="button" class="spatial-btn" id="st-load" hidden>
+              Entrar no estúdio 3D
+            </button>
+            <button type="button" class="spatial-btn" id="st-reset" hidden>
+              Enquadramento do estúdio
+            </button>
+          </div>
+          <p class="experiment__note" id="st-status" role="status" aria-live="polite">
+            Pôster renderizado no Blender. A lista abaixo traz todos os projetos.
+          </p>
+          <ul class="st-projects" id="st-projects" aria-label="Projetos do estúdio">
+            <li class="st-project" data-object="casa">
+              <p class="st-project__kind">Site</p>
+              <h3>Jairo Rocha Imóveis</h3>
+              <p>
+                Catálogo de imóveis residenciais e comerciais em Pernambuco, do litoral ao interior.
+              </p>
+              <a href="https://jairorocha.com.br/" rel="noopener"
+                >Visitar o site<span class="st-sr-only">: Jairo Rocha Imóveis</span></a
+              >
+            </li>
+            <li class="st-project" data-object="bandeja">
+              <p class="st-project__kind">Site</p>
+              <h3>Restaurantes Universitários da UFPE</h3>
+              <p>Cardápios, avisos e informações das unidades.</p>
+              <a href="https://ru.ufpe.br/" rel="noopener"
+                >Visitar o site<span class="st-sr-only"
+                  >: Restaurantes Universitários da UFPE</span
+                ></a
+              >
+            </li>
+            <li class="st-project" data-object="engrenagem">
+              <p class="st-project__kind">Site</p>
+              <h3>Mega Equipamentos</h3>
+              <p>Catálogo de equipamentos para locação em Caruaru e região.</p>
+              <a href="https://megaequip.com.br/" rel="noopener"
+                >Visitar o site<span class="st-sr-only">: Mega Equipamentos</span></a
+              >
+            </li>
+            <li class="st-project" data-object="luz">
+              <p class="st-project__kind">Filme de produto</p>
+              <h3>Luz de estúdio</h3>
+              <p>Filme de produto com IA: máscara de vídeo, capítulos de câmera e cena 3D.</p>
+              <a href="/lab/film/#cinematography-studio"
+                >Abrir o case<span class="st-sr-only">: Luz de estúdio</span></a
+              >
+            </li>
+            <li class="st-project" data-object="sacola">
+              <p class="st-project__kind">Ferramenta de decisão</p>
+              <h3>Commerce Studio</h3>
+              <p>
+                O cliente marca o escopo, vê a estimativa mudar na hora e envia o pedido pronto.
+              </p>
+              <a href="/lab/commerce/"
+                >Abrir o case<span class="st-sr-only">: Commerce Studio</span></a
+              >
+            </li>
+            <li class="st-project" data-object="caneca">
+              <p class="st-project__kind">Produto 3D</p>
+              <h3>Caneca Cafeína Dev</h3>
+              <p>Modelada no Blender a partir do símbolo oficial, manipulável em tempo real.</p>
+              <a href="/lab/spatial/#product-3d"
+                >Abrir o case<span class="st-sr-only">: Caneca Cafeína Dev</span></a
+              >
+            </li>
+          </ul>
+          <dialog class="st-dialog" id="st-dialog" aria-labelledby="st-dialog-title">
+            <div class="st-dialog__head">
+              <h3 id="st-dialog-title">Projeto</h3>
+              <button
+                type="button"
+                class="st-dialog__close"
+                data-st-close
+                aria-label="Fechar janela"
+              >
+                ✕
+              </button>
+            </div>
+            <p class="st-project__kind" id="st-dialog-kind"></p>
+            <p id="st-dialog-text"></p>
+            <p><a id="st-dialog-link" href="/lab/">Abrir</a></p>
+          </dialog>
         </div>
       </section>
     </main>

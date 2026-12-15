@@ -90,6 +90,7 @@ Orçamento HTML + CSS: 45 kB raw / 11 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Spatial Design & WebGL: https://design-system.cafeina.dev.br/lab/spatial/#spatial-design
 - Produto 3D: caneca Cafeína Dev: https://design-system.cafeina.dev.br/lab/spatial/#product-3d
+- Estúdio 3D: cada objeto abre um projeto: https://design-system.cafeina.dev.br/lab/spatial/#studio-3d
 
 ### Branding, Art Direction & Industrial Pilot (/lab/branding/)
 https://design-system.cafeina.dev.br/lab/branding/
@@ -248,7 +249,7 @@ Contraste auditado (WCAG):
 
 ## Componentes nativos
 
-- <dialog>: Modal nativo com showModal(), Esc e retorno de foco. Rotas: /, /lab/branding/, /lab/showcase/, /lab/commerce/, /lab/film/.
+- <dialog>: Modal nativo com showModal(), Esc e retorno de foco. Rotas: /, /lab/spatial/, /lab/branding/, /lab/showcase/, /lab/commerce/, /lab/film/.
 - [popover]: Popover API com light dismiss. Rotas: /, /lab/, /lab/css/.
 - <details name>: Acordeão exclusivo sem JavaScript. Rotas: /, /lab/branding/, /lab/film/.
 - <form> + :user-invalid: Validação HTML nativa com :user-invalid e aria-live. Rotas: /, /lab/branding/, /lab/typography/, /lab/automation/, /lab/interaction/, /lab/commerce/, /lab/ai-studio/, /lab/film/.

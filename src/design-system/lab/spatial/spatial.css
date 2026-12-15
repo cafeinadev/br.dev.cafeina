@@ -81,3 +81,143 @@
 .p3d-finish:disabled {
   opacity: 0.55;
 }
+
+/* Estúdio 3D (#74): pôster/canvas, botões projetados sobre os objetos, lista e dialog. */
+#studio-3d [hidden] {
+  display: none;
+}
+
+.st-stage {
+  position: relative;
+}
+
+.st-stage canvas {
+  touch-action: none;
+  cursor: grab;
+}
+
+.st-stage[data-dragging='true'] canvas {
+  cursor: grabbing;
+}
+
+.st-hotspots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.st-hotspot {
+  position: absolute;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cd-radius-md);
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.experiment .st-hotspot,
+.experiment .st-hotspot:hover {
+  border: 0;
+  background: transparent;
+}
+
+.st-hotspot:focus-visible {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+  outline-offset: var(--cd-space-4);
+}
+
+.st-hotspot__label {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-bottom: var(--cd-space-8);
+  padding: var(--cd-space-4) var(--cd-space-8);
+  border-radius: var(--cd-radius-sm);
+  background: var(--cd-color-brand-energy);
+  color: var(--cd-color-neutral-black);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.st-hotspot:is(:hover, :focus-visible) .st-hotspot__label {
+  opacity: 1;
+}
+
+.st-projects {
+  display: grid;
+  gap: var(--cd-space-12);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  margin: var(--cd-space-16) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st-project {
+  padding: var(--cd-space-16);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  border-radius: var(--cd-radius-md);
+}
+
+.st-project h3 {
+  margin: 0 0 var(--cd-space-4);
+  font-size: 1rem;
+}
+
+.st-project p {
+  margin: 0 0 var(--cd-space-8);
+  color: var(--cd-color-text-muted-on-dark);
+}
+
+.st-project[data-active] {
+  border-color: var(--cd-color-brand-energy);
+}
+
+.st-project__kind {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.st-dialog {
+  max-width: min(32rem, calc(100vw - 2rem));
+  padding: var(--cd-space-24);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-surface-elevated-dark);
+  color: var(--cd-color-text-primary);
+}
+
+.st-dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.st-dialog__head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--cd-space-16);
+}
+
+.st-dialog__head h3 {
+  margin: 0;
+}
+
+.st-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.st-hotspots:focus-visible {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+  outline-offset: calc(-1 * var(--cd-stroke-focus));
+}

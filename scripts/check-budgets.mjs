@@ -11,9 +11,9 @@ const MAX_SUBROUTE_JS_RAW = 5_000;
 const MAX_LAZY_MODULE_RAW = 25_000;
 const MAX_LAZY_MODULE_GZIP = 9_000;
 // Exceção documentada à regra de zero dependências (#71): o Three.js (build WebGPU, com o
-// backend WebGL2 embutido) vive só no chunk product-3d-scene, baixado após o clique em
-// "Carregar cena 3D" em /lab/spatial/. Nunca na landing nem no JS inicial de rota.
-const THREE_CHUNK_PREFIX = 'product-3d-scene-';
+// backend WebGL2 embutido) vive só no chunk three-runtime, compartilhado pelas cenas 3D e baixado sob demanda
+// (#71, #73, #74). Nunca na landing nem no JS inicial de rota.
+const THREE_CHUNK_PREFIX = 'three-runtime-';
 const MAX_THREE_CHUNK_RAW = 960_000;
 const MAX_THREE_CHUNK_GZIP = 260_000;
 // Modelos glTF/GLB comprimidos com meshopt (npm run model:build).
@@ -97,6 +97,8 @@ const FORBIDDEN_INITIAL_MODULES = [
   'vfx-particles',
   'product-3d',
   'scroll-narrative',
+  'studio-3d',
+  'three-runtime',
   'depth-parallax',
   'commerce-studio',
   'ai-matrix',
