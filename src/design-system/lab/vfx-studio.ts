@@ -324,6 +324,8 @@ export function mountVfxBench(section: HTMLElement): void {
   const loop = (now: number) => {
     if (!playing || !inView || reduced.matches) {
       rafId = 0;
+      // Se o evento change do movimento reduzido ainda não chegou, o próprio loop sincroniza.
+      if (reduced.matches && playing) syncPlay();
       return;
     }
     if (lastMs === 0) lastMs = now;

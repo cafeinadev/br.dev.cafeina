@@ -13,6 +13,27 @@ async function scrollLazyLabSections(page: Page) {
   }
 }
 
+/**
+ * Espera dois quadros de renderização no thread principal. O Chromium só entrega eventos
+ * `change` de `MediaQueryList` e callbacks de `IntersectionObserver` na etapa "update the
+ * rendering"; sem um quadro pendente (loops parados, vídeo desenhado só pelo compositor,
+ * CPU disputada por outros workers) esses eventos podem atrasar além do timeout.
+ */
+async function nextRenderingUpdate(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+}
+
+/** Emula `prefers-reduced-motion` e garante um quadro para entregar o evento `change`. */
+async function setReducedMotion(page: Page, reducedMotion: 'reduce' | 'no-preference') {
+  await page.emulateMedia({ reducedMotion });
+  await nextRenderingUpdate(page);
+}
+
 async function assertNoHorizontalOverflow(page: Page) {
   const { scrollWidth, innerWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -251,7 +272,7 @@ test.describe('Creative Lab & Accessibility (#17)', () => {
       const audit = await new AxeBuilder({ page }).include('#cinematography').analyze();
       expect(audit.violations).toEqual([]);
     }
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await setReducedMotion(page, 'reduce');
     await expect(loop).toBeDisabled();
     await expect(loop).not.toBeChecked();
     await expect(film).toHaveJSProperty('loop', false);
@@ -366,8 +387,7 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
     expect(pauseFocusState.outlineStyle).not.toBe('none');
 
     // Dynamic prefers-reduced-motion switch mid-session
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.waitForTimeout(150);
+    await setReducedMotion(page, 'reduce');
     await expect(page.locator('#kt-pause')).toBeDisabled();
     await expect(page.locator('#kt-status')).toContainText('Movimento reduzido ativo');
 
@@ -462,10 +482,9 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
     await kineticSection.evaluate((el) =>
       el.scrollIntoView({ behavior: 'instant', block: 'center' }),
     );
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.waitForTimeout(150);
+    await setReducedMotion(page, 'reduce');
     await expect(maskVideo).toHaveJSProperty('paused', true);
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await setReducedMotion(page, 'no-preference');
 
     // 3D (volumetric extrusion slices), Scroll (HUD + wavefront), Interactive (grapheme springs)
     await page.locator('[data-kt-effect="3d"]').click();
@@ -591,8 +610,7 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
     await page.locator('#ad-replay-hero').click();
     await expect(page.locator('#ad-status')).toContainText('Entrada tipográfica');
 
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.waitForTimeout(100);
+    await setReducedMotion(page, 'reduce');
     await expect(page.locator('#ad-parallax-toggle')).toBeDisabled();
 
     await page.setViewportSize({ width: 320, height: 568 });
@@ -647,7 +665,7 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
     // Stabilized visual references in 390px and 1440px with reduced-motion + fonts.ready
     const refDir = 'test-results/visual-references';
     mkdirSync(refDir, { recursive: true });
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await setReducedMotion(page, 'reduce');
 
     const captureRef = async (
       route: string,
@@ -727,6 +745,10 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
     await expect(maskToggle).toBeEnabled();
     await maskToggle.focus();
     await expect(maskToggle).toHaveAttribute('data-warmed', 'true');
+    // Seções lazy acima podem mudar de altura depois da primeira rolagem; o palco precisa estar
+    // visível no clique, senão o IntersectionObserver pausa a máscara (comportamento correto).
+    await maskStage.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await nextRenderingUpdate(page);
     await maskToggle.click();
     await expect(maskToggle).toHaveAttribute('aria-pressed', 'true');
     await expect(maskStage).toHaveAttribute('data-video-active', 'true');
@@ -734,7 +756,7 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
 
     // Offscreen IntersectionObserver pauses mask video and resets toggle
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await page.waitForTimeout(250);
+    await nextRenderingUpdate(page);
     await expect(page.locator('#lamp-mask-video')).toHaveJSProperty('paused', true);
     await expect(maskToggle).toHaveAttribute('aria-pressed', 'false');
 
@@ -764,8 +786,7 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
     await expect(page.locator('#lamp-product-dialog')).toHaveJSProperty('open', false);
 
     // Reduced motion disables video mask and scroll-video triggers
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.waitForTimeout(100);
+    await setReducedMotion(page, 'reduce');
     await expect(maskToggle).toBeDisabled();
     await expect(page.locator('#lamp-scroll-toggle')).toBeDisabled();
 
@@ -828,13 +849,13 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
     expect(vtNames.length).toBeGreaterThanOrEqual(8);
     expect(new Set(vtNames).size).toBe(vtNames.length);
 
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await setReducedMotion(page, 'reduce');
     const reducedVt = await page
       .locator('[data-vt]')
       .first()
       .evaluate((el) => getComputedStyle(el).getPropertyValue('view-transition-name'));
     expect(reducedVt).toBe('none');
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await setReducedMotion(page, 'no-preference');
 
     // Check standalone route /lab/typography/
     const requestedUrls: string[] = [];
@@ -948,7 +969,7 @@ test.describe('Motion (#movimento)', () => {
     expect(new Set(rates)).toEqual(new Set([0.25]));
 
     // Reduced motion: final frame and trail, no running animation.
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await setReducedMotion(page, 'reduce');
     await expect(page.locator('#motion-status')).toContainText('Movimento reduzido');
     await expect(page.locator('#motion-slow')).toBeDisabled();
     const running = await page.evaluate(
@@ -958,7 +979,7 @@ test.describe('Motion (#movimento)', () => {
     await page.uncheck('#motion-trail');
     await expect(section.locator('[data-trail="chosen"]')).not.toHaveAttribute('hidden');
     await expect(section.locator('[data-trail="chosen"] b').last()).toBeVisible();
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await setReducedMotion(page, 'no-preference');
 
     await assertNoHorizontalOverflow(page);
     expect((await new AxeBuilder({ page }).include('#movimento').analyze()).violations).toEqual([]);
@@ -1003,7 +1024,7 @@ test.describe('Scroll Experiences (#scroll-experiences)', () => {
     );
 
     // Chapter links jump to where each frame settles and move focus to it.
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await setReducedMotion(page, 'no-preference');
     await page.locator('#scroll-chapters a[data-chapter="2"]').click();
     await expect(page.locator('#scroll-step-2')).toBeFocused();
     await expect(page.locator('#scroll-step-2')).toHaveAttribute('data-active', 'true');
@@ -1027,7 +1048,7 @@ test.describe('Scroll Experiences (#scroll-experiences)', () => {
     await page.locator('#scroll-toggle').click();
 
     // Reduced motion: controls disabled, no parallax, chapters still navigate.
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await setReducedMotion(page, 'reduce');
     await expect(page.locator('#scroll-toggle')).toBeDisabled();
     await expect(page.locator('#scroll-sticky')).toBeDisabled();
     await expect(page.locator('#scroll-status')).toContainText('Movimento reduzido');
@@ -1035,7 +1056,7 @@ test.describe('Scroll Experiences (#scroll-experiences)', () => {
     await page.locator('#scroll-chapters a[data-chapter="0"]').click();
     await expect(page.locator('#scroll-step-0')).toBeFocused();
     await expect(page.locator('#scroll-step-0')).toBeInViewport();
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await setReducedMotion(page, 'no-preference');
 
     await assertNoHorizontalOverflow(page);
     expect(
@@ -1103,10 +1124,10 @@ test.describe('Creative Coding (#23)', () => {
     await page.check('#particles-animate');
     await expect(page.locator('#particles-status')).toContainText('em movimento');
     await expect.poll(snapshot).not.toBe(first);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await setReducedMotion(page, 'reduce');
     await expect(page.locator('#particles-animate')).toBeDisabled();
     await expect(page.locator('#particles-animate')).not.toBeChecked();
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await setReducedMotion(page, 'no-preference');
 
     // Exports.
     const svgDownload = page.waitForEvent('download');
@@ -1199,8 +1220,7 @@ test.describe('Industrial Direction Pilot (#15)', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('#ind-spec-dialog')).toHaveJSProperty('open', false);
 
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.waitForTimeout(100);
+    await setReducedMotion(page, 'reduce');
     await expect(page.locator('#ind-replay-motion')).toBeDisabled();
 
     await page.setViewportSize({ width: 320, height: 568 });
@@ -1299,11 +1319,10 @@ test.describe('Awwwards Showcase (/lab/showcase/) (#28, #29)', () => {
     await expect(bravoBtn).toBeFocused();
 
     // Reduced motion turns pinned rail into static grid and disables curtain replay
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.waitForTimeout(120);
+    await setReducedMotion(page, 'reduce');
     await expect(shell).toHaveAttribute('data-pinned', 'false');
     await expect(page.locator('#sr-replay')).toBeDisabled();
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await setReducedMotion(page, 'no-preference');
 
     await assertNoHorizontalOverflow(page);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -1481,11 +1500,16 @@ test.describe('GLSL Shader & VFX Bench (/lab/vfx/) (#32, #33)', () => {
     await expect(page.locator('#dp-status')).toContainText('Inspetor de profundidade');
 
     // Reduced motion freezes shader playback and switches Depth Parallax back to static image
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.waitForTimeout(120);
+    await setReducedMotion(page, 'reduce');
+    // O bench volta à viewport: o IntersectionObserver ressincroniza o estado mesmo que o
+    // evento change de prefers-reduced-motion ainda não tenha sido entregue.
+    await page
+      .locator('#vfx-bench')
+      .evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
     await expect(page.locator('#vfx-play')).toBeDisabled();
+    await dpSection.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
     await expect(page.locator('#dp-fallback-img')).toBeVisible();
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await setReducedMotion(page, 'no-preference');
 
     await assertNoHorizontalOverflow(page);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -1638,7 +1662,7 @@ test.describe('Commerce Studio B2B (/lab/commerce/) (#36)', () => {
     );
     await expect(page.locator('#cm-step-status')).toContainText('Etapa 1 de 5');
 
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await setReducedMotion(page, 'reduce');
     await assertNoHorizontalOverflow(page);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.setViewportSize({ width: 320, height: 568 });
@@ -1719,8 +1743,14 @@ test.describe('AI Studio (/lab/ai-studio/) (#34)', () => {
     await expect(page.locator('#ai-caption')).toContainText('vidro');
     await expect(page.locator('#ai-inspector-status')).toContainText('Vidro');
     await expect(page.locator('tr[data-ai-stat="mean"] td').nth(1)).not.toHaveText('—');
+    // Seções lazy podem deslocar o palco depois de medido; o clique por locator recalcula a
+    // posição no momento da ação e garante pointermove + pointerup, que anuncia a posição.
     const stage = await page.locator('#ai-stage').boundingBox();
-    if (stage) await page.mouse.move(stage.x + stage.width * 0.25, stage.y + stage.height * 0.4);
+    expect(stage).not.toBeNull();
+    await page.locator('#ai-stage').click({
+      position: { x: stage!.width * 0.25, y: stage!.height * 0.4 },
+    });
+    await expect(page.locator('#ai-inspector-status')).toContainText('em 25%');
     await page.mouse.move(0, 0);
     await expect(page.locator('#ai-inspector-status')).toContainText('em 25%');
 
@@ -1730,7 +1760,7 @@ test.describe('AI Studio (/lab/ai-studio/) (#34)', () => {
       fullPage: false,
     });
 
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await setReducedMotion(page, 'reduce');
     const glass = page.locator('#ai-liquid feDisplacementMap').first();
     await expect(glass).toHaveAttribute('scale', /^34(\.0)?$/);
     if (stage) {
