@@ -13,11 +13,14 @@ export const MAX_MODEL_BYTES = 120 * 1024;
 export const MAX_POSTER_BYTES = 90 * 1024;
 const OUT_DIR = resolve('src/design-system/lab/media');
 const SCRIPT = resolve('scripts/blender/caneca.py');
+const STUDIO_SCRIPT = resolve('scripts/blender/estudio.py');
 
 const work = mkdtempSync(join(tmpdir(), 'cafeina-model-'));
 const rawGlb = join(work, 'caneca.glb');
 const posterPng = join(work, 'caneca-poster.png');
 const storyboard = join(work, 'storyboard');
+const rawStudio = join(work, 'estudio.glb');
+const studioPng = join(work, 'estudio-poster.png');
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: ['ignore', 'inherit', 'inherit'] });
 
 try {
@@ -36,7 +39,25 @@ try {
     ]);
   }
 
+  // Estúdio virtual (#74): importa a caneca bruta e monta os pedestais com os projetos.
+  if (process.env.BLENDER_PYTHON) {
+    run(process.env.BLENDER_PYTHON, [STUDIO_SCRIPT, rawGlb, rawStudio, studioPng]);
+  } else {
+    run(process.env.BLENDER || 'blender', [
+      '-b',
+      '-P',
+      STUDIO_SCRIPT,
+      '--',
+      rawGlb,
+      rawStudio,
+      studioPng,
+    ]);
+  }
+
   mkdirSync(OUT_DIR, { recursive: true });
+  // -kn mantém os nós obj-<id> que o visualizador do estúdio procura.
+  const studioGlb = join(OUT_DIR, 'estudio.glb');
+  run(resolve('node_modules/.bin/gltfpack'), ['-i', rawStudio, '-o', studioGlb, '-cc', '-kn']);
   const glb = join(OUT_DIR, 'caneca.glb');
   run(resolve('node_modules/.bin/gltfpack'), ['-i', rawGlb, '-o', glb, '-cc']);
 
@@ -64,17 +85,21 @@ try {
     return bytes;
   };
   const size = toWebp(posterPng, join(OUT_DIR, 'caneca-poster.webp'));
+  toWebp(studioPng, join(OUT_DIR, 'estudio-poster.webp'));
   const frames = readdirSync(storyboard).filter((file) => file.endsWith('.png'));
   for (const frame of frames) {
     toWebp(join(storyboard, frame), join(OUT_DIR, frame.replace(/\.png$/, '.webp')));
   }
 
   const glbSize = statSync(glb).size;
-  if (glbSize > MAX_MODEL_BYTES) {
-    throw new Error(`caneca.glb com ${glbSize} B passa do teto de ${MAX_MODEL_BYTES} B.`);
+  for (const file of [glb, studioGlb]) {
+    const bytes = statSync(file).size;
+    if (bytes > MAX_MODEL_BYTES) {
+      throw new Error(`${file} com ${bytes} B passa do teto de ${MAX_MODEL_BYTES} B.`);
+    }
   }
   console.log(
-    `✓ caneca.glb ${(glbSize / 1024).toFixed(1)} KiB · caneca-poster.webp ${(size / 1024).toFixed(1)} KiB · ${frames.length} quadros de storyboard`,
+    `✓ caneca.glb ${(glbSize / 1024).toFixed(1)} KiB · caneca-poster.webp ${(size / 1024).toFixed(1)} KiB · estudio.glb ${(statSync(studioGlb).size / 1024).toFixed(1)} KiB · ${frames.length} quadros de storyboard`,
   );
 } finally {
   rmSync(work, { recursive: true, force: true });

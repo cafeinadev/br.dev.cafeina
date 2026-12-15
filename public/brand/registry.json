@@ -452,6 +452,10 @@
         {
           "id": "product-3d",
           "title": "Produto 3D: caneca Cafeína Dev"
+        },
+        {
+          "id": "studio-3d",
+          "title": "Estúdio 3D: cada objeto abre um projeto"
         }
       ],
       "area": "creative-lab",
@@ -802,6 +806,7 @@
       "note": "Modal nativo com showModal(), Esc e retorno de foco.",
       "routes": [
         "/",
+        "/lab/spatial/",
         "/lab/branding/",
         "/lab/showcase/",
         "/lab/commerce/",
@@ -1121,6 +1126,8 @@
           "vfx-particles",
           "product-3d",
           "scroll-narrative",
+          "studio-3d",
+          "three-runtime",
           "depth-parallax",
           "commerce-studio",
           "ai-matrix",

@@ -1467,7 +1467,7 @@ test.describe('Produto 3D: Blender + Three.js (/lab/spatial/) (#71)', () => {
     const load = page.locator('#p3d-load');
     await expect(load).toBeVisible();
     // Nada de Three.js nem do modelo antes do clique.
-    expect(requested.filter((url) => /product-3d-scene|\.glb/.test(url))).toEqual([]);
+    expect(requested.filter((url) => /product-3d-scene|three-runtime|\.glb/.test(url))).toEqual([]);
     expect((await new AxeBuilder({ page }).include('#product-3d').analyze()).violations).toEqual(
       [],
     );
@@ -1475,7 +1475,7 @@ test.describe('Produto 3D: Blender + Three.js (/lab/spatial/) (#71)', () => {
     await load.click();
     const stage = page.locator('#p3d-stage');
     await expect(stage).toHaveAttribute('data-backend', /^(WebGPU|WebGL2)$/, { timeout: 30_000 });
-    expect(requested.some((url) => /product-3d-scene-.*\.js/.test(url))).toBe(true);
+    expect(requested.some((url) => /three-runtime-.*\.js/.test(url))).toBe(true);
     expect(requested.some((url) => /caneca-.*\.glb/.test(url))).toBe(true);
     await expect(page.locator('#p3d-poster')).toBeHidden();
     await expect(page.locator('#p3d-canvas')).toBeVisible();
@@ -1520,6 +1520,84 @@ test.describe('Produto 3D: Blender + Three.js (/lab/spatial/) (#71)', () => {
   });
 });
 
+test.describe('Estúdio 3D navegável (/lab/spatial/) (#74)', () => {
+  test('lista de projetos sem JS, Three.js só após o clique, Tab pelos objetos, dialog e axe', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/spatial/#studio-3d');
+    await expect(noJsPage.locator('#st-poster')).toBeVisible();
+    await expect(noJsPage.locator('#st-projects li')).toHaveCount(6);
+    await expect(noJsPage.locator('#st-projects a').first()).toHaveAttribute('href', /^https:/);
+    await expect(noJsPage.locator('#st-load')).toBeHidden();
+    await noJsContext.close();
+
+    const requested: string[] = [];
+    page.on('request', (req) => requested.push(req.url()));
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/lab/spatial/');
+    await page.locator('#studio-3d').scrollIntoViewIfNeeded();
+    await expect(page.locator('#st-load')).toBeVisible();
+    expect(
+      requested.filter((url) => /studio-3d-scene|three-runtime|estudio-.*\.glb/.test(url)),
+    ).toEqual([]);
+    expect((await new AxeBuilder({ page }).include('#studio-3d').analyze()).violations).toEqual([]);
+
+    await page.locator('#st-load').click();
+    const stage = page.locator('#st-stage');
+    await expect(stage).toHaveAttribute('data-backend', /^(WebGPU|WebGL2)$/, { timeout: 30_000 });
+    expect(requested.some((url) => /estudio-.*\.glb/.test(url))).toBe(true);
+    await expect(page.locator('#st-poster')).toBeHidden();
+    const hotspots = page.locator('.st-hotspot');
+    await expect(hotspots).toHaveCount(6);
+    await expect(page.locator('#st-hotspots')).toBeFocused();
+
+    // Tab percorre os objetos na ordem da cena, com nome anunciado e o card da lista marcado.
+    await page.keyboard.press('Tab');
+    await expect(hotspots.nth(0)).toBeFocused();
+    await expect(hotspots.nth(0)).toHaveAttribute('aria-label', /Jairo Rocha Imóveis/);
+    await expect(page.locator('#st-status')).toContainText('Jairo Rocha Imóveis');
+    await expect(page.locator('.st-project[data-object="casa"]')).toHaveAttribute(
+      'data-active',
+      '',
+    );
+    await page.keyboard.press('Tab');
+    await expect(hotspots.nth(1)).toBeFocused();
+    await expect(stage).toHaveAttribute('data-focused', 'bandeja');
+    await page.keyboard.press('ArrowRight');
+    await expect(hotspots.nth(2)).toBeFocused();
+    const box = await hotspots.nth(2).boundingBox();
+    expect(box && box.width > 20 && box.height > 20).toBe(true);
+
+    await page.keyboard.press('Enter');
+    const dialog = page.locator('#st-dialog');
+    await expect(dialog).toBeVisible();
+    await expect(page.locator('#st-dialog-title')).toHaveText('Mega Equipamentos');
+    await expect(page.locator('#st-dialog-link')).toHaveAttribute(
+      'href',
+      'https://megaequip.com.br/',
+    );
+    expect((await new AxeBuilder({ page }).include('#st-dialog').analyze()).violations).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(hotspots.nth(2)).toBeFocused();
+
+    // Clique (mouse/toque) num objeto também abre o projeto.
+    await hotspots.nth(5).click();
+    await expect(page.locator('#st-dialog-title')).toHaveText('Caneca Cafeína Dev');
+    await page.locator('[data-st-close]').click();
+
+    expect((await new AxeBuilder({ page }).include('#studio-3d').analyze()).violations).toEqual([]);
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(page);
+    }
+  });
+});
+
 test.describe('Narrativa de rolagem com câmera 3D (/lab/film/) (#73)', () => {
   test('storyboard sem JS e com movimento reduzido; câmera guiada pela rolagem, índice por teclado e axe', async ({
     browser,
@@ -1544,7 +1622,7 @@ test.describe('Narrativa de rolagem com câmera 3D (/lab/film/) (#73)', () => {
     await expect(section).not.toHaveAttribute('data-mode', 'film');
     await expect(page.locator('#nv-stage')).toBeHidden();
     await expect(page.locator('#cena-material .narrative__frame img')).toBeVisible();
-    expect(requested.filter((url) => /product-3d-scene|\.glb/.test(url))).toEqual([]);
+    expect(requested.filter((url) => /product-3d-scene|three-runtime|\.glb/.test(url))).toEqual([]);
     expect(
       (await new AxeBuilder({ page }).include('#scroll-narrative').analyze()).violations,
     ).toEqual([]);
