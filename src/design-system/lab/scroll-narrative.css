@@ -1,0 +1,167 @@
+/* Narrativa de rolagem (#73), só em /lab/film/. Sem JS ou com movimento reduzido: storyboard. */
+.narrative [hidden] {
+  display: none;
+}
+
+/* Intro, índice e trilha ocupam a largura toda (a .experiment é uma grade de 2 colunas). */
+.narrative > * {
+  grid-column: 1 / -1;
+}
+
+.narrative .experiment__intro {
+  max-width: 48rem;
+}
+
+.narrative__index ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8);
+  margin: 0 0 var(--cd-space-24);
+  padding: 0;
+  list-style: none;
+}
+
+.narrative__index a {
+  display: inline-flex;
+  gap: var(--cd-space-8);
+  min-height: 2.75rem;
+  align-items: center;
+  padding: var(--cd-space-8) var(--cd-space-16);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+  border-radius: 999px;
+  color: var(--cd-color-text-primary);
+  text-decoration: none;
+}
+
+.narrative__index a:hover,
+.narrative__index a[aria-current='step'] {
+  border-color: var(--cd-color-brand-energy);
+}
+
+.narrative__index a[aria-current='step'] {
+  background: var(--cd-color-brand-energy);
+  color: var(--cd-color-neutral-black);
+}
+
+.narrative__index span {
+  font-variant-numeric: tabular-nums;
+}
+
+.narrative__scenes {
+  display: grid;
+  gap: var(--cd-space-24);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.narrative__scene {
+  min-width: 0;
+  scroll-margin-top: var(--cd-space-96);
+}
+
+.narrative__scene:focus-visible {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+  outline-offset: var(--cd-space-4);
+}
+
+.narrative__frame {
+  margin: 0 0 var(--cd-space-12);
+  overflow: hidden;
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-background-deep);
+}
+
+.narrative__frame img,
+.narrative__stage :is(img, canvas) {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.narrative__copy h3 {
+  margin: 0 0 var(--cd-space-8);
+}
+
+.narrative__copy p {
+  margin: 0;
+  color: var(--cd-color-text-muted-on-dark);
+}
+
+/* Modo filme: palco fixo, cenas rolam ao lado (ou por cima, no celular). */
+.narrative[data-mode='film'] .narrative__track {
+  display: grid;
+  gap: var(--cd-space-32);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+}
+
+.narrative[data-mode='film'] .narrative__stage {
+  position: sticky;
+  top: var(--cd-space-96);
+  overflow: hidden;
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-background-deep);
+}
+
+.narrative[data-mode='film'] .narrative__stage canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+.narrative[data-mode='film'] .narrative__scenes {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.narrative[data-mode='film'] .narrative__scene {
+  display: grid;
+  min-height: 85vh;
+  align-content: center;
+}
+
+.narrative[data-mode='film'] .narrative__frame {
+  display: none;
+}
+
+.narrative[data-mode='film'] .narrative__copy {
+  padding: var(--cd-space-24);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-surface-elevated-dark);
+}
+
+.narrative__word {
+  position: absolute;
+  bottom: var(--cd-space-16);
+  left: var(--cd-space-24);
+  margin: 0;
+  color: var(--cd-color-text-primary);
+  font-family: var(--cd-font-family-brand);
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  font-weight: var(--cd-font-weight-ultrabold);
+  line-height: 1;
+  text-shadow: 0 0.1em 0.6em rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .narrative[data-mode='film'] .narrative__track {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .narrative[data-mode='film'] .narrative__stage {
+    top: var(--cd-space-64);
+    z-index: 1;
+  }
+
+  .narrative[data-mode='film'] .narrative__scene {
+    position: relative;
+    z-index: 2;
+    min-height: 70vh;
+  }
+}

@@ -33,6 +33,15 @@ A seção `#product-3d` de `/lab/spatial/` mostra a caneca Cafeína Dev, modelad
 - **Renderer:** `WebGPURenderer` com o backend WebGPU quando há adaptador. Antes de mostrar a cena, uma prova de vida desenha e lê um quadro; se falhar, a mesma cena reabre em WebGL2 num canvas novo, com o motivo no status. Sem GPU, sem JavaScript, antes do clique ou com falha de rede, fica o pôster.
 - **Controles:** arrastar orbita, pinça e roda (com o palco em foco) dão zoom; no teclado, setas giram, `+`/`-` aproximam, `1`–`3` trocam o acabamento e `0` reinicia. O estado é anunciado num `role="status"`. O giro automático não liga com `prefers-reduced-motion` e pausa fora da viewport ou com a aba oculta.
 
+### Narrativa de rolagem (GSAP + Three.js)
+
+A seção `#scroll-narrative` de `/lab/film/` conta o case da caneca em cinco cenas (símbolo, modelagem, material, luz de estúdio e produto).
+
+- **Roteiro único:** `src/design-system/lab/scroll-narrative-shots.json` define câmera (azimute, inclinação, zoom, deslocamento), luz, wireframe e acabamento de cada cena. O Three.js interpola esses valores e o Blender usa os mesmos números para renderizar o storyboard (`narrativa-<cena>.webp`, gerado por `npm run model:build`).
+- **Rolagem nativa:** uma timeline GSAP com `ScrollTrigger` e `scrub` acompanha a rolagem, sem fixar nem sequestrar o scroll. O índice de cenas é feito de âncoras (`#cena-<id>`) que levam o foco para a cena.
+- **Sem JS ou com movimento reduzido:** storyboard estático, com quadro e texto por cena. Com movimento permitido, o palco fixo mostra primeiro os quadros e pré-carrega o da próxima cena; o Three.js e o glTF chegam quando a seção se aproxima e a cena 3D entra por cima (WebGPU, WebGL2 ou, se falhar, os quadros).
+- Nada disso entra na landing nem no JS inicial: `scroll-narrative` e `product-3d` estão na lista de módulos proibidos do `budgets:check`.
+
 ## Publicação
 
 O workflow `.github/workflows/site-production.yml` tem três jobs. O `verify` roda em todo pull request e em cada push para o `main`, sem ambiente protegido: instala o Chromium do Playwright, executa `npm run doctor` (tokens, registry, TypeScript estrito, mídia, testes de scripts, builds, orçamentos e 320 px) e `npm run test:e2e` (Playwright + `axe-core`), e publica as referências visuais. O `visual` roda na imagem Docker do Playwright e compara as capturas com `tests/visual/`. O `deploy` roda só no push para o `main`, depois do `verify` e do `visual`, e publica na Cloudflare Pages exatamente o build verificado:

@@ -736,6 +736,10 @@
         {
           "id": "cinematography-studio",
           "title": "Cinematography Studio"
+        },
+        {
+          "id": "scroll-narrative",
+          "title": "Narrativa de rolagem: do símbolo à caneca"
         }
       ],
       "area": "creative-lab",
@@ -867,7 +871,8 @@
         "/lab/spatial/",
         "/lab/interaction/",
         "/lab/vfx/",
-        "/lab/ai-studio/"
+        "/lab/ai-studio/",
+        "/lab/film/"
       ]
     },
     {
@@ -1115,6 +1120,7 @@
           "vfx-wgsl",
           "vfx-particles",
           "product-3d",
+          "scroll-narrative",
           "depth-parallax",
           "commerce-studio",
           "ai-matrix",

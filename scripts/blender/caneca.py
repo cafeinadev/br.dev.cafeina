@@ -2,8 +2,11 @@
 Caneca Cafeína Dev (2.9 / #71): modelo do produto 3D do Creative Lab, gerado no Blender.
 
 Uso (Blender 4.2+ ou o módulo bpy do PyPI):
-  blender -b -P scripts/blender/caneca.py -- <saida.glb> [<poster.png>]
-  python scripts/blender/caneca.py <saida.glb> [<poster.png>]
+  blender -b -P scripts/blender/caneca.py -- <saida.glb> [<poster.png>] [--storyboard <pasta>]
+  python scripts/blender/caneca.py <saida.glb> [<poster.png>] [--storyboard <pasta>]
+
+Com --storyboard, renderiza um quadro por cena da narrativa de rolagem (#73) a partir de
+src/design-system/lab/scroll-narrative-shots.json, com a mesma câmera do Three.js.
 
 O corpo é um torno (Screw) de um perfil, a alça é um toro achatado e o emblema é o
 public/brand/logos/simbolo-amarelo.svg importado, extrudado e curvado sobre a parede.
@@ -20,6 +23,11 @@ from mathutils import Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 argv = sys.argv[sys.argv.index('--') + 1 :] if '--' in sys.argv else sys.argv[1:]
+STORYBOARD = None
+if '--storyboard' in argv:
+    i = argv.index('--storyboard')
+    STORYBOARD = os.path.abspath(argv[i + 1])
+    argv = argv[:i] + argv[i + 2 :]
 OUT_GLB = os.path.abspath(argv[0]) if argv else os.path.join(ROOT, 'inputs', 'caneca.glb')
 OUT_POSTER = os.path.abspath(argv[1]) if len(argv) > 1 else None
 
@@ -207,3 +215,54 @@ if OUT_POSTER:
     scene.view_settings.view_transform = 'AgX'
     bpy.ops.render.render(write_still=True)
     print(f'Pôster: {OUT_POSTER}')
+
+if OUT_POSTER and STORYBOARD:
+    import json
+
+    shots = json.load(open(os.path.join(ROOT, 'src/design-system/lab/scroll-narrative-shots.json')))
+    finishes = {
+        'grafite': ('#333530', 0.42, '#fdda0d'),
+        'amarelo': ('#fdda0d', 0.34, '#333530'),
+        'branco': ('#efece4', 0.5, '#fdda0d'),
+    }
+    lights = {name: bpy.data.objects[name].data for name in ('chave', 'recorte', 'preenchimento')}
+    base = {name: data.energy for name, data in lights.items()}
+    dims = caneca.dimensions
+    base_distance = max(dims) * 2.6
+    cam_data.sensor_fit = 'VERTICAL'
+    cam_data.angle_y = math.radians(32)  # mesma abertura vertical da PerspectiveCamera
+    scene.render.resolution_x = 960
+    scene.render.resolution_y = 540
+    scene.cycles.samples = 48
+    os.makedirs(STORYBOARD, exist_ok=True)
+    for shot in shots['shots']:
+        az, el = math.radians(shot['azimuth']), math.radians(shot['elevation'])
+        d = base_distance / shot['zoom']
+        # Three.js (Y para cima, emblema em +Z) → Blender (Z para cima, emblema em -Y).
+        target = Vector((shot['panX'], 0, 0))
+        cam.location = target + Vector((math.sin(az) * math.cos(el) * d, -math.cos(az) * math.cos(el) * d, math.sin(el) * d))
+        cam.rotation_euler = (target - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        lights['chave'].energy = base['chave'] * shot['key']
+        lights['preenchimento'].energy = base['preenchimento'] * shot['key']
+        lights['recorte'].energy = base['recorte'] * shot['rim']
+        body, rough, emblem_color = finishes[shot['finish']]
+        nodes = (mat_body.node_tree.nodes['Principled BSDF'], mat_emblem.node_tree.nodes['Principled BSDF'])
+        nodes[0].inputs['Base Color'].default_value = hex_color(body)
+        nodes[0].inputs['Roughness'].default_value = rough
+        nodes[1].inputs['Base Color'].default_value = hex_color(emblem_color)
+        wire = None
+        if shot['wire']:
+            # Faces degeneradas do preenchimento do SVG viram espinhos no modificador Wireframe.
+            bm = bmesh.new()
+            bm.from_mesh(caneca.data)
+            bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-4)
+            bm.to_mesh(caneca.data)
+            bm.free()
+            wire = caneca.modifiers.new('malha', 'WIREFRAME')
+            wire.thickness = 0.003
+            wire.use_even_offset = False  # sem espinhos nos ângulos agudos do emblema
+        scene.render.filepath = os.path.join(STORYBOARD, f"narrativa-{shot['id']}.png")
+        bpy.ops.render.render(write_still=True)
+        if wire:
+            caneca.modifiers.remove(wire)
+        print(f"Quadro: {scene.render.filepath}")
