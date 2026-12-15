@@ -12,11 +12,13 @@
     "budgets:check": "node scripts/check-budgets.mjs",
     "doctor": "node scripts/doctor.mjs",
     "lab:new": "node scripts/lab-new.mjs",
+    "media:ingest": "node scripts/media-ingest.mjs",
     "sync:design": "node scripts/sync-design.mjs",
     "tokens:export": "node scripts/export-tokens.mjs",
     "preview": "APP=landing vite preview",
     "typecheck:design-system": "tsc -p tsconfig.design-system.json",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:scripts": "node --test scripts/*.test.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
