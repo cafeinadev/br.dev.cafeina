@@ -17,7 +17,7 @@ Ao editar os tokens compartilhados, execute `npm run sync:design` e `npm run tok
 
 ## Publicação
 
-A publicação em produção é automatizada pelo workflow `.github/workflows/site-production.yml` no GitHub Actions, após os checks de build, orçamentos de JS e Playwright + `axe-core`, com deploy contínuo para dois projetos na Cloudflare Pages:
+O workflow `.github/workflows/site-production.yml` tem dois jobs. O `verify` roda em todo pull request e em cada push para o `main`, sem ambiente protegido: instala o Chromium do Playwright, executa `npm run doctor` (tokens, registry, TypeScript estrito, mídia, testes de scripts, builds, orçamentos e 320 px) e `npm run test:e2e` (Playwright + `axe-core`), e publica as referências visuais. O `deploy` roda só no push para o `main`, depois do `verify`, e publica na Cloudflare Pages exatamente o build verificado:
 
 - Landing (`cafeina-landing`) em [cafeina.dev.br](https://cafeina.dev.br)
 - Design System (`cafeina-design-system`) em [design-system.cafeina.dev.br](https://design-system.cafeina.dev.br)
