@@ -17,6 +17,9 @@ async function openBench(page: Page) {
     .locator('#vfx-bench')
     .evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'start' }));
   await expect(page.locator('input[name="vfx-backend"][value="webgpu"]')).toBeChecked();
+  // Quadros sob demanda: o SwiftShader da CI não precisa sustentar a animação contínua.
+  if ((await page.locator('#vfx-play').getAttribute('aria-pressed')) === 'true')
+    await page.locator('#vfx-play').click();
 }
 
 /** Exporta o quadro atual e conta as cores distintas do PNG (amostra 64 × 36). */
@@ -44,6 +47,11 @@ async function exportAndCountColors(page: Page) {
 }
 
 test.describe('VFX Bench · WebGPU + WGSL (#57)', () => {
+  test.afterEach(async ({ page }, info) => {
+    if (info.status !== info.expectedStatus)
+      console.log(`[webgpu] motivo: ${await page.locator('#vfx-backend-reason').textContent()}`);
+  });
+
   test('WebGPU ativo: WGSL compila no Tint, renderiza, compara lado a lado e exporta PNG', async ({
     page,
   }) => {
@@ -52,6 +60,10 @@ test.describe('VFX Bench · WebGPU + WGSL (#57)', () => {
     page.on('pageerror', (error) => errors.push(error.message));
     await openBench(page);
 
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' || msg.type() === 'warning') console.log(`[webgpu] ${msg.text()}`);
+    });
+    console.log(`[webgpu] ${await page.locator('#vfx-backend-reason').textContent()}`);
     await expect(page.locator('#vfx-backend-reason')).toContainText('WebGPU ativo');
     await expect(page.locator('#vfx-canvas-gpu')).toBeVisible();
     await expect(page.locator('#vfx-canvas')).toBeHidden();
