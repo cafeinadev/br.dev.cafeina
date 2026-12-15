@@ -8,4 +8,4 @@
 - Respeite `prefers-reduced-motion` e ofereça alternativas estáticas nas experiências do Creative Lab.
 - Execute `npm run build` e `npm run build:design-system` ao alterar código compartilhado.
 - Execute `npm run registry:export` ao criar ou alterar rotas, seções, tokens, tratamentos tipográficos, shaders ou orçamentos, para atualizar `public/brand/registry.json` e `public/llms-full.txt`.
-- Use as skills locais em `.agents/skills/` (também visíveis em `.claude/skills/`): `cafeina-studio-scaffold` para novas rotas do Lab, `cafeina-ai-media-ingest` para publicar mídia gerada com IA e `cafeina-quality-gate` antes de commit ou deploy.
+- Use as skills locais em `.agents/skills/` (também visíveis em `.claude/skills/`): `cafeina-studio-scaffold` para novas rotas do Lab, `cafeina-landing-section` para seções da landing, `cafeina-ai-media-ingest` para publicar mídia gerada com IA e `cafeina-quality-gate` antes de commit ou deploy.

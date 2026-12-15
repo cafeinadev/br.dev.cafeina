@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { MAX_PHOTO_BYTES, MAX_VIDEO_BYTES } from './media-ingest.mjs';
+import { readSchema, REGISTRY_SCHEMA_VERSION, SCHEMA_PATH, validate } from './registry-schema.mjs';
 
 const SITE = 'https://design-system.cafeina.dev.br';
 const DS_ROOT = 'src/design-system';
@@ -178,14 +179,27 @@ function readShaders(root) {
   const wgsl = wgslSource.slice(wgslSource.indexOf('export const WGSL_BODIES'));
   return Array.from(
     block.matchAll(/^\s{2}'?([\w-]+)'?:\s*\{\s*name:\s*'([^']+)'/gm),
-    ([, id, name]) => ({
-      id,
-      name,
-      language: 'GLSL ES (WebGL2/WebGL1)',
-      languages: new RegExp(`^  ${id}: \``, 'm').test(wgsl)
-        ? ['WGSL (WebGPU)', 'GLSL ES (WebGL2/WebGL1)']
-        : ['GLSL ES (WebGL2/WebGL1)'],
-    }),
+    ([, id, name]) => {
+      const hasWgsl = new RegExp(`^  ${id}: \``, 'm').test(wgsl);
+      // Backends em ordem de preferência: WebGPU (WGSL) primeiro, GLSL como fallback (#56).
+      const backends = [
+        ...(hasWgsl
+          ? [{ language: 'WGSL', backend: 'WebGPU', source: `${DS_ROOT}/lab/vfx-wgsl.ts` }]
+          : []),
+        { language: 'GLSL ES', backend: 'WebGL2/WebGL1', source: `${DS_ROOT}/lab/vfx-studio.ts` },
+      ];
+      return {
+        id,
+        name,
+        stage: 'fragment',
+        route: '/lab/vfx/',
+        language: 'GLSL ES (WebGL2/WebGL1)',
+        languages: hasWgsl
+          ? ['WGSL (WebGPU)', 'GLSL ES (WebGL2/WebGL1)']
+          : ['GLSL ES (WebGL2/WebGL1)'],
+        backends,
+      };
+    },
   );
 }
 
@@ -307,7 +321,8 @@ export function buildRegistry(root = process.cwd()) {
   })).filter((c) => c.routes.length);
 
   return {
-    $schema: `${SITE}/brand/registry.json`,
+    $schema: `${SITE}/brand/registry.schema.json`,
+    schemaVersion: REGISTRY_SCHEMA_VERSION,
     name: 'Cafeína Dev Design System',
     version,
     site: SITE,
@@ -370,7 +385,7 @@ export function buildLlmsFull(registry, root = process.cwd()) {
     '',
   ];
   lines.push(
-    `Manifesto JSON: ${registry.site}/brand/registry.json · Tokens DTCG: ${registry.tokens.url}`,
+    `Manifesto JSON: ${registry.site}/brand/registry.json (schema ${registry.schemaVersion}: ${registry.$schema}) · Tokens DTCG: ${registry.tokens.url}`,
     '',
     '## Rotas',
   );
@@ -401,7 +416,10 @@ export function buildLlmsFull(registry, root = process.cwd()) {
   lines.push('', '## Tratamentos tipográficos (Kinetic Typography)', '');
   for (const t of registry.typographyTreatments) lines.push(`- ${t.label} (${t.id})`);
   lines.push('', '## Shaders WGSL e GLSL (VFX Bench)', '');
-  for (const s of registry.shaders) lines.push(`- ${s.name} (${s.id}): ${s.languages.join(', ')}`);
+  for (const s of registry.shaders) {
+    const chain = s.backends.map((b) => `${b.language} (${b.backend})`).join(' → ');
+    lines.push(`- ${s.name} (${s.id}, ${s.stage}, ${s.route}): ${chain}`);
+  }
   lines.push('', '## Direções de arte e modelos de IA (AI Studio)', '');
   for (const d of registry.artDirection.directions) lines.push(`- Direção: ${d.label}`);
   for (const m of registry.artDirection.models) lines.push(`- Modelo: ${m.label} (${m.output})`);
@@ -428,6 +446,10 @@ export function buildLlmsFull(registry, root = process.cwd()) {
 
 export function render(root = process.cwd()) {
   const registry = buildRegistry(root);
+  const errors = validate(readSchema(root), registry);
+  if (errors.length) {
+    throw new Error(`registry.json não segue ${SCHEMA_PATH}:\n- ${errors.join('\n- ')}`);
+  }
   return {
     'public/brand/registry.json': `${JSON.stringify(registry, null, 2)}\n`,
     'public/llms-full.txt': buildLlmsFull(registry, root),
