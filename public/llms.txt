@@ -19,6 +19,8 @@ Criação de sites e landing pages com direção de arte, tipografia cinética e
 - [Creative Lab 2.7](https://design-system.cafeina.dev.br/lab/): dez tratamentos do Kinetic Typography Studio com código reutilizável, Art Direction Studio (prévia da Landing 3.0), Motion Branding em SVG, cinematografia, código criativo, 3D WebGL, rolagem, Portrait Studio e automação criativa.
 - [Engineering 2.7](https://design-system.cafeina.dev.br/engineering/): orçamentos de JavaScript, acessibilidade WCAG AA/AAA, regressão visual e testes automatizados.
 - [Tokens DTCG (JSON)](https://design-system.cafeina.dev.br/brand/tokens.json): tokens versão 2.7 exportados com auditoria automática de contraste WCAG.
+- [Registry (JSON)](https://design-system.cafeina.dev.br/brand/registry.json): manifesto para agentes com tokens, rotas MPA, componentes nativos, tratamentos tipográficos, shaders, direções de arte e contratos de orçamento e acessibilidade.
+- [Referência completa (llms-full.txt)](https://design-system.cafeina.dev.br/llms-full.txt): versão em texto do registry com todas as rotas, seções e tokens CSS.
 
 ## Contato e canais oficiais
 - E-mail: contato@cafeina.dev.br | thiago@cafeina.dev.br

@@ -79,10 +79,11 @@ function waitForHttp(url, timeoutMs = 15_000) {
 let allOk = true;
 
 allOk =
-  runStep('Tokens DTCG & DESIGN.md sync', () => {
+  runStep('Tokens DTCG, DESIGN.md & registry sync', () => {
     execNode('node', ['scripts/sync-design.mjs', '--check']);
     execNode('node', ['scripts/export-tokens.mjs', '--check']);
-    return 'sync:design + tokens:export OK';
+    execNode('node', ['scripts/export-registry.mjs', '--check']);
+    return 'sync:design + tokens:export + registry:export OK';
   }) && allOk;
 
 allOk =

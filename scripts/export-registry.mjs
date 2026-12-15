@@ -1,0 +1,418 @@
+// registry:export — manifesto machine-readable do Design System para agentes de IA.
+// Gera public/brand/registry.json e public/llms-full.txt a partir do código-fonte.
+// Uso: npm run registry:export  ·  node scripts/export-registry.mjs --check (falha se desatualizado)
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { MAX_PHOTO_BYTES, MAX_VIDEO_BYTES } from './media-ingest.mjs';
+
+const SITE = 'https://design-system.cafeina.dev.br';
+const DS_ROOT = 'src/design-system';
+
+const read = (root, path) => readFileSync(resolve(root, path), 'utf8');
+
+const decode = (text) =>
+  text
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** Entradas MPA declaradas no vite.config.js, na ordem do build. */
+export function readEntries(root) {
+  const config = read(root, 'vite.config.js');
+  const block = config.slice(
+    config.indexOf("app === 'design-system'"),
+    config.indexOf(": ['index.html']"),
+  );
+  return Array.from(block.matchAll(/'([\w/-]*index\.html)'/g), (m) => m[1]);
+}
+
+/** Limites por rota e globais de scripts/check-budgets.mjs. */
+export function readBudgets(root) {
+  const source = read(root, 'scripts/check-budgets.mjs');
+  const constant = (name) =>
+    Number(source.match(new RegExp(`${name} = ([\\d_]+)`))?.[1].replaceAll('_', ''));
+  const routes = Object.fromEntries(
+    Array.from(
+      source.matchAll(
+        /\{\s*page: '([^']+)',\s*route: '([^']+)',\s*maxRaw: ([\d_]+),\s*maxGzip: ([\d_]+),?\s*\}/g,
+      ),
+      ([, page, route, raw, gzip]) => [
+        page,
+        {
+          route,
+          htmlCssRawBytes: Number(raw.replaceAll('_', '')),
+          htmlCssGzipBytes: Number(gzip.replaceAll('_', '')),
+        },
+      ],
+    ),
+  );
+  const forbidden = source.match(/FORBIDDEN_INITIAL_MODULES = \[([\s\S]*?)\];/)?.[1] ?? '';
+  return {
+    routes,
+    js: {
+      initialHubRawBytes: constant('MAX_INITIAL_LAB_RAW'),
+      initialHubGzipBytes: constant('MAX_INITIAL_LAB_GZIP'),
+      initialSubrouteRawBytes: constant('MAX_SUBROUTE_JS_RAW'),
+      lazyModuleRawBytes: constant('MAX_LAZY_MODULE_RAW'),
+      lazyModuleGzipBytes: constant('MAX_LAZY_MODULE_GZIP'),
+      forbiddenInitialModules: Array.from(forbidden.matchAll(/'([^']+)'/g), (m) => m[1]),
+    },
+  };
+}
+
+/** Título, descrição, URL canônica e seções de uma página HTML. */
+export function readPage(root, entry) {
+  const html = read(root, join(DS_ROOT, entry));
+  const meta = (name) =>
+    decode(html.match(new RegExp(`name="${name}"\\s+content="([^"]*)"`))?.[1] ?? '');
+  const headings = new Map(
+    Array.from(html.matchAll(/<h2[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g), ([, id, text]) => [
+      id,
+      decode(text),
+    ]),
+  );
+  const sections = Array.from(html.matchAll(/<section\b([^>]*)>/g), ([, attrs]) => ({
+    id: attrs.match(/\bid="([^"]+)"/)?.[1],
+    labelledBy: attrs.match(/aria-labelledby="([^"]+)"/)?.[1],
+  }))
+    .filter((s) => s.id && s.labelledBy && headings.has(s.labelledBy))
+    .map((s) => ({ id: s.id, title: headings.get(s.labelledBy) }));
+  const path = `/${entry.replace(/index\.html$/, '')}`;
+  return {
+    path,
+    url: `${SITE}${path}`,
+    entry: `${DS_ROOT}/${entry}`,
+    title: decode(html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '').replace(
+      / \| Cafeína Dev Design System$/,
+      '',
+    ),
+    description: meta('description'),
+    sections,
+    html,
+  };
+}
+
+const NATIVE_COMPONENTS = [
+  {
+    id: 'dialog',
+    element: '<dialog>',
+    pattern: /<dialog\b/,
+    note: 'Modal nativo com showModal(), Esc e retorno de foco.',
+  },
+  {
+    id: 'popover',
+    element: '[popover]',
+    pattern: /\bpopover\b(?!-)/,
+    note: 'Popover API com light dismiss.',
+  },
+  {
+    id: 'details-name',
+    element: '<details name>',
+    pattern: /<details\b[^>]*\bname=/,
+    note: 'Acordeão exclusivo sem JavaScript.',
+  },
+  {
+    id: 'form-validation',
+    element: '<form> + :user-invalid',
+    pattern: /<form\b/,
+    note: 'Validação HTML nativa com :user-invalid e aria-live.',
+  },
+  {
+    id: 'output',
+    element: '<output>',
+    pattern: /<output\b/,
+    note: 'Resultados calculados anunciados por tecnologia assistiva.',
+  },
+  {
+    id: 'table',
+    element: '<table>',
+    pattern: /<table\b/,
+    note: 'Tabela semântica como alternativa acessível a gráficos.',
+  },
+  {
+    id: 'canvas',
+    element: '<canvas>',
+    pattern: /<canvas\b/,
+    note: 'Canvas 2D/WebGL com alternativa estática.',
+  },
+  {
+    id: 'svg-filter',
+    element: '<filter>',
+    pattern: /<filter\b/,
+    note: 'Filtros SVG (refração, gooey, displacement).',
+  },
+];
+
+function readTypography(root) {
+  const source = read(root, `${DS_ROOT}/lab/kinetic-typography.ts`);
+  const block = source.match(/EFFECT_LABELS[^{]*\{([\s\S]*?)\};/)?.[1] ?? '';
+  return Array.from(block.matchAll(/'?([\w-]+)'?:\s*'([^']+)'/g), ([, id, label]) => ({
+    id,
+    label,
+  }));
+}
+
+function readShaders(root) {
+  const source = read(root, `${DS_ROOT}/lab/vfx-studio.ts`);
+  const block = source.slice(source.indexOf('const FRAG_BODIES'));
+  return Array.from(
+    block.matchAll(/^\s{2}'?([\w-]+)'?:\s*\{\s*name:\s*'([^']+)'/gm),
+    ([, id, name]) => ({
+      id,
+      name,
+      language: 'GLSL ES (WebGL2/WebGL1)',
+    }),
+  );
+}
+
+function readArtDirections(root) {
+  const source = read(root, `${DS_ROOT}/lab/ai-matrix.ts`);
+  const directions = source.slice(
+    source.indexOf('export const DIRECTIONS'),
+    source.indexOf('export const MODELS'),
+  );
+  const models = source.slice(
+    source.indexOf('export const MODELS'),
+    source.indexOf('const VIDEO_RATIOS'),
+  );
+  return {
+    directions: Array.from(
+      directions.matchAll(/^\s{2}(\w+): \{\s*label: '([^']+)'/gm),
+      ([, id, label]) => ({ id, label }),
+    ),
+    models: Array.from(
+      models.matchAll(/^\s{2}'?([\w-]+)'?: \{\s*label: '([^']+)',\s*kind: '(\w+)'/gm),
+      ([, id, label, kind]) => ({ id, label, output: kind }),
+    ),
+  };
+}
+
+function readSkills(root) {
+  const dir = resolve(root, '.agents/skills');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(join(dir, d.name, 'SKILL.md')))
+    .map((d) => {
+      const text = readFileSync(join(dir, d.name, 'SKILL.md'), 'utf8');
+      const front = text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
+      return {
+        name: front.match(/^name:\s*(.+)$/m)?.[1].trim() ?? d.name,
+        description: front.match(/^description:\s*(.+)$/m)?.[1].trim() ?? '',
+        path: `.agents/skills/${d.name}/SKILL.md`,
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+const CLI = [
+  {
+    script: 'lab:new',
+    usage: 'npm run lab:new -- <slug> [--title] [--specialty]',
+    purpose: 'Cria uma rota MPA do Lab já registrada no Vite, orçamentos, sitemap e E2E.',
+  },
+  {
+    script: 'media:ingest',
+    usage: 'npm run media:ingest -- [--in inputs] [--out public/brand/ingest]',
+    purpose: 'Converte mídia de IA em WebP 528/960/1344w, pôsteres e MP4 dentro dos tetos.',
+  },
+  {
+    script: 'doctor',
+    usage: 'npm run doctor [-- --skip-browser]',
+    purpose:
+      'Pré-voo completo: tokens, registry, TS estrito, mídia, testes de scripts, builds, orçamentos e 320 px.',
+  },
+  {
+    script: 'registry:export',
+    usage: 'npm run registry:export',
+    purpose: 'Regenera public/brand/registry.json e public/llms-full.txt.',
+  },
+  {
+    script: 'tokens:export',
+    usage: 'npm run tokens:export',
+    purpose: 'Exporta tokens DTCG com auditoria de contraste WCAG.',
+  },
+  {
+    script: 'sync:design',
+    usage: 'npm run sync:design',
+    purpose: 'Sincroniza o frontmatter do DESIGN.md com os tokens.',
+  },
+  {
+    script: 'budgets:check',
+    usage: 'npm run budgets:check',
+    purpose: 'Confere orçamentos de HTML, CSS e JS por rota no dist.',
+  },
+  {
+    script: 'test:e2e',
+    usage: 'npm run test:e2e',
+    purpose: 'Playwright + axe-core em todas as rotas.',
+  },
+  {
+    script: 'test:scripts',
+    usage: 'npm run test:scripts',
+    purpose: 'node:test das CLIs internas.',
+  },
+];
+
+export function buildRegistry(root = process.cwd()) {
+  const tokens = JSON.parse(read(root, 'public/brand/tokens.json'));
+  const budgets = readBudgets(root);
+  const pages = readEntries(root).map((entry) => readPage(root, entry));
+  const { $description, $extensions, version, source, ...tokenGroups } = tokens;
+  const contrastAudit = $extensions?.['cafeina.contrast'] ?? [];
+
+  const routes = pages.map(({ html, ...page }) => ({
+    ...page,
+    area:
+      page.path === '/'
+        ? 'foundations'
+        : page.path.startsWith('/lab/')
+          ? 'creative-lab'
+          : 'engineering',
+    budget: budgets.routes[page.entry.replace(`${DS_ROOT}/`, '')] ?? null,
+  }));
+
+  const components = NATIVE_COMPONENTS.map(({ pattern, ...c }) => ({
+    ...c,
+    routes: pages.filter((p) => pattern.test(p.html)).map((p) => p.path),
+  })).filter((c) => c.routes.length);
+
+  return {
+    $schema: `${SITE}/brand/registry.json`,
+    name: 'Cafeína Dev Design System',
+    version,
+    site: SITE,
+    generatedBy: 'scripts/export-registry.mjs',
+    tokens: {
+      format: 'W3C DTCG',
+      source,
+      url: `${SITE}/brand/tokens.json`,
+      contrastAudit,
+      groups: tokenGroups,
+    },
+    routes,
+    components,
+    typographyTreatments: readTypography(root),
+    shaders: readShaders(root),
+    artDirection: readArtDirections(root),
+    contracts: {
+      accessibility: {
+        standard: 'WCAG 2.2 AA',
+        axeViolations: 0,
+        minViewportPx: 320,
+        horizontalOverflowPx: 0,
+        fallbackFont: 'Verdana',
+        reducedMotion:
+          'Estado final imediato; experiências do Creative Lab oferecem alternativa estática.',
+        noJavaScript: 'Conteúdo base legível com JavaScript desativado.',
+        keyboard: 'Todos os controles operáveis por teclado com foco visível.',
+      },
+      budgets: { js: budgets.js },
+      media: {
+        photoMaxBytes: MAX_PHOTO_BYTES,
+        videoMaxBytes: MAX_VIDEO_BYTES,
+        widths: [528, 960, 1344],
+      },
+      dependencies:
+        'Zero dependências novas de produção; GSAP só no filme Luz de estúdio, sob demanda.',
+    },
+    cli: CLI,
+    agentSkills: readSkills(root),
+  };
+}
+
+const kb = (bytes) => `${Math.round(bytes / 100) / 10} kB`;
+const kib = (bytes) =>
+  bytes >= 1024 * 1024 ? `${bytes / (1024 * 1024)} MiB` : `${Math.round(bytes / 1024)} KiB`;
+
+export function buildLlmsFull(registry, root = process.cwd()) {
+  const base = read(root, 'public/llms.txt').trim();
+  const lines = [
+    base,
+    '',
+    `# Design System ${registry.version} — referência completa para agentes`,
+    '',
+  ];
+  lines.push(
+    `Manifesto JSON: ${registry.site}/brand/registry.json · Tokens DTCG: ${registry.tokens.url}`,
+    '',
+    '## Rotas',
+  );
+  for (const r of registry.routes) {
+    lines.push('', `### ${r.title} (${r.path})`, `${r.url}`, r.description);
+    if (r.budget)
+      lines.push(
+        `Orçamento HTML + CSS: ${kb(r.budget.htmlCssRawBytes)} raw / ${kb(r.budget.htmlCssGzipBytes)} gzip.`,
+      );
+    for (const s of r.sections) lines.push(`- ${s.title}: ${r.url}#${s.id}`);
+  }
+  lines.push('', `## Tokens CSS (${registry.tokens.source})`, '');
+  const css = read(root, registry.tokens.source);
+  for (const [, name, value] of css.matchAll(/^\s*(--cd-[\w-]+):\s*([^;]+);/gm)) {
+    lines.push(`- ${name}: ${value.replace(/\s+/g, ' ').trim()}`);
+  }
+  lines.push('', 'Contraste auditado (WCAG):');
+  for (const c of registry.tokens.contrastAudit)
+    lines.push(`- ${c.pair}: ${c.ratio}:1 (${c.level})`);
+  lines.push('');
+  lines.push('## Componentes nativos', '');
+  for (const c of registry.components)
+    lines.push(`- ${c.element}: ${c.note} Rotas: ${c.routes.join(', ')}.`);
+  lines.push('', '## Tratamentos tipográficos (Kinetic Typography)', '');
+  for (const t of registry.typographyTreatments) lines.push(`- ${t.label} (${t.id})`);
+  lines.push('', '## Shaders GLSL (VFX Bench)', '');
+  for (const s of registry.shaders) lines.push(`- ${s.name} (${s.id})`);
+  lines.push('', '## Direções de arte e modelos de IA (AI Studio)', '');
+  for (const d of registry.artDirection.directions) lines.push(`- Direção: ${d.label}`);
+  for (const m of registry.artDirection.models) lines.push(`- Modelo: ${m.label} (${m.output})`);
+  const a = registry.contracts.accessibility;
+  const js = registry.contracts.budgets.js;
+  lines.push(
+    '',
+    '## Contratos',
+    '',
+    `- Acessibilidade: ${a.standard}, ${a.axeViolations} violações axe, ${a.horizontalOverflowPx} px de overflow em ${a.minViewportPx} px (fonte ${a.fallbackFont}). ${a.reducedMotion} ${a.noJavaScript} ${a.keyboard}`,
+    `- JS inicial do Hub: ${kb(js.initialHubRawBytes)} raw / ${kb(js.initialHubGzipBytes)} gzip; sub-rotas: ${kb(js.initialSubrouteRawBytes)}; módulos sob demanda: ${kb(js.lazyModuleRawBytes)} raw / ${kb(js.lazyModuleGzipBytes)} gzip.`,
+    `- Mídia: fotos até ${kib(registry.contracts.media.photoMaxBytes)}, vídeos até ${kib(registry.contracts.media.videoMaxBytes)}, larguras ${registry.contracts.media.widths.join(', ')}w.`,
+    `- ${registry.contracts.dependencies}`,
+    '',
+    '## CLIs',
+    '',
+  );
+  for (const c of registry.cli) lines.push(`- \`${c.usage}\`: ${c.purpose}`);
+  lines.push('', '## Skills de agente (.agents/skills/)', '');
+  for (const s of registry.agentSkills) lines.push(`- ${s.name}: ${s.description}`);
+  return `${lines.join('\n')}\n`;
+}
+
+export function render(root = process.cwd()) {
+  const registry = buildRegistry(root);
+  return {
+    'public/brand/registry.json': `${JSON.stringify(registry, null, 2)}\n`,
+    'public/llms-full.txt': buildLlmsFull(registry, root),
+  };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const outputs = render();
+  if (process.argv.includes('--check')) {
+    const stale = Object.entries(outputs).filter(
+      ([path, content]) => !existsSync(path) || readFileSync(path, 'utf8') !== content,
+    );
+    if (stale.length) {
+      console.error(
+        `Desatualizado: ${stale.map(([p]) => p).join(', ')}. Rode npm run registry:export.`,
+      );
+      process.exit(1);
+    }
+    console.log('✓ registry.json e llms-full.txt sincronizados com o código.');
+  } else {
+    for (const [path, content] of Object.entries(outputs)) writeFileSync(path, content);
+    console.log(`✓ ${Object.keys(outputs).join(' e ')} atualizados.`);
+  }
+}
