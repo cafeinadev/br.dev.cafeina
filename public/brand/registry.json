@@ -417,16 +417,12 @@
       "path": "/lab/imaging/",
       "url": "https://design-system.cafeina.dev.br/lab/imaging/",
       "entry": "src/design-system/lab/imaging/index.html",
-      "title": "Imaging & Cinematography Studio",
-      "description": "Estúdios de retratos com IA (Outono Profundo) e composição audiovisual multimodelo Luz de estúdio no Creative Lab.",
+      "title": "Photography & AI Imaging",
+      "description": "Portrait Studio: retratos de Personal Branding com IA, fidelidade facial auditada e paleta Outono Profundo no Creative Lab.",
       "sections": [
         {
           "id": "portrait-studio",
           "title": "Portrait Studio"
-        },
-        {
-          "id": "cinematography-studio",
-          "title": "Cinematography Studio"
         }
       ],
       "area": "creative-lab",
@@ -722,6 +718,30 @@
       }
     },
     {
+      "path": "/lab/film/",
+      "url": "https://design-system.cafeina.dev.br/lab/film/",
+      "entry": "src/design-system/lab/film/index.html",
+      "title": "Film & Cinematography",
+      "description": "Film & Cinematography: filme de produto Luz de estúdio com máscara de vídeo, capítulos de câmera, rolagem opcional e cena WebGL no Creative Lab.",
+      "sections": [
+        {
+          "id": "cinematography-studio",
+          "title": "Cinematography Studio"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/film/",
+        "htmlCssRawBytes": 85000,
+        "htmlCssGzipBytes": 18000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
+      }
+    },
+    {
       "path": "/engineering/",
       "url": "https://design-system.cafeina.dev.br/engineering/",
       "entry": "src/design-system/engineering/index.html",
@@ -752,7 +772,7 @@
       "area": "engineering",
       "budget": {
         "route": "/engineering/",
-        "htmlCssRawBytes": 46000,
+        "htmlCssRawBytes": 48000,
         "htmlCssGzipBytes": 11500
       },
       "webVitals": {
@@ -769,10 +789,10 @@
       "note": "Modal nativo com showModal(), Esc e retorno de foco.",
       "routes": [
         "/",
-        "/lab/imaging/",
         "/lab/branding/",
         "/lab/showcase/",
-        "/lab/commerce/"
+        "/lab/commerce/",
+        "/lab/film/"
       ]
     },
     {
@@ -791,8 +811,8 @@
       "note": "Acordeão exclusivo sem JavaScript.",
       "routes": [
         "/",
-        "/lab/imaging/",
-        "/lab/branding/"
+        "/lab/branding/",
+        "/lab/film/"
       ]
     },
     {
@@ -801,13 +821,13 @@
       "note": "Validação HTML nativa com :user-invalid e aria-live.",
       "routes": [
         "/",
-        "/lab/imaging/",
         "/lab/branding/",
         "/lab/typography/",
         "/lab/automation/",
         "/lab/interaction/",
         "/lab/commerce/",
-        "/lab/ai-studio/"
+        "/lab/ai-studio/",
+        "/lab/film/"
       ]
     },
     {

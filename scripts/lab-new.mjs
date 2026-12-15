@@ -157,9 +157,11 @@ const updatedVite = viteSource.replace(
 
 const budgetsPath = resolve('scripts/check-budgets.mjs');
 const budgetsSource = readFileSync(budgetsPath, 'utf8');
-const budgetsMarker =
-  "  { page: 'engineering/index.html', route: '/engineering/', maxRaw: 40_000, maxGzip: 10_000 },";
-if (!budgetsSource.includes(budgetsMarker)) {
+// A linha de /engineering/ muda quando o orçamento é recalibrado: localize-a pelo prefixo.
+const budgetsMarker = budgetsSource
+  .split('\n')
+  .find((line) => line.startsWith("  { page: 'engineering/index.html', route: '/engineering/',"));
+if (!budgetsMarker) {
   console.error(
     'Marcador engineering em ROUTE_BUDGETS não encontrado em scripts/check-budgets.mjs.',
   );

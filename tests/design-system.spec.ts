@@ -152,8 +152,8 @@ test.describe('Creative Lab & Accessibility (#17)', () => {
     expect(filmState.currentTime).toBeGreaterThan(0);
     await filmVideo.evaluate((v: HTMLVideoElement) => v.pause());
 
-    // Verify #lamp-default-video, offscreen pause, and opt-in scroll video on /lab/imaging/
-    await page.goto('/lab/imaging/#cinematography-studio');
+    // Verify #lamp-default-video, offscreen pause, and opt-in scroll video on /lab/film/
+    await page.goto('/lab/film/#cinematography-studio');
     await page.waitForTimeout(200);
     expect(mp4Requests).toHaveLength(1);
     await expect(page.locator('#lamp-scroll-toggle')).toHaveAttribute('aria-pressed', 'false');
@@ -322,8 +322,8 @@ test.describe('Creative Lab & Accessibility (#17)', () => {
     await page.setViewportSize({ width: 320, height: 568 });
     await assertNoHorizontalOverflow(page);
 
-    // Dedicated Imaging & Branding full-page a11y + 320px checks
-    for (const route of ['/lab/imaging/', '/lab/branding/']) {
+    // Dedicated Imaging, Film & Branding full-page a11y + 320px checks
+    for (const route of ['/lab/imaging/', '/lab/film/', '/lab/branding/']) {
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto(route);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -698,8 +698,8 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
     await captureRef('/', 1440, 900, 'foundations-1440.png');
     await captureRef('/', 390, 844, 'foundations-390.png');
     await captureRef('/lab/', 1440, 900, 'lab-hub-1440.png');
-    await captureRef('/lab/imaging/', 1440, 900, 'lab-product-1440.png', '#cinematography-studio');
-    await captureRef('/lab/imaging/', 390, 844, 'lab-product-390.png', '#cinematography-studio');
+    await captureRef('/lab/film/', 1440, 900, 'lab-product-1440.png', '#cinematography-studio');
+    await captureRef('/lab/film/', 390, 844, 'lab-product-390.png', '#cinematography-studio');
     await captureRef('/lab/branding/', 1440, 900, 'lab-art-direction-1440.png', '#art-direction');
     await captureRef('/lab/branding/', 390, 844, 'lab-art-direction-390.png', '#art-direction');
     await captureRef('/lab/branding/', 1440, 900, 'lab-industrial-1440.png', '#industrial-pilot');
@@ -723,7 +723,7 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
       viewport: { width: 1440, height: 900 },
     });
     const noJsPage = await noJsContext.newPage();
-    await noJsPage.goto('/lab/imaging/#cinematography-studio');
+    await noJsPage.goto('/lab/film/#cinematography-studio');
     await expect(noJsPage.locator('#lamp-mask-stage')).toHaveAttribute(
       'data-video-active',
       'false',
@@ -739,7 +739,7 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
     await noJsContext.close();
 
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/lab/imaging/#cinematography-studio');
+    await page.goto('/lab/film/#cinematography-studio');
     const studioSection = page.locator('#cinematography-studio');
     const maskStage = page.locator('#lamp-mask-stage');
     await maskStage.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
@@ -810,8 +810,8 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
     await expect(groups).toHaveCount(5);
     const groupLabels = await page.locator('.experience-index__label').allTextContents();
     expect(groupLabels.map((s) => s.trim())).toEqual([
-      'Motion & Interaction',
-      'Photography & Film',
+      'Motion, Film & Interaction',
+      'Photography & AI Imaging',
       'Creative Coding & 3D',
       'Brand & Typography',
       'Creative Automation',
@@ -819,12 +819,13 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
 
     const expectedHrefs = [
       '#movimento',
+      '#cinematography',
+      '#cinematography-studio',
       '#scroll-experiences',
       '#css-nativo',
+      '/lab/film/',
       '/lab/css/',
-      '#cinematography',
       '#portrait-studio',
-      '#cinematography-studio',
       '/lab/imaging/',
       '#creative-coding',
       '#spatial-design',
@@ -1812,8 +1813,8 @@ test.describe('Release 2.8 · matriz multi-rota (#38)', () => {
   const slugOf = (route: string) =>
     route.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'foundations';
 
-  test('o sitemap lista as 14 rotas do Design System 2.8', () => {
-    expect(routes).toHaveLength(14);
+  test('o sitemap lista as 15 rotas do Design System 2.8', () => {
+    expect(routes).toHaveLength(15);
   });
 
   async function revealAllSections(page: Page) {

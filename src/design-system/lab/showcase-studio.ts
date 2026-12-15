@@ -29,7 +29,7 @@ const CASES: Record<string, CaseDetail> = {
     direction: 'Vidro âmbar translúcido e base cilíndrica grafite sob luz lateral quente',
     stack: 'Multi-model Imaging · WebGL2 · Native Video',
     metric: 'WebP < 95 KB · Vídeo sob demanda (0 B iniciais)',
-    href: '/lab/imaging/#cinematography-studio',
+    href: '/lab/film/#cinematography-studio',
   },
   'bravo-equipamentos': {
     id: 'bravo-equipamentos',

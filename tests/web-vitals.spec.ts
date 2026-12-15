@@ -78,7 +78,7 @@ async function nextRenderingUpdate(page: Page) {
 
 test.describe('Web Vitals de laboratório (#53)', () => {
   test('toda rota dos sitemaps tem orçamento', () => {
-    expect(budgets).toHaveLength(15);
+    expect(budgets).toHaveLength(16);
   });
 
   for (const budget of budgets) {
