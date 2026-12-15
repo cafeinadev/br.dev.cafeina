@@ -75,6 +75,7 @@
             <a href="#vfx-bench" lang="en">GLSL Shader Bench</a>
             <a href="#depth-parallax" lang="en">Depth Parallax 2.5D</a>
             <a href="#vfx-particles">Partículas em compute</a>
+            <a href="#sdf-field">Fundo SDF reativo</a>
             <a class="experience-index__route" href="/lab/spatial/" lang="en">Spatial 3D Pro ↗</a>
           </div>
         </div>
@@ -411,6 +412,57 @@
           <p class="experiment__note" id="vp-readout" aria-hidden="true"></p>
           <p class="experiment__note" id="vp-status" role="status" aria-live="polite">
             Quadro estático. Com JavaScript e WebGPU, a simulação roda ao vivo.
+          </p>
+        </div>
+      </section>
+      <section class="experiment" id="sdf-field" aria-labelledby="sdf-title">
+        <div class="experiment__intro">
+          <h2 id="sdf-title">Fundo SDF reativo</h2>
+          <p>
+            Um componente de fundo para qualquer seção do Lab: o hexágono do símbolo, o raio e gotas
+            de café descritos por <em>signed distance fields</em> que se fundem com
+            <code>smooth min</code>. A rolagem encaixa o raio no hexágono, o ponteiro arrasta uma
+            gota e move a luz, e o clique dá um pulso de energia.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Dois backends, um campo</dt>
+            <dd>
+              WGSL no WebGPU quando há adaptador e GLSL ES 3.0 no WebGL2 nos demais casos. Sem GPU
+              ou sem JavaScript, fica um gradiente CSS equivalente.
+            </dd>
+            <dt>Qualidade adaptativa</dt>
+            <dd>
+              A sombra suave é marchada sobre o próprio SDF. A cada 40 quadros o componente mede o
+              tempo e troca a resolução (50%, 75% ou 100%) e os passos de marcha (12, 24 ou 40) para
+              segurar 60 fps.
+            </dd>
+            <dt>Movimento e economia</dt>
+            <dd>
+              Pausa fora da tela, com a aba oculta e pelo botão. Em
+              <code>prefers-reduced-motion: reduce</code> desenha um único quadro estático. O texto
+              fica numa placa escura que mantém o contraste AA sobre qualquer ponto do campo.
+            </dd>
+          </dl>
+        </div>
+        <div class="experiment__panel">
+          <div class="sdf-bg">
+            <canvas class="sdf-bg__canvas" aria-hidden="true" hidden></canvas>
+            <div class="sdf-bg__content">
+              <p class="sdf-bg__eyebrow">Componente reutilizável</p>
+              <p class="sdf-bg__title">Café, código e luz</p>
+              <p>
+                O conteúdo vem primeiro: o campo é decorativo, fica atrás do texto e nunca recebe
+                foco.
+              </p>
+            </div>
+          </div>
+          <div class="experiment__controls">
+            <button type="button" id="sdf-toggle" aria-pressed="false" hidden>Animar fundo</button>
+          </div>
+          <p class="experiment__note" id="sdf-readout" aria-hidden="true"></p>
+          <p class="experiment__note" id="sdf-status" role="status" aria-live="polite">
+            Gradiente CSS equivalente. Com JavaScript e GPU, o campo SDF reage ao ponteiro e à
+            rolagem.
           </p>
         </div>
       </section>

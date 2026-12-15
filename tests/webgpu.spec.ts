@@ -134,6 +134,52 @@ test('compute WGSL integra 100 mil partículas e o render instanciado desenha fo
   );
 });
 
+const sdfChunk = readdirSync('dist/design-system/assets').find((file) =>
+  /^sdf-field-gpu-.*\.js$/.test(file),
+);
+
+test('fundo SDF: WGSL compila no Tint e desenha formas, luz e sombra marchada fora da tela (#75)', async ({
+  page,
+}) => {
+  expect(sdfChunk, 'chunk sdf-field-gpu no build').toBeTruthy();
+  await page.goto('/engineering/');
+
+  const result = await page.evaluate(async (url) => {
+    const { createSdfGpu } = await import(url);
+    const created = await createSdfGpu(document.createElement('canvas'));
+    if ('reason' in created) return { reason: created.reason as string };
+    const gpu = created.renderer;
+    const errors: string[] = await gpu.compilationErrors();
+    const frame = async (steps: number) => {
+      // res, ponteiro, tempo, rolagem (raio encaixado no hexágono), passos e energia.
+      const image: ImageData = await gpu.snapshot(
+        new Float32Array([480, 270, 0.6, 0.5, 2, 0.6, steps, 0]),
+        480,
+        270,
+      );
+      let rim = 0;
+      let sum = 0;
+      for (let i = 0; i < image.data.length; i += 4) {
+        // Borda amarela das formas: vermelho e verde altos, azul baixo.
+        if (image.data[i] > 200 && image.data[i + 1] > 170 && image.data[i + 2] < 120) rim++;
+        sum += image.data[i];
+      }
+      return { rim, sum, size: `${image.width}x${image.height}` };
+    };
+    const low = await frame(12);
+    const high = await frame(40);
+    gpu.dispose();
+    return { errors, low, high };
+  }, `/assets/${sdfChunk}`);
+
+  expect(result.reason, 'adaptador WebGPU (SwiftShader)').toBeUndefined();
+  expect(result.errors).toEqual([]);
+  expect(result.high!.size).toBe('480x270');
+  expect(result.high!.rim, 'contorno das formas da marca').toBeGreaterThan(200);
+  // Mais passos de marcha mudam a sombra: os dois quadros não são idênticos.
+  expect(result.high!.sum).not.toBe(result.low!.sum);
+});
+
 test('Produto 3D: WebGPURenderer do Three.js desenha em WebGPU ou cai para WebGL2 com o motivo (#71)', async ({
   page,
 }) => {

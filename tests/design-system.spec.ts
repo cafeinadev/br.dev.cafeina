@@ -1678,6 +1678,57 @@ test.describe('Narrativa de rolagem com câmera 3D (/lab/film/) (#73)', () => {
 });
 
 test.describe('GLSL Shader & VFX Bench (/lab/vfx/) (#32, #33)', () => {
+  test('fundo SDF reativo: gradiente sem JS, WebGL2 sem adaptador, pausa, movimento reduzido e axe (#75)', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/vfx/#sdf-field');
+    const noJsHost = noJsPage.locator('#sdf-field .sdf-bg');
+    await expect(noJsHost).toBeVisible();
+    expect(await noJsHost.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain(
+      'radial-gradient',
+    );
+    await expect(noJsPage.locator('#sdf-field .sdf-bg__canvas')).toBeHidden();
+    await expect(noJsPage.locator('#sdf-toggle')).toBeHidden();
+    await noJsContext.close();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/vfx/');
+    const section = page.locator('#sdf-field');
+    await section.scrollIntoViewIfNeeded();
+    const host = section.locator('.sdf-bg');
+    // O projeto chromium não tem adaptador WebGPU: o mesmo campo roda em GLSL no WebGL2.
+    await expect(host).toHaveAttribute('data-sdf-backend', 'WebGL2');
+    await expect(host).toHaveAttribute('data-sdf-quality', /^[0-2]$/);
+    await expect(section.locator('.sdf-bg__canvas')).toBeVisible();
+    await expect(page.locator('#sdf-status')).toContainText('WebGL2 ativo');
+    await expect(page.locator('#sdf-readout')).toContainText('passos');
+    const toggle = page.locator('#sdf-toggle');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#sdf-status')).toContainText('fundo pausado');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+    expect((await new AxeBuilder({ page }).include('#sdf-field').analyze()).violations).toEqual([]);
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(page);
+    }
+
+    const reducedContext = await browser.newContext({ reducedMotion: 'reduce' });
+    const reducedPage = await reducedContext.newPage();
+    await reducedPage.goto('/lab/vfx/');
+    await reducedPage.locator('#sdf-field').scrollIntoViewIfNeeded();
+    await expect(reducedPage.locator('#sdf-status')).toContainText('quadro estático');
+    await expect(reducedPage.locator('#sdf-toggle')).toBeDisabled();
+    await expect(reducedPage.locator('#sdf-toggle')).toHaveAttribute('aria-pressed', 'false');
+    await reducedContext.close();
+  });
+
   test('partículas em compute WGSL: quadro estático sem JS ou sem WebGPU, teclado e axe (#58)', async ({
     browser,
     page,

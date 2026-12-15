@@ -31,7 +31,7 @@ test('captures tokens, treatments, shaders, art directions and skills', () => {
   assert.equal(registry.typographyTreatments.length, 10);
   assert.deepEqual(
     registry.shaders.map((s) => s.id),
-    ['fbm', 'ribbed', 'bayer', 'bloom', 'flow-particles'],
+    ['fbm', 'ribbed', 'bayer', 'bloom', 'flow-particles', 'sdf-field'],
   );
   assert.equal(registry.artDirection.directions.length, 3);
   assert.equal(registry.artDirection.models.find((m) => m.id === 'veo-3-1')?.output, 'video');
@@ -100,7 +100,10 @@ test('cada shader lista linguagem e backend, com WGSL/WebGPU antes do GLSL (#56)
       assert.deepEqual(shader.backends[0], {
         language: 'WGSL',
         backend: 'WebGPU',
-        source: 'src/design-system/lab/vfx-wgsl.ts',
+        source:
+          shader.id === 'sdf-field'
+            ? 'src/design-system/lab/sdf-field-shaders.ts'
+            : 'src/design-system/lab/vfx-wgsl.ts',
       });
     }
   }
@@ -114,4 +117,15 @@ test('o compute shader de partículas entra no manifesto só com WGSL/WebGPU (#5
   );
   const vfx = registry.routes.find((r) => r.path === '/lab/vfx/');
   assert.ok(vfx.sections.some((s) => s.id === 'vfx-particles'));
+});
+
+test('o fundo SDF entra com WGSL/WebGPU e GLSL/WebGL2 na mesma fonte (#75)', () => {
+  const sdf = registry.shaders.find((s) => s.id === 'sdf-field');
+  assert.equal(sdf.stage, 'fragment');
+  assert.deepEqual(
+    sdf.backends.map((b) => `${b.language}/${b.backend}`),
+    ['WGSL/WebGPU', 'GLSL ES/WebGL2'],
+  );
+  const vfx = registry.routes.find((r) => r.path === '/lab/vfx/');
+  assert.ok(vfx.sections.some((s) => s.id === 'sdf-field'));
 });

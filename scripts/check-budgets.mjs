@@ -95,6 +95,7 @@ const FORBIDDEN_INITIAL_MODULES = [
   'vfx-webgpu',
   'vfx-wgsl',
   'vfx-particles',
+  'sdf-field',
   'product-3d',
   'scroll-narrative',
   'studio-3d',
