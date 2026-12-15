@@ -1738,6 +1738,54 @@ test.describe('Narrativa de rolagem com câmera 3D (/lab/film/) (#73)', () => {
 });
 
 test.describe('GLSL Shader & VFX Bench (/lab/vfx/) (#32, #33)', () => {
+  test('som espacial: desligado por padrão, liga só com gesto, legenda visual e preferência entre rotas (#76)', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/vfx/#sdf-field');
+    await expect(noJsPage.locator('#sdf-field .audio-control')).toBeHidden();
+    await noJsContext.close();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/vfx/');
+    await page.locator('#sdf-field').scrollIntoViewIfNeeded();
+    const control = page.locator('#sdf-field .audio-control');
+    const toggle = control.locator('.audio-control__toggle');
+    await expect(control).toBeVisible();
+    await expect(control).toHaveAttribute('data-audio', 'off');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(await page.evaluate(() => localStorage.getItem('cafeina-audio'))).toBeNull();
+
+    await toggle.click();
+    await expect(control).toHaveAttribute('data-audio', 'on');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#sdf-field .sdf-bg').click({ position: { x: 600, y: 60 } });
+    await expect(control.locator('.audio-control__caption')).toContainText('Pulso à direita');
+    await control.locator('.audio-control__volume').fill('30');
+    expect(
+      JSON.parse((await page.evaluate(() => localStorage.getItem('cafeina-audio'))) ?? '{}'),
+    ).toEqual({ enabled: true, volume: 0.3 });
+    expect((await new AxeBuilder({ page }).include('#sdf-field').analyze()).violations).toEqual([]);
+
+    // Outra rota: a preferência vale, mas o som espera um gesto do usuário para tocar.
+    await page.goto('/lab/spatial/');
+    await page.locator('#studio-3d').scrollIntoViewIfNeeded();
+    const studio = page.locator('#studio-3d .audio-control');
+    await expect(studio).toHaveAttribute('data-audio', 'waiting');
+    await expect(studio.locator('.audio-control__toggle')).toHaveAttribute('aria-pressed', 'true');
+    await expect(studio.locator('.audio-control__volume')).toHaveValue('30');
+    await page.locator('#st-projects').click({ position: { x: 4, y: 4 } });
+    await expect(studio).toHaveAttribute('data-audio', 'on');
+    await studio.locator('.audio-control__toggle').click();
+    await expect(studio).toHaveAttribute('data-audio', 'off');
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(page);
+    }
+  });
+
   test('fundo SDF reativo: gradiente sem JS, WebGL2 sem adaptador, pausa, movimento reduzido e axe (#75)', async ({
     browser,
     page,

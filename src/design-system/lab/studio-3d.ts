@@ -6,6 +6,7 @@
  */
 import { webGpuUnavailableReason } from './gpu-support';
 import type { ScreenBox, StudioScene } from './studio-3d-scene';
+import { mountAudioControl, PENTATONIC } from './spatial-audio';
 
 const MODEL_URL = new URL('./media/estudio.glb', import.meta.url).href;
 
@@ -56,6 +57,16 @@ export function mountStudio3d(section: HTMLElement): void {
   );
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let scene: StudioScene | null = null;
+  const audioControl = $<HTMLElement>('.audio-control');
+  const audio = audioControl ? mountAudioControl(audioControl) : null;
+  const boxes = new Map<string, ScreenBox>();
+  // Sinal do objeto no lugar dele na tela: a posição muda com a câmera (HRTF).
+  const sound = (project: Project, index: number) => {
+    const box = boxes.get(project.id);
+    const x = box ? (box.x + box.width / 2) * 2 - 1 : 0;
+    const y = box ? 1 - (box.y + box.height / 2) * 2 : 0;
+    audio?.ping(x, y, PENTATONIC[index % PENTATONIC.length]!, project.title);
+  };
 
   const setStatus = (text: string) => {
     statusEl.textContent = text;
@@ -83,9 +94,10 @@ export function mountStudio3d(section: HTMLElement): void {
   dialog.querySelector('[data-st-close]')?.addEventListener('click', () => dialog.close());
 
   // Posiciona cada botão sobre o retângulo projetado do objeto (frações do palco).
-  const onFrame = (boxes: Map<string, ScreenBox>) => {
+  const onFrame = (frame: Map<string, ScreenBox>) => {
     for (const project of projects) {
-      const box = boxes.get(project.id);
+      const box = frame.get(project.id);
+      if (box) boxes.set(project.id, box);
       if (!box || !project.button) continue;
       const style = project.button.style;
       style.left = `${box.x * 100}%`;
@@ -111,6 +123,7 @@ export function mountStudio3d(section: HTMLElement): void {
       button.addEventListener('focus', () => {
         scene?.focus(project.id);
         markActive(project.id);
+        sound(project, index);
         setStatus(`${project.title} (${project.kind}): ${project.text} Enter abre o projeto.`);
       });
       button.addEventListener('blur', () => {

@@ -30,6 +30,7 @@
     <style>
       @import '../../experience.css';
       @import './vfx.css';
+      @import '../audio-control.css';
     </style>
     <script type="module" src="./vfx.ts"></script>
     <!-- og:start (gerado por npm run og:export) -->
@@ -442,6 +443,11 @@
               <code>prefers-reduced-motion: reduce</code> desenha um único quadro estático. O texto
               fica numa placa escura que mantém o contraste AA sobre qualquer ponto do campo.
             </dd>
+            <dt>Som espacial (opcional)</dt>
+            <dd>
+              Desligado por padrão. Ligado, um pad sintetizado segue o ponteiro em HRTF, o clique
+              toca uma nota no ponto tocado e o nível do som engrossa o campo.
+            </dd>
           </dl>
         </div>
         <div class="experiment__panel">
@@ -458,6 +464,17 @@
           </div>
           <div class="experiment__controls">
             <button type="button" id="sdf-toggle" aria-pressed="false" hidden>Animar fundo</button>
+          </div>
+          <div class="audio-control" hidden>
+            <button type="button" class="audio-control__toggle" aria-pressed="false">
+              Ligar som espacial
+            </button>
+            <label>
+              Volume
+              <input class="audio-control__volume" type="range" min="0" max="100" value="60" />
+            </label>
+            <span class="audio-control__meter" aria-hidden="true"></span>
+            <p class="audio-control__caption" aria-hidden="true"></p>
           </div>
           <p class="experiment__note" id="sdf-readout" aria-hidden="true"></p>
           <p class="experiment__note" id="sdf-status" role="status" aria-live="polite">

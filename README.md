@@ -61,6 +61,16 @@ A seção `#sdf-field` de `/lab/vfx/` demonstra um componente de fundo reutiliz�
 - **Qualidade adaptativa:** a cada 40 quadros o componente mede o tempo e troca resolução (50%, 75% ou 100%, com dpr até 1,5) e passos de marcha (12, 24 ou 40) para segurar 60 fps.
 - **Movimento e economia:** botão de pausa (WCAG 2.2.2), pausa fora da viewport e com a aba oculta, e um único quadro estático com `prefers-reduced-motion`. O texto fica numa placa escura com contraste AA sobre qualquer ponto do campo. `sdf-field` está na lista de módulos proibidos no JS inicial e nunca entra na landing.
 
+### Som espacial (Web Audio)
+
+Camada sonora opcional das experiências imersivas, evolução do Sonic Lab: 0 KB de áudio, tudo sintetizado e posicionado por `PannerNode` em HRTF (`src/design-system/lab/spatial-audio.ts`).
+
+- **Desligado por padrão:** o `AudioContext` só nasce num gesto do usuário. A preferência e o volume ficam no `localStorage` (`cafeina-audio`) e valem em todas as rotas, mas o som só volta no primeiro gesto na página. No Safari/iOS, `navigator.audioSession.type = 'ambient'` respeita a chave de silêncio do sistema.
+- **Controle:** `.audio-control` (estilo em `lab/audio-control.css`) com botão liga/desliga, volume, medidor de nível e legenda visual de cada som (por exemplo, "♪ Pulso à direita"). Fica oculto sem JavaScript.
+- **Fundo SDF (`/lab/vfx/#sdf-field`):** um pad segue o ponteiro, o clique toca uma nota pentatônica no ponto tocado e o nível RMS do mix entra no `energySource` do campo.
+- **Estúdio 3D (`/lab/spatial/#studio-3d`):** cada objeto toca uma nota na posição projetada pela câmera ao receber foco.
+- **Movimento reduzido:** sem pad contínuo nem medidor animado, só os sons de interação. `spatial-audio` está na lista de módulos proibidos no JS inicial.
+
 ## Publicação
 
 O workflow `.github/workflows/site-production.yml` tem três jobs. O `verify` roda em todo pull request e em cada push para o `main`, sem ambiente protegido: instala o Chromium do Playwright, executa `npm run doctor` (tokens, registry, TypeScript estrito, mídia, testes de scripts, builds, orçamentos e 320 px) e `npm run test:e2e` (Playwright + `axe-core`), e publica as referências visuais. O `visual` roda na imagem Docker do Playwright e compara as capturas com `tests/visual/`. O `deploy` roda só no push para o `main`, depois do `verify` e do `visual`, e publica na Cloudflare Pages exatamente o build verificado:
