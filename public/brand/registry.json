@@ -642,7 +642,7 @@
       "sections": [
         {
           "id": "vfx-bench",
-          "title": "GLSL Shader Bench (4 Presets)"
+          "title": "WGSL & GLSL Shader Bench (4 Presets)"
         },
         {
           "id": "depth-parallax",
@@ -899,22 +899,38 @@
     {
       "id": "fbm",
       "name": "Liquid Amber FBM",
-      "language": "GLSL ES (WebGL2/WebGL1)"
+      "language": "GLSL ES (WebGL2/WebGL1)",
+      "languages": [
+        "WGSL (WebGPU)",
+        "GLSL ES (WebGL2/WebGL1)"
+      ]
     },
     {
       "id": "ribbed",
       "name": "Ribbed Glass Refraction",
-      "language": "GLSL ES (WebGL2/WebGL1)"
+      "language": "GLSL ES (WebGL2/WebGL1)",
+      "languages": [
+        "WGSL (WebGPU)",
+        "GLSL ES (WebGL2/WebGL1)"
+      ]
     },
     {
       "id": "bayer",
       "name": "Editorial Bayer 8x8",
-      "language": "GLSL ES (WebGL2/WebGL1)"
+      "language": "GLSL ES (WebGL2/WebGL1)",
+      "languages": [
+        "WGSL (WebGPU)",
+        "GLSL ES (WebGL2/WebGL1)"
+      ]
     },
     {
       "id": "bloom",
       "name": "Bloom / Chromatic Lens",
-      "language": "GLSL ES (WebGL2/WebGL1)"
+      "language": "GLSL ES (WebGL2/WebGL1)",
+      "languages": [
+        "WGSL (WebGPU)",
+        "GLSL ES (WebGL2/WebGL1)"
+      ]
     }
   ],
   "artDirection": {
@@ -993,6 +1009,8 @@
           "interaction-studio",
           "sonic-lab",
           "vfx-studio",
+          "vfx-webgpu",
+          "vfx-wgsl",
           "depth-parallax",
           "commerce-studio",
           "ai-matrix",

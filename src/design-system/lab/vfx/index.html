@@ -92,11 +92,13 @@
 
       <section class="experiment" id="vfx-bench" aria-labelledby="vfx-bench-title">
         <div class="experiment__intro">
-          <h2 id="vfx-bench-title" lang="en">GLSL Shader Bench (4 Presets)</h2>
+          <h2 id="vfx-bench-title" lang="en">WGSL &amp; GLSL Shader Bench (4 Presets)</h2>
           <p>
-            Selecione entre quatro programas <code>GLSL</code> executados diretamente na GPU via
-            <code>WebGL2 / WebGL1</code>. Pausa automaticamente quando sai da tela e fixa um quadro
-            determinístico em <code>prefers-reduced-motion: reduce</code>.
+            Os quatro shaders rodam em <code>WGSL</code> no <code>WebGPU</code> e em
+            <code>GLSL</code> no <code>WebGL2</code>, com comparação lado a lado. A cadeia de
+            fallback vai de WebGPU para WebGL2 e daí para um quadro estático, sempre com o motivo
+            visível. Pausa fora da tela e fixa um quadro determinístico em
+            <code>prefers-reduced-motion: reduce</code>.
           </p>
           <dl class="experiment__notes">
             <dt>Uniforms ao vivo</dt>
@@ -106,23 +108,53 @@
             </dd>
             <dt>Exportação editorial</dt>
             <dd>
-              Renderiza o frame atual em buffer dedicado <code>1920×1080</code> para download direto
-              em PNG sem artefatos de compressão.
+              Renderiza o frame atual em buffer dedicado <code>1920×1080</code> no backend ativo
+              (WebGPU ou WebGL2) para download direto em PNG sem artefatos de compressão.
+            </dd>
+            <dt>Detecção de WebGPU</dt>
+            <dd>
+              <code>navigator.gpu</code> e <code>requestAdapter()</code> decidem o backend; o
+              renderer WebGPU é um chunk carregado sob demanda e cada módulo WGSL passa por
+              <code>getCompilationInfo()</code> antes de desenhar.
             </dd>
           </dl>
           <details open>
-            <summary>Fragment shader GLSL autossuficiente</summary>
+            <summary>Shaders autossuficientes em WGSL e GLSL</summary>
             <div class="motion-code__actions">
+              <button type="button" id="vfx-copy-wgsl">Copiar WGSL</button>
               <button type="button" id="vfx-copy-glsl">Copiar GLSL</button>
               <span class="experiment__note" id="vfx-copy-status" role="status"></span>
             </div>
+            <p class="experiment__note" id="vfx-wgsl-label">WGSL (WebGPU)</p>
             <pre
               tabindex="0"
+              aria-labelledby="vfx-wgsl-label"
+            ><code id="vfx-wgsl-output">// Selecione um shader para inspecionar o WGSL.</code></pre>
+            <p class="experiment__note" id="vfx-glsl-label">GLSL (WebGL2 / WebGL1)</p>
+            <pre
+              tabindex="0"
+              aria-labelledby="vfx-glsl-label"
             ><code id="vfx-glsl-output">// Selecione um shader para inspecionar o fragment shader.</code></pre>
           </details>
         </div>
         <div class="experiment__panel">
-          <div class="vfx-presets" role="group" aria-label="Shaders procedurais GLSL">
+          <fieldset class="vfx-backends" aria-describedby="vfx-backend-reason">
+            <legend>Backend de renderização</legend>
+            <label
+              ><input type="radio" name="vfx-backend" value="webgpu" disabled /> WebGPU ·
+              WGSL</label
+            >
+            <label
+              ><input type="radio" name="vfx-backend" value="webgl" checked /> WebGL2 · GLSL</label
+            >
+            <label
+              ><input type="radio" name="vfx-backend" value="compare" disabled /> Lado a lado</label
+            >
+            <p class="experiment__note" id="vfx-backend-reason">
+              Sem JavaScript, o palco mostra um quadro estático.
+            </p>
+          </fieldset>
+          <div class="vfx-presets" role="group" aria-label="Shaders procedurais WGSL e GLSL">
             <button type="button" class="ad-btn--ghost" data-vfx-shader="fbm" aria-pressed="true">
               Liquid Amber FBM
             </button>
@@ -158,16 +190,28 @@
               width="1280"
               height="720"
               fetchpriority="high"
-              alt="Quadro estático do laboratório de shaders GLSL"
+              alt="Quadro estático do laboratório de shaders WGSL e GLSL"
             />
+            <canvas
+              id="vfx-canvas-gpu"
+              width="640"
+              height="360"
+              role="img"
+              aria-label="Renderização procedural em tempo real via WebGPU e WGSL"
+              hidden
+            ></canvas>
             <canvas
               id="vfx-canvas"
               width="640"
               height="360"
               role="img"
-              aria-label="Renderização procedural em tempo real via GLSL"
+              aria-label="Renderização procedural em tempo real via WebGL2 e GLSL"
               hidden
             ></canvas>
+            <span class="vfx-stage__tag vfx-stage__tag--gpu" data-vfx-tag hidden
+              >WebGPU · WGSL</span
+            >
+            <span class="vfx-stage__tag vfx-stage__tag--gl" data-vfx-tag hidden>WebGL2 · GLSL</span>
           </div>
           <div class="experiment__controls">
             <label

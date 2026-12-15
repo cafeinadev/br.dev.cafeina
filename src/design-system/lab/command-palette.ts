@@ -60,7 +60,7 @@ const ROUTES: CmdItem[] = [
     category: 'route',
     title: 'GLSL Shader & VFX Bench (/lab/vfx/)',
     meta: '4 shaders GLSL, Depth Parallax 2.5D & PNG 1080p',
-    keywords: 'pilar c vfx glsl shader fbm bayer parallax',
+    keywords: 'pilar c vfx glsl wgsl webgpu shader fbm bayer parallax',
     href: '/lab/vfx/',
   },
   {
@@ -173,9 +173,9 @@ const EXPERIMENTS: CmdItem[] = [
   {
     id: 'e-vfx',
     category: 'experiment',
-    title: 'GLSL Shader Bench (#vfx-bench)',
-    meta: 'FBM, Ribbed Glass, Bayer 8x8, Bloom + PNG 1080p',
-    keywords: 'pilar c glsl shader png',
+    title: 'WGSL & GLSL Shader Bench (#vfx-bench)',
+    meta: 'WebGPU e WebGL2 lado a lado: FBM, Ribbed Glass, Bayer 8x8, Bloom + PNG 1080p',
+    keywords: 'pilar c glsl wgsl webgpu shader png',
     href: '/lab/vfx/#vfx-bench',
   },
   {
