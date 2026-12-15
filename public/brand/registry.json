@@ -1,5 +1,6 @@
 {
-  "$schema": "https://design-system.cafeina.dev.br/brand/registry.json",
+  "$schema": "https://design-system.cafeina.dev.br/brand/registry.schema.json",
+  "schemaVersion": "1.0.0",
   "name": "Cafeína Dev Design System",
   "version": "2.8",
   "site": "https://design-system.cafeina.dev.br",
@@ -919,37 +920,93 @@
     {
       "id": "fbm",
       "name": "Liquid Amber FBM",
+      "stage": "fragment",
+      "route": "/lab/vfx/",
       "language": "GLSL ES (WebGL2/WebGL1)",
       "languages": [
         "WGSL (WebGPU)",
         "GLSL ES (WebGL2/WebGL1)"
+      ],
+      "backends": [
+        {
+          "language": "WGSL",
+          "backend": "WebGPU",
+          "source": "src/design-system/lab/vfx-wgsl.ts"
+        },
+        {
+          "language": "GLSL ES",
+          "backend": "WebGL2/WebGL1",
+          "source": "src/design-system/lab/vfx-studio.ts"
+        }
       ]
     },
     {
       "id": "ribbed",
       "name": "Ribbed Glass Refraction",
+      "stage": "fragment",
+      "route": "/lab/vfx/",
       "language": "GLSL ES (WebGL2/WebGL1)",
       "languages": [
         "WGSL (WebGPU)",
         "GLSL ES (WebGL2/WebGL1)"
+      ],
+      "backends": [
+        {
+          "language": "WGSL",
+          "backend": "WebGPU",
+          "source": "src/design-system/lab/vfx-wgsl.ts"
+        },
+        {
+          "language": "GLSL ES",
+          "backend": "WebGL2/WebGL1",
+          "source": "src/design-system/lab/vfx-studio.ts"
+        }
       ]
     },
     {
       "id": "bayer",
       "name": "Editorial Bayer 8x8",
+      "stage": "fragment",
+      "route": "/lab/vfx/",
       "language": "GLSL ES (WebGL2/WebGL1)",
       "languages": [
         "WGSL (WebGPU)",
         "GLSL ES (WebGL2/WebGL1)"
+      ],
+      "backends": [
+        {
+          "language": "WGSL",
+          "backend": "WebGPU",
+          "source": "src/design-system/lab/vfx-wgsl.ts"
+        },
+        {
+          "language": "GLSL ES",
+          "backend": "WebGL2/WebGL1",
+          "source": "src/design-system/lab/vfx-studio.ts"
+        }
       ]
     },
     {
       "id": "bloom",
       "name": "Bloom / Chromatic Lens",
+      "stage": "fragment",
+      "route": "/lab/vfx/",
       "language": "GLSL ES (WebGL2/WebGL1)",
       "languages": [
         "WGSL (WebGPU)",
         "GLSL ES (WebGL2/WebGL1)"
+      ],
+      "backends": [
+        {
+          "language": "WGSL",
+          "backend": "WebGPU",
+          "source": "src/design-system/lab/vfx-wgsl.ts"
+        },
+        {
+          "language": "GLSL ES",
+          "backend": "WebGL2/WebGL1",
+          "source": "src/design-system/lab/vfx-studio.ts"
+        }
       ]
     }
   ],
@@ -1114,6 +1171,11 @@
       "name": "cafeina-ai-media-ingest",
       "description": "Leva uma imagem ou vídeo gerado com IA da direção de arte até o site da Cafeína Dev com WebP responsivo, pôster, tetos de peso e snippet srcset. Use ao publicar fotos ou vídeos de ImageGen, Nano Banana ou Veo.",
       "path": ".agents/skills/cafeina-ai-media-ingest/SKILL.md"
+    },
+    {
+      "name": "cafeina-landing-section",
+      "description": "Cria ou altera uma seção da landing da Cafeína Dev (cafeina.dev.br) em HTML semântico e CSS puro, sem JavaScript, dentro dos orçamentos, com axe zero, 320 px e movimento reduzido. Use ao adicionar ou mudar seções, cases ou CTAs em src/landing/.",
+      "path": ".agents/skills/cafeina-landing-section/SKILL.md"
     },
     {
       "name": "cafeina-quality-gate",

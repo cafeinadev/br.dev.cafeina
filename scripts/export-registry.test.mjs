@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { buildRegistry, readEntries, render } from './export-registry.mjs';
+import { readSchema, REGISTRY_SCHEMA_VERSION, validate } from './registry-schema.mjs';
 
 const registry = buildRegistry();
 
@@ -36,7 +37,12 @@ test('captures tokens, treatments, shaders, art directions and skills', () => {
   assert.equal(registry.artDirection.models.find((m) => m.id === 'veo-3-1')?.output, 'video');
   assert.deepEqual(
     registry.agentSkills.map((s) => s.name),
-    ['cafeina-ai-media-ingest', 'cafeina-quality-gate', 'cafeina-studio-scaffold'],
+    [
+      'cafeina-ai-media-ingest',
+      'cafeina-landing-section',
+      'cafeina-quality-gate',
+      'cafeina-studio-scaffold',
+    ],
   );
   assert.ok(registry.agentSkills.every((s) => s.description.length > 40));
   assert.ok(registry.components.some((c) => c.id === 'dialog' && c.routes.includes('/')));
@@ -56,4 +62,46 @@ test('llms-full.txt links every route and section', () => {
     for (const s of route.sections) assert.ok(text.includes(`${route.url}#${s.id}`));
   }
   assert.match(text, /--cd-color-brand-energy: #fdda0d/);
+});
+
+test('registry.json publicado segue registry.schema.json e declara schemaVersion (#56)', () => {
+  const schema = readSchema();
+  const published = JSON.parse(readFileSync('public/brand/registry.json', 'utf8'));
+  assert.equal(published.schemaVersion, REGISTRY_SCHEMA_VERSION);
+  assert.equal(published.$schema, schema.$id);
+  assert.deepEqual(validate(schema, published), []);
+});
+
+test('o schema recusa campos faltando, extras e tipos errados (#56)', () => {
+  const schema = readSchema();
+  const broken = structuredClone(registry);
+  delete broken.routes[0].budget;
+  broken.shaders[0].stage = 'vertex';
+  broken.extra = true;
+  const errors = validate(schema, broken);
+  assert.ok(
+    errors.some((e) => e.includes('$.routes[0]: falta "budget"')),
+    errors.join('\n'),
+  );
+  assert.ok(
+    errors.some((e) => e.startsWith('$.shaders[0].stage')),
+    errors.join('\n'),
+  );
+  assert.ok(
+    errors.some((e) => e.includes('campo extra "extra"')),
+    errors.join('\n'),
+  );
+});
+
+test('cada shader lista linguagem e backend, com WGSL/WebGPU antes do GLSL (#56)', () => {
+  for (const shader of registry.shaders) {
+    assert.equal(shader.backends.at(-1).language, 'GLSL ES', shader.id);
+    if (shader.languages.includes('WGSL (WebGPU)')) {
+      assert.deepEqual(shader.backends[0], {
+        language: 'WGSL',
+        backend: 'WebGPU',
+        source: 'src/design-system/lab/vfx-wgsl.ts',
+      });
+    }
+  }
 });

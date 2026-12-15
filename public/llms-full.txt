@@ -34,7 +34,7 @@ Criação de sites e landing pages com direção de arte, tipografia cinética e
 
 # Design System 2.8 — referência completa para agentes
 
-Manifesto JSON: https://design-system.cafeina.dev.br/brand/registry.json · Tokens DTCG: https://design-system.cafeina.dev.br/brand/tokens.json
+Manifesto JSON: https://design-system.cafeina.dev.br/brand/registry.json (schema 1.0.0: https://design-system.cafeina.dev.br/brand/registry.schema.json) · Tokens DTCG: https://design-system.cafeina.dev.br/brand/tokens.json
 
 ## Rotas
 
@@ -269,10 +269,10 @@ Contraste auditado (WCAG):
 
 ## Shaders WGSL e GLSL (VFX Bench)
 
-- Liquid Amber FBM (fbm): WGSL (WebGPU), GLSL ES (WebGL2/WebGL1)
-- Ribbed Glass Refraction (ribbed): WGSL (WebGPU), GLSL ES (WebGL2/WebGL1)
-- Editorial Bayer 8x8 (bayer): WGSL (WebGPU), GLSL ES (WebGL2/WebGL1)
-- Bloom / Chromatic Lens (bloom): WGSL (WebGPU), GLSL ES (WebGL2/WebGL1)
+- Liquid Amber FBM (fbm, fragment, /lab/vfx/): WGSL (WebGPU) → GLSL ES (WebGL2/WebGL1)
+- Ribbed Glass Refraction (ribbed, fragment, /lab/vfx/): WGSL (WebGPU) → GLSL ES (WebGL2/WebGL1)
+- Editorial Bayer 8x8 (bayer, fragment, /lab/vfx/): WGSL (WebGPU) → GLSL ES (WebGL2/WebGL1)
+- Bloom / Chromatic Lens (bloom, fragment, /lab/vfx/): WGSL (WebGPU) → GLSL ES (WebGL2/WebGL1)
 
 ## Direções de arte e modelos de IA (AI Studio)
 
@@ -306,5 +306,6 @@ Contraste auditado (WCAG):
 ## Skills de agente (.agents/skills/)
 
 - cafeina-ai-media-ingest: Leva uma imagem ou vídeo gerado com IA da direção de arte até o site da Cafeína Dev com WebP responsivo, pôster, tetos de peso e snippet srcset. Use ao publicar fotos ou vídeos de ImageGen, Nano Banana ou Veo.
+- cafeina-landing-section: Cria ou altera uma seção da landing da Cafeína Dev (cafeina.dev.br) em HTML semântico e CSS puro, sem JavaScript, dentro dos orçamentos, com axe zero, 320 px e movimento reduzido. Use ao adicionar ou mudar seções, cases ou CTAs em src/landing/.
 - cafeina-quality-gate: Roda o pré-voo de qualidade da Cafeína Dev (tokens, registry, TypeScript estrito, builds, orçamentos, testes de scripts, E2E com axe e 320 px) antes de commit, PR ou deploy. Use sempre que alterar código, tokens ou mídia do repositório.
 - cafeina-studio-scaffold: Cria e integra uma nova rota de estúdio do Creative Lab (/lab/<slug>/) no Design System da Cafeína Dev. Use ao adicionar um estúdio, experimento ou rota MPA nova ao Lab.

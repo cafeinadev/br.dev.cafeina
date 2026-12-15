@@ -1,0 +1,633 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://design-system.cafeina.dev.br/brand/registry.schema.json",
+  "title": "Registry do Design System da Cafeína Dev",
+  "description": "Manifesto gerado por scripts/export-registry.mjs para agentes de IA: tokens, rotas, seções, componentes nativos, tratamentos tipográficos, shaders, contratos e skills. Versão do formato em schemaVersion (semver; o major muda quando um campo é removido ou renomeado).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "name",
+    "version",
+    "site",
+    "generatedBy",
+    "tokens",
+    "routes",
+    "components",
+    "typographyTreatments",
+    "shaders",
+    "artDirection",
+    "contracts",
+    "cli",
+    "agentSkills"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "https://design-system.cafeina.dev.br/brand/registry.schema.json"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^1\\.\\d+\\.\\d+$",
+      "description": "Versão do formato deste manifesto (semver)."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\d+\\.\\d+$",
+      "description": "Versão do Design System."
+    },
+    "site": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^https://"
+    },
+    "generatedBy": {
+      "const": "scripts/export-registry.mjs"
+    },
+    "tokens": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "W3C DTCG"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^https://"
+        },
+        "contrastAudit": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pair": {
+                "type": "string",
+                "minLength": 1
+              },
+              "foreground": {
+                "type": "string",
+                "minLength": 1
+              },
+              "background": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ratio": {
+                "type": "number",
+                "minimum": 4.5
+              },
+              "level": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["pair", "foreground", "background", "ratio", "level"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "groups": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/token"
+            }
+          }
+        }
+      },
+      "required": ["format", "source", "url", "contrastAudit", "groups"],
+      "additionalProperties": false
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/route"
+      },
+      "minItems": 1
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "element": {
+            "type": "string",
+            "minLength": 1
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "routes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^/"
+            },
+            "minItems": 1
+          }
+        },
+        "required": ["id", "element", "note", "routes"],
+        "additionalProperties": false
+      }
+    },
+    "typographyTreatments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["id", "label"],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "shaders": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/shader"
+      },
+      "minItems": 1
+    },
+    "artDirection": {
+      "type": "object",
+      "properties": {
+        "directions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["id", "label"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "output": {
+                "enum": ["image", "video"]
+              }
+            },
+            "required": ["id", "label", "output"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": ["directions", "models"],
+      "additionalProperties": false
+    },
+    "contracts": {
+      "type": "object",
+      "properties": {
+        "accessibility": {
+          "type": "object",
+          "properties": {
+            "standard": {
+              "type": "string",
+              "minLength": 1
+            },
+            "axeViolations": {
+              "const": 0
+            },
+            "minViewportPx": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "horizontalOverflowPx": {
+              "const": 0
+            },
+            "fallbackFont": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reducedMotion": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noJavaScript": {
+              "type": "string",
+              "minLength": 1
+            },
+            "keyboard": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "standard",
+            "axeViolations",
+            "minViewportPx",
+            "horizontalOverflowPx",
+            "fallbackFont",
+            "reducedMotion",
+            "noJavaScript",
+            "keyboard"
+          ],
+          "additionalProperties": false
+        },
+        "budgets": {
+          "type": "object",
+          "properties": {
+            "js": {
+              "type": "object",
+              "properties": {
+                "initialHubRawBytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "initialHubGzipBytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "initialSubrouteRawBytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "lazyModuleRawBytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "lazyModuleGzipBytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "forbiddenInitialModules": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "initialHubRawBytes",
+                "initialHubGzipBytes",
+                "initialSubrouteRawBytes",
+                "lazyModuleRawBytes",
+                "lazyModuleGzipBytes",
+                "forbiddenInitialModules"
+              ],
+              "additionalProperties": false
+            },
+            "webVitals": {
+              "type": "object",
+              "properties": {
+                "measuredBy": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "default": {
+                  "type": "object",
+                  "properties": {
+                    "lcpMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "cls": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "inpMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": ["lcpMs", "cls", "inpMs"],
+                  "additionalProperties": false
+                },
+                "landing": {
+                  "type": "object",
+                  "properties": {
+                    "lcpMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "cls": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "inpMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": ["lcpMs", "cls", "inpMs"],
+                  "additionalProperties": false
+                }
+              },
+              "required": ["measuredBy", "default", "landing"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["js", "webVitals"],
+          "additionalProperties": false
+        },
+        "media": {
+          "type": "object",
+          "properties": {
+            "photoMaxBytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "videoMaxBytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "widths": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 1
+            }
+          },
+          "required": ["photoMaxBytes", "videoMaxBytes", "widths"],
+          "additionalProperties": false
+        },
+        "dependencies": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["accessibility", "budgets", "media", "dependencies"],
+      "additionalProperties": false
+    },
+    "cli": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "script": {
+            "type": "string",
+            "minLength": 1
+          },
+          "usage": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^npm run "
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["script", "usage", "purpose"],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "agentSkills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\.agents/skills/[a-z0-9-]+/SKILL\\.md$"
+          }
+        },
+        "required": ["name", "description", "path"],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "token": {
+      "type": "object",
+      "properties": {
+        "$value": {
+          "type": ["string", "number"]
+        },
+        "$type": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["$value"],
+      "additionalProperties": true,
+      "description": "Token W3C DTCG; $type pode faltar quando não há tipo DTCG próprio (ex.: easing linear())."
+    },
+    "route": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^https://"
+        },
+        "entry": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\.html$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["id", "title"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "area": {
+          "type": "string",
+          "minLength": 1
+        },
+        "budget": {
+          "type": "object",
+          "properties": {
+            "route": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^/"
+            },
+            "htmlCssRawBytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "htmlCssGzipBytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": ["route", "htmlCssRawBytes", "htmlCssGzipBytes"],
+          "additionalProperties": false
+        },
+        "webVitals": {
+          "type": "object",
+          "properties": {
+            "lcpMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cls": {
+              "type": "number",
+              "minimum": 0
+            },
+            "inpMs": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": ["lcpMs", "cls", "inpMs"],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "path",
+        "url",
+        "entry",
+        "title",
+        "description",
+        "sections",
+        "area",
+        "budget",
+        "webVitals"
+      ],
+      "additionalProperties": false
+    },
+    "shader": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stage": {
+          "enum": ["fragment", "compute"],
+          "description": "Estágio do pipeline: fragment (efeitos 2D/fundos) ou compute (#58)."
+        },
+        "route": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/"
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Linguagem do fallback universal (compatibilidade com o formato 2.8)."
+        },
+        "languages": {
+          "description": "Rótulos legíveis das linguagens disponíveis (compatibilidade com o formato 2.8).",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "backends": {
+          "description": "Implementações em ordem de preferência; a primeira suportada pelo navegador é usada.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "language": {
+                "enum": ["WGSL", "GLSL ES"]
+              },
+              "backend": {
+                "enum": ["WebGPU", "WebGL2", "WebGL2/WebGL1"]
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^src/.+\\.ts$"
+              }
+            },
+            "required": ["language", "backend", "source"],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": ["id", "name", "stage", "route", "language", "languages", "backends"],
+      "additionalProperties": false
+    }
+  }
+}
