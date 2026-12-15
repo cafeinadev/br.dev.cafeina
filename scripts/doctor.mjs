@@ -109,6 +109,13 @@ allOk =
     return `${files.length} arquivos dentro do limite`;
   }) && allOk;
 
+allOk =
+  runStep('Script tests (node --test scripts/*.test.mjs)', () => {
+    const tests = readdirSync(resolve('scripts')).filter((f) => f.endsWith('.test.mjs'));
+    execNode(process.execPath, ['--test', ...tests.map((f) => join('scripts', f))]);
+    return `${tests.length} arquivo(s) de teste, incluindo media:ingest`;
+  }) && allOk;
+
 let discoveredRoutes = ['/'];
 allOk =
   runStep('Landing & DS builds, sitemap parity e budgets', () => {
