@@ -5,7 +5,7 @@ export type TemplateId = 'editorial' | 'spotlight' | 'kinetic';
 export type ThemeId = 'dark' | 'deep' | 'energy';
 export type PresetId = 'release' | 'lamp' | 'fde';
 
-interface FormatSpec {
+export interface FormatSpec {
   id: FormatId;
   label: string;
   channel: string;
@@ -13,7 +13,7 @@ interface FormatSpec {
   height: number;
 }
 
-interface AutomationState {
+export interface AutomationState {
   format: FormatId;
   template: TemplateId;
   theme: ThemeId;
@@ -23,7 +23,7 @@ interface AutomationState {
   subline: string;
 }
 
-interface Palette {
+export interface Palette {
   energy: string;
   graphite: string;
   pageBg: string;
@@ -45,7 +45,7 @@ interface ThemeColors {
   badgeBg: string;
 }
 
-const FORMAT_SPECS: Record<FormatId, FormatSpec> = {
+export const FORMAT_SPECS: Record<FormatId, FormatSpec> = {
   og: {
     id: 'og',
     label: 'Open Graph / LinkedIn',
@@ -105,7 +105,7 @@ const PRESETS: Record<PresetId, Omit<AutomationState, 'format'>> = {
   },
 };
 
-function readPalette(): Palette {
+export function readPalette(): Palette {
   return {
     energy: readToken('--cd-color-brand-energy') || '#fdda0d',
     graphite: readToken('--cd-color-brand-graphite') || '#333530',

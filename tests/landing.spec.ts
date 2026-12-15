@@ -161,4 +161,24 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     }
     await expect(page.locator('#case-ai-studio figcaption')).toContainText('gerado com IA');
   });
+
+  test('SEO: JSON-LD com pessoa, serviço e cases, e imagem OG 1200 × 630 (#52)', async ({
+    request,
+  }) => {
+    const html = await (await request.get(LANDING)).text();
+    const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+    const graph = JSON.parse(json!)['@graph'] as { '@type': string; name?: string }[];
+    const types = graph.map((node) => node['@type']);
+    expect(types).toEqual(expect.arrayContaining(['WebSite', 'Person', 'ProfessionalService']));
+    expect(
+      graph.filter((node) => node['@type'] === 'CreativeWork').map((node) => node.name),
+    ).toEqual(['Commerce Studio', 'AI Studio', 'Luz de estúdio']);
+    expect(html).toContain(
+      '<meta property="og:image" content="https://cafeina.dev.br/brand/og/landing.jpg" />',
+    );
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
+    const image = await request.get(`${LANDING}brand/og/landing.jpg`);
+    expect(image.status()).toBe(200);
+    expect(image.headers()['content-type']).toContain('image/jpeg');
+  });
 });

@@ -154,7 +154,7 @@ Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
 ### Engineering (/engineering/)
 https://design-system.cafeina.dev.br/engineering/
 Critérios de performance, acessibilidade e qualidade do Design System da Cafeína Dev.
-Orçamento HTML + CSS: 40 kB raw / 10 kB gzip.
+Orçamento HTML + CSS: 42 kB raw / 10.5 kB gzip.
 - Performance & Accessibility: https://design-system.cafeina.dev.br/engineering/#performance-accessibility
 - Orçamentos de HTML, CSS, JavaScript e regressão visual (2.8): https://design-system.cafeina.dev.br/engineering/#orcamentos
 - Hub modular (/lab/) e rotas dedicadas por especialidade (2.8 · #26): https://design-system.cafeina.dev.br/engineering/#rotas-lab

@@ -1805,6 +1805,33 @@ test.describe('Release 2.8 · matriz multi-rota (#38)', () => {
     await page.waitForTimeout(150);
   }
 
+  test('SEO: JSON-LD válido e imagem OG 1200 × 630 em todas as rotas (#52)', async ({
+    request,
+  }) => {
+    for (const route of routes) {
+      const html = await (await request.get(route)).text();
+      const blocks = [
+        ...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+      ];
+      expect(blocks.length, `${route} sem JSON-LD`).toBeGreaterThan(0);
+      for (const [, json] of blocks) {
+        const data = JSON.parse(json);
+        expect(data['@context']).toBe('https://schema.org');
+        expect(data.url).toBe(`https://design-system.cafeina.dev.br${route}`);
+      }
+      const ogImage = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+      expect(ogImage, `${route} sem og:image`).toMatch(
+        /^https:\/\/design-system\.cafeina\.dev\.br\/brand\/og\/[a-z-]+\.jpg$/,
+      );
+      expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
+      expect(html).toContain('<meta property="og:image:width" content="1200" />');
+      expect(html).toContain('<meta property="og:image:height" content="630" />');
+      const image = await request.get(new URL(ogImage!).pathname);
+      expect(image.status(), `${ogImage} indisponível`).toBe(200);
+      expect(image.headers()['content-type']).toContain('image/jpeg');
+    }
+  });
+
   for (const route of routes) {
     test(`${route}: axe, 320 px (Verdana), sem JS, movimento reduzido e capturas 390/1440`, async ({
       browser,
