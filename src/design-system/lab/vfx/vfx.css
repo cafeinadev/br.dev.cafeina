@@ -13,6 +13,86 @@
   touch-action: pan-y;
 }
 
+.vfx-backends {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cd-space-8) var(--cd-space-16);
+}
+
+.vfx-backends legend {
+  padding: 0;
+  margin-bottom: var(--cd-space-8);
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.vfx-backends label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cd-space-8);
+  min-height: 2.75rem;
+}
+
+.vfx-backends input {
+  accent-color: var(--cd-color-brand-energy);
+}
+
+.vfx-backends label:has(:disabled) {
+  opacity: 0.6;
+}
+
+.vfx-backends .experiment__note {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Comparação lado a lado: WebGPU à esquerda, WebGL2 à direita; empilha em telas estreitas. */
+.vfx-stage--compare {
+  aspect-ratio: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cd-space-8);
+}
+
+.vfx-stage--compare canvas {
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+
+.vfx-stage__tag {
+  position: absolute;
+  top: var(--cd-space-8);
+  padding: var(--cd-space-4) var(--cd-space-8);
+  border-radius: var(--cd-radius-sm);
+  background: var(--cd-color-background-deep);
+  color: var(--cd-color-text-primary);
+  font-size: 0.78rem;
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.vfx-stage__tag--gpu {
+  left: var(--cd-space-8);
+}
+
+.vfx-stage__tag--gl {
+  left: calc(50% + var(--cd-space-8));
+}
+
+@media (max-width: 40rem) {
+  .vfx-stage--compare {
+    grid-template-columns: 1fr;
+  }
+
+  .vfx-stage__tag--gl {
+    top: calc(50% + var(--cd-space-8));
+    left: var(--cd-space-8);
+  }
+}
+
 .vfx-stage canvas,
 .dp-stage canvas {
   display: block;

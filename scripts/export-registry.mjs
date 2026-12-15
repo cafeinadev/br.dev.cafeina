@@ -174,12 +174,17 @@ function readTypography(root) {
 function readShaders(root) {
   const source = read(root, `${DS_ROOT}/lab/vfx-studio.ts`);
   const block = source.slice(source.indexOf('const FRAG_BODIES'));
+  const wgslSource = read(root, `${DS_ROOT}/lab/vfx-wgsl.ts`);
+  const wgsl = wgslSource.slice(wgslSource.indexOf('export const WGSL_BODIES'));
   return Array.from(
     block.matchAll(/^\s{2}'?([\w-]+)'?:\s*\{\s*name:\s*'([^']+)'/gm),
     ([, id, name]) => ({
       id,
       name,
       language: 'GLSL ES (WebGL2/WebGL1)',
+      languages: new RegExp(`^  ${id}: \``, 'm').test(wgsl)
+        ? ['WGSL (WebGPU)', 'GLSL ES (WebGL2/WebGL1)']
+        : ['GLSL ES (WebGL2/WebGL1)'],
     }),
   );
 }
@@ -395,8 +400,8 @@ export function buildLlmsFull(registry, root = process.cwd()) {
     lines.push(`- ${c.element}: ${c.note} Rotas: ${c.routes.join(', ')}.`);
   lines.push('', '## Tratamentos tipográficos (Kinetic Typography)', '');
   for (const t of registry.typographyTreatments) lines.push(`- ${t.label} (${t.id})`);
-  lines.push('', '## Shaders GLSL (VFX Bench)', '');
-  for (const s of registry.shaders) lines.push(`- ${s.name} (${s.id})`);
+  lines.push('', '## Shaders WGSL e GLSL (VFX Bench)', '');
+  for (const s of registry.shaders) lines.push(`- ${s.name} (${s.id}): ${s.languages.join(', ')}`);
   lines.push('', '## Direções de arte e modelos de IA (AI Studio)', '');
   for (const d of registry.artDirection.directions) lines.push(`- Direção: ${d.label}`);
   for (const m of registry.artDirection.models) lines.push(`- Modelo: ${m.label} (${m.output})`);

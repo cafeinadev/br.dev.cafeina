@@ -1,0 +1,67 @@
+import { readdirSync } from 'node:fs';
+import { expect, test } from '@playwright/test';
+
+/**
+ * Renderer WebGPU do VFX Bench com WebGPU real em software (SwiftShader, projeto
+ * chromium-webgpu) (#57). Usa o chunk de produção vfx-webgpu num canvas que nunca é
+ * apresentado: na CI headless a apresentação do canvas WebGPU derruba o processo de GPU, então
+ * o teste valida compilação (Tint), pipelines, uniforms, textura e leitura fora da tela, que é o
+ * mesmo caminho do export PNG. O seletor e o fallback da interface são cobertos no projeto
+ * chromium (sem adaptador), em tests/design-system.spec.ts.
+ */
+
+const SHADERS = ['fbm', 'ribbed', 'bayer', 'bloom'] as const;
+const chunk = readdirSync('dist/design-system/assets').find((file) =>
+  /^vfx-webgpu-.*\.js$/.test(file),
+);
+
+test('WGSL compila no Tint e o renderer WebGPU desenha os 4 shaders fora da tela', async ({
+  page,
+}) => {
+  expect(chunk, 'chunk vfx-webgpu no build').toBeTruthy();
+  await page.goto('/engineering/');
+
+  const results = await page.evaluate(
+    async ({ url, shaders }) => {
+      const { createWebGpuRenderer } = await import(url);
+      const texture = document.createElement('canvas');
+      texture.width = 640;
+      texture.height = 360;
+      const ctx = texture.getContext('2d')!;
+      ctx.fillStyle = '#111209';
+      ctx.fillRect(0, 0, 640, 360);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 96px Arial';
+      ctx.fillText('CAFEÍNA', 32, 200);
+
+      const result = await createWebGpuRenderer(document.createElement('canvas'), texture);
+      if ('reason' in result) return { reason: result.reason as string };
+      const renderer = result.renderer;
+      const out: Record<string, { errors: string[]; colors: number; size: string }> = {};
+      for (const id of shaders) {
+        const errors: string[] = await renderer.compilationErrors(id);
+        const image: ImageData = await renderer.snapshot(
+          id,
+          { time: 1.25, seed: 42, freq: 4.5, intensity: 1, pointerX: 0.08, pointerY: 0.04 },
+          480,
+          270,
+        );
+        const colors = new Set<number>();
+        for (let i = 0; i < image.data.length; i += 4)
+          colors.add((image.data[i] << 16) | (image.data[i + 1] << 8) | image.data[i + 2]);
+        out[id] = { errors, colors: colors.size, size: `${image.width}x${image.height}` };
+      }
+      return { out };
+    },
+    { url: `/assets/${chunk}`, shaders: [...SHADERS] },
+  );
+
+  expect(results.reason, 'adaptador WebGPU (SwiftShader)').toBeUndefined();
+  for (const id of SHADERS) {
+    const shader = results.out![id];
+    expect(shader.errors, `WGSL de ${id}`).toEqual([]);
+    expect(shader.size).toBe('480x270');
+    // Bayer é bicolor; os demais têm gradientes. Um quadro vazio teria uma cor só.
+    expect(shader.colors, `quadro WebGPU de ${id}`).toBeGreaterThan(1);
+  }
+});

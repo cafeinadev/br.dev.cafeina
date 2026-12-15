@@ -1,4 +1,8 @@
-type ShaderId = 'fbm' | 'ribbed' | 'bayer' | 'bloom';
+import { wgslSource, type ShaderId } from './vfx-wgsl';
+import type { VfxUniforms, WebGpuRenderer } from './vfx-webgpu';
+
+/** Backend escolhido no seletor: WebGPU (WGSL), WebGL2 (GLSL) ou os dois lado a lado. */
+type Backend = 'webgpu' | 'webgl' | 'compare';
 
 const VS = `
 attribute vec2 aPos;
@@ -146,43 +150,23 @@ function compileProgram(gl: WebGLRenderingContext, fsSource: string): WebGLProgr
   return p;
 }
 
-function drawFallback2D(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  shader: ShaderId,
-  t: number,
-  freq: number,
-  intensity: number,
-) {
-  ctx.fillStyle = '#111209';
-  ctx.fillRect(0, 0, w, h);
-  const g = ctx.createRadialGradient(
-    w * (0.5 + Math.sin(t) * 0.12),
-    h * 0.48,
-    w * 0.04,
-    w * 0.5,
-    h * 0.5,
-    w * 0.55,
-  );
-  g.addColorStop(0, `rgba(253, 218, 13, ${Math.min(0.95, 0.55 * intensity)})`);
-  g.addColorStop(1, '#111209');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-  if (shader === 'ribbed') {
-    ctx.fillStyle = '#ffffff';
-    ctx.font = `800 ${Math.round(w * 0.08)}px "Friends", Arial, sans-serif`;
-    ctx.fillText('CAFEÍNA DEV', w * 0.08, h * 0.5);
-    ctx.fillStyle = 'rgba(255,255,255,0.08)';
-    for (let x = 0; x < w; x += Math.max(8, w / (freq * 6))) ctx.fillRect(x, 0, 2, h);
-  }
-}
+const BACKEND_LABEL: Record<Backend, string> = {
+  webgpu: 'WebGPU · WGSL',
+  webgl: 'WebGL2 · GLSL',
+  compare: 'WebGPU × WebGL2 lado a lado',
+};
 
 export function mountVfxBench(section: HTMLElement): void {
   const stage = section.querySelector<HTMLElement>('#vfx-stage');
   const canvas = section.querySelector<HTMLCanvasElement>('#vfx-canvas');
+  const gpuCanvas = section.querySelector<HTMLCanvasElement>('#vfx-canvas-gpu');
   const fallbackImg = stage?.querySelector<HTMLElement>('.experiment__fallback');
+  const tags = Array.from(stage?.querySelectorAll<HTMLElement>('[data-vfx-tag]') ?? []);
   const presetBtns = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-vfx-shader]'));
+  const backendInputs = Array.from(
+    section.querySelectorAll<HTMLInputElement>('input[name="vfx-backend"]'),
+  );
+  const reasonEl = section.querySelector<HTMLElement>('#vfx-backend-reason');
   const seedIn = section.querySelector<HTMLInputElement>('#vfx-seed');
   const freqIn = section.querySelector<HTMLInputElement>('#vfx-freq');
   const speedIn = section.querySelector<HTMLInputElement>('#vfx-speed');
@@ -190,8 +174,10 @@ export function mountVfxBench(section: HTMLElement): void {
   const playBtn = section.querySelector<HTMLButtonElement>('#vfx-play');
   const resetBtn = section.querySelector<HTMLButtonElement>('#vfx-reset');
   const exportBtn = section.querySelector<HTMLButtonElement>('#vfx-export-png');
-  const codeOut = section.querySelector<HTMLElement>('#vfx-glsl-output');
-  const copyBtn = section.querySelector<HTMLButtonElement>('#vfx-copy-glsl');
+  const glslOut = section.querySelector<HTMLElement>('#vfx-glsl-output');
+  const wgslOut = section.querySelector<HTMLElement>('#vfx-wgsl-output');
+  const copyGlslBtn = section.querySelector<HTMLButtonElement>('#vfx-copy-glsl');
+  const copyWgslBtn = section.querySelector<HTMLButtonElement>('#vfx-copy-wgsl');
   const copyStatus = section.querySelector<HTMLElement>('#vfx-copy-status');
   const statusEl = section.querySelector<HTMLElement>('#vfx-status');
   if (!stage || !canvas) return;
@@ -202,15 +188,14 @@ export function mountVfxBench(section: HTMLElement): void {
       preserveDrawingBuffer: true,
     }) as WebGLRenderingContext | null) ??
     (canvas.getContext('webgl', { preserveDrawingBuffer: true }) as WebGLRenderingContext | null);
-  const ctx2d = !gl ? canvas.getContext('2d') : null;
-
-  if (fallbackImg && (gl || ctx2d)) {
-    fallbackImg.hidden = true;
-    canvas.hidden = false;
-  }
+  const glLabel = gl ? (gl instanceof WebGL2RenderingContext ? 'WebGL2' : 'WebGL1') : '';
 
   let activeShader: ShaderId = 'fbm';
-  let programs: Partial<Record<ShaderId, WebGLProgram>> = {};
+  let backend: Backend = 'webgl';
+  let gpu: WebGpuRenderer | null = null;
+  let gpuReason = 'detectando WebGPU…';
+  const programs: Partial<Record<ShaderId, WebGLProgram>> = {};
+  const gpuFailed = new Set<ShaderId>();
   let quadBuf: WebGLBuffer | null = null;
   let tex: WebGLTexture | null = null;
   let playing = !reduced.matches;
@@ -240,83 +225,143 @@ export function mountVfxBench(section: HTMLElement): void {
   void Promise.all(typeFonts.map((f) => document.fonts.load(f)))
     .catch(() => undefined)
     .then(() => {
-      if (!gl || !tex) return;
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, buildTypeTextureCanvas());
+      const fresh = buildTypeTextureCanvas();
+      gpu?.setTexture(fresh);
+      if (gl && tex) {
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fresh);
+      }
       renderViewport();
     });
 
   const getSource = (id: ShaderId) => `${HEADER}\n${FRAG_BODIES[id].body}`;
+  const usesGpu = () => backend !== 'webgl' && gpu !== null && !gpuFailed.has(activeShader);
+  const usesGl = () => backend !== 'webgpu' || !usesGpu();
 
-  const renderAt = (w: number, h: number) => {
-    const seed = Number(seedIn?.value ?? 42);
-    const freq = Number(freqIn?.value ?? 4.5);
-    const speed = Number(speedIn?.value ?? 0.8);
-    const intensity = Number(intIn?.value ?? 1.0);
-    if (seedIn) seedIn.setAttribute('aria-valuetext', String(seed));
-    if (freqIn) freqIn.setAttribute('aria-valuetext', String(freq));
-    if (speedIn) speedIn.setAttribute('aria-valuetext', `${speed}x`);
-    if (intIn) intIn.setAttribute('aria-valuetext', `${Math.round(intensity * 100)}%`);
+  const readUniforms = (): VfxUniforms => ({
+    time: elapsed,
+    seed: Number(seedIn?.value ?? 42),
+    freq: Number(freqIn?.value ?? 4.5),
+    intensity: Number(intIn?.value ?? 1.0),
+    pointerX: ptrX,
+    pointerY: ptrY,
+  });
 
+  const renderGl = (w: number, h: number, un: VfxUniforms) => {
+    if (!gl || !quadBuf) return;
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
     }
-
-    if (gl && quadBuf) {
-      if (!programs[activeShader]) {
-        const compiled = compileProgram(gl, getSource(activeShader));
-        if (compiled) programs[activeShader] = compiled;
-      }
-      const prog = programs[activeShader];
-      if (prog) {
-        gl.viewport(0, 0, w, h);
-        gl.useProgram(prog);
-        const aPos = gl.getAttribLocation(prog, 'aPos');
-        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-        gl.enableVertexAttribArray(aPos);
-        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-        gl.uniform2f(gl.getUniformLocation(prog, 'uRes'), w, h);
-        gl.uniform1f(gl.getUniformLocation(prog, 'uTime'), elapsed);
-        gl.uniform1f(gl.getUniformLocation(prog, 'uSeed'), seed);
-        gl.uniform1f(gl.getUniformLocation(prog, 'uFreq'), freq);
-        gl.uniform1f(gl.getUniformLocation(prog, 'uIntensity'), intensity);
-        gl.uniform2f(gl.getUniformLocation(prog, 'uPointer'), ptrX, ptrY);
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.uniform1i(gl.getUniformLocation(prog, 'uTex'), 0);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        return;
-      }
-      compileFailed = true;
+    if (!programs[activeShader]) {
+      const compiled = compileProgram(gl, getSource(activeShader));
+      if (compiled) programs[activeShader] = compiled;
     }
+    const prog = programs[activeShader];
+    if (!prog) {
+      compileFailed = true;
+      return;
+    }
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(prog);
+    const aPos = gl.getAttribLocation(prog, 'aPos');
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform2f(gl.getUniformLocation(prog, 'uRes'), w, h);
+    gl.uniform1f(gl.getUniformLocation(prog, 'uTime'), un.time);
+    gl.uniform1f(gl.getUniformLocation(prog, 'uSeed'), un.seed);
+    gl.uniform1f(gl.getUniformLocation(prog, 'uFreq'), un.freq);
+    gl.uniform1f(gl.getUniformLocation(prog, 'uIntensity'), un.intensity);
+    gl.uniform2f(gl.getUniformLocation(prog, 'uPointer'), un.pointerX, un.pointerY);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.uniform1i(gl.getUniformLocation(prog, 'uTex'), 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
 
-    if (ctx2d) drawFallback2D(ctx2d, w, h, activeShader, elapsed, freq, intensity);
+  const renderAt = (w: number, h: number) => {
+    const un = readUniforms();
+    if (seedIn) seedIn.setAttribute('aria-valuetext', String(un.seed));
+    if (freqIn) freqIn.setAttribute('aria-valuetext', String(un.freq));
+    if (speedIn) speedIn.setAttribute('aria-valuetext', `${Number(speedIn.value)}x`);
+    if (intIn) intIn.setAttribute('aria-valuetext', `${Math.round(un.intensity * 100)}%`);
+    if (usesGpu()) gpu?.render(activeShader, un, w, h);
+    if (usesGl()) renderGl(w, h, un);
   };
 
   const renderViewport = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(320, Math.round((stage.clientWidth || 640) * dpr));
-    const h = Math.max(180, Math.round((stage.clientHeight || 360) * dpr));
+    const box = (usesGpu() ? gpuCanvas : canvas) ?? stage;
+    const w = Math.max(320, Math.round((box.clientWidth || stage.clientWidth || 640) * dpr));
+    const h = Math.max(180, Math.round((box.clientHeight || stage.clientHeight || 360) * dpr));
     renderAt(w, h);
   };
 
+  /** Mostra os canvases do backend ativo, ou a imagem estática quando não há GPU. */
+  const syncStage = () => {
+    const showGpu = usesGpu();
+    const showGl = Boolean(gl) && usesGl();
+    canvas.hidden = !showGl;
+    if (gpuCanvas) gpuCanvas.hidden = !showGpu;
+    if (fallbackImg) fallbackImg.hidden = showGpu || showGl;
+    const compare = showGpu && showGl;
+    stage.classList.toggle('vfx-stage--compare', compare);
+    tags.forEach((tag) => (tag.hidden = !compare));
+  };
+
+  const describeBackends = () => {
+    if (!reasonEl) return;
+    const gpuText = gpu
+      ? `WebGPU ativo (adaptador ${gpu.adapterLabel}).`
+      : `WebGPU indisponível: ${gpuReason}.`;
+    const glText = gl ? `${glLabel} disponível.` : 'WebGL indisponível.';
+    const fallback =
+      !gpu && !gl
+        ? ' Quadro estático em exibição.'
+        : !gpu
+          ? ` Usando ${glLabel} (GLSL) como fallback.`
+          : '';
+    reasonEl.textContent = `${gpuText} ${glText}${fallback}`;
+  };
+
   const updateStatus = (extra = '') => {
-    if (compileFailed && statusEl) {
+    if (!statusEl) return;
+    if (compileFailed) {
       statusEl.textContent = `${FRAG_BODIES[activeShader].name} não compilou nesta GPU. Escolha outro shader.`;
       return;
     }
-    const api = gl ? (gl instanceof WebGL2RenderingContext ? 'WebGL2' : 'WebGL1') : 'Canvas 2D';
-    if (statusEl) {
-      statusEl.textContent = `${api} · ${FRAG_BODIES[activeShader].name} · Seed ${seedIn?.value ?? 42}${reduced.matches ? ' · Quadro estático (movimento reduzido)' : ''}${extra ? ` · ${extra}` : ''}`;
-    }
+    const api = !gpu && !gl ? 'Quadro estático' : BACKEND_LABEL[backend];
+    statusEl.textContent = `${api} · ${FRAG_BODIES[activeShader].name} · Seed ${seedIn?.value ?? 42}${reduced.matches ? ' · Quadro estático (movimento reduzido)' : ''}${extra ? ` · ${extra}` : ''}`;
+  };
+
+  const checkGpuShader = (id: ShaderId) => {
+    if (!gpu) return;
+    void gpu.compilationErrors(id).then((errors) => {
+      if (!errors.length) return;
+      gpuFailed.add(id);
+      syncStage();
+      renderViewport();
+      updateStatus(`WGSL não compilou, exibindo ${glLabel || 'quadro estático'}`);
+    });
+  };
+
+  const selectBackend = (next: Backend) => {
+    backend = next;
+    backendInputs.forEach((input) => (input.checked = input.value === next));
+    syncStage();
+    renderViewport();
+    updateStatus();
   };
 
   const selectShader = (id: ShaderId) => {
     activeShader = id;
     compileFailed = false;
     presetBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vfxShader === id)));
-    if (codeOut) codeOut.textContent = getSource(id);
+    if (glslOut) glslOut.textContent = getSource(id);
+    if (wgslOut) wgslOut.textContent = wgslSource(id);
+    checkGpuShader(id);
+    syncStage();
     renderViewport();
     updateStatus();
   };
@@ -339,11 +384,11 @@ export function mountVfxBench(section: HTMLElement): void {
   const syncPlay = () => {
     if (reduced.matches) playing = false;
     if (playBtn) {
-      playBtn.disabled = reduced.matches;
+      playBtn.disabled = reduced.matches || (!gl && !gpu);
       playBtn.setAttribute('aria-pressed', String(playing));
       playBtn.textContent = playing ? 'Pausar' : 'Reproduzir';
     }
-    if (playing && inView && !rafId) {
+    if (playing && inView && !rafId && (gl || gpu)) {
       lastMs = 0;
       rafId = requestAnimationFrame(loop);
     } else if (!playing && rafId) {
@@ -355,6 +400,11 @@ export function mountVfxBench(section: HTMLElement): void {
 
   presetBtns.forEach((btn) =>
     btn.addEventListener('click', () => selectShader(btn.dataset.vfxShader as ShaderId)),
+  );
+  backendInputs.forEach((input) =>
+    input.addEventListener('change', () => {
+      if (input.checked) selectBackend(input.value as Backend);
+    }),
   );
   // O quadro acompanha cada ajuste; o status (aria-live) só muda quando o ajuste termina.
   [seedIn, freqIn, speedIn, intIn].forEach((el) => {
@@ -387,26 +437,59 @@ export function mountVfxBench(section: HTMLElement): void {
     updateStatus('Parâmetros restaurados');
   });
 
-  exportBtn?.addEventListener('click', () => {
-    renderAt(1920, 1080);
-    const dataUrl = canvas.toDataURL('image/png');
+  const download = (url: string, name: string) => {
     const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = `cafeina-vfx-${activeShader}-seed-${seedIn?.value ?? 42}-1920x1080.png`;
+    a.href = url;
+    a.download = name;
     a.click();
+  };
+
+  exportBtn?.addEventListener('click', () => {
+    if (!gl && !gpu) {
+      updateStatus('Sem GPU para exportar');
+      return;
+    }
+    const base = `cafeina-vfx-${activeShader}-seed-${seedIn?.value ?? 42}`;
+    // Exporta o backend em destaque: WebGPU quando ativo (também no lado a lado), senão WebGL.
+    if (usesGpu() && gpu) {
+      // Render fora da tela + leitura de pixels: não depende da leitura do canvas WebGPU.
+      void gpu
+        .snapshot(activeShader, readUniforms(), 1920, 1080)
+        .then((pixels) => {
+          const out = document.createElement('canvas');
+          out.width = 1920;
+          out.height = 1080;
+          out.getContext('2d')?.putImageData(pixels, 0, 0);
+          download(out.toDataURL('image/png'), `${base}-webgpu-1920x1080.png`);
+          updateStatus('PNG 1920×1080 exportado (WGSL)');
+        })
+        .catch((error: unknown) =>
+          updateStatus(
+            `Falha ao exportar pelo WebGPU${error instanceof Error ? `: ${error.message}` : ''}`,
+          ),
+        );
+      return;
+    }
+    renderAt(1920, 1080);
+    download(canvas.toDataURL('image/png'), `${base}-1920x1080.png`);
     renderViewport();
-    updateStatus('PNG 1920×1080 exportado');
+    updateStatus('PNG 1920×1080 exportado (GLSL)');
   });
 
-  copyBtn?.addEventListener('click', async () => {
+  const copy = async (language: 'GLSL' | 'WGSL') => {
     try {
       if (!navigator.clipboard) throw new Error('Clipboard API indisponível');
-      await navigator.clipboard.writeText(getSource(activeShader));
-      if (copyStatus) copyStatus.textContent = `GLSL de ${FRAG_BODIES[activeShader].name} copiado.`;
+      await navigator.clipboard.writeText(
+        language === 'GLSL' ? getSource(activeShader) : wgslSource(activeShader),
+      );
+      if (copyStatus)
+        copyStatus.textContent = `${language} de ${FRAG_BODIES[activeShader].name} copiado.`;
     } catch {
       if (copyStatus) copyStatus.textContent = 'Selecione o código acima para copiar.';
     }
-  });
+  };
+  copyGlslBtn?.addEventListener('click', () => void copy('GLSL'));
+  copyWgslBtn?.addEventListener('click', () => void copy('WGSL'));
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(
@@ -430,6 +513,51 @@ export function mountVfxBench(section: HTMLElement): void {
     syncPlay();
   });
 
+  /** Cadeia de fallback: WebGPU → WebGL2/WebGL1 → imagem estática, com o motivo visível. */
+  const setBackendAvailability = () => {
+    backendInputs.forEach((input) => {
+      input.disabled =
+        (input.value === 'webgpu' && !gpu) ||
+        (input.value === 'webgl' && !gl) ||
+        (input.value === 'compare' && !(gpu && gl));
+    });
+    describeBackends();
+  };
+
+  setBackendAvailability();
+  selectBackend('webgl');
   selectShader('fbm');
   syncPlay();
+
+  const initGpu = async () => {
+    if (!navigator.gpu || !gpuCanvas) {
+      gpuReason = navigator.gpu ? 'canvas WebGPU ausente' : 'navigator.gpu ausente neste navegador';
+      return;
+    }
+    const { createWebGpuRenderer } = await import('./vfx-webgpu');
+    const result = await createWebGpuRenderer(gpuCanvas, buildTypeTextureCanvas());
+    if ('reason' in result) {
+      gpuReason = result.reason;
+      return;
+    }
+    gpu = result.renderer;
+    checkGpuShader(activeShader);
+    // Dispositivo perdido: volta para o WebGL2 e explica o motivo.
+    void gpu.lost.then((message) => {
+      gpu = null;
+      gpuReason = `dispositivo perdido (${message})`;
+      setBackendAvailability();
+      selectBackend('webgl');
+      syncPlay();
+    });
+  };
+  void initGpu()
+    .catch((error: unknown) => {
+      gpuReason = error instanceof Error ? error.message : 'falha ao iniciar o WebGPU';
+    })
+    .finally(() => {
+      setBackendAvailability();
+      selectBackend(gpu ? 'webgpu' : 'webgl');
+      syncPlay();
+    });
 }

@@ -144,7 +144,7 @@ https://design-system.cafeina.dev.br/lab/vfx/
 Pilar C — Bancada nativa WebGL2/GLSL sem bibliotecas externas com quatro fragment shaders da marca, Depth Parallax 2.5D sobre fotografias reais e exportação PNG 1080p.
 Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
-- GLSL Shader Bench (4 Presets): https://design-system.cafeina.dev.br/lab/vfx/#vfx-bench
+- WGSL & GLSL Shader Bench (4 Presets): https://design-system.cafeina.dev.br/lab/vfx/#vfx-bench
 - Depth Parallax 2.5D em GPU: https://design-system.cafeina.dev.br/lab/vfx/#depth-parallax
 
 ### Commerce Studio B2B (/lab/commerce/)
@@ -261,12 +261,12 @@ Contraste auditado (WCAG):
 - Scroll Typography (scroll)
 - Interactive Typography (interactive)
 
-## Shaders GLSL (VFX Bench)
+## Shaders WGSL e GLSL (VFX Bench)
 
-- Liquid Amber FBM (fbm)
-- Ribbed Glass Refraction (ribbed)
-- Editorial Bayer 8x8 (bayer)
-- Bloom / Chromatic Lens (bloom)
+- Liquid Amber FBM (fbm): WGSL (WebGPU), GLSL ES (WebGL2/WebGL1)
+- Ribbed Glass Refraction (ribbed): WGSL (WebGPU), GLSL ES (WebGL2/WebGL1)
+- Editorial Bayer 8x8 (bayer): WGSL (WebGPU), GLSL ES (WebGL2/WebGL1)
+- Bloom / Chromatic Lens (bloom): WGSL (WebGPU), GLSL ES (WebGL2/WebGL1)
 
 ## Direções de arte e modelos de IA (AI Studio)
 

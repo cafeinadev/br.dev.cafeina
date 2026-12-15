@@ -1451,6 +1451,16 @@ test.describe('GLSL Shader & VFX Bench (/lab/vfx/) (#32, #33)', () => {
     await page.goto('/lab/vfx/');
     await page.evaluate(() => document.fonts.ready);
 
+    // #57: sem GPU no Chromium do E2E, a cadeia cai de WebGPU para WebGL2 e diz o motivo.
+    await expect(page.locator('#vfx-backend-reason')).toContainText('WebGPU indisponível');
+    await expect(page.locator('#vfx-backend-reason')).toContainText('como fallback');
+    await expect(page.locator('input[name="vfx-backend"][value="webgpu"]')).toBeDisabled();
+    await expect(page.locator('input[name="vfx-backend"][value="compare"]')).toBeDisabled();
+    await expect(page.locator('input[name="vfx-backend"][value="webgl"]')).toBeChecked();
+    await expect(page.locator('#vfx-canvas')).toBeVisible();
+    await expect(page.locator('#vfx-canvas-gpu')).toBeHidden();
+    await expect(page.locator('#vfx-wgsl-output')).toContainText('fn fs_main');
+
     for (const [id, snippet] of [
       ['ribbed', 'flutes'],
       ['bayer', 'bayer8'],
@@ -1462,6 +1472,7 @@ test.describe('GLSL Shader & VFX Bench (/lab/vfx/) (#32, #33)', () => {
         'true',
       );
       await expect(page.locator('#vfx-glsl-output')).toContainText(snippet);
+      await expect(page.locator('#vfx-wgsl-output')).toContainText(snippet);
     }
 
     await page.locator('#vfx-seed').fill('77');

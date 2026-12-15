@@ -15,6 +15,17 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+      testIgnore: /webgpu\.spec\.ts/,
+    },
+    {
+      // WebGPU em software (SwiftShader): compila o WGSL com o Tint e renderiza sem GPU física (#57).
+      name: 'chromium-webgpu',
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chromium',
+        launchOptions: { args: ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] },
+      },
+      testMatch: /webgpu\.spec\.ts/,
     },
   ],
   webServer: [
