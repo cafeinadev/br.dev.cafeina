@@ -64,6 +64,14 @@ const ROUTES: CmdItem[] = [
     href: '/lab/vfx/',
   },
   {
+    id: 'r-ai',
+    category: 'route',
+    title: 'AI Studio (/lab/ai-studio/)',
+    meta: 'Prompt Matrix e Inspetor com lupa 2,5×',
+    keywords: 'pilar d ia ai prompt imagegen nano banana veo lupa histograma',
+    href: '/lab/ai-studio/',
+  },
+  {
     id: 'r-com',
     category: 'route',
     title: 'Commerce Studio B2B (/lab/commerce/)',
@@ -122,6 +130,22 @@ const ROUTES: CmdItem[] = [
 ];
 
 const EXPERIMENTS: CmdItem[] = [
+  {
+    id: 'e-matrix',
+    category: 'experiment',
+    title: 'Prompt & Art Direction Matrix (#prompt-matrix)',
+    meta: 'JSON de câmera e luz, prompt, negativos e checklist',
+    keywords: 'pilar d prompt json outono ambar industrial imagegen nano banana veo',
+    href: '/lab/ai-studio/#prompt-matrix',
+  },
+  {
+    id: 'e-inspector',
+    category: 'experiment',
+    title: 'Inspetor Multimodelo (#model-inspector)',
+    meta: 'Lupa 2,5× e histograma de luminância',
+    keywords: 'pilar d lupa histograma luminancia pele vidro metal',
+    href: '/lab/ai-studio/#model-inspector',
+  },
   {
     id: 'e-quote',
     category: 'experiment',
