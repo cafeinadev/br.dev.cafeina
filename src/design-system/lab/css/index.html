@@ -31,6 +31,7 @@
       @import '../../experience.css';
       @import '../native-base.css';
       @import '../native-frontier.css';
+      @import '../journey-scroll.css';
     </style>
     <script type="module" src="./css.ts"></script>
     <!-- og:start (gerado por npm run og:export) -->
@@ -72,6 +73,7 @@
             <a href="/lab/">← Todos os estúdios (/lab/)</a>
             <a href="/lab/#css-nativo">CSS nativo</a>
             <a href="/lab/#movimento" lang="en">Motion</a>
+            <a href="#jornada-scroll">Jornada na rolagem</a>
           </div>
         </div>
         <div class="experience-index__group" role="group" aria-labelledby="css-nav-eng">
@@ -606,6 +608,66 @@ h5 { font-size: --fluido(1rem, 2.75rem); }</code></pre>
               </details>
             </article>
           </div>
+        </div>
+      </section>
+      <section class="experiment jr" id="jornada-scroll" aria-labelledby="jr-title">
+        <div class="experiment__intro">
+          <h2 id="jr-title">Jornada guiada pela rolagem</h2>
+          <p>
+            Estudo para a seção “Como acontece na prática” do Cleydson Sobral (#93): os quatro passos
+            do atendimento acendem conforme a rolagem, com <code>animation-timeline</code> e
+            <strong>zero JavaScript</strong>.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Lista ordenada de verdade</dt>
+            <dd>
+              Os passos são um <code>&lt;ol&gt;</code>: leitor de tela anuncia “1 de 4” e a ordem
+              sobrevive sem CSS.
+            </dd>
+            <dt>Estado final por padrão</dt>
+            <dd>
+              Sem suporte a <code>animation-timeline</code> ou com movimento reduzido, a jornada
+              aparece completa e estática. A animação só entra dentro de <code>@supports</code> e
+              <code>prefers-reduced-motion: no-preference</code>.
+            </dd>
+            <dt>Laranja com contraste</dt>
+            <dd>
+              O botão do site usa branco sobre <code>#e84e0f</code> (3,80:1). Aqui o número do
+              passo usa <code>#101010</code> sobre o laranja (5,01:1); para manter o texto branco, o
+              fundo vira <code>#c2410c</code> (5,18:1).
+            </dd>
+          </dl>
+        </div>
+        <div class="experiment__panel jr-panel">
+          <p class="jr-kicker">Da primeira conversa ao acompanhamento</p>
+          <h3 class="jr-heading">Como acontece na prática</h3>
+          <ol class="jr-steps">
+            <li class="jr-step">
+              <h4>Conversa inicial</h4>
+              <p>Rotina, histórico, preferências, exames e objetivo entram na mesma conversa.</p>
+            </li>
+            <li class="jr-step">
+              <h4>Avaliação completa</h4>
+              <p>Composição corporal e dados clínicos mostram de onde a gente parte.</p>
+            </li>
+            <li class="jr-step">
+              <h4>Plano individual</h4>
+              <p>Uma estratégia prática, sem cardápio genérico e sem cortar tudo o que você gosta.</p>
+            </li>
+            <li class="jr-step">
+              <h4>Acompanhamento</h4>
+              <p>Retornos para ajustar o plano, destravar dificuldades e consolidar hábitos.</p>
+            </li>
+          </ol>
+          <a class="jr-cta" href="#jornada-scroll">Agendar consulta</a>
+          <details>
+            <summary>Ver CSS</summary>
+            <pre><code>.jr-steps { view-timeline: --jr-list block; }
+.jr-steps::after { animation: jr-fill linear both;
+  animation-timeline: --jr-list; animation-range: cover 20% cover 70%; }
+.jr-step { animation: jr-in linear both;
+  animation-timeline: view(); animation-range: entry 10% cover 35%; }</code></pre>
+          </details>
         </div>
       </section>
     </main>

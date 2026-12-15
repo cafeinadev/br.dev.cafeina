@@ -1737,6 +1737,57 @@ test.describe('Narrativa de rolagem com câmera 3D (/lab/film/) (#73)', () => {
   });
 });
 
+test.describe('Jornada guiada pela rolagem (/lab/css/#jornada-scroll) (#93)', () => {
+  test('scroll-driven em CSS sem JS, estático com movimento reduzido, axe e 320 px', async ({
+    browser,
+    page,
+  }) => {
+    // Sem JavaScript a jornada já anima: é só CSS.
+    const noJsContext = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 390, height: 844 },
+    });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/css/#jornada-scroll');
+    const steps = noJsPage.locator('#jornada-scroll .jr-steps > li');
+    await expect(steps).toHaveCount(4);
+    await expect(steps.first()).toContainText('Conversa inicial');
+    const scrollDriven = await noJsPage.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter(
+            (a) =>
+              a instanceof CSSAnimation &&
+              a.animationName.startsWith('jr-') &&
+              a.timeline !== null &&
+              a.timeline !== document.timeline,
+          ).length,
+    );
+    expect(scrollDriven).toBeGreaterThanOrEqual(9);
+    await noJsPage.setViewportSize({ width: 320, height: 568 });
+    await assertNoHorizontalOverflow(noJsPage);
+    await noJsContext.close();
+
+    // Movimento reduzido: nenhuma animação, estado final visível.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await setReducedMotion(page, 'reduce');
+    await page.goto('/lab/css/#jornada-scroll');
+    await nextRenderingUpdate(page);
+    const reduced = await page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter((a) => a instanceof CSSAnimation && a.animationName.startsWith('jr-')).length,
+    );
+    expect(reduced).toBe(0);
+    await expect(page.locator('#jornada-scroll .jr-steps > li').last()).toHaveCSS('opacity', '1');
+    expect(
+      (await new AxeBuilder({ page }).include('#jornada-scroll').analyze()).violations,
+    ).toEqual([]);
+  });
+});
+
 test.describe('GLSL Shader & VFX Bench (/lab/vfx/) (#32, #33)', () => {
   test('fundo SDF reativo: gradiente sem JS, WebGL2 sem adaptador, pausa, movimento reduzido e axe (#75)', async ({
     browser,

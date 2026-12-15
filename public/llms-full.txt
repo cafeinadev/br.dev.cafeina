@@ -114,6 +114,7 @@ Fronteira experimental do CSS (Design System 2.8): 22 recursos recentes ou em te
 Orçamento HTML + CSS: 95 kB raw / 18 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Fronteira experimental do CSS: https://design-system.cafeina.dev.br/lab/css/#css-experimental
+- Jornada guiada pela rolagem: https://design-system.cafeina.dev.br/lab/css/#jornada-scroll
 
 ### Creative Automation Studio (/lab/automation/)
 https://design-system.cafeina.dev.br/lab/automation/
