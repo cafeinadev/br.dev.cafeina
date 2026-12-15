@@ -11,6 +11,9 @@ import { expect, test, type Page } from '@playwright/test';
 const SHADERS = ['fbm', 'ribbed', 'bayer', 'bloom'] as const;
 
 async function openBench(page: Page) {
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' || msg.type() === 'warning') console.log(`[webgpu] ${msg.text()}`);
+  });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/lab/vfx/');
   await page
@@ -60,9 +63,6 @@ test.describe('VFX Bench · WebGPU + WGSL (#57)', () => {
     page.on('pageerror', (error) => errors.push(error.message));
     await openBench(page);
 
-    page.on('console', (msg) => {
-      if (msg.type() === 'error' || msg.type() === 'warning') console.log(`[webgpu] ${msg.text()}`);
-    });
     console.log(`[webgpu] ${await page.locator('#vfx-backend-reason').textContent()}`);
     await expect(page.locator('#vfx-backend-reason')).toContainText('WebGPU ativo');
     await expect(page.locator('#vfx-canvas-gpu')).toBeVisible();

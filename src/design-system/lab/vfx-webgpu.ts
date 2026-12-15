@@ -152,7 +152,7 @@ export async function createWebGpuRenderer(
   return {
     renderer: {
       adapterLabel: adapter.info?.vendor || adapter.info?.architecture || 'GPU',
-      lost: device.lost.then((info) => info.message || 'dispositivo WebGPU perdido'),
+      lost: device.lost.then((info) => `${info.reason}: ${info.message || 'sem detalhe'}`),
       setTexture,
       async compilationErrors(id) {
         const info = await moduleFor(id).getCompilationInfo();
