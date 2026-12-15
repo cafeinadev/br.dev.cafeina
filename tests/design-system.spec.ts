@@ -649,6 +649,8 @@ test.describe('Art Direction Studio (#13) + JS Budgets & Visual Refs (#18)', () 
       'industrial-pilot',
       'graphics',
       'scroll-video',
+      'product-3d',
+      '.glb',
       '.mp4',
     ];
     for (const url of requestedUrls) {
@@ -1439,6 +1441,81 @@ test.describe('Interaction & Sonic Lab (/lab/interaction/) (#30, #31)', () => {
     await page.waitForTimeout(120);
     await assertNoHorizontalOverflow(page);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+});
+
+test.describe('Produto 3D: Blender + Three.js (/lab/spatial/) (#71)', () => {
+  test('pôster sem JS, Three.js só após o clique, teclado, acabamentos, movimento reduzido e axe', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/spatial/#product-3d');
+    await expect(noJsPage.locator('#p3d-poster')).toBeVisible();
+    await expect(noJsPage.locator('#p3d-canvas')).toBeHidden();
+    await expect(noJsPage.locator('#p3d-load')).toBeHidden();
+    await noJsContext.close();
+
+    const requested: string[] = [];
+    page.on('request', (req) => requested.push(req.url()));
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/lab/spatial/');
+    await page.locator('#product-3d').scrollIntoViewIfNeeded();
+    const load = page.locator('#p3d-load');
+    await expect(load).toBeVisible();
+    // Nada de Three.js nem do modelo antes do clique.
+    expect(requested.filter((url) => /product-3d-scene|\.glb/.test(url))).toEqual([]);
+    expect((await new AxeBuilder({ page }).include('#product-3d').analyze()).violations).toEqual(
+      [],
+    );
+
+    await load.click();
+    const stage = page.locator('#p3d-stage');
+    await expect(stage).toHaveAttribute('data-backend', /^(WebGPU|WebGL2)$/, { timeout: 30_000 });
+    expect(requested.some((url) => /product-3d-scene-.*\.js/.test(url))).toBe(true);
+    expect(requested.some((url) => /caneca-.*\.glb/.test(url))).toBe(true);
+    await expect(page.locator('#p3d-poster')).toBeHidden();
+    await expect(page.locator('#p3d-canvas')).toBeVisible();
+    await expect(page.locator('#p3d-canvas')).toBeFocused();
+    await expect(page.locator('#p3d-status')).toContainText('Cena 3D ativa em');
+    // Movimento reduzido: sem giro automático.
+    await expect(page.locator('#p3d-spin')).toHaveAttribute('aria-pressed', 'false');
+
+    await expect(stage).toHaveAttribute('data-azimuth', '342');
+    await page.keyboard.press('ArrowRight');
+    await expect(stage).toHaveAttribute('data-azimuth', '357');
+    await page.keyboard.press('+');
+    await expect(stage).toHaveAttribute('data-zoom', '1.15');
+    await page.keyboard.press('2');
+    await expect(stage).toHaveAttribute('data-finish', 'amarelo');
+    await expect(page.locator('#p3d-status')).toContainText('acabamento Esmalte amarelo');
+    await expect(page.locator('input[name="p3d-finish"][value="amarelo"]')).toBeChecked();
+    await page.locator('input[name="p3d-finish"][value="branco"]').check();
+    await expect(stage).toHaveAttribute('data-finish', 'branco');
+    await page.locator('#p3d-reset').click();
+    await expect(stage).toHaveAttribute('data-azimuth', '342');
+    await expect(stage).toHaveAttribute('data-zoom', '1.00');
+
+    expect((await new AxeBuilder({ page }).include('#product-3d').analyze()).violations).toEqual(
+      [],
+    );
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(page);
+    }
+  });
+
+  test('falha ao baixar o Three.js mantém o pôster com o motivo (#71)', async ({ page }) => {
+    await page.route(/product-3d-scene-.*\.js$/, (route) => route.abort());
+    await page.goto('/lab/spatial/');
+    await page.locator('#product-3d').scrollIntoViewIfNeeded();
+    await page.locator('#p3d-load').click();
+    await expect(page.locator('#p3d-status')).toContainText('Pôster estático:');
+    await expect(page.locator('#p3d-poster')).toBeVisible();
+    await expect(page.locator('#p3d-canvas')).toBeHidden();
+    await expect(page.locator('#p3d-stage')).toHaveAttribute('data-backend', 'poster');
   });
 });
 

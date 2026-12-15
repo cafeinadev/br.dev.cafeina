@@ -5,4 +5,8 @@ observeSections({
     const { mountSpatial } = await import('../spatial-studio');
     mountSpatial(section);
   },
+  'product-3d': async (section) => {
+    const { mountProduct3d } = await import('../product-3d');
+    mountProduct3d(section);
+  },
 });
