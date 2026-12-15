@@ -1,0 +1,1003 @@
+{
+  "$schema": "https://design-system.cafeina.dev.br/brand/registry.json",
+  "name": "Cafeína Dev Design System",
+  "version": "2.7",
+  "site": "https://design-system.cafeina.dev.br",
+  "generatedBy": "scripts/export-registry.mjs",
+  "tokens": {
+    "format": "W3C DTCG",
+    "source": "src/shared/tokens.css",
+    "url": "https://design-system.cafeina.dev.br/brand/tokens.json",
+    "contrastAudit": [
+      {
+        "pair": "brand-energy-on-background-page",
+        "foreground": "#fdda0d",
+        "background": "#191b16",
+        "ratio": 12.57,
+        "level": "AAA"
+      },
+      {
+        "pair": "neutral-black-on-brand-energy",
+        "foreground": "#000000",
+        "background": "#fdda0d",
+        "ratio": 15.21,
+        "level": "AAA"
+      },
+      {
+        "pair": "text-primary-on-surface-elevated-dark",
+        "foreground": "#ffffff",
+        "background": "#1f211d",
+        "ratio": 16.23,
+        "level": "AAA"
+      },
+      {
+        "pair": "text-muted-on-dark-on-background-page",
+        "foreground": "rgba(255, 255, 255, 0.72)",
+        "background": "#191b16",
+        "ratio": 9.43,
+        "level": "AAA"
+      },
+      {
+        "pair": "text-primary-on-background-deep",
+        "foreground": "#ffffff",
+        "background": "#111209",
+        "ratio": 18.85,
+        "level": "AAA"
+      }
+    ],
+    "groups": {
+      "color": {
+        "brand-energy": {
+          "$value": "#fdda0d",
+          "$type": "color"
+        },
+        "brand-graphite": {
+          "$value": "#333530",
+          "$type": "color"
+        },
+        "neutral-white": {
+          "$value": "#ffffff",
+          "$type": "color"
+        },
+        "neutral-black": {
+          "$value": "#000000",
+          "$type": "color"
+        },
+        "surface-muted": {
+          "$value": "#f7f7f2",
+          "$type": "color"
+        },
+        "border-default": {
+          "$value": "#d8d9d2",
+          "$type": "color"
+        },
+        "button-primary-hover": {
+          "$value": "#ebc900",
+          "$type": "color"
+        },
+        "background-page": {
+          "$value": "#191b16",
+          "$type": "color"
+        },
+        "background-deep": {
+          "$value": "#111209",
+          "$type": "color"
+        },
+        "surface-elevated-dark": {
+          "$value": "#1f211d",
+          "$type": "color"
+        },
+        "surface-elevated-dark-hover": {
+          "$value": "#272a25",
+          "$type": "color"
+        },
+        "surface-glass": {
+          "$value": "rgba(31, 33, 29, 0.6)",
+          "$type": "color"
+        },
+        "text-primary": {
+          "$value": "#ffffff",
+          "$type": "color"
+        },
+        "text-muted-on-dark": {
+          "$value": "rgba(255, 255, 255, 0.72)",
+          "$type": "color"
+        },
+        "text-faint-on-dark": {
+          "$value": "rgba(255, 255, 255, 0.5)",
+          "$type": "color"
+        },
+        "border-on-dark": {
+          "$value": "rgba(255, 255, 255, 0.1)",
+          "$type": "color"
+        },
+        "border-on-dark-strong": {
+          "$value": "rgba(255, 255, 255, 0.32)",
+          "$type": "color"
+        }
+      },
+      "typography": {
+        "font-family-brand": {
+          "$value": "'Friends', Arial, sans-serif",
+          "$type": "fontFamily"
+        },
+        "font-family-condensed": {
+          "$value": "'Barlow Condensed', 'Arial Narrow', Arial, sans-serif",
+          "$type": "fontFamily"
+        },
+        "font-weight-regular": {
+          "$value": "400",
+          "$type": "fontWeight"
+        },
+        "font-weight-semibold": {
+          "$value": "600",
+          "$type": "fontWeight"
+        },
+        "font-weight-ultrabold": {
+          "$value": "800",
+          "$type": "fontWeight"
+        },
+        "line-height-tight": {
+          "$value": 1.05,
+          "$type": "number"
+        },
+        "line-height-normal": {
+          "$value": 1.45,
+          "$type": "number"
+        },
+        "line-height-relaxed": {
+          "$value": 1.62,
+          "$type": "number"
+        }
+      },
+      "spacing": {
+        "4": {
+          "$value": "0.25rem",
+          "$type": "dimension"
+        },
+        "8": {
+          "$value": "0.5rem",
+          "$type": "dimension"
+        },
+        "12": {
+          "$value": "0.75rem",
+          "$type": "dimension"
+        },
+        "16": {
+          "$value": "1rem",
+          "$type": "dimension"
+        },
+        "24": {
+          "$value": "1.5rem",
+          "$type": "dimension"
+        },
+        "32": {
+          "$value": "2rem",
+          "$type": "dimension"
+        },
+        "48": {
+          "$value": "3rem",
+          "$type": "dimension"
+        },
+        "64": {
+          "$value": "4rem",
+          "$type": "dimension"
+        },
+        "96": {
+          "$value": "6rem",
+          "$type": "dimension"
+        }
+      },
+      "radius": {
+        "sm": {
+          "$value": "0.25rem",
+          "$type": "dimension"
+        },
+        "md": {
+          "$value": "0.5rem",
+          "$type": "dimension"
+        },
+        "lg": {
+          "$value": "1.25rem",
+          "$type": "dimension"
+        },
+        "pill": {
+          "$value": "999px",
+          "$type": "dimension"
+        }
+      },
+      "stroke": {
+        "hairline": {
+          "$value": "1px",
+          "$type": "dimension"
+        },
+        "focus": {
+          "$value": "2px",
+          "$type": "dimension"
+        }
+      },
+      "motion": {
+        "duration-feedback": {
+          "$value": "160ms",
+          "$type": "duration"
+        },
+        "duration-transition": {
+          "$value": "240ms",
+          "$type": "duration"
+        },
+        "duration-entrance": {
+          "$value": "450ms",
+          "$type": "duration"
+        },
+        "duration-emphasis": {
+          "$value": "700ms",
+          "$type": "duration"
+        },
+        "easing-standard": {
+          "$value": "cubic-bezier(0.4, 0, 0.2, 1)",
+          "$type": "cubicBezier"
+        },
+        "easing-entrance": {
+          "$value": "cubic-bezier(0.16, 1, 0.3, 1)",
+          "$type": "cubicBezier"
+        },
+        "easing-accelerate": {
+          "$value": "cubic-bezier(0.4, 0, 1, 1)",
+          "$type": "cubicBezier"
+        },
+        "easing-spring": {
+          "$value": "linear(0, 0.059, 0.205, 0.394, 0.593, 0.776, 0.928, 1.041, 1.115, 1.153, 1.163, 1.151, 1.127, 1.095, 1.063, 1.034, 1.01, 0.992, 0.98, 0.975, 0.973, 0.976, 0.98, 0.985, 0.99, 0.995, 0.999, 1.002, 1.003, 1.004, 1)",
+          "$description": "CSS linear() easing; no DTCG type equivalent."
+        },
+        "scale-subtle": {
+          "$value": 1.06,
+          "$type": "number"
+        },
+        "scale-expressive": {
+          "$value": 1.12,
+          "$type": "number"
+        },
+        "phase-travel": {
+          "$value": 0.82,
+          "$type": "number"
+        },
+        "phase-accent": {
+          "$value": 0.92,
+          "$type": "number"
+        }
+      }
+    }
+  },
+  "routes": [
+    {
+      "path": "/",
+      "url": "https://design-system.cafeina.dev.br/",
+      "entry": "src/design-system/index.html",
+      "title": "Design System 2.7 | Cafeína Dev",
+      "description": "Design System da Cafeína Dev: cores, tipografia, logotipo, símbolo, grid, componentes, experimentos e critérios de qualidade.",
+      "sections": [
+        {
+          "id": "overview",
+          "title": "Visão geral"
+        },
+        {
+          "id": "cores",
+          "title": "Cores"
+        },
+        {
+          "id": "tipografia",
+          "title": "Tipografia"
+        },
+        {
+          "id": "logotipo",
+          "title": "Logotipo"
+        },
+        {
+          "id": "simbolo",
+          "title": "Símbolo"
+        },
+        {
+          "id": "grid",
+          "title": "Grid e espaçamento"
+        },
+        {
+          "id": "componentes",
+          "title": "Componentes"
+        },
+        {
+          "id": "aplicacoes",
+          "title": "Aplicações"
+        }
+      ],
+      "area": "foundations",
+      "budget": {
+        "route": "/",
+        "htmlCssRawBytes": 70000,
+        "htmlCssGzipBytes": 14000
+      }
+    },
+    {
+      "path": "/lab/",
+      "url": "https://design-system.cafeina.dev.br/lab/",
+      "entry": "src/design-system/lab/index.html",
+      "title": "Creative Lab",
+      "description": "Experimentos da Cafeína Dev 2.7 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa.",
+      "sections": [
+        {
+          "id": "movimento",
+          "title": "Motion"
+        },
+        {
+          "id": "cinematography",
+          "title": "Cinematography"
+        },
+        {
+          "id": "cinematography-studio",
+          "title": "Cinematography Studio"
+        },
+        {
+          "id": "creative-coding",
+          "title": "Creative Coding"
+        },
+        {
+          "id": "spatial-design",
+          "title": "Spatial Design & WebGL"
+        },
+        {
+          "id": "scroll-experiences",
+          "title": "Scroll Experiences"
+        },
+        {
+          "id": "css-nativo",
+          "title": "CSS nativo"
+        },
+        {
+          "id": "portrait-studio",
+          "title": "Portrait Studio"
+        },
+        {
+          "id": "creative-automation",
+          "title": "Creative Automation"
+        },
+        {
+          "id": "motion-branding",
+          "title": "SVG & Motion Branding"
+        },
+        {
+          "id": "kinetic-typography",
+          "title": "Kinetic Typography Studio"
+        },
+        {
+          "id": "art-direction",
+          "title": "Art Direction Studio"
+        },
+        {
+          "id": "industrial-pilot",
+          "title": "Industrial Direction Pilot"
+        },
+        {
+          "id": "awwwards-showcase",
+          "title": "Awwwards Showcase"
+        },
+        {
+          "id": "interaction-studio",
+          "title": "Interaction & Sonic Lab"
+        },
+        {
+          "id": "vfx-bench",
+          "title": "GLSL Shader & VFX Bench"
+        },
+        {
+          "id": "ai-studio",
+          "title": "AI Studio"
+        },
+        {
+          "id": "commerce-studio",
+          "title": "Commerce Studio"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/",
+        "htmlCssRawBytes": 125000,
+        "htmlCssGzipBytes": 26000
+      }
+    },
+    {
+      "path": "/lab/imaging/",
+      "url": "https://design-system.cafeina.dev.br/lab/imaging/",
+      "entry": "src/design-system/lab/imaging/index.html",
+      "title": "Imaging & Cinematography Studio",
+      "description": "Estúdios de retratos com IA (Outono Profundo) e composição audiovisual multimodelo Luz de estúdio no Creative Lab.",
+      "sections": [
+        {
+          "id": "portrait-studio",
+          "title": "Portrait Studio"
+        },
+        {
+          "id": "cinematography-studio",
+          "title": "Cinematography Studio"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/imaging/",
+        "htmlCssRawBytes": 85000,
+        "htmlCssGzipBytes": 18000
+      }
+    },
+    {
+      "path": "/lab/spatial/",
+      "url": "https://design-system.cafeina.dev.br/lab/spatial/",
+      "entry": "src/design-system/lab/spatial/index.html",
+      "title": "Spatial Design & WebGL",
+      "description": "Estúdio 3D em WebGL2/WebGL nativo e shaders GLSL próprios com materiais metálico, fosco e vidro âmbar.",
+      "sections": [
+        {
+          "id": "spatial-design",
+          "title": "Spatial Design & WebGL"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/spatial/",
+        "htmlCssRawBytes": 45000,
+        "htmlCssGzipBytes": 11000
+      }
+    },
+    {
+      "path": "/lab/branding/",
+      "url": "https://design-system.cafeina.dev.br/lab/branding/",
+      "entry": "src/design-system/lab/branding/index.html",
+      "title": "Branding, Art Direction & Industrial Pilot",
+      "description": "Identidade em movimento SVG, piloto de abertura para a Landing 3.0 e piloto industrial com Bravo e Mega Equipamentos.",
+      "sections": [
+        {
+          "id": "motion-branding",
+          "title": "SVG & Motion Branding"
+        },
+        {
+          "id": "art-direction",
+          "title": "Art Direction Studio"
+        },
+        {
+          "id": "industrial-pilot",
+          "title": "Industrial Direction Pilot"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/branding/",
+        "htmlCssRawBytes": 115000,
+        "htmlCssGzipBytes": 24000
+      }
+    },
+    {
+      "path": "/lab/typography/",
+      "url": "https://design-system.cafeina.dev.br/lab/typography/",
+      "entry": "src/design-system/lab/typography/index.html",
+      "title": "Kinetic Typography",
+      "description": "Rota dedicada do Kinetic Typography Studio (Design System 2.7): dez tratamentos tipográficos em Friends com código reutilizável sem dependências.",
+      "sections": [
+        {
+          "id": "kinetic-typography",
+          "title": "Kinetic Typography Studio"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/typography/",
+        "htmlCssRawBytes": 60000,
+        "htmlCssGzipBytes": 12000
+      }
+    },
+    {
+      "path": "/lab/css/",
+      "url": "https://design-system.cafeina.dev.br/lab/css/",
+      "entry": "src/design-system/lab/css/index.html",
+      "title": "CSS experimental",
+      "description": "Fronteira experimental do CSS (Design System 2.7): 22 recursos recentes ou em teste, com selo de suporte e alternativa estática.",
+      "sections": [
+        {
+          "id": "css-experimental",
+          "title": "Fronteira experimental do CSS"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/css/",
+        "htmlCssRawBytes": 95000,
+        "htmlCssGzipBytes": 18000
+      }
+    },
+    {
+      "path": "/lab/automation/",
+      "url": "https://design-system.cafeina.dev.br/lab/automation/",
+      "entry": "src/design-system/lab/automation/index.html",
+      "title": "Creative Automation Studio",
+      "description": "Gerador paramétrico determinístico multiformato alimentado pelos tokens CSS e contrato W3C DTCG do Design System.",
+      "sections": [
+        {
+          "id": "creative-automation",
+          "title": "Creative Automation"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/automation/",
+        "htmlCssRawBytes": 60000,
+        "htmlCssGzipBytes": 13000
+      }
+    },
+    {
+      "path": "/lab/showcase/",
+      "url": "https://design-system.cafeina.dev.br/lab/showcase/",
+      "entry": "src/design-system/lab/showcase/index.html",
+      "title": "Awwwards Showcase",
+      "description": "Awwwards Showcase: abertura editorial com cortina WAAPI, spotlight @property, textura óptica SVG e galeria horizontal pinned com FLIP e View Transitions.",
+      "sections": [
+        {
+          "id": "showreel-hero",
+          "title": "Direção criativa em escala de produção."
+        },
+        {
+          "id": "editorial-reel",
+          "title": "Galeria Editorial & Case Studies"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/showcase/",
+        "htmlCssRawBytes": 85000,
+        "htmlCssGzipBytes": 18000
+      }
+    },
+    {
+      "path": "/lab/interaction/",
+      "url": "https://design-system.cafeina.dev.br/lab/interaction/",
+      "entry": "src/design-system/lab/interaction/index.html",
+      "title": "Interaction & Sonic Lab",
+      "description": "Pilar B — Command Palette universal (⌘K), Dock Magnético com CSS Anchor Positioning e mola WAAPI, Split Inspector com snap points e Sonic Lab procedural opt-in.",
+      "sections": [
+        {
+          "id": "command-palette",
+          "title": "Command Palette Universal (⌘K)"
+        },
+        {
+          "id": "magnetic-dock",
+          "title": "Dock Magnético & CSS Anchor"
+        },
+        {
+          "id": "split-inspector",
+          "title": "Split Inspector & Gaveta Adaptativa"
+        },
+        {
+          "id": "sonic-lab",
+          "title": "Sonic Micro-Interactions (Opt-In)"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/interaction/",
+        "htmlCssRawBytes": 85000,
+        "htmlCssGzipBytes": 18000
+      }
+    },
+    {
+      "path": "/lab/vfx/",
+      "url": "https://design-system.cafeina.dev.br/lab/vfx/",
+      "entry": "src/design-system/lab/vfx/index.html",
+      "title": "GLSL Shader & VFX Bench",
+      "description": "Pilar C — Bancada nativa WebGL2/GLSL sem bibliotecas externas com quatro fragment shaders da marca, Depth Parallax 2.5D sobre fotografias reais e exportação PNG 1080p.",
+      "sections": [
+        {
+          "id": "vfx-bench",
+          "title": "GLSL Shader Bench (4 Presets)"
+        },
+        {
+          "id": "depth-parallax",
+          "title": "Depth Parallax 2.5D em GPU"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/vfx/",
+        "htmlCssRawBytes": 85000,
+        "htmlCssGzipBytes": 18000
+      }
+    },
+    {
+      "path": "/lab/commerce/",
+      "url": "https://design-system.cafeina.dev.br/lab/commerce/",
+      "entry": "src/design-system/lab/commerce/index.html",
+      "title": "Commerce Studio B2B",
+      "description": "Pilar E — Configurador B2B de Escopo e Cotação sem backend, Simulador Executivo de ROI e Performance Web em SVG com tabela acessível e Case Study Conversion Theater com diálogo comercial nativo.",
+      "sections": [
+        {
+          "id": "scope-configurator",
+          "title": "Configurador B2B de Escopo & Cotação"
+        },
+        {
+          "id": "roi-simulator",
+          "title": "Simulador Executivo de ROI & Performance Web"
+        },
+        {
+          "id": "case-theater",
+          "title": "Case Study Conversion Theater"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/commerce/",
+        "htmlCssRawBytes": 85000,
+        "htmlCssGzipBytes": 18000
+      }
+    },
+    {
+      "path": "/lab/ai-studio/",
+      "url": "https://design-system.cafeina.dev.br/lab/ai-studio/",
+      "entry": "src/design-system/lab/ai-studio/index.html",
+      "title": "AI Studio",
+      "description": "Pilar D — Prompt & Art Direction Matrix Builder com JSON técnico de câmera, lente e luz, e Inspetor Multimodelo com lupa óptica 2,5× e histograma de luminância em Canvas 2D.",
+      "sections": [
+        {
+          "id": "prompt-matrix",
+          "title": "Prompt & Art Direction Matrix"
+        },
+        {
+          "id": "model-inspector",
+          "title": "Inspetor Multimodelo"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/ai-studio/",
+        "htmlCssRawBytes": 85000,
+        "htmlCssGzipBytes": 18000
+      }
+    },
+    {
+      "path": "/engineering/",
+      "url": "https://design-system.cafeina.dev.br/engineering/",
+      "entry": "src/design-system/engineering/index.html",
+      "title": "Engineering",
+      "description": "Critérios de performance, acessibilidade e qualidade do Design System da Cafeína Dev.",
+      "sections": [
+        {
+          "id": "performance-accessibility",
+          "title": "Performance & Accessibility"
+        },
+        {
+          "id": "orcamentos",
+          "title": "Orçamentos de HTML, CSS, JavaScript e regressão visual (2.7)"
+        },
+        {
+          "id": "rotas-lab",
+          "title": "Hub modular (/lab/) e rotas dedicadas por especialidade (2.8 · #26)"
+        },
+        {
+          "id": "qualidade",
+          "title": "Automação e qualidade"
+        }
+      ],
+      "area": "engineering",
+      "budget": {
+        "route": "/engineering/",
+        "htmlCssRawBytes": 40000,
+        "htmlCssGzipBytes": 10000
+      }
+    }
+  ],
+  "components": [
+    {
+      "id": "dialog",
+      "element": "<dialog>",
+      "note": "Modal nativo com showModal(), Esc e retorno de foco.",
+      "routes": [
+        "/",
+        "/lab/imaging/",
+        "/lab/branding/",
+        "/lab/showcase/",
+        "/lab/commerce/"
+      ]
+    },
+    {
+      "id": "popover",
+      "element": "[popover]",
+      "note": "Popover API com light dismiss.",
+      "routes": [
+        "/",
+        "/lab/",
+        "/lab/css/"
+      ]
+    },
+    {
+      "id": "details-name",
+      "element": "<details name>",
+      "note": "Acordeão exclusivo sem JavaScript.",
+      "routes": [
+        "/",
+        "/lab/imaging/",
+        "/lab/branding/"
+      ]
+    },
+    {
+      "id": "form-validation",
+      "element": "<form> + :user-invalid",
+      "note": "Validação HTML nativa com :user-invalid e aria-live.",
+      "routes": [
+        "/",
+        "/lab/imaging/",
+        "/lab/branding/",
+        "/lab/typography/",
+        "/lab/automation/",
+        "/lab/interaction/",
+        "/lab/commerce/",
+        "/lab/ai-studio/"
+      ]
+    },
+    {
+      "id": "output",
+      "element": "<output>",
+      "note": "Resultados calculados anunciados por tecnologia assistiva.",
+      "routes": [
+        "/lab/commerce/",
+        "/lab/ai-studio/"
+      ]
+    },
+    {
+      "id": "table",
+      "element": "<table>",
+      "note": "Tabela semântica como alternativa acessível a gráficos.",
+      "routes": [
+        "/lab/commerce/",
+        "/lab/ai-studio/"
+      ]
+    },
+    {
+      "id": "canvas",
+      "element": "<canvas>",
+      "note": "Canvas 2D/WebGL com alternativa estática.",
+      "routes": [
+        "/lab/",
+        "/lab/spatial/",
+        "/lab/interaction/",
+        "/lab/vfx/",
+        "/lab/ai-studio/"
+      ]
+    },
+    {
+      "id": "svg-filter",
+      "element": "<filter>",
+      "note": "Filtros SVG (refração, gooey, displacement).",
+      "routes": [
+        "/lab/",
+        "/lab/branding/",
+        "/lab/showcase/",
+        "/lab/ai-studio/"
+      ]
+    }
+  ],
+  "typographyTreatments": [
+    {
+      "id": "split",
+      "label": "Split Text"
+    },
+    {
+      "id": "mask-reveal",
+      "label": "Mask Reveal"
+    },
+    {
+      "id": "scramble",
+      "label": "Text Scramble"
+    },
+    {
+      "id": "marquee",
+      "label": "Marquee"
+    },
+    {
+      "id": "fluid",
+      "label": "Fluid Typography"
+    },
+    {
+      "id": "image-mask",
+      "label": "Image Mask"
+    },
+    {
+      "id": "video-mask",
+      "label": "Video Mask"
+    },
+    {
+      "id": "3d",
+      "label": "3D Typography"
+    },
+    {
+      "id": "scroll",
+      "label": "Scroll Typography"
+    },
+    {
+      "id": "interactive",
+      "label": "Interactive Typography"
+    }
+  ],
+  "shaders": [
+    {
+      "id": "fbm",
+      "name": "Liquid Amber FBM",
+      "language": "GLSL ES (WebGL2/WebGL1)"
+    },
+    {
+      "id": "ribbed",
+      "name": "Ribbed Glass Refraction",
+      "language": "GLSL ES (WebGL2/WebGL1)"
+    },
+    {
+      "id": "bayer",
+      "name": "Editorial Bayer 8x8",
+      "language": "GLSL ES (WebGL2/WebGL1)"
+    },
+    {
+      "id": "bloom",
+      "name": "Bloom / Chromatic Lens",
+      "language": "GLSL ES (WebGL2/WebGL1)"
+    }
+  ],
+  "artDirection": {
+    "directions": [
+      {
+        "id": "outono",
+        "label": "Personal Branding · Outono Profundo"
+      },
+      {
+        "id": "ambar",
+        "label": "Produto Âmbar · Luz de estúdio"
+      },
+      {
+        "id": "industrial",
+        "label": "Industrial · Bravo/Mega"
+      }
+    ],
+    "models": [
+      {
+        "id": "imagegen",
+        "label": "ImageGen",
+        "output": "image"
+      },
+      {
+        "id": "nano-banana-pro",
+        "label": "Nano Banana Pro",
+        "output": "image"
+      },
+      {
+        "id": "veo-3-1",
+        "label": "Veo 3.1",
+        "output": "video"
+      }
+    ]
+  },
+  "contracts": {
+    "accessibility": {
+      "standard": "WCAG 2.2 AA",
+      "axeViolations": 0,
+      "minViewportPx": 320,
+      "horizontalOverflowPx": 0,
+      "fallbackFont": "Verdana",
+      "reducedMotion": "Estado final imediato; experiências do Creative Lab oferecem alternativa estática.",
+      "noJavaScript": "Conteúdo base legível com JavaScript desativado.",
+      "keyboard": "Todos os controles operáveis por teclado com foco visível."
+    },
+    "budgets": {
+      "js": {
+        "initialHubRawBytes": 8000,
+        "initialHubGzipBytes": 3500,
+        "initialSubrouteRawBytes": 5000,
+        "lazyModuleRawBytes": 25000,
+        "lazyModuleGzipBytes": 9000,
+        "forbiddenInitialModules": [
+          "gsap",
+          "ScrollTrigger",
+          "portrait-studio",
+          "spatial-studio",
+          "automation-studio",
+          "motion-branding",
+          "motion-lab",
+          "scroll-experience",
+          "kinetic-typography",
+          "kinetic-snippets",
+          "kinetic-spatial",
+          "native-css",
+          "native-frontier",
+          "native-glass",
+          "art-direction",
+          "product-studio",
+          "industrial-pilot",
+          "graphics",
+          "scroll-video",
+          "showcase-studio",
+          "command-palette",
+          "interaction-studio",
+          "sonic-lab",
+          "vfx-studio",
+          "depth-parallax",
+          "commerce-studio",
+          "ai-matrix",
+          "ai-inspector"
+        ]
+      }
+    },
+    "media": {
+      "photoMaxBytes": 92160,
+      "videoMaxBytes": 2097152,
+      "widths": [
+        528,
+        960,
+        1344
+      ]
+    },
+    "dependencies": "Zero dependências novas de produção; GSAP só no filme Luz de estúdio, sob demanda."
+  },
+  "cli": [
+    {
+      "script": "lab:new",
+      "usage": "npm run lab:new -- <slug> [--title] [--specialty]",
+      "purpose": "Cria uma rota MPA do Lab já registrada no Vite, orçamentos, sitemap e E2E."
+    },
+    {
+      "script": "media:ingest",
+      "usage": "npm run media:ingest -- [--in inputs] [--out public/brand/ingest]",
+      "purpose": "Converte mídia de IA em WebP 528/960/1344w, pôsteres e MP4 dentro dos tetos."
+    },
+    {
+      "script": "doctor",
+      "usage": "npm run doctor [-- --skip-browser]",
+      "purpose": "Pré-voo completo: tokens, registry, TS estrito, mídia, testes de scripts, builds, orçamentos e 320 px."
+    },
+    {
+      "script": "registry:export",
+      "usage": "npm run registry:export",
+      "purpose": "Regenera public/brand/registry.json e public/llms-full.txt."
+    },
+    {
+      "script": "tokens:export",
+      "usage": "npm run tokens:export",
+      "purpose": "Exporta tokens DTCG com auditoria de contraste WCAG."
+    },
+    {
+      "script": "sync:design",
+      "usage": "npm run sync:design",
+      "purpose": "Sincroniza o frontmatter do DESIGN.md com os tokens."
+    },
+    {
+      "script": "budgets:check",
+      "usage": "npm run budgets:check",
+      "purpose": "Confere orçamentos de HTML, CSS e JS por rota no dist."
+    },
+    {
+      "script": "test:e2e",
+      "usage": "npm run test:e2e",
+      "purpose": "Playwright + axe-core em todas as rotas."
+    },
+    {
+      "script": "test:scripts",
+      "usage": "npm run test:scripts",
+      "purpose": "node:test das CLIs internas."
+    }
+  ],
+  "agentSkills": [
+    {
+      "name": "cafeina-ai-media-ingest",
+      "description": "Leva uma imagem ou vídeo gerado com IA da direção de arte até o site da Cafeína Dev com WebP responsivo, pôster, tetos de peso e snippet srcset. Use ao publicar fotos ou vídeos de ImageGen, Nano Banana ou Veo.",
+      "path": ".agents/skills/cafeina-ai-media-ingest/SKILL.md"
+    },
+    {
+      "name": "cafeina-quality-gate",
+      "description": "Roda o pré-voo de qualidade da Cafeína Dev (tokens, registry, TypeScript estrito, builds, orçamentos, testes de scripts, E2E com axe e 320 px) antes de commit, PR ou deploy. Use sempre que alterar código, tokens ou mídia do repositório.",
+      "path": ".agents/skills/cafeina-quality-gate/SKILL.md"
+    },
+    {
+      "name": "cafeina-studio-scaffold",
+      "description": "Cria e integra uma nova rota de estúdio do Creative Lab (/lab/<slug>/) no Design System da Cafeína Dev. Use ao adicionar um estúdio, experimento ou rota MPA nova ao Lab.",
+      "path": ".agents/skills/cafeina-studio-scaffold/SKILL.md"
+    }
+  ]
+}

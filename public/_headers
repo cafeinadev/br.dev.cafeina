@@ -9,3 +9,7 @@
 /brand/tokens.json
   ! Cache-Control
   Cache-Control: public, max-age=300, must-revalidate
+
+/brand/registry.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate

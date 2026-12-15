@@ -272,6 +272,15 @@
             ao <code>vite.config.js</code>, aos orçamentos, ao sitemap e à suíte E2E.
           </li>
           <li>
+            Agentes de IA leem o manifesto
+            <a href="/brand/registry.json"><code>/brand/registry.json</code></a> (tokens DTCG,
+            rotas, componentes nativos, tratamentos, shaders e contratos de orçamento e
+            acessibilidade) e a referência <a href="/llms-full.txt"><code>/llms-full.txt</code></a
+            >, gerados por <code>npm run registry:export</code> e verificados no build. As skills
+            <code>cafeina-studio-scaffold</code>, <code>cafeina-ai-media-ingest</code> e
+            <code>cafeina-quality-gate</code> ficam em <code>.agents/skills/</code>.
+          </li>
+          <li>
             Use <code>npm run media:ingest</code> para converter saídas brutas de IA em
             <code>inputs/</code> em WebP responsivo (<code>528w</code>, <code>960w</code>,
             <code>1344w</code>), pôsteres e MP4 com <code>+faststart</code>. A CLI reduz a qualidade

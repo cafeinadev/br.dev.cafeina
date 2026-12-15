@@ -1,0 +1,288 @@
+# Cafeína Dev
+
+> Cafeína Dev é o trabalho de Thiago Prazeres como Creative Developer.
+
+Criação de sites e landing pages com direção de arte, tipografia cinética e movimento. A fotografia com IA compõe páginas de produto e personal branding.
+
+## Serviços
+- Criação de sites
+- Criação de landing pages B2B
+- Fotografia com IA e Design System
+
+## Área de atuação
+- Jaboatão dos Guararapes, Recife, Caruaru e Região Metropolitana do Recife (Pernambuco, Brasil), com atendimento presencial, híbrido e remoto.
+
+## Páginas principais
+- [Landing principal](https://cafeina.dev.br/): apresentação, método de trabalho e portfólio.
+- [Portfólio](https://cafeina.dev.br/#portfolio): sites, landing pages e estudos de fotografia com IA.
+- [Design System 2.7](https://design-system.cafeina.dev.br/): identidade visual, tokens compartilhados, componentes comerciais nativos (`<dialog>`, `Popover API`, `<details name>`, formulários) e ativos da marca.
+- [Creative Lab 2.7](https://design-system.cafeina.dev.br/lab/): dez tratamentos do Kinetic Typography Studio com código reutilizável, Art Direction Studio (prévia da Landing 3.0), Motion Branding em SVG, cinematografia, código criativo, 3D WebGL, rolagem, Portrait Studio e automação criativa.
+- [Engineering 2.7](https://design-system.cafeina.dev.br/engineering/): orçamentos de JavaScript, acessibilidade WCAG AA/AAA, regressão visual e testes automatizados.
+- [Tokens DTCG (JSON)](https://design-system.cafeina.dev.br/brand/tokens.json): tokens versão 2.7 exportados com auditoria automática de contraste WCAG.
+- [Registry (JSON)](https://design-system.cafeina.dev.br/brand/registry.json): manifesto para agentes com tokens, rotas MPA, componentes nativos, tratamentos tipográficos, shaders, direções de arte e contratos de orçamento e acessibilidade.
+- [Referência completa (llms-full.txt)](https://design-system.cafeina.dev.br/llms-full.txt): versão em texto do registry com todas as rotas, seções e tokens CSS.
+
+## Contato e canais oficiais
+- E-mail: contato@cafeina.dev.br | thiago@cafeina.dev.br
+- WhatsApp: https://wa.me/5581997070825
+- LinkedIn: https://www.linkedin.com/in/thbezerra/
+- GitHub: https://github.com/cafeinadesign
+- Instagram: https://www.instagram.com/cafeina_dev/
+- YouTube: https://www.youtube.com/@cafeina_dev
+- DEV Community: https://dev.to/cafeinadesign
+- Medium: https://thiagoprazeres.medium.com/
+
+# Design System 2.7 — referência completa para agentes
+
+Manifesto JSON: https://design-system.cafeina.dev.br/brand/registry.json · Tokens DTCG: https://design-system.cafeina.dev.br/brand/tokens.json
+
+## Rotas
+
+### Design System 2.7 | Cafeína Dev (/)
+https://design-system.cafeina.dev.br/
+Design System da Cafeína Dev: cores, tipografia, logotipo, símbolo, grid, componentes, experimentos e critérios de qualidade.
+Orçamento HTML + CSS: 70 kB raw / 14 kB gzip.
+- Visão geral: https://design-system.cafeina.dev.br/#overview
+- Cores: https://design-system.cafeina.dev.br/#cores
+- Tipografia: https://design-system.cafeina.dev.br/#tipografia
+- Logotipo: https://design-system.cafeina.dev.br/#logotipo
+- Símbolo: https://design-system.cafeina.dev.br/#simbolo
+- Grid e espaçamento: https://design-system.cafeina.dev.br/#grid
+- Componentes: https://design-system.cafeina.dev.br/#componentes
+- Aplicações: https://design-system.cafeina.dev.br/#aplicacoes
+
+### Creative Lab (/lab/)
+https://design-system.cafeina.dev.br/lab/
+Experimentos da Cafeína Dev 2.7 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa.
+Orçamento HTML + CSS: 125 kB raw / 26 kB gzip.
+- Motion: https://design-system.cafeina.dev.br/lab/#movimento
+- Cinematography: https://design-system.cafeina.dev.br/lab/#cinematography
+- Cinematography Studio: https://design-system.cafeina.dev.br/lab/#cinematography-studio
+- Creative Coding: https://design-system.cafeina.dev.br/lab/#creative-coding
+- Spatial Design & WebGL: https://design-system.cafeina.dev.br/lab/#spatial-design
+- Scroll Experiences: https://design-system.cafeina.dev.br/lab/#scroll-experiences
+- CSS nativo: https://design-system.cafeina.dev.br/lab/#css-nativo
+- Portrait Studio: https://design-system.cafeina.dev.br/lab/#portrait-studio
+- Creative Automation: https://design-system.cafeina.dev.br/lab/#creative-automation
+- SVG & Motion Branding: https://design-system.cafeina.dev.br/lab/#motion-branding
+- Kinetic Typography Studio: https://design-system.cafeina.dev.br/lab/#kinetic-typography
+- Art Direction Studio: https://design-system.cafeina.dev.br/lab/#art-direction
+- Industrial Direction Pilot: https://design-system.cafeina.dev.br/lab/#industrial-pilot
+- Awwwards Showcase: https://design-system.cafeina.dev.br/lab/#awwwards-showcase
+- Interaction & Sonic Lab: https://design-system.cafeina.dev.br/lab/#interaction-studio
+- GLSL Shader & VFX Bench: https://design-system.cafeina.dev.br/lab/#vfx-bench
+- AI Studio: https://design-system.cafeina.dev.br/lab/#ai-studio
+- Commerce Studio: https://design-system.cafeina.dev.br/lab/#commerce-studio
+
+### Imaging & Cinematography Studio (/lab/imaging/)
+https://design-system.cafeina.dev.br/lab/imaging/
+Estúdios de retratos com IA (Outono Profundo) e composição audiovisual multimodelo Luz de estúdio no Creative Lab.
+Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
+- Portrait Studio: https://design-system.cafeina.dev.br/lab/imaging/#portrait-studio
+- Cinematography Studio: https://design-system.cafeina.dev.br/lab/imaging/#cinematography-studio
+
+### Spatial Design & WebGL (/lab/spatial/)
+https://design-system.cafeina.dev.br/lab/spatial/
+Estúdio 3D em WebGL2/WebGL nativo e shaders GLSL próprios com materiais metálico, fosco e vidro âmbar.
+Orçamento HTML + CSS: 45 kB raw / 11 kB gzip.
+- Spatial Design & WebGL: https://design-system.cafeina.dev.br/lab/spatial/#spatial-design
+
+### Branding, Art Direction & Industrial Pilot (/lab/branding/)
+https://design-system.cafeina.dev.br/lab/branding/
+Identidade em movimento SVG, piloto de abertura para a Landing 3.0 e piloto industrial com Bravo e Mega Equipamentos.
+Orçamento HTML + CSS: 115 kB raw / 24 kB gzip.
+- SVG & Motion Branding: https://design-system.cafeina.dev.br/lab/branding/#motion-branding
+- Art Direction Studio: https://design-system.cafeina.dev.br/lab/branding/#art-direction
+- Industrial Direction Pilot: https://design-system.cafeina.dev.br/lab/branding/#industrial-pilot
+
+### Kinetic Typography (/lab/typography/)
+https://design-system.cafeina.dev.br/lab/typography/
+Rota dedicada do Kinetic Typography Studio (Design System 2.7): dez tratamentos tipográficos em Friends com código reutilizável sem dependências.
+Orçamento HTML + CSS: 60 kB raw / 12 kB gzip.
+- Kinetic Typography Studio: https://design-system.cafeina.dev.br/lab/typography/#kinetic-typography
+
+### CSS experimental (/lab/css/)
+https://design-system.cafeina.dev.br/lab/css/
+Fronteira experimental do CSS (Design System 2.7): 22 recursos recentes ou em teste, com selo de suporte e alternativa estática.
+Orçamento HTML + CSS: 95 kB raw / 18 kB gzip.
+- Fronteira experimental do CSS: https://design-system.cafeina.dev.br/lab/css/#css-experimental
+
+### Creative Automation Studio (/lab/automation/)
+https://design-system.cafeina.dev.br/lab/automation/
+Gerador paramétrico determinístico multiformato alimentado pelos tokens CSS e contrato W3C DTCG do Design System.
+Orçamento HTML + CSS: 60 kB raw / 13 kB gzip.
+- Creative Automation: https://design-system.cafeina.dev.br/lab/automation/#creative-automation
+
+### Awwwards Showcase (/lab/showcase/)
+https://design-system.cafeina.dev.br/lab/showcase/
+Awwwards Showcase: abertura editorial com cortina WAAPI, spotlight @property, textura óptica SVG e galeria horizontal pinned com FLIP e View Transitions.
+Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
+- Direção criativa em escala de produção.: https://design-system.cafeina.dev.br/lab/showcase/#showreel-hero
+- Galeria Editorial & Case Studies: https://design-system.cafeina.dev.br/lab/showcase/#editorial-reel
+
+### Interaction & Sonic Lab (/lab/interaction/)
+https://design-system.cafeina.dev.br/lab/interaction/
+Pilar B — Command Palette universal (⌘K), Dock Magnético com CSS Anchor Positioning e mola WAAPI, Split Inspector com snap points e Sonic Lab procedural opt-in.
+Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
+- Command Palette Universal (⌘K): https://design-system.cafeina.dev.br/lab/interaction/#command-palette
+- Dock Magnético & CSS Anchor: https://design-system.cafeina.dev.br/lab/interaction/#magnetic-dock
+- Split Inspector & Gaveta Adaptativa: https://design-system.cafeina.dev.br/lab/interaction/#split-inspector
+- Sonic Micro-Interactions (Opt-In): https://design-system.cafeina.dev.br/lab/interaction/#sonic-lab
+
+### GLSL Shader & VFX Bench (/lab/vfx/)
+https://design-system.cafeina.dev.br/lab/vfx/
+Pilar C — Bancada nativa WebGL2/GLSL sem bibliotecas externas com quatro fragment shaders da marca, Depth Parallax 2.5D sobre fotografias reais e exportação PNG 1080p.
+Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
+- GLSL Shader Bench (4 Presets): https://design-system.cafeina.dev.br/lab/vfx/#vfx-bench
+- Depth Parallax 2.5D em GPU: https://design-system.cafeina.dev.br/lab/vfx/#depth-parallax
+
+### Commerce Studio B2B (/lab/commerce/)
+https://design-system.cafeina.dev.br/lab/commerce/
+Pilar E — Configurador B2B de Escopo e Cotação sem backend, Simulador Executivo de ROI e Performance Web em SVG com tabela acessível e Case Study Conversion Theater com diálogo comercial nativo.
+Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
+- Configurador B2B de Escopo & Cotação: https://design-system.cafeina.dev.br/lab/commerce/#scope-configurator
+- Simulador Executivo de ROI & Performance Web: https://design-system.cafeina.dev.br/lab/commerce/#roi-simulator
+- Case Study Conversion Theater: https://design-system.cafeina.dev.br/lab/commerce/#case-theater
+
+### AI Studio (/lab/ai-studio/)
+https://design-system.cafeina.dev.br/lab/ai-studio/
+Pilar D — Prompt & Art Direction Matrix Builder com JSON técnico de câmera, lente e luz, e Inspetor Multimodelo com lupa óptica 2,5× e histograma de luminância em Canvas 2D.
+Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
+- Prompt & Art Direction Matrix: https://design-system.cafeina.dev.br/lab/ai-studio/#prompt-matrix
+- Inspetor Multimodelo: https://design-system.cafeina.dev.br/lab/ai-studio/#model-inspector
+
+### Engineering (/engineering/)
+https://design-system.cafeina.dev.br/engineering/
+Critérios de performance, acessibilidade e qualidade do Design System da Cafeína Dev.
+Orçamento HTML + CSS: 40 kB raw / 10 kB gzip.
+- Performance & Accessibility: https://design-system.cafeina.dev.br/engineering/#performance-accessibility
+- Orçamentos de HTML, CSS, JavaScript e regressão visual (2.7): https://design-system.cafeina.dev.br/engineering/#orcamentos
+- Hub modular (/lab/) e rotas dedicadas por especialidade (2.8 · #26): https://design-system.cafeina.dev.br/engineering/#rotas-lab
+- Automação e qualidade: https://design-system.cafeina.dev.br/engineering/#qualidade
+
+## Tokens CSS (src/shared/tokens.css)
+
+- --cd-color-brand-energy: #fdda0d
+- --cd-color-brand-graphite: #333530
+- --cd-color-neutral-white: #ffffff
+- --cd-color-neutral-black: #000000
+- --cd-color-surface-muted: #f7f7f2
+- --cd-color-border-default: #d8d9d2
+- --cd-color-button-primary-hover: #ebc900
+- --cd-color-background-page: #191b16
+- --cd-color-background-deep: #111209
+- --cd-color-surface-elevated-dark: #1f211d
+- --cd-color-surface-elevated-dark-hover: #272a25
+- --cd-color-surface-glass: rgba(31, 33, 29, 0.6)
+- --cd-color-text-primary: var(--cd-color-neutral-white)
+- --cd-color-text-muted-on-dark: rgba(255, 255, 255, 0.72)
+- --cd-color-text-faint-on-dark: rgba(255, 255, 255, 0.5)
+- --cd-color-border-on-dark: rgba(255, 255, 255, 0.1)
+- --cd-color-border-on-dark-strong: rgba(255, 255, 255, 0.32)
+- --cd-font-family-brand: 'Friends', Arial, sans-serif
+- --cd-font-family-condensed: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif
+- --cd-font-weight-regular: 400
+- --cd-font-weight-semibold: 600
+- --cd-font-weight-ultrabold: 800
+- --cd-line-height-tight: 1.05
+- --cd-line-height-normal: 1.45
+- --cd-line-height-relaxed: 1.62
+- --cd-space-4: 0.25rem
+- --cd-space-8: 0.5rem
+- --cd-space-12: 0.75rem
+- --cd-space-16: 1rem
+- --cd-space-24: 1.5rem
+- --cd-space-32: 2rem
+- --cd-space-48: 3rem
+- --cd-space-64: 4rem
+- --cd-space-96: 6rem
+- --cd-radius-sm: 0.25rem
+- --cd-radius-md: 0.5rem
+- --cd-radius-lg: 1.25rem
+- --cd-radius-pill: 999px
+- --cd-stroke-hairline: 1px
+- --cd-stroke-focus: 2px
+- --cd-motion-duration-feedback: 160ms
+- --cd-motion-duration-transition: 240ms
+- --cd-motion-duration-entrance: 450ms
+- --cd-motion-duration-emphasis: 700ms
+- --cd-motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1)
+- --cd-motion-easing-entrance: cubic-bezier(0.16, 1, 0.3, 1)
+- --cd-motion-easing-accelerate: cubic-bezier(0.4, 0, 1, 1)
+- --cd-motion-easing-spring: linear( 0, 0.059, 0.205, 0.394, 0.593, 0.776, 0.928, 1.041, 1.115, 1.153, 1.163, 1.151, 1.127, 1.095, 1.063, 1.034, 1.01, 0.992, 0.98, 0.975, 0.973, 0.976, 0.98, 0.985, 0.99, 0.995, 0.999, 1.002, 1.003, 1.004, 1 )
+- --cd-motion-scale-subtle: 1.06
+- --cd-motion-scale-expressive: 1.12
+- --cd-motion-phase-travel: 0.82
+- --cd-motion-phase-accent: 0.92
+
+Contraste auditado (WCAG):
+- brand-energy-on-background-page: 12.57:1 (AAA)
+- neutral-black-on-brand-energy: 15.21:1 (AAA)
+- text-primary-on-surface-elevated-dark: 16.23:1 (AAA)
+- text-muted-on-dark-on-background-page: 9.43:1 (AAA)
+- text-primary-on-background-deep: 18.85:1 (AAA)
+
+## Componentes nativos
+
+- <dialog>: Modal nativo com showModal(), Esc e retorno de foco. Rotas: /, /lab/imaging/, /lab/branding/, /lab/showcase/, /lab/commerce/.
+- [popover]: Popover API com light dismiss. Rotas: /, /lab/, /lab/css/.
+- <details name>: Acordeão exclusivo sem JavaScript. Rotas: /, /lab/imaging/, /lab/branding/.
+- <form> + :user-invalid: Validação HTML nativa com :user-invalid e aria-live. Rotas: /, /lab/imaging/, /lab/branding/, /lab/typography/, /lab/automation/, /lab/interaction/, /lab/commerce/, /lab/ai-studio/.
+- <output>: Resultados calculados anunciados por tecnologia assistiva. Rotas: /lab/commerce/, /lab/ai-studio/.
+- <table>: Tabela semântica como alternativa acessível a gráficos. Rotas: /lab/commerce/, /lab/ai-studio/.
+- <canvas>: Canvas 2D/WebGL com alternativa estática. Rotas: /lab/, /lab/spatial/, /lab/interaction/, /lab/vfx/, /lab/ai-studio/.
+- <filter>: Filtros SVG (refração, gooey, displacement). Rotas: /lab/, /lab/branding/, /lab/showcase/, /lab/ai-studio/.
+
+## Tratamentos tipográficos (Kinetic Typography)
+
+- Split Text (split)
+- Mask Reveal (mask-reveal)
+- Text Scramble (scramble)
+- Marquee (marquee)
+- Fluid Typography (fluid)
+- Image Mask (image-mask)
+- Video Mask (video-mask)
+- 3D Typography (3d)
+- Scroll Typography (scroll)
+- Interactive Typography (interactive)
+
+## Shaders GLSL (VFX Bench)
+
+- Liquid Amber FBM (fbm)
+- Ribbed Glass Refraction (ribbed)
+- Editorial Bayer 8x8 (bayer)
+- Bloom / Chromatic Lens (bloom)
+
+## Direções de arte e modelos de IA (AI Studio)
+
+- Direção: Personal Branding · Outono Profundo
+- Direção: Produto Âmbar · Luz de estúdio
+- Direção: Industrial · Bravo/Mega
+- Modelo: ImageGen (image)
+- Modelo: Nano Banana Pro (image)
+- Modelo: Veo 3.1 (video)
+
+## Contratos
+
+- Acessibilidade: WCAG 2.2 AA, 0 violações axe, 0 px de overflow em 320 px (fonte Verdana). Estado final imediato; experiências do Creative Lab oferecem alternativa estática. Conteúdo base legível com JavaScript desativado. Todos os controles operáveis por teclado com foco visível.
+- JS inicial do Hub: 8 kB raw / 3.5 kB gzip; sub-rotas: 5 kB; módulos sob demanda: 25 kB raw / 9 kB gzip.
+- Mídia: fotos até 90 KiB, vídeos até 2 MiB, larguras 528, 960, 1344w.
+- Zero dependências novas de produção; GSAP só no filme Luz de estúdio, sob demanda.
+
+## CLIs
+
+- `npm run lab:new -- <slug> [--title] [--specialty]`: Cria uma rota MPA do Lab já registrada no Vite, orçamentos, sitemap e E2E.
+- `npm run media:ingest -- [--in inputs] [--out public/brand/ingest]`: Converte mídia de IA em WebP 528/960/1344w, pôsteres e MP4 dentro dos tetos.
+- `npm run doctor [-- --skip-browser]`: Pré-voo completo: tokens, registry, TS estrito, mídia, testes de scripts, builds, orçamentos e 320 px.
+- `npm run registry:export`: Regenera public/brand/registry.json e public/llms-full.txt.
+- `npm run tokens:export`: Exporta tokens DTCG com auditoria de contraste WCAG.
+- `npm run sync:design`: Sincroniza o frontmatter do DESIGN.md com os tokens.
+- `npm run budgets:check`: Confere orçamentos de HTML, CSS e JS por rota no dist.
+- `npm run test:e2e`: Playwright + axe-core em todas as rotas.
+- `npm run test:scripts`: node:test das CLIs internas.
+
+## Skills de agente (.agents/skills/)
+
+- cafeina-ai-media-ingest: Leva uma imagem ou vídeo gerado com IA da direção de arte até o site da Cafeína Dev com WebP responsivo, pôster, tetos de peso e snippet srcset. Use ao publicar fotos ou vídeos de ImageGen, Nano Banana ou Veo.
+- cafeina-quality-gate: Roda o pré-voo de qualidade da Cafeína Dev (tokens, registry, TypeScript estrito, builds, orçamentos, testes de scripts, E2E com axe e 320 px) antes de commit, PR ou deploy. Use sempre que alterar código, tokens ou mídia do repositório.
+- cafeina-studio-scaffold: Cria e integra uma nova rota de estúdio do Creative Lab (/lab/<slug>/) no Design System da Cafeína Dev. Use ao adicionar um estúdio, experimento ou rota MPA nova ao Lab.
