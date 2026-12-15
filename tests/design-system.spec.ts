@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync, statSync } from 'node:fs';
+import { mkdirSync, readFileSync, statSync } from 'node:fs';
 
 async function scrollLazyLabSections(page: Page) {
   const sectionIds = ['#movimento', '#creative-coding', '#scroll-experiences', '#css-nativo'];
@@ -1747,4 +1747,82 @@ test.describe('AI Studio (/lab/ai-studio/) (#34)', () => {
     await assertNoHorizontalOverflow(page);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
+});
+
+test.describe('Release 2.8 · matriz multi-rota (#38)', () => {
+  const sitemap = readFileSync('src/design-system/sitemap.xml', 'utf8');
+  const routes = [
+    ...sitemap.matchAll(/<loc>https:\/\/design-system\.cafeina\.dev\.br(\/[^<]*)<\/loc>/g),
+  ].map((match) => match[1]);
+  const slugOf = (route: string) =>
+    route.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'foundations';
+
+  test('o sitemap lista as 14 rotas do Design System 2.8', () => {
+    expect(routes).toHaveLength(14);
+  });
+
+  async function revealAllSections(page: Page) {
+    const total = await page.evaluate(() => document.documentElement.scrollHeight);
+    const step = Math.max(400, Math.floor((await page.evaluate(() => window.innerHeight)) * 0.8));
+    for (let y = 0; y <= total; y += step) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+      await page.waitForTimeout(60);
+    }
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    await page.waitForTimeout(150);
+  }
+
+  for (const route of routes) {
+    test(`${route}: axe, 320 px (Verdana), sem JS, movimento reduzido e capturas 390/1440`, async ({
+      browser,
+    }) => {
+      test.setTimeout(90_000);
+      const slug = slugOf(route);
+      const refDir = 'test-results/visual-references';
+      mkdirSync(refDir, { recursive: true });
+
+      const context = await browser.newContext({
+        reducedMotion: 'reduce',
+        viewport: { width: 1440, height: 900 },
+      });
+      const page = await context.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+
+      await page.goto(route);
+      await expect(page.locator('h1').first()).toBeVisible();
+      await revealAllSections(page);
+      await assertNoHorizontalOverflow(page);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+      await page.screenshot({ path: `${refDir}/release-2.8-${slug}-1440.png` });
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(route);
+      await revealAllSections(page);
+      await assertNoHorizontalOverflow(page);
+      await page.screenshot({ path: `${refDir}/release-2.8-${slug}-390.png` });
+
+      await page.setViewportSize({ width: 320, height: 720 });
+      await page.goto(route);
+      await page.addStyleTag({ content: '* { font-family: Verdana, sans-serif !important; }' });
+      await revealAllSections(page);
+      await assertNoHorizontalOverflow(page);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+      expect(errors).toEqual([]);
+      await context.close();
+
+      const noJsContext = await browser.newContext({
+        javaScriptEnabled: false,
+        viewport: { width: 320, height: 720 },
+      });
+      const noJsPage = await noJsContext.newPage();
+      await noJsPage.goto(route);
+      await expect(noJsPage.locator('h1').first()).toBeVisible();
+      await assertNoHorizontalOverflow(noJsPage);
+      await noJsContext.close();
+    });
+  }
 });
