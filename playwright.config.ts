@@ -23,16 +23,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         channel: 'chromium',
-        // Vulkan em SwiftShader: sem ele o canvas WebGPU derruba a instância no modo headless.
-        launchOptions: {
-          args: [
-            '--enable-unsafe-webgpu',
-            '--use-webgpu-adapter=swiftshader',
-            '--use-angle=vulkan',
-            '--enable-features=Vulkan',
-            '--use-vulkan=swiftshader',
-          ],
-        },
+        launchOptions: { args: ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] },
       },
       testMatch: /webgpu\.spec\.ts/,
     },
