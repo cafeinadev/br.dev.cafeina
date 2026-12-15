@@ -1,0 +1,80 @@
+{
+  "generatedAt": "2026-12-15T14:09:28.341Z",
+  "publicBase": "/brand/ingest",
+  "caps": {
+    "photoBytes": 92160,
+    "videoBytes": 2097152
+  },
+  "entries": [
+    {
+      "source": "ai-studio-inspetor.png",
+      "kind": "image",
+      "width": 2360,
+      "height": 1574,
+      "bytes": 1371362,
+      "variants": [
+        {
+          "file": "ai-studio-inspetor-528.webp",
+          "width": 528,
+          "height": 352,
+          "bytes": 15984,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "ai-studio-inspetor-960.webp",
+          "width": 960,
+          "height": 640,
+          "bytes": 40288,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "ai-studio-inspetor-1344.webp",
+          "width": 1344,
+          "height": 896,
+          "bytes": 64610,
+          "quality": 82,
+          "ok": true
+        }
+      ],
+      "ok": true,
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/ingest/ai-studio-inspetor-960.webp\"\n  srcset=\"\n    /brand/ingest/ai-studio-inspetor-528.webp 528w,\n    /brand/ingest/ai-studio-inspetor-960.webp 960w,\n    /brand/ingest/ai-studio-inspetor-1344.webp 1344w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"960\"\n  height=\"640\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    },
+    {
+      "source": "commerce-configurador.png",
+      "kind": "image",
+      "width": 2360,
+      "height": 1574,
+      "bytes": 432481,
+      "variants": [
+        {
+          "file": "commerce-configurador-528.webp",
+          "width": 528,
+          "height": 352,
+          "bytes": 20298,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "commerce-configurador-960.webp",
+          "width": 960,
+          "height": 640,
+          "bytes": 47732,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "commerce-configurador-1344.webp",
+          "width": 1344,
+          "height": 896,
+          "bytes": 74048,
+          "quality": 82,
+          "ok": true
+        }
+      ],
+      "ok": true,
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/ingest/commerce-configurador-960.webp\"\n  srcset=\"\n    /brand/ingest/commerce-configurador-528.webp 528w,\n    /brand/ingest/commerce-configurador-960.webp 960w,\n    /brand/ingest/commerce-configurador-1344.webp 1344w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"960\"\n  height=\"640\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    }
+  ]
+}
