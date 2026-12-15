@@ -7,6 +7,7 @@ const skipBrowser = process.argv.includes('--skip-browser');
 const MAX_WEBP_BYTES = 96 * 1024;
 const MAX_MP4_BYTES = 2 * 1024 * 1024;
 const MAX_SVG_BYTES = 32 * 1024;
+const MAX_GLB_BYTES = 120 * 1024; // modelos glTF com meshopt (#71)
 
 function runStep(label, fn) {
   const start = performance.now();
@@ -106,6 +107,8 @@ allOk =
         violations.push(`${file}: ${(size / (1024 * 1024)).toFixed(2)} MiB (> 2 MiB)`);
       } else if (file.endsWith('.svg') && size > MAX_SVG_BYTES) {
         violations.push(`${file}: ${Math.round(size / 1024)} KiB (> 32 KiB)`);
+      } else if (file.endsWith('.glb') && size > MAX_GLB_BYTES) {
+        violations.push(`${file}: ${Math.round(size / 1024)} KiB (> 120 KiB)`);
       }
     }
     if (violations.length > 0) throw new Error(violations.join('; '));

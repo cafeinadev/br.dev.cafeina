@@ -448,6 +448,14 @@
         {
           "id": "spatial-design",
           "title": "Spatial Design & WebGL"
+        },
+        {
+          "id": "product-3d",
+          "title": "Produto 3D: caneca Cafeína Dev"
+        },
+        {
+          "id": "studio-3d",
+          "title": "Estúdio 3D: cada objeto abre um projeto"
         }
       ],
       "area": "creative-lab",
@@ -736,6 +744,10 @@
         {
           "id": "cinematography-studio",
           "title": "Cinematography Studio"
+        },
+        {
+          "id": "scroll-narrative",
+          "title": "Narrativa de rolagem: do símbolo à caneca"
         }
       ],
       "area": "creative-lab",
@@ -798,6 +810,7 @@
       "note": "Modal nativo com showModal(), Esc e retorno de foco.",
       "routes": [
         "/",
+        "/lab/spatial/",
         "/lab/branding/",
         "/lab/showcase/",
         "/lab/commerce/",
@@ -867,7 +880,8 @@
         "/lab/spatial/",
         "/lab/interaction/",
         "/lab/vfx/",
-        "/lab/ai-studio/"
+        "/lab/ai-studio/",
+        "/lab/film/"
       ]
     },
     {
@@ -1115,6 +1129,10 @@
           "vfx-webgpu",
           "vfx-wgsl",
           "vfx-particles",
+          "product-3d",
+          "scroll-narrative",
+          "studio-3d",
+          "three-runtime",
           "depth-parallax",
           "commerce-studio",
           "ai-matrix",
