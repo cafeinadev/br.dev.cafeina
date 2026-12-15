@@ -68,6 +68,7 @@ export default defineConfig({
             'lab/interaction/index.html',
             'lab/vfx/index.html',
             'lab/commerce/index.html',
+            'lab/ai-studio/index.html',
             'engineering/index.html',
           ]
         : ['index.html']

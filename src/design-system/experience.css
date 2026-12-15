@@ -871,6 +871,14 @@ fieldset.experiment__controls {
   view-transition-name: vt-vfx;
 }
 
+[data-vt='ai-studio'] {
+  view-transition-name: vt-ai-studio;
+}
+
+[data-vt='commerce'] {
+  view-transition-name: vt-commerce;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .experience-header,
   [data-vt] {

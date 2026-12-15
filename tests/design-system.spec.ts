@@ -1647,3 +1647,92 @@ test.describe('Commerce Studio B2B (/lab/commerce/) (#36)', () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 });
+
+test.describe('AI Studio (/lab/ai-studio/) (#34)', () => {
+  test('renders the static matrix without JS, rebuilds it per direction and model, and drives the 2.5x lens and luminance scope', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 1440, height: 900 },
+    });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/ai-studio/');
+    await expect(noJsPage.locator('#ai-out-json')).toContainText('cafeina.art-direction/v1');
+    await expect(noJsPage.locator('#ai-checklist li')).toHaveCount(8);
+    await expect(noJsPage.locator('#ai-image')).toBeVisible();
+    await expect(noJsPage.locator('tr[data-ai-stat="mean"] td').first()).not.toHaveText('—');
+    for (const width of [1440, 320]) {
+      await noJsPage.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(noJsPage);
+    }
+    await noJsContext.close();
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/lab/ai-studio/');
+    await page.evaluate(() => document.fonts.ready);
+
+    // Matrix: Produto Âmbar on Veo 3.1 forces a video ratio and adds motion
+    await page.locator('input[name="direction"][value="ambar"]').check();
+    await expect(page.locator('#ai-shot option')).toHaveCount(3);
+    await expect(page.locator('#ai-shot')).toHaveValue('hero');
+    await page.locator('input[name="model"][value="veo-3-1"]').check();
+    await expect(page.locator('#ai-matrix-status')).toContainText('16:9 ou 9:16');
+    const spec = JSON.parse((await page.locator('#ai-out-json').textContent()) ?? '{}');
+    expect(spec.aspect_ratio).toBe('16:9');
+    expect(spec.motion.duration_s).toBe(8);
+    expect(spec.camera.lens_mm).toBe(100);
+    await expect(page.locator('#ai-out-prompt')).toContainText('2700 K');
+    await expect(page.locator('#ai-out-negative')).toContainText('fingerprints');
+
+    await page.locator('input[name="direction"][value="industrial"]').check();
+    await page.locator('input[name="model"][value="imagegen"]').check();
+    await page.selectOption('#ai-ratio', '1:1');
+    await page.selectOption('#ai-shot', 'operacao');
+    await page.fill('#ai-subject', 'a yellow 5 kVA generator beside a drainage trench');
+    await expect(page.locator('#ai-out-prompt')).toContainText(
+      'Documentary shot of an operator using full PPE next to the equipment of a yellow 5 kVA generator',
+    );
+    const industrial = JSON.parse((await page.locator('#ai-out-json').textContent()) ?? '{}');
+    expect(industrial.aspect_ratio).toBe('1:1');
+    expect(industrial.motion).toBeUndefined();
+    await page.locator('#ai-checklist input').nth(0).check();
+    await page.locator('#ai-checklist input').nth(2).check();
+    await expect(page.locator('#ai-score')).toHaveText('2 de 8 critérios aprovados');
+    await expect(page.locator('[data-ai-copy="ai-out-prompt"]')).toBeVisible();
+
+    // Inspector: keyboard lens, source switch and live stats
+    const inspector = page.locator('#model-inspector');
+    await inspector.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'start' }));
+    await expect(page.locator('#ai-lens')).toBeVisible();
+    await expect(page.locator('#ai-histogram')).toBeVisible();
+    await page.locator('#ai-stage').focus();
+    await page.keyboard.press('Shift+ArrowLeft');
+    await page.keyboard.press('ArrowUp');
+    await expect(page.locator('#ai-inspector-status')).toContainText('Lupa 2,5× em 40% × 38%');
+    await page.locator('[data-ai-source="lamp"]').click();
+    await expect(page.locator('[data-ai-source="lamp"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#ai-caption')).toContainText('vidro');
+    await expect(page.locator('#ai-inspector-status')).toContainText('Vidro');
+    await expect(page.locator('tr[data-ai-stat="mean"] td').nth(1)).not.toHaveText('—');
+    const stage = await page.locator('#ai-stage').boundingBox();
+    if (stage) await page.mouse.move(stage.x + stage.width * 0.25, stage.y + stage.height * 0.4);
+    await page.mouse.move(0, 0);
+    await expect(page.locator('#ai-inspector-status')).toContainText('em 25%');
+
+    mkdirSync('test-results/visual-references', { recursive: true });
+    await page.screenshot({
+      path: 'test-results/visual-references/lab-ai-studio-1440.png',
+      fullPage: false,
+    });
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.waitForTimeout(120);
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+});
