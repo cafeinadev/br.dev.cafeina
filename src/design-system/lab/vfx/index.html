@@ -63,7 +63,8 @@
         <p>
           Computação gráfica em tempo real com <strong>0 Three.js</strong>: quatro
           <em>fragment shaders</em> GLSL calibrados nos tokens da marca, refração tipográfica, Depth
-          Parallax 2.5D em GPU e exportação <strong>PNG Full HD (1920×1080)</strong>.
+          Parallax 2.5D em GPU, 100 mil partículas em <em>compute shader</em> WGSL e exportação
+          <strong>PNG Full HD (1920×1080)</strong>.
         </p>
       </header>
       <nav class="experience-index" aria-label="Navegação da rota GLSL Shader & VFX Bench">
@@ -73,6 +74,7 @@
             <a href="/lab/">← Todos os estúdios (/lab/)</a>
             <a href="#vfx-bench" lang="en">GLSL Shader Bench</a>
             <a href="#depth-parallax" lang="en">Depth Parallax 2.5D</a>
+            <a href="#vfx-particles">Partículas em compute</a>
             <a class="experience-index__route" href="/lab/spatial/" lang="en">Spatial 3D Pro ↗</a>
           </div>
         </div>
@@ -335,6 +337,80 @@
           </div>
           <p class="experiment__note" id="dp-status" role="status" aria-live="polite">
             Mova o ponteiro sobre a fotografia ou ajuste Inclinação X/Y pelo teclado.
+          </p>
+        </div>
+      </section>
+
+      <section class="experiment" id="vfx-particles" aria-labelledby="vp-title">
+        <div class="experiment__intro">
+          <h2 id="vp-title">Partículas em <span lang="en">compute shader</span> WGSL</h2>
+          <p>
+            Até <strong>100 mil partículas</strong> integradas na GPU por um
+            <code>@compute</code> WGSL a cada quadro, sem ida e volta à CPU: um campo de fluxo
+            analítico (ou um vórtice) move cada partícula, e um <em>render pass</em> as desenha como
+            quads instanciados em âmbar com mistura aditiva.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Meta de desempenho</dt>
+            <dd>
+              100 mil partículas a 60 fps em GPU integrada: um único
+              <code>dispatchWorkgroups</code> de 256 invocações por grupo e um
+              <code>draw(6, n)</code> instanciado por quadro.
+            </dd>
+            <dt>Movimento e economia</dt>
+            <dd>
+              Pausa fora da tela e com a aba oculta. Em
+              <code>prefers-reduced-motion: reduce</code> a simulação avança sem animar e mostra um
+              quadro estático.
+            </dd>
+            <dt>Sem WebGPU</dt>
+            <dd>
+              O motor é um chunk baixado só quando <code>navigator.gpu</code> existe; sem ele, fica
+              o quadro estático abaixo e o motivo aparece no status.
+            </dd>
+          </dl>
+        </div>
+        <div class="experiment__panel">
+          <div class="experiment__controls" id="vp-controls" hidden>
+            <button type="button" id="vp-play" aria-pressed="false" disabled>Reproduzir</button>
+            <label>
+              Partículas
+              <select id="vp-count">
+                <option value="25000">25 mil</option>
+                <option value="50000">50 mil</option>
+                <option value="100000" selected>100 mil</option>
+              </select>
+            </label>
+            <label>
+              Campo
+              <select id="vp-mode">
+                <option value="flow">Campo de fluxo</option>
+                <option value="vortex">Vórtice</option>
+              </select>
+            </label>
+          </div>
+          <div class="vp-stage">
+            <canvas
+              id="vp-canvas"
+              tabindex="0"
+              aria-label="Campo de partículas em WebGPU. Mova o ponteiro ou use as setas para atrair as partículas; Esc solta o atrator."
+              hidden
+            ></canvas>
+            <figure class="vp-static" id="vp-static">
+              <img
+                src="../media/particulas.svg"
+                width="640"
+                height="360"
+                loading="lazy"
+                decoding="async"
+                alt="Quadro estático: partículas âmbar espalhadas sobre fundo grafite."
+              />
+              <figcaption>Quadro estático, usado sem JavaScript ou sem WebGPU.</figcaption>
+            </figure>
+          </div>
+          <p class="experiment__note" id="vp-readout" aria-hidden="true"></p>
+          <p class="experiment__note" id="vp-status" role="status" aria-live="polite">
+            Quadro estático. Com JavaScript e WebGPU, a simulação roda ao vivo.
           </p>
         </div>
       </section>

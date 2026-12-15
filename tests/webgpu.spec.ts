@@ -65,3 +65,71 @@ test('WGSL compila no Tint e o renderer WebGPU desenha os 4 shaders fora da tela
     expect(shader.colors, `quadro WebGPU de ${id}`).toBeGreaterThan(1);
   }
 });
+
+const particlesChunk = readdirSync('dist/design-system/assets').find((file) =>
+  /^vfx-particles-gpu-.*\.js$/.test(file),
+);
+
+test('compute WGSL integra 100 mil partículas e o render instanciado desenha fora da tela (#58)', async ({
+  page,
+}) => {
+  expect(particlesChunk, 'chunk vfx-particles-gpu no build').toBeTruthy();
+  await page.goto('/engineering/');
+
+  const result = await page.evaluate(async (url) => {
+    const { createParticleEngine } = await import(url);
+    // MAX_PARTICLES não é exportado pelo chunk (só createParticleEngine é usado pela rota).
+    const MAX_PARTICLES = 100_000;
+    const created = await createParticleEngine(document.createElement('canvas'));
+    if ('reason' in created) return { reason: created.reason as string };
+    const engine = created.engine;
+    const errors: string[] = await engine.compilationErrors();
+    const state = {
+      dt: 1 / 60,
+      time: 0,
+      count: MAX_PARTICLES,
+      mode: 'flow',
+      pointerX: 0.2,
+      pointerY: -0.1,
+      pointerActive: true,
+    };
+    const before: Float32Array = await engine.readParticles(MAX_PARTICLES);
+    const t0 = performance.now();
+    engine.step(state, 30, 640, 360);
+    const after: Float32Array = await engine.readParticles(MAX_PARTICLES);
+    const stepMs = performance.now() - t0;
+    let moved = 0;
+    let inside = 0;
+    for (let i = 0; i < MAX_PARTICLES; i++) {
+      const dx = after[i * 4] - before[i * 4];
+      const dy = after[i * 4 + 1] - before[i * 4 + 1];
+      if (Math.hypot(dx, dy) > 1e-4) moved++;
+      if (Math.abs(after[i * 4]) <= 1 && Math.abs(after[i * 4 + 1]) <= 1) inside++;
+    }
+    const image: ImageData = await engine.snapshot({ ...state, mode: 'vortex' }, 480, 270);
+    let lit = 0;
+    for (let i = 0; i < image.data.length; i += 4) if (image.data[i] > 40) lit++;
+    engine.destroy();
+    return {
+      errors,
+      moved,
+      inside,
+      lit,
+      total: MAX_PARTICLES,
+      stepMs,
+      size: `${image.width}x${image.height}`,
+    };
+  }, `/assets/${particlesChunk}`);
+
+  expect(result.reason, 'adaptador WebGPU (SwiftShader)').toBeUndefined();
+  expect(result.errors).toEqual([]);
+  // O compute pass mexeu em praticamente todas as partículas e manteve todas no domínio [-1, 1].
+  expect(result.moved).toBeGreaterThan(result.total! * 0.95);
+  expect(result.inside).toBe(result.total);
+  expect(result.size).toBe('480x270');
+  // Quadro com partículas âmbar acesas sobre o fundo grafite.
+  expect(result.lit).toBeGreaterThan(2_000);
+  console.log(
+    `[vfx-particles] 30 passos de ${result.total} partículas em ${Math.round(result.stepMs!)} ms (SwiftShader)`,
+  );
+});

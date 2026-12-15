@@ -644,6 +644,10 @@
         {
           "id": "depth-parallax",
           "title": "Depth Parallax 2.5D em GPU"
+        },
+        {
+          "id": "vfx-particles",
+          "title": "Partículas em compute shader WGSL"
         }
       ],
       "area": "creative-lab",
@@ -1008,6 +1012,23 @@
           "source": "src/design-system/lab/vfx-studio.ts"
         }
       ]
+    },
+    {
+      "id": "flow-particles",
+      "name": "Flow Field Particles",
+      "stage": "compute",
+      "route": "/lab/vfx/",
+      "language": "WGSL (WebGPU)",
+      "languages": [
+        "WGSL (WebGPU)"
+      ],
+      "backends": [
+        {
+          "language": "WGSL",
+          "backend": "WebGPU",
+          "source": "src/design-system/lab/vfx-particles-gpu.ts"
+        }
+      ]
     }
   ],
   "artDirection": {
@@ -1088,6 +1109,7 @@
           "vfx-studio",
           "vfx-webgpu",
           "vfx-wgsl",
+          "vfx-particles",
           "depth-parallax",
           "commerce-studio",
           "ai-matrix",

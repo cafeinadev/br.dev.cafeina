@@ -1443,6 +1443,39 @@ test.describe('Interaction & Sonic Lab (/lab/interaction/) (#30, #31)', () => {
 });
 
 test.describe('GLSL Shader & VFX Bench (/lab/vfx/) (#32, #33)', () => {
+  test('partículas em compute WGSL: quadro estático sem JS ou sem WebGPU, teclado e axe (#58)', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/vfx/#vfx-particles');
+    await expect(noJsPage.locator('#vp-static img')).toBeVisible();
+    await expect(noJsPage.locator('#vp-canvas')).toBeHidden();
+    await expect(noJsPage.locator('#vp-controls')).toBeHidden();
+    await noJsContext.close();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/vfx/');
+    const section = page.locator('#vfx-particles');
+    await section.scrollIntoViewIfNeeded();
+    await expect(page.locator('#vp-controls')).toBeVisible();
+    // O projeto chromium não tem adaptador WebGPU: fica o quadro estático com o motivo no status.
+    await expect(page.locator('#vp-status')).toContainText('Quadro estático:');
+    await expect(page.locator('#vp-static img')).toBeVisible();
+    await expect(page.locator('#vp-canvas')).toBeHidden();
+    await expect(page.locator('#vp-play')).toBeDisabled();
+    await expect(page.locator('#vp-play')).toHaveAttribute('aria-pressed', 'false');
+
+    expect((await new AxeBuilder({ page }).include('#vfx-particles').analyze()).violations).toEqual(
+      [],
+    );
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(page);
+    }
+  });
+
   test('renders static fallbacks without JS, switches 4 shaders, exports 1920x1080 PNG, drives Depth Parallax 2.5D and honors reduced motion', async ({
     browser,
     page,
