@@ -107,6 +107,12 @@ const symbolLogos = [
     file: 'simbolo-preto',
     background: 'light',
   },
+  {
+    name: 'Raio — elemento de apoio',
+    note: 'Faísca do símbolo, usada como recurso gráfico e na animação de marca.',
+    file: 'raio',
+    background: 'dark',
+  },
 ];
 
 const logoDonts = [
@@ -287,13 +293,18 @@ function logoCard(
         ? 'ds__logo-preview ds__logo-preview--square'
         : 'ds__logo-preview';
   const label =
-    kind === 'symbol'
-      ? `Símbolo Cafeína Dev — ${logo.name}`
-      : `Logo ${kind} Cafeína Dev — ${logo.name}`;
+    logo.file === 'raio'
+      ? 'Elemento gráfico raio Cafeína Dev'
+      : kind === 'symbol'
+        ? `Símbolo Cafeína Dev — ${logo.name}`
+        : `Logo ${kind} Cafeína Dev — ${logo.name}`;
+  // Símbolos e raio têm viewBox justo; as proporções evitam salto de layout.
+  const [width, height] =
+    logo.file === 'raio' ? [37, 51] : kind === 'symbol' ? [78, 69] : [500, 500];
   return `
     <article class="ds__logo-card">
       <div class="${preview}" data-bg="${logo.background}">
-        <img src="/brand/logos/${logo.file}.svg" alt="${label}" width="500" height="500" loading="lazy" />
+        <img src="/brand/logos/${logo.file}.svg" alt="${label}" width="${width}" height="${height}" loading="lazy" />
       </div>
       <div class="ds__logo-info">
         <h4>${logo.name}</h4>

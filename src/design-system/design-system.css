@@ -609,7 +609,7 @@ section:last-of-type {
 }
 
 .ds__logo-grid--symbol {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
 }
 
 .ds__logo-card {
@@ -634,7 +634,7 @@ section:last-of-type {
 }
 
 .ds__logo-preview--square {
-  min-height: 10rem;
+  min-height: 13rem;
 }
 
 .ds__logo-preview[data-bg='light'] {
@@ -660,7 +660,9 @@ section:last-of-type {
 }
 
 .ds__logo-preview--square img {
-  max-height: 6.5rem;
+  width: auto;
+  height: 7.5rem;
+  object-fit: contain;
 }
 
 .ds__logo-info {
@@ -709,11 +711,6 @@ section:last-of-type {
   background: var(--cd-color-brand-energy);
   border-color: var(--cd-color-brand-energy);
   color: var(--cd-color-neutral-black);
-}
-
-.ds__raio-card {
-  margin-top: var(--cd-space-16);
-  max-width: 22rem;
 }
 
 /* ---------- Usos vetados ---------- */
