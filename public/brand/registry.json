@@ -448,6 +448,10 @@
         {
           "id": "spatial-design",
           "title": "Spatial Design & WebGL"
+        },
+        {
+          "id": "product-3d",
+          "title": "Produto 3D: caneca Cafeína Dev"
         }
       ],
       "area": "creative-lab",
@@ -1110,6 +1114,7 @@
           "vfx-webgpu",
           "vfx-wgsl",
           "vfx-particles",
+          "product-3d",
           "depth-parallax",
           "commerce-studio",
           "ai-matrix",

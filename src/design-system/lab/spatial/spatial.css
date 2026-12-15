@@ -35,3 +35,49 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* Produto 3D (#71): palco do Three.js, pôster e acabamentos. */
+#product-3d [hidden] {
+  display: none;
+}
+
+.p3d-stage canvas {
+  object-fit: contain;
+  touch-action: none;
+  cursor: grab;
+}
+
+.p3d-stage[data-dragging='true'] canvas {
+  cursor: grabbing;
+}
+
+.p3d-stage canvas:focus-visible {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+  outline-offset: calc(-1 * var(--cd-stroke-focus));
+}
+
+.p3d-finish {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8) var(--cd-space-16);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.p3d-finish legend {
+  width: 100%;
+  margin-bottom: var(--cd-space-4);
+  padding: 0;
+}
+
+.p3d-finish label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cd-space-8);
+}
+
+.p3d-finish:disabled {
+  opacity: 0.55;
+}

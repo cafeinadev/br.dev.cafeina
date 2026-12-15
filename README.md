@@ -1,6 +1,6 @@
 # Cafeína Dev
 
-A landing e o Design System são sites estáticos construídos com Vite. O Design System (versão 2.8) usa TypeScript em modo estrito. O filme Luz de estúdio carrega GSAP e ScrollTrigger ao ativar a exploração pela rolagem.
+A landing e o Design System são sites estáticos construídos com Vite. O Design System (versão 2.8) usa TypeScript em modo estrito. O filme Luz de estúdio carrega GSAP e ScrollTrigger ao ativar a exploração pela rolagem, e o Produto 3D de `/lab/spatial/` carrega Three.js só depois do clique.
 
 ## Desenvolvimento
 
@@ -23,6 +23,15 @@ Ao editar os tokens compartilhados, execute `npm run sync:design` e `npm run tok
 - `npm run visual:update` regenera as baselines no Docker. Revise as PNGs alteradas antes do commit.
 - Quando o job falha, as imagens esperada, atual e diff ficam no artefato `visual-diffs`.
 - Ao atualizar o `@playwright/test`, troque a imagem do job e rode `npm run visual:update`. O `scripts/visual.test.mjs` falha se a versão divergir ou se faltar baseline para alguma rota.
+
+### Produto 3D (Blender + Three.js)
+
+A seção `#product-3d` de `/lab/spatial/` mostra a caneca Cafeína Dev, modelada no Blender a partir do `simbolo-amarelo.svg` oficial.
+
+- **Pipeline:** `scripts/blender/caneca.py` gera o modelo (corpo em torno, alça, café e emblema do SVG curvado sobre a parede), exporta glTF e renderiza o pôster no Cycles. `npm run model:build` roda o Blender (`blender` no PATH, `BLENDER=/caminho/blender` ou `BLENDER_PYTHON=python3` com o módulo `bpy` do PyPI), comprime com `gltfpack -cc` (meshopt) e grava `src/design-system/lab/media/caneca.glb` e `caneca-poster.webp`. O build não precisa do Blender: os arquivos gerados são versionados.
+- **Exceção à regra de zero dependências:** `three` é dependência de produção, mas só existe no chunk `product-3d-scene`, baixado depois do clique em "Carregar cena 3D". O `budgets:check` proíbe `product-3d` no JS inicial de qualquer rota, limita esse chunk a `960 kB` raw / `260 kB` gzip e cada `.glb` a `120 KiB` (o `doctor` também audita o peso do modelo). A landing nunca carrega Three.js.
+- **Renderer:** `WebGPURenderer` com o backend WebGPU quando há adaptador. Antes de mostrar a cena, uma prova de vida desenha e lê um quadro; se falhar, a mesma cena reabre em WebGL2 num canvas novo, com o motivo no status. Sem GPU, sem JavaScript, antes do clique ou com falha de rede, fica o pôster.
+- **Controles:** arrastar orbita, pinça e roda (com o palco em foco) dão zoom; no teclado, setas giram, `+`/`-` aproximam, `1`–`3` trocam o acabamento e `0` reinicia. O estado é anunciado num `role="status"`. O giro automático não liga com `prefers-reduced-motion` e pausa fora da viewport ou com a aba oculta.
 
 ## Publicação
 

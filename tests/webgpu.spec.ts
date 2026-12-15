@@ -133,3 +133,21 @@ test('compute WGSL integra 100 mil partículas e o render instanciado desenha fo
     `[vfx-particles] 30 passos de ${result.total} partículas em ${Math.round(result.stepMs!)} ms (SwiftShader)`,
   );
 });
+
+test('Produto 3D: WebGPURenderer do Three.js desenha em WebGPU ou cai para WebGL2 com o motivo (#71)', async ({
+  page,
+}) => {
+  // Na CI headless a apresentação do canvas WebGPU derruba o processo de GPU (ver acima): a
+  // prova de vida do chunk detecta isso e a mesma cena reabre em WebGL2, com o motivo no status.
+  await page.goto('/lab/spatial/');
+  await page.locator('#product-3d').scrollIntoViewIfNeeded();
+  await page.locator('#p3d-load').click();
+  const stage = page.locator('#p3d-stage');
+  await expect(stage).toHaveAttribute('data-backend', /^(WebGPU|WebGL2)$/, { timeout: 60_000 });
+  const backend = await stage.getAttribute('data-backend');
+  const status = page.locator('#p3d-status');
+  if (backend === 'WebGL2') await expect(status).toContainText('WebGPU indisponível:');
+  else await expect(status).toContainText('Cena 3D ativa em WebGPU');
+  await expect(page.locator('#p3d-canvas')).toBeVisible();
+  console.log(`[product-3d] ${await status.textContent()}`);
+});
