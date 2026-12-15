@@ -67,6 +67,7 @@ export default defineConfig({
             'lab/showcase/index.html',
             'lab/interaction/index.html',
             'lab/vfx/index.html',
+            'lab/commerce/index.html',
             'engineering/index.html',
           ]
         : ['index.html']

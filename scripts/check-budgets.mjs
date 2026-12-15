@@ -29,6 +29,7 @@ const ROUTE_BUDGETS = [
     maxGzip: 18_000,
   },
   { page: 'lab/vfx/index.html', route: '/lab/vfx/', maxRaw: 85_000, maxGzip: 18_000 },
+  { page: 'lab/commerce/index.html', route: '/lab/commerce/', maxRaw: 85_000, maxGzip: 18_000 },
   { page: 'engineering/index.html', route: '/engineering/', maxRaw: 40_000, maxGzip: 10_000 },
 ];
 
@@ -58,6 +59,7 @@ const FORBIDDEN_INITIAL_MODULES = [
   'sonic-lab',
   'vfx-studio',
   'depth-parallax',
+  'commerce-studio',
 ];
 
 function formatKb(bytes) {
