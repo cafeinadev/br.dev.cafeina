@@ -179,7 +179,9 @@
         <h2 id="budgets-title">Orçamentos de HTML, CSS, JavaScript e regressão visual (2.8)</h2>
         <p>
           Ancorados no baseline da DS 2.6 e verificados automaticamente na CI via
-          <code>npm run budgets:check</code> e <code>npm run test:e2e</code> antes do deploy:
+          <code>npm run doctor</code> (com <code>budgets:check</code>) e
+          <code>npm run test:e2e</code> em todo pull request e antes de cada deploy; só o build
+          aprovado pelo job de verificação é publicado na Cloudflare Pages:
         </p>
         <ul class="engineering-checks">
           <li>
