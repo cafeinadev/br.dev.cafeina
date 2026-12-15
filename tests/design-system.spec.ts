@@ -1442,6 +1442,66 @@ test.describe('Interaction & Sonic Lab (/lab/interaction/) (#30, #31)', () => {
   });
 });
 
+test.describe('Mapa corporal de sintomas (/lab/interaction/#symptom-map) (#92)', () => {
+  test('works without JS via :has(), mirrors clicks on the body and announces the selection', async ({
+    browser,
+    page,
+  }) => {
+    // Sem JavaScript: as caixas nativas e o :has() bastam para o resultado.
+    const noJsContext = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 390, height: 844 },
+    });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/interaction/#symptom-map');
+    const noJsSpecs = noJsPage.locator('#symptom-map .sm-specs li');
+    await expect(noJsPage.locator('#symptom-map .sm-empty')).toBeVisible();
+    await expect(noJsSpecs.filter({ visible: true })).toHaveCount(0);
+    await noJsPage.getByLabel('Ouvidos e equilíbrio').check();
+    await expect(noJsPage.locator('[data-spec="vestibular"]')).toBeVisible();
+    await expect(noJsPage.locator('[data-spec="zumbido"]')).toBeVisible();
+    await expect(noJsSpecs.filter({ visible: true })).toHaveCount(2);
+    await expect(noJsPage.locator('#symptom-map .sm-empty')).toBeHidden();
+    await expect(noJsPage.locator('[data-region="ouvidos"]').first()).toHaveCSS(
+      'fill',
+      'rgb(246, 140, 27)',
+    );
+    await noJsPage.getByRole('button', { name: 'Limpar seleção' }).click();
+    await expect(noJsSpecs.filter({ visible: true })).toHaveCount(0);
+    await assertNoHorizontalOverflow(noJsPage);
+    await noJsPage.setViewportSize({ width: 320, height: 568 });
+    await assertNoHorizontalOverflow(noJsPage);
+    await noJsContext.close();
+
+    // Com JavaScript: teclado, clique no corpo e status anunciado.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await setReducedMotion(page, 'reduce');
+    await page.goto('/lab/interaction/#symptom-map');
+    const section = page.locator('#symptom-map');
+    await expect(section).toHaveAttribute('data-ready', 'true');
+
+    const joelhos = page.getByLabel('Joelhos');
+    await joelhos.focus();
+    await page.keyboard.press('Space');
+    await expect(joelhos).toBeChecked();
+    await expect(page.locator('#sm-status')).toContainText('Joelhos');
+    await expect(page.locator('#sm-status')).toContainText('Traumato-ortopedia');
+
+    await page.locator('[data-region="cabeca"]').click();
+    await expect(page.getByLabel('Cabeça')).toBeChecked();
+    await expect(page.locator('[data-spec="cefaleia"]')).toBeVisible();
+    await expect(page.locator('#sm-status')).toContainText('Regiões marcadas: Cabeça e Joelhos');
+
+    expect((await new AxeBuilder({ page }).include('#symptom-map').analyze()).violations).toEqual(
+      [],
+    );
+
+    await page.getByRole('button', { name: 'Limpar seleção' }).click();
+    await expect(page.locator('#sm-status')).toHaveText('Nenhuma região marcada.');
+    await expect(joelhos).not.toBeChecked();
+  });
+});
+
 test.describe('GLSL Shader & VFX Bench (/lab/vfx/) (#32, #33)', () => {
   test('partículas em compute WGSL: quadro estático sem JS ou sem WebGPU, teclado e axe (#58)', async ({
     browser,

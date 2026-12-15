@@ -258,3 +258,262 @@
     transform: none !important;
   }
 }
+
+/* Mapa corporal de sintomas (#92): formulário nativo, :has() como espelho e Padrão A em WAAPI */
+.sm {
+  --sm-orange: #f68c1b;
+  --sm-cream: #fde6c3;
+  --sm-ink: #2b1600;
+}
+
+.sm-layout {
+  display: grid;
+  grid-template-columns: minmax(7rem, 12rem) minmax(0, 1fr);
+  gap: var(--cd-space-24);
+  align-items: start;
+}
+
+.sm-figure {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 26rem;
+  overflow: visible;
+}
+
+.sm-figure .sm-body > *,
+.sm-figure [data-region] {
+  fill: rgb(253 230 195 / 0.12);
+  stroke: rgb(253 230 195 / 0.55);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard),
+    stroke var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard);
+}
+
+.sm-figure [data-region] {
+  cursor: pointer;
+}
+
+.sm-options {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: var(--cd-space-4);
+}
+
+.sm-options legend {
+  margin-bottom: var(--cd-space-8);
+  padding: 0;
+  font-weight: var(--cd-font-weight-semibold);
+  font-size: 1.125rem;
+}
+
+.sm-option {
+  display: flex;
+  align-items: center;
+  gap: var(--cd-space-12);
+  min-height: 2.75rem;
+  padding: var(--cd-space-4) var(--cd-space-8);
+  border-radius: var(--cd-radius-md);
+  cursor: pointer;
+}
+
+.sm-option:hover {
+  background: var(--cd-color-surface-elevated-dark-hover);
+}
+
+.sm-option input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--sm-orange);
+}
+
+.sm-option span {
+  min-width: 0;
+  display: grid;
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.875rem;
+  line-height: var(--cd-line-height-normal);
+}
+
+.sm-option strong {
+  color: var(--cd-color-text-primary);
+  font-size: 1rem;
+}
+
+.sm-result {
+  display: grid;
+  gap: var(--cd-space-12);
+  padding-top: var(--cd-space-16);
+  border-top: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+}
+
+.sm-result h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.sm-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sm-specs li {
+  padding: var(--cd-space-4) var(--cd-space-12);
+  border-radius: var(--cd-radius-pill);
+  background: var(--sm-orange);
+  color: var(--sm-ink);
+  font-weight: var(--cd-font-weight-semibold);
+  font-size: 0.875rem;
+}
+
+.sm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8);
+}
+
+/* Sem :has(), todas as especialidades ficam visíveis e o corpo não reflete a seleção. */
+@supports selector(:has(*)) {
+  .sm-specs li {
+    display: none;
+  }
+  .sm:has(input:checked) .sm-empty {
+    display: none;
+  }
+
+  .sm:has(#sm-cabeca:checked) [data-region='cabeca'] {
+    fill: var(--sm-orange);
+    stroke: var(--sm-cream);
+  }
+  .sm:has(#sm-cabeca:focus-visible) [data-region='cabeca'] {
+    stroke: var(--cd-color-brand-energy);
+    stroke-width: 3;
+  }
+  .sm:has(#sm-ouvidos:checked) [data-region='ouvidos'] {
+    fill: var(--sm-orange);
+    stroke: var(--sm-cream);
+  }
+  .sm:has(#sm-ouvidos:focus-visible) [data-region='ouvidos'] {
+    stroke: var(--cd-color-brand-energy);
+    stroke-width: 3;
+  }
+  .sm:has(#sm-rosto:checked) [data-region='rosto'] {
+    fill: var(--sm-orange);
+    stroke: var(--sm-cream);
+  }
+  .sm:has(#sm-rosto:focus-visible) [data-region='rosto'] {
+    stroke: var(--cd-color-brand-energy);
+    stroke-width: 3;
+  }
+  .sm:has(#sm-pescoco:checked) [data-region='pescoco'] {
+    fill: var(--sm-orange);
+    stroke: var(--sm-cream);
+  }
+  .sm:has(#sm-pescoco:focus-visible) [data-region='pescoco'] {
+    stroke: var(--cd-color-brand-energy);
+    stroke-width: 3;
+  }
+  .sm:has(#sm-coluna:checked) [data-region='coluna'] {
+    fill: var(--sm-orange);
+    stroke: var(--sm-cream);
+  }
+  .sm:has(#sm-coluna:focus-visible) [data-region='coluna'] {
+    stroke: var(--cd-color-brand-energy);
+    stroke-width: 3;
+  }
+  .sm:has(#sm-maos:checked) [data-region='maos'] {
+    fill: var(--sm-orange);
+    stroke: var(--sm-cream);
+  }
+  .sm:has(#sm-maos:focus-visible) [data-region='maos'] {
+    stroke: var(--cd-color-brand-energy);
+    stroke-width: 3;
+  }
+  .sm:has(#sm-quadril:checked) [data-region='quadril'] {
+    fill: var(--sm-orange);
+    stroke: var(--sm-cream);
+  }
+  .sm:has(#sm-quadril:focus-visible) [data-region='quadril'] {
+    stroke: var(--cd-color-brand-energy);
+    stroke-width: 3;
+  }
+  .sm:has(#sm-joelhos:checked) [data-region='joelhos'] {
+    fill: var(--sm-orange);
+    stroke: var(--sm-cream);
+  }
+  .sm:has(#sm-joelhos:focus-visible) [data-region='joelhos'] {
+    stroke: var(--cd-color-brand-energy);
+    stroke-width: 3;
+  }
+  .sm:has(#sm-pes:checked) [data-region='pes'] {
+    fill: var(--sm-orange);
+    stroke: var(--sm-cream);
+  }
+  .sm:has(#sm-pes:focus-visible) [data-region='pes'] {
+    stroke: var(--cd-color-brand-energy);
+    stroke-width: 3;
+  }
+  .sm:has(#sm-corpo:checked) :is(.sm-body > *, [data-region]) {
+    stroke: var(--sm-orange);
+    stroke-width: 2.5;
+  }
+  .sm:has(#sm-corpo:focus-visible) :is(.sm-body > *, [data-region]) {
+    stroke: var(--cd-color-brand-energy);
+  }
+  .sm:has(#sm-cabeca:checked) [data-spec='cefaleia'] {
+    display: block;
+  }
+  .sm:has(#sm-ouvidos:checked) [data-spec='vestibular'] {
+    display: block;
+  }
+  .sm:has(#sm-ouvidos:checked) [data-spec='zumbido'] {
+    display: block;
+  }
+  .sm:has(#sm-rosto:checked) [data-spec='dtm'] {
+    display: block;
+  }
+  .sm:has(#sm-rosto:checked) [data-spec='facial'] {
+    display: block;
+  }
+  .sm:has(#sm-pescoco:checked) [data-spec='ortopedia'],
+  .sm:has(#sm-coluna:checked) [data-spec='ortopedia'],
+  .sm:has(#sm-maos:checked) [data-spec='ortopedia'],
+  .sm:has(#sm-quadril:checked) [data-spec='ortopedia'],
+  .sm:has(#sm-joelhos:checked) [data-spec='ortopedia'] {
+    display: block;
+  }
+  .sm:has(#sm-maos:checked) [data-spec='reumato'],
+  .sm:has(#sm-corpo:checked) [data-spec='reumato'] {
+    display: block;
+  }
+  .sm:has(#sm-quadril:checked) [data-spec='geronto'],
+  .sm:has(#sm-pes:checked) [data-spec='geronto'] {
+    display: block;
+  }
+  .sm:has(#sm-pes:checked) [data-spec='neuro'],
+  .sm:has(#sm-corpo:checked) [data-spec='neuro'] {
+    display: block;
+  }
+}
+
+@media (max-width: 460px) {
+  .sm-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sm-figure {
+    max-width: 9rem;
+    justify-self: center;
+  }
+}
