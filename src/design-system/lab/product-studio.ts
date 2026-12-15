@@ -83,6 +83,25 @@ export function mountProductStudio(section: HTMLElement): void {
     maskVideo.addEventListener('error', () => {
       syncMaskUi(false);
     });
+
+    // Fora da viewport a máscara volta ao quadro estático: não depende da heurística do
+    // navegador para vídeos mudos e poupa CPU e bateria. A cada play o alvo é observado de
+    // novo, para que a primeira medição reflita a posição atual mesmo que a rolagem tenha
+    // entrado e saído antes de qualquer cálculo de interseção.
+    if ('IntersectionObserver' in window) {
+      const visibility = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting) && !maskVideo.paused) {
+            maskVideo.pause();
+          }
+        },
+        { threshold: 0 },
+      );
+      maskVideo.addEventListener('play', () => {
+        visibility.unobserve(maskStage);
+        visibility.observe(maskStage);
+      });
+    }
   }
 
   const chapterLabels = [
