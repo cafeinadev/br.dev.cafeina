@@ -624,6 +624,10 @@
         {
           "id": "sonic-lab",
           "title": "Sonic Micro-Interactions (Opt-In)"
+        },
+        {
+          "id": "symptom-map",
+          "title": "Mapa corporal de sintomas"
         }
       ],
       "area": "creative-lab",
@@ -1120,6 +1124,7 @@
           "command-palette",
           "interaction-studio",
           "sonic-lab",
+          "symptom-map",
           "vfx-studio",
           "vfx-webgpu",
           "vfx-wgsl",

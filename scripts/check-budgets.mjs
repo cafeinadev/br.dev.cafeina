@@ -91,6 +91,7 @@ const FORBIDDEN_INITIAL_MODULES = [
   'command-palette',
   'interaction-studio',
   'sonic-lab',
+  'symptom-map',
   'vfx-studio',
   'vfx-webgpu',
   'vfx-wgsl',
