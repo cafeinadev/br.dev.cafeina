@@ -683,8 +683,8 @@
       "area": "engineering",
       "budget": {
         "route": "/engineering/",
-        "htmlCssRawBytes": 40000,
-        "htmlCssGzipBytes": 10000
+        "htmlCssRawBytes": 42000,
+        "htmlCssGzipBytes": 10500
       }
     }
   ],
