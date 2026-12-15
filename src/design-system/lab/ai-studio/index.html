@@ -399,7 +399,74 @@ Use the attached reference image as the identity and geometry anchor; change onl
                   alt="Retrato Creative Developer gerado com Nano Banana, sobrecamisa Deep Olive e recorte âmbar"
                   decoding="async"
                 />
-                <div class="ai-lens" id="ai-lens" aria-hidden="true" hidden></div>
+                <div class="ai-lens" id="ai-lens" aria-hidden="true" hidden>
+                  <div class="ai-lens__optic"></div>
+                </div>
+                <svg class="ai-filters" width="0" height="0" aria-hidden="true" focusable="false">
+                  <filter
+                    id="ai-liquid"
+                    filterUnits="userSpaceOnUse"
+                    primitiveUnits="userSpaceOnUse"
+                    x="0"
+                    y="0"
+                    width="160"
+                    height="160"
+                    color-interpolation-filters="sRGB"
+                  >
+                    <feImage
+                      x="0"
+                      y="0"
+                      width="160"
+                      height="160"
+                      preserveAspectRatio="none"
+                      result="map"
+                    />
+                    <feDisplacementMap
+                      in="SourceGraphic"
+                      in2="map"
+                      scale="34"
+                      xChannelSelector="R"
+                      yChannelSelector="G"
+                      result="dr"
+                    />
+                    <feColorMatrix
+                      in="dr"
+                      type="matrix"
+                      values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                      result="r"
+                    />
+                    <feDisplacementMap
+                      in="SourceGraphic"
+                      in2="map"
+                      scale="30"
+                      xChannelSelector="R"
+                      yChannelSelector="G"
+                      result="dg"
+                    />
+                    <feColorMatrix
+                      in="dg"
+                      type="matrix"
+                      values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                      result="g"
+                    />
+                    <feDisplacementMap
+                      in="SourceGraphic"
+                      in2="map"
+                      scale="26"
+                      xChannelSelector="R"
+                      yChannelSelector="G"
+                      result="db"
+                    />
+                    <feColorMatrix
+                      in="db"
+                      type="matrix"
+                      values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
+                      result="b"
+                    />
+                    <feComposite in="r" in2="g" operator="arithmetic" k2="1" k3="1" result="rg" />
+                    <feComposite in="rg" in2="b" operator="arithmetic" k2="1" k3="1" />
+                  </filter>
+                </svg>
               </div>
               <figcaption id="ai-caption">
                 Nano Banana · direção Outono Profundo · auditoria de pele

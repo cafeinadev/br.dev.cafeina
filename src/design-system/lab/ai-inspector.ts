@@ -89,6 +89,40 @@ export function lumaStats(data: Uint8ClampedArray): LumaStats {
   };
 }
 
+/**
+ * Mapa de deslocamento de uma lente circular de vidro líquido: vermelho é o desvio em x,
+ * verde em y, 128 é neutro. A borda curva a imagem com força e o centro fica plano.
+ */
+export function liquidLensMap(size: number): string {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
+  const image = ctx.createImageData(size, size);
+  const c = size / 2;
+  const bezel = c * 0.6;
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const dx = x + 0.5 - c;
+      const dy = y + 0.5 - c;
+      const dist = Math.hypot(dx, dy) || 1;
+      const depth = Math.min(Math.max((c - dist) / bezel, 0), 1);
+      const strength = (1 - depth) ** 2.4;
+      const i = (y * size + x) * 4;
+      image.data[i] = 128 - (dx / dist) * strength * 127;
+      image.data[i + 1] = 128 - (dy / dist) * strength * 127;
+      image.data[i + 2] = 128;
+      image.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  return canvas.toDataURL();
+}
+
+// Escala de deslocamento por canal: a diferença cria a aberração cromática na borda.
+const CHANNEL_SCALE = { r: 34, g: 30, b: 26 };
+
 const pct = (v: number) => `${(v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
 
 export function mountInspector(section: HTMLElement): void {
@@ -108,6 +142,57 @@ export function mountInspector(section: HTMLElement): void {
   let pos = { x: 0.5, y: 0.4 };
   let current = 'nano';
   let frame = 0;
+  const optic = lens.querySelector<HTMLElement>('.ai-lens__optic') ?? lens;
+  const filter = section.querySelector<SVGFilterElement>('#ai-liquid');
+  const mapImage = filter?.querySelector<SVGFEImageElement>('feImage');
+  const channels = Array.from(
+    filter?.querySelectorAll<SVGFEDisplacementMapElement>('feDisplacementMap') ?? [],
+  );
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let mapSize = 0;
+  let slosh = 0;
+  let sloshFrame = 0;
+  let last = { x: 0.5, y: 0.4, t: 0 };
+
+  const setScale = (boost: number) => {
+    const factor = 1 + boost;
+    const scales = [CHANNEL_SCALE.r, CHANNEL_SCALE.g, CHANNEL_SCALE.b];
+    channels.forEach((ch, i) => ch.setAttribute('scale', (scales[i] * factor).toFixed(1)));
+  };
+
+  const syncFilter = (size: number) => {
+    if (!filter || !mapImage || size === mapSize) return;
+    mapSize = size;
+    for (const el of [filter, mapImage]) {
+      el.setAttribute('width', String(size));
+      el.setAttribute('height', String(size));
+    }
+    mapImage.setAttribute('href', liquidLensMap(size));
+    lens.dataset.liquid = 'on';
+  };
+
+  // O vidro "balança" com a velocidade do ponteiro e se acomoda sozinho.
+  const settle = () => {
+    slosh *= 0.86;
+    if (slosh < 0.01) {
+      slosh = 0;
+      sloshFrame = 0;
+      setScale(0);
+      return;
+    }
+    setScale(slosh);
+    sloshFrame = requestAnimationFrame(settle);
+  };
+
+  const agitate = () => {
+    const now = performance.now();
+    const dt = Math.max(16, now - last.t);
+    const speed = Math.hypot(pos.x - last.x, pos.y - last.y) / (dt / 1000);
+    last = { x: pos.x, y: pos.y, t: now };
+    if (reduced.matches || !channels.length) return;
+    slosh = Math.min(0.9, Math.max(slosh, speed * 0.6));
+    if (!sloshFrame) sloshFrame = requestAnimationFrame(settle);
+  };
 
   SOURCES.nano.src ||= img.getAttribute('src') ?? '';
   const media = section.querySelector<HTMLTemplateElement>('#ai-source-media')?.content;
@@ -191,10 +276,13 @@ export function mountInspector(section: HTMLElement): void {
     const size = lens.offsetWidth || 160;
     const px = pos.x * box.width;
     const py = pos.y * box.height;
+    syncFilter(Math.round(size));
     lens.style.translate = `${px - size / 2}px ${py - size / 2}px`;
-    lens.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
-    lens.style.backgroundSize = `${box.width * ZOOM}px ${box.height * ZOOM}px`;
-    lens.style.backgroundPosition = `${size / 2 - px * ZOOM}px ${size / 2 - py * ZOOM}px`;
+    lens.style.setProperty('--ai-glint-x', `${30 + (0.5 - pos.x) * 24}%`);
+    lens.style.setProperty('--ai-glint-y', `${24 + (0.5 - pos.y) * 20}%`);
+    optic.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
+    optic.style.backgroundSize = `${box.width * ZOOM}px ${box.height * ZOOM}px`;
+    optic.style.backgroundPosition = `${size / 2 - px * ZOOM}px ${size / 2 - py * ZOOM}px`;
     const region = regionStats();
     drawHistogram(region);
     fillTable(region);
@@ -245,6 +333,7 @@ export function mountInspector(section: HTMLElement): void {
       x: Math.min(1, Math.max(0, (event.clientX - box.left) / box.width)),
       y: Math.min(1, Math.max(0, (event.clientY - box.top) / box.height)),
     };
+    agitate();
     schedule();
   });
   stage.addEventListener('pointerup', announce);
@@ -264,10 +353,19 @@ export function mountInspector(section: HTMLElement): void {
       pos = { x: Math.min(1, Math.max(0, pos.x + dx)), y: Math.min(1, Math.max(0, pos.y + dy)) };
     } else return;
     event.preventDefault();
+    agitate();
     schedule();
   });
   stage.addEventListener('keyup', (event) => {
     if (event.key.startsWith('Arrow') || event.key === 'Home') announce();
+  });
+
+  reduced.addEventListener('change', () => {
+    if (!reduced.matches) return;
+    cancelAnimationFrame(sloshFrame);
+    sloshFrame = 0;
+    slosh = 0;
+    setScale(0);
   });
 
   for (const b of buttons) b.addEventListener('click', () => load(b.dataset.aiSource ?? 'nano'));
