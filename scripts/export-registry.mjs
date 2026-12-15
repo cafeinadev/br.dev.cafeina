@@ -200,7 +200,26 @@ function readShaders(root) {
         backends,
       };
     },
-  );
+  ).concat(readComputeShaders(root));
+}
+
+/** Compute shaders WGSL (#58): só WebGPU, com quadro estático como alternativa. */
+function readComputeShaders(root) {
+  const path = `${DS_ROOT}/lab/vfx-particles-gpu.ts`;
+  if (!existsSync(resolve(root, path))) return [];
+  const match = read(root, path).match(/COMPUTE_SHADER = \{ id: '([\w-]+)', name: '([^']+)' \}/);
+  if (!match) return [];
+  return [
+    {
+      id: match[1],
+      name: match[2],
+      stage: 'compute',
+      route: '/lab/vfx/',
+      language: 'WGSL (WebGPU)',
+      languages: ['WGSL (WebGPU)'],
+      backends: [{ language: 'WGSL', backend: 'WebGPU', source: path }],
+    },
+  ];
 }
 
 function readArtDirections(root) {
@@ -415,7 +434,7 @@ export function buildLlmsFull(registry, root = process.cwd()) {
     lines.push(`- ${c.element}: ${c.note} Rotas: ${c.routes.join(', ')}.`);
   lines.push('', '## Tratamentos tipográficos (Kinetic Typography)', '');
   for (const t of registry.typographyTreatments) lines.push(`- ${t.label} (${t.id})`);
-  lines.push('', '## Shaders WGSL e GLSL (VFX Bench)', '');
+  lines.push('', '## Shaders WGSL e GLSL (VFX Bench e compute)', '');
   for (const s of registry.shaders) {
     const chain = s.backends.map((b) => `${b.language} (${b.backend})`).join(' → ');
     lines.push(`- ${s.name} (${s.id}, ${s.stage}, ${s.route}): ${chain}`);

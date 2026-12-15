@@ -86,6 +86,7 @@ const FORBIDDEN_INITIAL_MODULES = [
   'vfx-studio',
   'vfx-webgpu',
   'vfx-wgsl',
+  'vfx-particles',
   'depth-parallax',
   'commerce-studio',
   'ai-matrix',

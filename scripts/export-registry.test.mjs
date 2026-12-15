@@ -31,7 +31,7 @@ test('captures tokens, treatments, shaders, art directions and skills', () => {
   assert.equal(registry.typographyTreatments.length, 10);
   assert.deepEqual(
     registry.shaders.map((s) => s.id),
-    ['fbm', 'ribbed', 'bayer', 'bloom'],
+    ['fbm', 'ribbed', 'bayer', 'bloom', 'flow-particles'],
   );
   assert.equal(registry.artDirection.directions.length, 3);
   assert.equal(registry.artDirection.models.find((m) => m.id === 'veo-3-1')?.output, 'video');
@@ -94,7 +94,7 @@ test('o schema recusa campos faltando, extras e tipos errados (#56)', () => {
 });
 
 test('cada shader lista linguagem e backend, com WGSL/WebGPU antes do GLSL (#56)', () => {
-  for (const shader of registry.shaders) {
+  for (const shader of registry.shaders.filter((s) => s.stage === 'fragment')) {
     assert.equal(shader.backends.at(-1).language, 'GLSL ES', shader.id);
     if (shader.languages.includes('WGSL (WebGPU)')) {
       assert.deepEqual(shader.backends[0], {
@@ -104,4 +104,14 @@ test('cada shader lista linguagem e backend, com WGSL/WebGPU antes do GLSL (#56)
       });
     }
   }
+});
+
+test('o compute shader de partículas entra no manifesto só com WGSL/WebGPU (#58)', () => {
+  const compute = registry.shaders.filter((s) => s.stage === 'compute');
+  assert.deepEqual(
+    compute.map((s) => [s.id, s.backends.map((b) => `${b.language}/${b.backend}`)]),
+    [['flow-particles', ['WGSL/WebGPU']]],
+  );
+  const vfx = registry.routes.find((r) => r.path === '/lab/vfx/');
+  assert.ok(vfx.sections.some((s) => s.id === 'vfx-particles'));
 });
