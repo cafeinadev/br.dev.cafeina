@@ -517,6 +517,10 @@ fieldset.experiment__controls {
   view-transition-name: vt-ai-studio;
 }
 
+[data-vt='cinema'] {
+  view-transition-name: vt-cinema;
+}
+
 [data-vt='commerce'] {
   view-transition-name: vt-commerce;
 }

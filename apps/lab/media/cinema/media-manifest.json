@@ -1,0 +1,62 @@
+{
+  "generatedAt": "2026-12-16T23:15:57.820Z",
+  "publicBase": "/apps/lab/media/cinema",
+  "caps": {
+    "photoBytes": 92160,
+    "videoBytes": 2097152
+  },
+  "entries": [
+    {
+      "source": "Reflexos.mp4",
+      "kind": "video",
+      "width": 1920,
+      "height": 804,
+      "bytes": 37765442,
+      "inputHash": "a8261213eb3fc34da1f584b817d1d42746d7ba60df9f6191cbe3393526e7c736",
+      "ok": true,
+      "variants": [
+        {
+          "file": "reflexos-poster-528.webp",
+          "width": 528,
+          "height": 222,
+          "key": "8d79bec0a588604d92b5f9d1fa3d268a977c2a88e6bd59ceaa70503ad0f584e0",
+          "bytes": 17012,
+          "sha256": "35587f6c1935079837c5a39efa248e7921463bc1bf0ab0bd02b125c95a7ac078",
+          "ok": true,
+          "quality": 82
+        },
+        {
+          "file": "reflexos-poster-960.webp",
+          "width": 960,
+          "height": 402,
+          "key": "8cfc722728a9e7aa0999af3b716f98f53c9d1d0137136072702856915280b1ab",
+          "bytes": 35504,
+          "sha256": "fd92c04e68fca41bd809725881b1c9f8892d713db2ab3b05e163b72baacd50b3",
+          "ok": true,
+          "quality": 82
+        },
+        {
+          "file": "reflexos-poster-1344.webp",
+          "width": 1344,
+          "height": 562,
+          "key": "a08bc1e20d5cb761887cd5ebd420879b3eec9e3da05f6ebedbac96cafe9eb945",
+          "bytes": 54312,
+          "sha256": "922768a840e56dee6e0578c185e06b8df6d1ef0bf0718ef5739d8d3f98f21f14",
+          "ok": true,
+          "quality": 82
+        }
+      ],
+      "video": {
+        "file": "reflexos-1344.mp4",
+        "width": 1344,
+        "height": 562,
+        "key": "c6b43a3bf5b9d50a87446846aa6a9820d2df34432b0dedb892d06cf1e80c5e48",
+        "bytes": 1945999,
+        "sha256": "7802ccbc4ae85329b20b766c064672297af8073563425cb97f69a7f0dd7bbe61",
+        "ok": true,
+        "crf": 24
+      },
+      "snippet": "<!-- Ofereça um controle de pausa e respeite prefers-reduced-motion (AGENTS.md). -->\n<video\n  src=\"/apps/lab/media/cinema/reflexos-1344.mp4\"\n  poster=\"/apps/lab/media/cinema/reflexos-poster-960.webp\"\n  width=\"1344\"\n  height=\"562\"\n  preload=\"none\"\n  muted\n  playsinline\n  controls\n></video>"
+    }
+  ]
+}

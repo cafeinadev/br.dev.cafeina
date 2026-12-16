@@ -53,6 +53,7 @@ const ROUTE_BUDGETS = [
   // +4 kB / +1 kB no 2.9 (#53): tabela de Web Vitals por rota e preload das fontes.
   { page: 'lab/film/index.html', route: '/lab/film/', maxRaw: 85_000, maxGzip: 18_000 },
   { page: 'lab/native/index.html', route: '/lab/native/', maxRaw: 85_000, maxGzip: 18_000 },
+  { page: 'lab/cinema/index.html', route: '/lab/cinema/', maxRaw: 85_000, maxGzip: 18_000 },
   { page: 'engineering/index.html', route: '/engineering/', maxRaw: 48_000, maxGzip: 11_500 },
 ];
 
@@ -76,6 +77,7 @@ const WEB_VITALS_BUDGETS = [
   { app: 'design-system', route: '/lab/commerce/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
   { app: 'design-system', route: '/lab/ai-studio/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
   { app: 'design-system', route: '/lab/film/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
+  { app: 'design-system', route: '/lab/cinema/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
   { app: 'design-system', route: '/engineering/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
 ];
 

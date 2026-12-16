@@ -60,6 +60,7 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Motion: https://design-system.cafeina.dev.br/lab/#movimento
 - Cinematography: https://design-system.cafeina.dev.br/lab/#cinematography
 - Cinematography Studio: https://design-system.cafeina.dev.br/lab/#cinematography-studio
+- Cinema Studio: https://design-system.cafeina.dev.br/lab/#cinema
 - Creative Coding: https://design-system.cafeina.dev.br/lab/#creative-coding
 - Spatial Design & WebGL: https://design-system.cafeina.dev.br/lab/#spatial-design
 - Scroll Experiences: https://design-system.cafeina.dev.br/lab/#scroll-experiences
@@ -187,6 +188,14 @@ CSS nativo (Design System 2.9): cena 3D em camadas, container queries, cor em ok
 Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Demos ao vivo: https://design-system.cafeina.dev.br/lab/native/#css-nativo
+
+### Reflexos · Cinema Studio (/lab/cinema/)
+https://design-system.cafeina.dev.br/lab/cinema/
+Assista a Reflexos, um estudo de realismo fantástico da Cafeína Dev. Uma poça revela o Cine Aurora aceso em uma rua inspirada no Recife.
+Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
+Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
+- Reflexos.: https://design-system.cafeina.dev.br/lab/cinema/#cinema
+- Uma fachada, duas realidades: https://design-system.cafeina.dev.br/lab/cinema/#bastidores
 
 ### Engineering (/engineering/)
 https://design-system.cafeina.dev.br/engineering/
