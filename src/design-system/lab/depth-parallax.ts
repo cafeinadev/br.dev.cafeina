@@ -1,33 +1,40 @@
 /**
- * Depth Parallax 2.5D em camadas (/lab/vfx/). Cada foto vem preparada offline por
- * scripts/depth/depth_layers.py: profundidade do Depth Anything V2, primeiro plano recortado com
- * alfa e fundo atrás dele preenchido com LaMa. O shader desloca o fundo e o objeto pela
- * profundidade de cada um e compõe o objeto por cima: ao mover a câmera aparece o fundo
- * preenchido, e não pixels esticados. O deslocamento é limitado à margem do recorte.
+ * Depth Parallax 2.5D com luz (/lab/vfx/). Cada foto vem preparada offline por
+ * scripts/depth/depth_layers.py: objeto recortado por SAM 2.1 + BiRefNet, fundo atrás dele
+ * preenchido com LaMa, profundidade do Depth Anything V2 e, para a luz, normais do Marigold
+ * Normals e sombreamento original do Marigold IID. O shader tira o sombreamento da foto e põe um
+ * novo, com a luz seguindo o ponteiro; a câmera anda um pouco pela profundidade de cada camada.
  */
 import luzUrl from './media/luz-de-estudio-poster.webp';
 import bravoUrl from './media/industrial/bravo-wide.webp';
+import retratoUrl from './media/portraits/environmental.webp';
 import luzBg from './media/depth/luz-bg.webp';
 import luzFg from './media/depth/luz-fg.webp';
 import luzDepth from './media/depth/luz-depth.webp';
+import luzBgLight from './media/depth/luz-bg-light.webp';
+import luzFgLight from './media/depth/luz-fg-light.webp';
 import bravoBg from './media/depth/bravo-bg.webp';
 import bravoFg from './media/depth/bravo-fg.webp';
 import bravoDepth from './media/depth/bravo-depth.webp';
-import retratoUrl from './media/portraits/environmental.webp';
+import bravoBgLight from './media/depth/bravo-bg-light.webp';
+import bravoFgLight from './media/depth/bravo-fg-light.webp';
 import retratoBg from './media/depth/retrato-bg.webp';
 import retratoFg from './media/depth/retrato-fg.webp';
 import retratoDepth from './media/depth/retrato-depth.webp';
+import retratoBgLight from './media/depth/retrato-bg-light.webp';
+import retratoFgLight from './media/depth/retrato-fg-light.webp';
 
 type PhotoId = 'luz' | 'bravo' | 'retrato';
 
 interface Photo {
   url: string;
   label: string;
-  bg: string;
-  fg: string;
-  depth: string;
+  /** Fundo, objeto, profundidade, luz do fundo e luz do objeto, nesta ordem. */
+  layers: [string, string, string, string, string];
   /** Profundidade (0 longe, 1 perto) que fica parada: o plano em que a câmera orbita. */
   focus: number;
+  /** Nível do sombreamento novo, para a foto não clarear nem escurecer no total. */
+  exposure: number;
   /** Centro vertical do recorte (0 topo, 1 base): numa foto em pé, segura o rosto no quadro. */
   centerY?: number;
 }
@@ -36,33 +43,39 @@ const PHOTOS: Record<PhotoId, Photo> = {
   luz: {
     url: luzUrl,
     label: 'Luz de estúdio',
-    bg: luzBg,
-    fg: luzFg,
-    depth: luzDepth,
+    layers: [luzBg, luzFg, luzDepth, luzBgLight, luzFgLight],
     focus: 0.72,
+    exposure: 0.55,
   },
   bravo: {
     url: bravoUrl,
     label: 'Bravo Equipamentos',
-    bg: bravoBg,
-    fg: bravoFg,
-    depth: bravoDepth,
+    layers: [bravoBg, bravoFg, bravoDepth, bravoBgLight, bravoFgLight],
     focus: 0.7,
+    exposure: 0.55,
   },
   retrato: {
     url: retratoUrl,
     label: 'Environmental Portrait',
-    bg: retratoBg,
-    fg: retratoFg,
-    depth: retratoDepth,
+    layers: [retratoBg, retratoFg, retratoDepth, retratoBgLight, retratoFgLight],
     focus: 0.6,
+    exposure: 0.55,
     centerY: 0.3,
   },
 };
 
+type View = 'photo' | 'depth' | 'normals' | 'shading';
+const VIEWS: Record<View, { index: number; label: string }> = {
+  photo: { index: 0, label: '' },
+  depth: { index: 1, label: 'Inspetor: profundidade' },
+  normals: { index: 2, label: 'Inspetor: normais' },
+  shading: { index: 3, label: 'Inspetor: luz nova' },
+};
+
 /** Margem do recorte (cover) e deslocamento máximo, em UV: o fundo nunca mostra a borda. */
 const OVERSCAN = 0.9;
-const MAX_SHIFT = 0.045;
+const MAX_SHIFT = 0.03;
+const TEXTURES = ['uBg', 'uFg', 'uDepth', 'uBgLight', 'uFgLight'];
 
 const VS = `
 attribute vec2 aPos;
@@ -78,29 +91,72 @@ varying vec2 vUv;
 uniform sampler2D uBg;
 uniform sampler2D uFg;
 uniform sampler2D uDepth;
+uniform sampler2D uBgLight;
+uniform sampler2D uFgLight;
 uniform vec2 uShift;
 uniform float uFocus;
-uniform float uShowDepth;
+uniform float uView;
 uniform vec4 uCover;
+uniform vec3 uLightDir;
+uniform vec3 uLightRef;
+uniform float uRelight;
+uniform float uExposure;
+
+// Sombreamento novo: ambiente + Lambert + um brilho curto (Blinn-Phong) para a pele e o metal.
+float shade(vec3 n, vec3 l) {
+  float lambert = max(dot(n, l), 0.0);
+  vec3 h = normalize(l + vec3(0.0, 0.0, 1.0));
+  return uExposure * (0.3 + 0.95 * lambert) + 0.08 * pow(max(dot(n, h), 0.0), 24.0);
+}
+
+// Textura de luz: RG = normal x/y (z sai do comprimento, sempre para a câmera), B = sombreamento
+// original. Sem alfa, para o navegador não perder precisão ao pré-multiplicar.
+vec3 normalOf(vec3 light) {
+  vec2 xy = light.rg * 2.0 - 1.0;
+  return normalize(vec3(xy, sqrt(max(1.0 - dot(xy, xy), 0.0))));
+}
+
+// A luz nova age em duas partes. A relativa compara a luz nova com uma luz de frente (a da foto,
+// aproximada) e preserva o que a câmera captou. A absoluta usa o sombreamento original do Marigold
+// IID para apagar parte da luz da foto, o que deixa a sombra mudar de lado.
+vec3 relight(vec3 color, vec3 light, float amount) {
+  vec3 n = normalOf(light);
+  float s0 = max(light.b, 0.12);
+  float s1 = shade(n, uLightDir);
+  float relative = s1 / max(shade(n, uLightRef), 0.12);
+  float absolute = s1 / s0;
+  float ratio = clamp(mix(relative, absolute, 0.3), 0.45, 1.8);
+  return color * mix(1.0, ratio, amount);
+}
 
 void main() {
   vec2 uv = uCover.xy + vUv * uCover.zw;
-  // Fundo: deslocamento contínuo pela profundidade do fundo preenchido (R).
   float dB = texture2D(uDepth, uv).r;
   vec2 uvB = uv + uShift * (dB - uFocus);
   dB = texture2D(uDepth, uvB).r;
   uvB = uv + uShift * (dB - uFocus);
-  // Primeiro plano: a própria profundidade (G), com o alfa do recorte.
   float dF = texture2D(uDepth, uv).g;
   vec2 uvF = uv + uShift * (dF - uFocus);
   vec4 fg = texture2D(uFg, uvF);
-  if (uShowDepth > 0.5) {
-    float d = mix(texture2D(uDepth, uvB).r, texture2D(uDepth, uvF).g, fg.a);
-    gl_FragColor = vec4(mix(vec3(0.1, 0.12, 0.18), vec3(0.992, 0.855, 0.051), d), 1.0);
+  vec3 lightB = texture2D(uBgLight, uvB).rgb;
+  vec3 lightF = texture2D(uFgLight, uvF).rgb;
+  if (uView > 0.5) {
+    vec3 c;
+    if (uView < 1.5) {
+      float d = mix(texture2D(uDepth, uvB).r, dF, fg.a);
+      c = mix(vec3(0.1, 0.12, 0.18), vec3(0.992, 0.855, 0.051), d);
+    } else if (uView < 2.5) {
+      c = normalOf(mix(lightB, lightF, fg.a)) * 0.5 + 0.5;
+    } else {
+      c = vec3(shade(normalOf(mix(lightB, lightF, fg.a)), uLightDir));
+    }
+    gl_FragColor = vec4(c, 1.0);
     return;
   }
-  vec3 bg = texture2D(uBg, uvB).rgb;
-  gl_FragColor = vec4(mix(bg, fg.rgb, fg.a), 1.0);
+  // O fundo recebe metade da luz nova: o objeto é o que deve ganhar volume.
+  vec3 bg = relight(texture2D(uBg, uvB).rgb, lightB, uRelight * 0.5);
+  vec3 obj = relight(fg.rgb, lightF, uRelight);
+  gl_FragColor = vec4(mix(bg, obj, fg.a), 1.0);
 }`;
 
 const loadImage = (url: string) =>
@@ -120,7 +176,9 @@ export function mountDepthParallax(section: HTMLElement): void {
   const tiltXIn = section.querySelector<HTMLInputElement>('#dp-tilt-x');
   const tiltYIn = section.querySelector<HTMLInputElement>('#dp-tilt-y');
   const strengthIn = section.querySelector<HTMLInputElement>('#dp-strength');
-  const depthCheck = section.querySelector<HTMLInputElement>('#dp-show-depth');
+  const lightIn = section.querySelector<HTMLInputElement>('#dp-light');
+  const viewSelect = section.querySelector<HTMLSelectElement>('#dp-view');
+  const view = () => VIEWS[(viewSelect?.value as View) || 'photo'] ?? VIEWS.photo;
   const resetBtn = section.querySelector<HTMLButtonElement>('#dp-reset');
   const statusEl = section.querySelector<HTMLElement>('#dp-status');
   if (!stage || !img || !canvas) return;
@@ -169,7 +227,7 @@ export function mountDepthParallax(section: HTMLElement): void {
         gl.STATIC_DRAW,
       );
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < TEXTURES.length; i++) {
         const tex = gl.createTexture();
         if (!tex) break;
         gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -191,13 +249,13 @@ export function mountDepthParallax(section: HTMLElement): void {
     }
     statusEl.textContent = reduced.matches
       ? `Movimento reduzido: fotografia estática (${photo.label}).`
-      : `${photo.label} · Parallax ${tx}% / ${ty}%${depthCheck?.checked ? ' · Inspetor do mapa de profundidade' : ''}`;
+      : `${photo.label} · Luz e câmera ${tx}% / ${ty}% · Luz nova ${lightIn?.value ?? 70}%${view().label ? ` · ${view().label}` : ''}`;
   };
 
   const render = () => {
     const str = Number(strengthIn?.value ?? 55);
     const canGpu = Boolean(
-      gl && prog && buf && textures.length === 3 && imageReady && !reduced.matches,
+      gl && prog && buf && textures.length === TEXTURES.length && imageReady && !reduced.matches,
     );
     img.hidden = canGpu;
     canvas.hidden = !canGpu;
@@ -216,7 +274,7 @@ export function mountDepthParallax(section: HTMLElement): void {
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.enableVertexAttribArray(aPos);
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-    ['uBg', 'uFg', 'uDepth'].forEach((name, i) => {
+    TEXTURES.forEach((name, i) => {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, textures[i]!);
       gl.uniform1i(gl.getUniformLocation(prog, name), i);
@@ -225,7 +283,17 @@ export function mountDepthParallax(section: HTMLElement): void {
     const amount = (str / 100) * MAX_SHIFT * 2;
     gl.uniform2f(gl.getUniformLocation(prog, 'uShift'), tilt.x * amount, tilt.y * amount);
     gl.uniform1f(gl.getUniformLocation(prog, 'uFocus'), photo.focus);
-    gl.uniform1f(gl.getUniformLocation(prog, 'uShowDepth'), depthCheck?.checked ? 1 : 0);
+    gl.uniform1f(gl.getUniformLocation(prog, 'uView'), view().index);
+    gl.uniform1f(gl.getUniformLocation(prog, 'uRelight'), Number(lightIn?.value ?? 70) / 100);
+    gl.uniform1f(gl.getUniformLocation(prog, 'uExposure'), photo.exposure);
+    // A luz segue o ponteiro: vem do lado para onde ele aponta, sempre um pouco de frente.
+    const lx = tilt.x * 0.95;
+    const ly = tilt.y * 0.95 + 0.15;
+    const lz = 0.55;
+    const ll = Math.hypot(lx, ly, lz);
+    gl.uniform3f(gl.getUniformLocation(prog, 'uLightDir'), lx / ll, ly / ll, lz / ll);
+    const rl = Math.hypot(0.15, 0.55);
+    gl.uniform3f(gl.getUniformLocation(prog, 'uLightRef'), 0, 0.15 / rl, 0.55 / rl);
     // Recorte em cover com margem: o eixo que sobra é cortado, nunca esticado.
     const stageAspect = w / h;
     let sx = OVERSCAN;
@@ -256,6 +324,7 @@ export function mountDepthParallax(section: HTMLElement): void {
     tiltXIn?.setAttribute('aria-valuetext', `${tx}%`);
     tiltYIn?.setAttribute('aria-valuetext', `${ty}%`);
     strengthIn?.setAttribute('aria-valuetext', `${str}%`);
+    lightIn?.setAttribute('aria-valuetext', `${lightIn.value}%`);
     tilt.tx = tx / 100;
     tilt.ty = ty / 100;
     if (instant) {
@@ -285,7 +354,7 @@ export function mountDepthParallax(section: HTMLElement): void {
       updateStatus();
       return;
     }
-    Promise.all([photo.bg, photo.fg, photo.depth].map(loadImage))
+    Promise.all(photo.layers.map(loadImage))
       .then((images) => {
         // Ignora uma foto anterior que termine de carregar depois da escolha atual.
         if (token !== loadToken) return;
@@ -304,7 +373,7 @@ export function mountDepthParallax(section: HTMLElement): void {
 
   photoSelect?.addEventListener('change', () => loadPhoto((photoSelect.value as PhotoId) || 'luz'));
   // O desenho acompanha cada ajuste; o status (aria-live) só muda quando o ajuste termina.
-  [tiltXIn, tiltYIn, strengthIn, depthCheck].forEach((el) => {
+  [tiltXIn, tiltYIn, strengthIn, lightIn, viewSelect].forEach((el) => {
     el?.addEventListener('input', () => draw(true));
     el?.addEventListener('change', updateStatus);
   });
@@ -323,7 +392,7 @@ export function mountDepthParallax(section: HTMLElement): void {
   resetBtn?.addEventListener('click', () => {
     if (tiltXIn) tiltXIn.value = '0';
     if (tiltYIn) tiltYIn.value = '0';
-    if (depthCheck) depthCheck.checked = false;
+    if (viewSelect) viewSelect.value = 'photo';
     draw();
     updateStatus();
   });

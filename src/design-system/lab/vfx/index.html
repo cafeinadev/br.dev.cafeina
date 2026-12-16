@@ -271,22 +271,24 @@
         <div class="experiment__intro">
           <h2 id="dp-title"><span lang="en">Depth Parallax 2.5D</span> em GPU</h2>
           <p>
-            A foto vira duas camadas: o objeto recortado com alfa e o fundo atrás dele preenchido
-            por IA. O <em>fragment shader</em> move cada camada pela própria profundidade, então
-            mover o ponteiro ou o teclado gira a câmera de verdade em volta do objeto, sem esticar a
-            imagem. Em <code>prefers-reduced-motion: reduce</code> exibe a fotografia original.
+            A foto vira duas camadas, o objeto recortado e o fundo atrás dele preenchido por IA, e
+            cada pixel ganha uma normal. O <em>fragment shader</em> tira a luz original da foto e
+            acende uma nova que segue o ponteiro, enquanto a câmera anda um pouco pela profundidade
+            de cada camada. Em <code>prefers-reduced-motion: reduce</code> exibe a fotografia
+            original.
           </p>
           <dl class="experiment__notes">
             <dt>Preparação offline</dt>
             <dd>
-              <code>scripts/depth/depth_layers.py</code> roda o Depth Anything V2 para o mapa de
-              profundidade, recorta o objeto pela profundidade com borda refinada no GrabCut e
-              preenche o fundo escondido com LaMa. O site só recebe três WebP por foto.
+              <code>scripts/depth/depth_layers.py</code> recorta o objeto com SAM 2.1 e BiRefNet,
+              preenche o fundo com LaMa, mede a profundidade com Depth Anything V2 e tira normais e
+              sombreamento original com Marigold Normals e Marigold IID. O site recebe cinco WebP
+              por foto, todos de modelos com licença para uso comercial.
             </dd>
             <dt>Limites</dt>
             <dd>
               O deslocamento máximo cabe na margem do recorte em <code>cover</code>, então a borda
-              da foto nunca aparece. O inspetor mostra o mapa de profundidade real das duas camadas.
+              da foto nunca aparece. O inspetor mostra a profundidade, as normais e a luz nova.
             </dd>
           </dl>
         </div>
@@ -318,9 +320,18 @@
                 value="55"
                 aria-valuetext="55%"
             /></label>
-            <label class="experiment__check">
-              <input type="checkbox" id="dp-show-depth" />
-              Inspecionar mapa de profundidade
+            <label
+              >Luz nova
+              <input type="range" id="dp-light" min="0" max="100" value="70" aria-valuetext="70%"
+            /></label>
+            <label>
+              Inspecionar
+              <select id="dp-view">
+                <option value="photo">Fotografia</option>
+                <option value="depth">Profundidade</option>
+                <option value="normals">Normais</option>
+                <option value="shading">Luz nova</option>
+              </select>
             </label>
             <button type="button" class="ad-btn--ghost" id="dp-reset">Centralizar</button>
           </div>
@@ -344,7 +355,8 @@
             ></canvas>
           </div>
           <p class="experiment__note" id="dp-status" role="status" aria-live="polite">
-            Mova o ponteiro sobre a fotografia ou ajuste Inclinação X/Y pelo teclado.
+            Mova o ponteiro sobre a fotografia para levar a luz e a câmera, ou ajuste Inclinação X/Y
+            pelo teclado.
           </p>
         </div>
       </section>
