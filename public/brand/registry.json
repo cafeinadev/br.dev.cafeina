@@ -783,6 +783,30 @@
       }
     },
     {
+      "path": "/lab/native/",
+      "url": "https://design-system.cafeina.dev.br/lab/native/",
+      "entry": "src/design-system/lab/native/index.html",
+      "title": "CSS nativo",
+      "description": "CSS nativo (Design System 2.9): cena 3D em camadas, container queries, cor em oklch() com @layer, vidro líquido, stagger com sibling-index() e animações guiadas pela rolagem, sem bibliotecas.",
+      "sections": [
+        {
+          "id": "css-nativo",
+          "title": "Demos ao vivo"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/native/",
+        "htmlCssRawBytes": 85000,
+        "htmlCssGzipBytes": 18000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
+      }
+    },
+    {
       "path": "/engineering/",
       "url": "https://design-system.cafeina.dev.br/engineering/",
       "entry": "src/design-system/engineering/index.html",
@@ -843,8 +867,8 @@
       "note": "Popover API com light dismiss.",
       "routes": [
         "/",
-        "/lab/",
-        "/lab/css/"
+        "/lab/css/",
+        "/lab/native/"
       ]
     },
     {
@@ -909,10 +933,10 @@
       "element": "<filter>",
       "note": "Filtros SVG (refração, gooey, displacement).",
       "routes": [
-        "/lab/",
         "/lab/branding/",
         "/lab/showcase/",
-        "/lab/ai-studio/"
+        "/lab/ai-studio/",
+        "/lab/native/"
       ]
     }
   ],

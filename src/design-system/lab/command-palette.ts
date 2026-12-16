@@ -112,6 +112,14 @@ const ROUTES: CmdItem[] = [
     href: '/lab/typography/',
   },
   {
+    id: 'r-native',
+    category: 'route',
+    title: 'CSS nativo (/lab/native/)',
+    meta: 'Cena 3D, container queries, oklch() e vidro líquido',
+    keywords: 'css 3d perspective container has layer oklch glass scroll-driven',
+    href: '/lab/native/',
+  },
+  {
     id: 'r-css',
     category: 'route',
     title: 'CSS Experimental (/lab/css/)',
@@ -138,6 +146,14 @@ const ROUTES: CmdItem[] = [
 ];
 
 const EXPERIMENTS: CmdItem[] = [
+  {
+    id: 'e-native',
+    category: 'experiment',
+    title: 'Demos de CSS nativo (#css-nativo)',
+    meta: 'Ângulo da cena, largura, cor e vidro ao vivo',
+    keywords: 'css perspective container queries has layer property oklch glass stagger',
+    href: '/lab/native/#css-nativo',
+  },
   {
     id: 'e-matrix',
     category: 'experiment',

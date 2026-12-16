@@ -1,4 +1,4 @@
-/* Base compartilhada da seção CSS nativo: hub /lab/ e rota /lab/css/ (#54). */
+/* Base compartilhada da seção CSS nativo: rotas /lab/native/ e /lab/css/ (#54). */
 @layer lab-native {
   .css-native {
     --native-light: color-mix(in srgb, var(--cd-color-brand-energy) 18%, transparent);

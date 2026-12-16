@@ -30,10 +30,6 @@ observeSections({
     const { mountScrollExperience } = await import('./scroll-experience');
     mountScrollExperience(section);
   },
-  'css-nativo': async (section) => {
-    const { mountNativeCss } = await import('./native-css');
-    mountNativeCss(section);
-  },
   'creative-coding': async (section) => {
     const { mountParticles } = await import('./graphics');
     mountParticles(section);
