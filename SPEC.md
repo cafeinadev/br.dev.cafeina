@@ -42,7 +42,7 @@ Fazem parte do kit, mas cada uso precisa se justificar. Regras comuns a todas:
 ### Mídia gerada com IA e preparação offline
 
 - Fotos e vídeos gerados com IA passam por `npm run media:ingest` (WebP responsivo, pôster e tetos de peso) e são rotulados como IA.
-- Mapas de profundidade, recortes e preenchimentos (Depth Anything V2, LaMa) são gerados por `scripts/depth/depth_layers.py`. Só os WebP resultantes entram no site.
+- Mapas de profundidade, recortes, preenchimentos e mapas de luz (Depth Anything V2 Small, SAM 2.1, BiRefNet, LaMa, Marigold) são gerados por `scripts/depth/depth_layers.py`. Só os WebP resultantes entram no site. Modelo de IA usado para gerar asset publicado precisa de licença que permita uso comercial: RMBG-2.0, Depth Pro e Depth Anything V2 Base/Large não entram.
 - O retrato do Thiago aparece só no Portrait Studio.
 
 ## Matriz de qualidade
