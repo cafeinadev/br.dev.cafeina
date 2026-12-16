@@ -65,6 +65,14 @@ const ROUTES: CmdItem[] = [
     href: '/lab/film/',
   },
   {
+    id: 'r-cinema',
+    category: 'route',
+    title: 'Cinema Studio (/lab/cinema/)',
+    meta: 'Filmes autorais da Cafeína Dev',
+    keywords: 'cinema filme curta recife',
+    href: '/lab/cinema/',
+  },
+  {
     id: 'r-vfx',
     category: 'route',
     title: 'GLSL Shader & VFX Bench (/lab/vfx/)',
@@ -306,6 +314,14 @@ const EXPERIMENTS: CmdItem[] = [
     meta: 'Luz de estúdio multimodelo + Scroll Video',
     keywords: 'veo nano banana luz estudio',
     href: '/lab/film/#cinematography-studio',
+  },
+  {
+    id: 'e-reflexos',
+    category: 'experiment',
+    title: 'Reflexos (#cinema)',
+    meta: 'Cinema Studio · Cine Aurora',
+    keywords: 'poça reflexo água chuva aurora',
+    href: '/lab/cinema/#cinema',
   },
   {
     id: 'e-ind',

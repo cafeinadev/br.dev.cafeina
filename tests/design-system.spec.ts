@@ -827,6 +827,7 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
       '#scroll-experiences',
       '#css-nativo',
       '/lab/film/',
+      '/lab/cinema/',
       '/lab/native/',
       '/lab/css/',
       '#portrait-studio',
@@ -2485,8 +2486,9 @@ test.describe('Release 2.9 · matriz multi-rota (#38, #59)', () => {
   const slugOf = (route: string) =>
     route.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'foundations';
 
-  test('o sitemap lista as 16 rotas do Design System 2.9', () => {
-    expect(routes).toHaveLength(16);
+  test('o sitemap lista as 17 rotas do Design System 2.9', () => {
+    expect(routes).toHaveLength(17);
+    expect(routes).toContain('/lab/cinema/');
   });
 
   async function revealAllSections(page: Page) {
@@ -2630,5 +2632,45 @@ test.describe('CSS nativo em rota própria (/lab/native/) (#54)', () => {
     await expect(reducedPage.locator('#native-stagger-play')).toBeEnabled();
     expect((await new AxeBuilder({ page: reducedPage }).analyze()).violations).toEqual([]);
     await reducedContext.close();
+  });
+});
+
+test.describe('Cinema Studio (/lab/cinema/)', () => {
+  test('reprodução opcional por teclado e pausa ao reduzir movimento', async ({ page }) => {
+    await page.goto('/lab/cinema/');
+    const video = page.locator('#cinema video');
+    await expect(video).toHaveJSProperty('paused', true);
+    await expect(video).toHaveJSProperty('muted', true);
+    await expect(video.locator('track[kind=captions]')).toHaveCount(1);
+    const button = page.locator('#cinema button');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(video).toHaveJSProperty('paused', false);
+    await expect(video).toHaveJSProperty('muted', false);
+    await expect(button).toHaveText('Pausar');
+    await setReducedMotion(page, 'reduce');
+    await expect(video).toHaveJSProperty('paused', true);
+    await setReducedMotion(page, 'no-preference');
+    await expect(video).toHaveJSProperty('paused', true);
+  });
+
+  test('mantém o filme e a descrição acessíveis sem JavaScript', async ({ browser }) => {
+    const page = await browser.newPage({ javaScriptEnabled: false });
+    await page.goto('/lab/cinema/');
+    await expect(page.locator('#cinema video[controls][poster]')).toBeVisible();
+    await expect(page.locator('#cinema button')).toBeHidden();
+    await page.locator('#cinema summary').press('Enter');
+    await expect(page.locator('#cinema details p')).toBeVisible();
+    await page.close();
+  });
+
+  test('layout responsivo sem violações do axe-core', async ({ page }) => {
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/lab/cinema/');
+      await expect(page.locator('#cinema')).toBeVisible();
+      await assertNoHorizontalOverflow(page);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    }
   });
 });

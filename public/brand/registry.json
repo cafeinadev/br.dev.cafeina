@@ -342,6 +342,10 @@
           "title": "Cinematography Studio"
         },
         {
+          "id": "cinema",
+          "title": "Cinema Studio"
+        },
+        {
           "id": "creative-coding",
           "title": "Creative Coding"
         },
@@ -801,6 +805,34 @@
       "area": "creative-lab",
       "budget": {
         "route": "/lab/native/",
+        "htmlCssRawBytes": 85000,
+        "htmlCssGzipBytes": 18000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
+      }
+    },
+    {
+      "path": "/lab/cinema/",
+      "url": "https://design-system.cafeina.dev.br/lab/cinema/",
+      "entry": "apps/lab/cinema/index.html",
+      "title": "Reflexos · Cinema Studio",
+      "description": "Assista a Reflexos, um estudo de realismo fantástico da Cafeína Dev. Uma poça revela o Cine Aurora aceso em uma rua inspirada no Recife.",
+      "sections": [
+        {
+          "id": "cinema",
+          "title": "Reflexos."
+        },
+        {
+          "id": "bastidores",
+          "title": "Uma fachada, duas realidades"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/cinema/",
         "htmlCssRawBytes": 85000,
         "htmlCssGzipBytes": 18000
       },

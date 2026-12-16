@@ -1,0 +1,76 @@
+{
+  "generatedAt": "2026-12-16T23:16:05.028Z",
+  "publicBase": "/apps/lab/media/cinema-frames",
+  "caps": {
+    "photoBytes": 92160,
+    "videoBytes": 2097152
+  },
+  "entries": [
+    {
+      "source": "fechado.png",
+      "kind": "image",
+      "width": 1920,
+      "height": 804,
+      "bytes": 2156195,
+      "inputHash": "e14211e23f9e94e316e3eb8f5f480336e30346bcc3640ca570880b05b9fb0df6",
+      "ok": true,
+      "variants": [
+        {
+          "file": "fechado-528.webp",
+          "width": 528,
+          "height": 222,
+          "key": "b14a67221ef8774a33a7fbbabb3e636ebac74ebcad49a373a8bae752024510b8",
+          "bytes": 18324,
+          "sha256": "13a11144a543bf14f8ae4f26e47c7d62d1a0031804f2b03960f43adddbf095c5",
+          "ok": true,
+          "quality": 82
+        }
+      ],
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/apps/lab/media/cinema-frames/fechado-528.webp\"\n  srcset=\"\n    /apps/lab/media/cinema-frames/fechado-528.webp 528w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"528\"\n  height=\"222\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    },
+    {
+      "source": "luz.png",
+      "kind": "image",
+      "width": 1920,
+      "height": 804,
+      "bytes": 2150681,
+      "inputHash": "8a061750b8b55ad95f5fa13511dfc467c275ce2964c17a7d6938ead42c358f90",
+      "ok": true,
+      "variants": [
+        {
+          "file": "luz-528.webp",
+          "width": 528,
+          "height": 222,
+          "key": "b4f65898ea267e65f4766de52e4323b1cca315fc8e1a9a9803c0abf032be3db4",
+          "bytes": 19204,
+          "sha256": "0dfb9184e6d7dda79384e637310fd9e11df4ca50214688075227b8443ad83f75",
+          "ok": true,
+          "quality": 82
+        }
+      ],
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/apps/lab/media/cinema-frames/luz-528.webp\"\n  srcset=\"\n    /apps/lab/media/cinema-frames/luz-528.webp 528w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"528\"\n  height=\"222\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    },
+    {
+      "source": "reflexo.png",
+      "kind": "image",
+      "width": 1920,
+      "height": 804,
+      "bytes": 2202647,
+      "inputHash": "ea7a46dcd81a709688f8b4684cad2bdb29dfd796beee25c0518d0a3db1518a39",
+      "ok": true,
+      "variants": [
+        {
+          "file": "reflexo-528.webp",
+          "width": 528,
+          "height": 222,
+          "key": "08e4f0fefa9f2cfc46e81c864d95699106896c7b8d43e986df9c369b9c96e1a1",
+          "bytes": 25448,
+          "sha256": "5ffea4c5f4d9524344c1915a8a2ad088334d14eb5d139717181079297ae8216e",
+          "ok": true,
+          "quality": 82
+        }
+      ],
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/apps/lab/media/cinema-frames/reflexo-528.webp\"\n  srcset=\"\n    /apps/lab/media/cinema-frames/reflexo-528.webp 528w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"528\"\n  height=\"222\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    }
+  ]
+}
