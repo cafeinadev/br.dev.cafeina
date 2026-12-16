@@ -77,14 +77,13 @@
             <a href="#split-inspector" lang="en">Split Inspector</a>
             <a href="#sonic-lab" lang="en">Sonic Lab</a>
             <a href="#symptom-map">Mapa corporal</a>
+            <a href="#rive-mark">Símbolo em <span lang="en">Rive</span></a>
           </div>
         </div>
         <div class="experience-index__group" role="group" aria-labelledby="ix-nav-a">
           <p class="experience-index__label" id="ix-nav-a" lang="en">Próximo Pilar</p>
           <div class="experience-index__links">
-            <a class="experience-index__route" href="/lab/showcase/" lang="en"
-              >Showcase ↗</a
-            >
+            <a class="experience-index__route" href="/lab/showcase/" lang="en">Showcase ↗</a>
             <a href="/engineering/#orcamentos">Orçamentos de rota</a>
           </div>
         </div>
@@ -493,6 +492,61 @@
             ></p>
           </div>
         </form>
+      </section>
+
+      <section class="experiment" id="rive-mark" aria-labelledby="rive-title">
+        <div class="experiment__intro">
+          <h2 id="rive-title">Símbolo interativo em <span lang="en">Rive</span></h2>
+          <p>
+            O símbolo da Cafeína Dev como um arquivo <code>.riv</code> com uma
+            <em lang="en">state machine</em>: passar o ponteiro ou focar abre as quatro peças e
+            acende o raio, e o clique (ou <kbd>Enter</kbd>/<kbd>Espaço</kbd>) solta um pulso de
+            energia.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Arquivo gerado por código</dt>
+            <dd>
+              <code>scripts/rive/marca.mjs</code> escreve o <code>.riv</code> direto no formato do
+              runtime a partir dos SVGs oficiais (3,6 kB). Um arquivo feito no editor do Rive pode
+              substituí-lo mantendo a state machine <code>Interacao</code> e as entradas
+              <code>hover</code> e <code>pulse</code>.
+            </dd>
+            <dt>Runtime sob demanda</dt>
+            <dd>
+              O <code>@rive-app/canvas-lite</code> (JS + WASM, servidos pelo próprio site) só é
+              baixado quando a seção se aproxima da tela, num chunk com teto próprio. Nunca na
+              landing.
+            </dd>
+            <dt>Movimento e economia</dt>
+            <dd>
+              Com <code>prefers-reduced-motion</code>, sem JavaScript ou sem WASM fica o pôster com
+              o estado final do destaque. Fora da tela ou com a aba oculta, a animação pausa.
+            </dd>
+          </dl>
+        </div>
+        <div class="experiment__panel">
+          <button
+            type="button"
+            class="experiment__stage rive-stage"
+            id="rive-stage"
+            aria-label="Símbolo da Cafeína Dev: disparar o pulso de energia"
+            aria-describedby="rive-status"
+          >
+            <img
+              id="rive-poster"
+              src="../media/marca-poster.webp"
+              width="960"
+              height="640"
+              loading="lazy"
+              decoding="async"
+              alt=""
+            />
+            <canvas id="rive-canvas" width="480" height="320" aria-hidden="true" hidden></canvas>
+          </button>
+          <p class="experiment__note" id="rive-status" role="status" aria-live="polite">
+            Sem JavaScript: pôster estático do símbolo aberto.
+          </p>
+        </div>
       </section>
     </main>
     <!-- @include partials/studio-footer.html -->

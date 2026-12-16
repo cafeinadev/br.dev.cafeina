@@ -141,6 +141,7 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Split Inspector & Gaveta Adaptativa: https://design-system.cafeina.dev.br/lab/interaction/#split-inspector
 - Sonic Micro-Interactions (Opt-In): https://design-system.cafeina.dev.br/lab/interaction/#sonic-lab
 - Mapa corporal de sintomas: https://design-system.cafeina.dev.br/lab/interaction/#symptom-map
+- Símbolo interativo em Rive: https://design-system.cafeina.dev.br/lab/interaction/#rive-mark
 
 ### GLSL Shader & VFX Bench (/lab/vfx/)
 https://design-system.cafeina.dev.br/lab/vfx/

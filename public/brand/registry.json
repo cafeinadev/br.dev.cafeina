@@ -632,6 +632,10 @@
         {
           "id": "symptom-map",
           "title": "Mapa corporal de sintomas"
+        },
+        {
+          "id": "rive-mark",
+          "title": "Símbolo interativo em Rive"
         }
       ],
       "area": "creative-lab",
@@ -1166,6 +1170,8 @@
           "scroll-narrative",
           "studio-3d",
           "three-runtime",
+          "rive-runtime",
+          "rive-mark",
           "depth-parallax",
           "commerce-studio",
           "ai-matrix",
