@@ -31,7 +31,11 @@
     "estate:ingest": "node scripts/estate-ingest.mjs",
     "estate:compose": "node scripts/real-estate.mjs",
     "dev:creative-lab": "npm run dev --workspace @cafeina/lab --",
-    "build:creative-lab": "npm run typecheck:design-system && npm run build --workspace @cafeina/lab"
+    "build:creative-lab": "npm run typecheck:design-system && npm run build --workspace @cafeina/lab",
+    "dev:tech-creator": "npm run dev --workspace @cafeina/tech-creator --",
+    "build:tech-creator": "npm run build --workspace @cafeina/tech-creator",
+    "preview:tech-creator": "npm run preview --workspace @cafeina/tech-creator --",
+    "export:tech-creator": "npm run export --workspace @cafeina/tech-creator"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -46,6 +50,7 @@
   "workspaces": [
     "apps/landing",
     "apps/design-system",
-    "apps/lab"
+    "apps/lab",
+    "apps/tech-creator"
   ]
 }

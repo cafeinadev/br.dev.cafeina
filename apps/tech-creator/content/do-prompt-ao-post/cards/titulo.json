@@ -1,0 +1,9 @@
+{
+  "label": "Edição",
+  "title": "Mude só\no título.",
+  "body": "Peça ao agente de IA que edite apenas o campo “title” em cards/titulo.json. Confira a diferença antes de aceitar.",
+  "theme": "papel",
+  "layout": "poster",
+  "font": "friends",
+  "alt": "Um feixe de linhas finas acompanha a curva das folhas."
+}

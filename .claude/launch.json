@@ -12,6 +12,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev:design-system"],
       "port": 4300
+    },
+    {
+      "name": "tech-creator",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:tech-creator"],
+      "port": 4400
     }
   ]
 }

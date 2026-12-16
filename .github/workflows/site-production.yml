@@ -54,6 +54,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Doctor (tokens, registry, TypeScript, media, script tests, builds, budgets, 320px)
         run: npm run doctor
+      - name: Build Tech Creator and render editorial cards
+        run: npm run export:tech-creator
+      - name: Check isolated card edits and editor accessibility
+        run: npm test --workspace @cafeina/tech-creator
       - name: Verify Real Estate Studio reference pixels offline
         run: node creative/real-estate/verify.mjs --offline
       - name: Run Design System E2E & axe-core checks

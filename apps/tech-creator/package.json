@@ -1,0 +1,13 @@
+{
+  "name": "@cafeina/tech-creator",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 4400",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4401",
+    "test": "node --test editor.test.mjs",
+    "export": "npm run build && node export.mjs"
+  }
+}

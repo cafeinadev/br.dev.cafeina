@@ -1,0 +1,9 @@
+{
+  "label": "Organização",
+  "title": "Um arquivo\npor card.",
+  "body": "A ordem e a legenda ficam em publication.json. Cada card tem um arquivo próprio com seu título, texto e estilo.",
+  "theme": "grafite",
+  "layout": "texto",
+  "font": "friends",
+  "alt": "As folhas sobrepostas lembram as páginas de um livro."
+}

@@ -1,0 +1,9 @@
+{
+  "label": "Revisão",
+  "title": "Revise o que\nmudou.",
+  "body": "Compare as alterações no Git. Salve a versão aprovada em um commit e exporte os cards na ordem de leitura.",
+  "theme": "papel",
+  "layout": "arte",
+  "font": "friends",
+  "alt": "Uma curva de folhas encerra o carrossel."
+}
