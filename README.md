@@ -1,6 +1,6 @@
 # Cafeína Dev
 
-A landing e o Design System são sites estáticos construídos com Vite. O Design System (versão 2.9) usa TypeScript em modo estrito. O filme Luz de estúdio carrega GSAP e ScrollTrigger ao ativar a exploração pela rolagem, e o Produto 3D de `/lab/spatial/` carrega Three.js só depois do clique.
+A landing e o Design System são sites estáticos construídos com Vite. O Design System (versão 2.9) usa TypeScript em modo estrito. O filme Luz de estúdio carrega GSAP e ScrollTrigger ao ativar a exploração pela rolagem, o Produto 3D de `/lab/spatial/` carrega Three.js só depois do clique, e o símbolo em Rive de `/lab/interaction/` baixa o runtime só quando a seção se aproxima da tela.
 
 As regras do projeto (orçamentos, dependências e suas exceções, ferramentas permitidas com critério, matriz de qualidade, CI e merge) estão em [SPEC.md](SPEC.md), com os números gerados por `npm run spec:export`.
 
@@ -27,6 +27,15 @@ A seção `#depth-parallax` de `/lab/vfx/` reacende uma foto com uma luz que seg
 - **Luz:** Marigold Normals dá as normais e o Marigold IID (lighting) separa o sombreamento original. O shader troca esse sombreamento por um novo (ambiente, Lambert e um brilho curto), com a luz vindo da direção do ponteiro, e o fundo recebe metade dela.
 
 O site recebe cinco WebP por foto em `src/design-system/lab/media/depth/`: fundo, objeto com alfa, profundidade empacotada e duas texturas de luz (normal x/y em RG e sombreamento em B, sem alfa). Todos os modelos têm licença que permite uso comercial (Apache 2.0, MIT ou OpenRAIL++). Por isso o RMBG-2.0, o Depth Pro e o Depth Anything V2 Base/Large ficam de fora. Para regenerar, rode `HF_HUB_DISABLE_XET=1 python scripts/depth/depth_layers.py --models <pasta>` com `onnxruntime`, `numpy`, `opencv-python-headless`, `pillow`, `torch` e `diffusers`. Os modelos ONNX esperados estão listados no topo do script. O build não precisa do Python.
+
+### Símbolo interativo (Rive)
+
+A seção `#rive-mark` de `/lab/interaction/` mostra o símbolo da Cafeína Dev em Rive, com uma _state machine_ (#66). O Rive é a única ferramenta de animação interativa do projeto: o Lottie não é usado.
+
+- **Arquivo gerado por código:** `scripts/rive/marca.mjs` escreve `src/design-system/lab/media/marca.riv` direto no formato binário do runtime (cabeçalho `RIVE` 7.x), a partir de `simbolo-amarelo.svg` e `raio.svg`. O resultado é o artboard `Marca` e a state machine `Interacao`, com a entrada `hover` (abre as peças e acende o raio) e o gatilho `pulse` (anel de energia). `npm run rive:build` regenera o arquivo e o pôster `marca-poster.webp`, renderizado pelo próprio runtime no Chromium. O build e o `doctor` falham se o `.riv` não bater com o gerador. Um arquivo feito no editor do Rive pode entrar no lugar, desde que mantenha os mesmos nomes.
+- **Exceção à regra de zero dependências:** `@rive-app/canvas-lite` (versão fixa) só existe no chunk `rive-runtime` e no WASM dele, servidos pelo próprio site, sem CDN. O `budgets:check` dá teto próprio aos dois, proíbe `rive-runtime` e `rive-mark` no JS inicial e só aceita esse `.wasm` no build. A landing nunca carrega o Rive.
+- **Interação:** o palco é um `<button>`. Ponteiro e foco ligam o `hover`, e clique, `Enter` e `Espaço` disparam o `pulse`, com o estado anunciado num `role="status"`.
+- **Movimento e economia:** sem JavaScript, sem WASM ou com `prefers-reduced-motion` fica o pôster com o estado final do destaque. Fora da viewport ou com a aba oculta a animação pausa. O runtime só é baixado quando a seção se aproxima da tela.
 
 ### Regressão visual
 

@@ -1505,6 +1505,64 @@ test.describe('Mapa corporal de sintomas (/lab/interaction/#symptom-map) (#92)',
   });
 });
 
+test.describe('Símbolo interativo em Rive (/lab/interaction/#rive-mark) (#66)', () => {
+  test('pôster sem JS, runtime só perto da tela, hover/foco/clique/teclado, sem CDN, movimento reduzido e axe', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/interaction/#rive-mark');
+    await expect(noJsPage.locator('#rive-poster')).toBeVisible();
+    await expect(noJsPage.locator('#rive-canvas')).toBeHidden();
+    await noJsContext.close();
+
+    const requested: string[] = [];
+    page.on('request', (req) => requested.push(req.url()));
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await setReducedMotion(page, 'no-preference');
+    await page.goto('/lab/interaction/');
+    await nextRenderingUpdate(page);
+    // Longe da seção: nada do runtime nem do WASM.
+    expect(requested.filter((url) => /rive-runtime|\.wasm|\.riv/.test(url))).toEqual([]);
+
+    const stage = page.locator('#rive-stage');
+    await stage.scrollIntoViewIfNeeded();
+    const status = page.locator('#rive-status');
+    await expect(status).toContainText('Rive ativo', { timeout: 15_000 });
+    await expect(page.locator('#rive-canvas')).toBeVisible();
+    await expect(page.locator('#rive-poster')).toBeHidden();
+    expect(requested.some((url) => /rive-runtime-.*\.js/.test(url))).toBe(true);
+    expect(requested.some((url) => /rive-.*\.wasm/.test(url))).toBe(true);
+    // Runtime e arquivo vêm do próprio site, sem CDN.
+    const origin = new URL(page.url()).origin;
+    expect(requested.filter((url) => /rive|\.wasm/.test(url) && !url.startsWith(origin))).toEqual(
+      [],
+    );
+
+    await stage.hover();
+    await expect(status).toHaveText('Destaque: símbolo aberto e raio aceso.');
+    await stage.click();
+    await expect(status).toHaveText('Pulso: anel de energia.');
+    // O clique também foca o botão: sem ponteiro e sem foco, o símbolo volta ao repouso.
+    await page.mouse.move(0, 0);
+    await stage.evaluate((el) => (el as HTMLElement).blur());
+    await expect(status).toHaveText('Repouso.');
+    await stage.focus();
+    await expect(status).toHaveText('Destaque: símbolo aberto e raio aceso.');
+    await page.keyboard.press('Enter');
+    await expect(status).toHaveText('Pulso: anel de energia.');
+
+    expect((await new AxeBuilder({ page }).include('#rive-mark').analyze()).violations).toEqual([]);
+
+    // Movimento reduzido: volta ao pôster com o estado final.
+    await setReducedMotion(page, 'reduce');
+    await expect(page.locator('#rive-poster')).toBeVisible();
+    await expect(page.locator('#rive-canvas')).toBeHidden();
+    await expect(status).toContainText('Movimento reduzido');
+  });
+});
+
 test.describe('Produto 3D: Blender + Three.js (/lab/spatial/) (#71)', () => {
   test('pôster sem JS, Three.js só após o clique, teclado, acabamentos, movimento reduzido e axe', async ({
     browser,

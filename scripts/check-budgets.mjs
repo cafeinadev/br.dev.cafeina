@@ -16,6 +16,14 @@ const MAX_LAZY_MODULE_GZIP = 9_000;
 const THREE_CHUNK_PREFIX = 'three-runtime-';
 const MAX_THREE_CHUNK_RAW = 960_000;
 const MAX_THREE_CHUNK_GZIP = 260_000;
+// Exceção documentada (#66): o runtime do Rive (@rive-app/canvas-lite) vive só no chunk
+// rive-runtime e no WASM dele, baixados quando a seção #rive-mark do /lab/interaction/ se aproxima.
+// Nunca na landing nem no JS inicial de rota.
+const RIVE_CHUNK_PREFIX = 'rive-runtime-';
+const MAX_RIVE_CHUNK_RAW = 260_000;
+const MAX_RIVE_CHUNK_GZIP = 75_000;
+const MAX_RIVE_WASM_RAW = 1_000_000;
+const MAX_RIVE_WASM_GZIP = 420_000;
 // Modelos glTF/GLB comprimidos com meshopt (npm run model:build).
 const MAX_MODEL_BYTES = 120 * 1024;
 
@@ -102,6 +110,8 @@ const FORBIDDEN_INITIAL_MODULES = [
   'scroll-narrative',
   'studio-3d',
   'three-runtime',
+  'rive-runtime',
+  'rive-mark',
   'depth-parallax',
   'commerce-studio',
   'ai-matrix',
@@ -238,9 +248,20 @@ for (const file of jsFiles) {
 
   const isOptInVendor = file.startsWith('gsap-') || file.startsWith('ScrollTrigger-');
   const isThreeChunk = file.startsWith(THREE_CHUNK_PREFIX);
+  const isRiveChunk = file.startsWith(RIVE_CHUNK_PREFIX);
   reportLines.push(
-    `  - ${file}: ${formatKb(rawBytes)} raw | ${formatKb(gzipBytes)} gzip${isOptInVendor ? ' [opt-in vendor]' : ''}${isThreeChunk ? ` [Three.js sob demanda, ${Math.round((gzipBytes / MAX_THREE_CHUNK_GZIP) * 100)}% do limite]` : ''}`,
+    `  - ${file}: ${formatKb(rawBytes)} raw | ${formatKb(gzipBytes)} gzip${isOptInVendor ? ' [opt-in vendor]' : ''}${isThreeChunk ? ` [Three.js sob demanda, ${Math.round((gzipBytes / MAX_THREE_CHUNK_GZIP) * 100)}% do limite]` : ''}${isRiveChunk ? ` [Rive sob demanda, ${Math.round((gzipBytes / MAX_RIVE_CHUNK_GZIP) * 100)}% do limite]` : ''}`,
   );
+
+  if (isRiveChunk) {
+    if (rawBytes > MAX_RIVE_CHUNK_RAW || gzipBytes > MAX_RIVE_CHUNK_GZIP) {
+      console.error(
+        `Orçamento do chunk Rive excedido em ${file}: ${rawBytes} B raw / ${gzipBytes} B gzip (limite ${MAX_RIVE_CHUNK_RAW} B / ${MAX_RIVE_CHUNK_GZIP} B).`,
+      );
+      process.exit(1);
+    }
+    continue;
+  }
 
   if (isThreeChunk) {
     if (rawBytes > MAX_THREE_CHUNK_RAW || gzipBytes > MAX_THREE_CHUNK_GZIP) {
@@ -273,6 +294,25 @@ for (const file of readdirSync(ASSETS_DIR).filter((name) => name.endsWith('.glb'
   );
 }
 if (modelLines.length) reportLines.push('Modelos glTF (meshopt):', ...modelLines);
+
+// WASM do Rive (#66): teto próprio, e é o único .wasm permitido no build.
+for (const file of readdirSync(ASSETS_DIR).filter((name) => name.endsWith('.wasm'))) {
+  const buf = readFileSync(join(ASSETS_DIR, file));
+  const gzipBytes = gzipSync(buf).length;
+  if (!file.startsWith('rive-')) {
+    console.error(`WASM fora da exceção do Rive: ${file}.`);
+    process.exit(1);
+  }
+  if (buf.length > MAX_RIVE_WASM_RAW || gzipBytes > MAX_RIVE_WASM_GZIP) {
+    console.error(
+      `WASM do Rive acima do teto em ${file}: ${buf.length} B raw / ${gzipBytes} B gzip (limite ${MAX_RIVE_WASM_RAW} B / ${MAX_RIVE_WASM_GZIP} B).`,
+    );
+    process.exit(1);
+  }
+  reportLines.push(
+    `WASM do Rive: ${file}: ${formatKb(buf.length)} raw | ${formatKb(gzipBytes)} gzip (${Math.round((gzipBytes / MAX_RIVE_WASM_GZIP) * 100)}% do teto)`,
+  );
+}
 
 // Landing (#50): HTML + CSS sem JavaScript de módulo e imagens dentro do teto de mídia.
 const LANDING_ROOT = resolve('dist/landing');

@@ -517,3 +517,29 @@
     justify-self: center;
   }
 }
+
+/* Símbolo interativo em Rive (#66): o palco é o próprio botão (foco, clique, Enter e Espaço).
+   Desfaz o estilo de botão de ação de .experiment button. */
+.experiment .rive-stage,
+.experiment .rive-stage:hover {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 3 / 2;
+  padding: 0;
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-background-deep);
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.rive-stage :is(img, canvas) {
+  object-fit: contain;
+}
+
+.rive-stage:focus-visible {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+  outline-offset: 3px;
+}
