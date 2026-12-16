@@ -180,6 +180,61 @@ test('fundo SDF: WGSL compila no Tint e desenha formas, luz e sombra marchada fo
   expect(result.high!.sum).not.toBe(result.low!.sum);
 });
 
+const studioChunk = readdirSync('dist/design-system/assets').find((file) =>
+  /^sdf-studio-gpu-.*\.js$/.test(file),
+);
+const studioText = readdirSync('dist/design-system/assets').find((file) =>
+  /^sdf-text-.*\.png$/.test(file),
+);
+
+test('texto SDF e ray marching: WGSL compila no Tint e desenha os dois modos fora da tela (#67)', async ({
+  page,
+}) => {
+  expect(studioChunk, 'chunk sdf-studio-gpu no build').toBeTruthy();
+  expect(studioText, 'campo do texto no build').toBeTruthy();
+  await page.goto('/engineering/');
+
+  const result = await page.evaluate(
+    async ([url, png]) => {
+      const { createSdfStudioGpu } = await import(url);
+      const bitmap = await createImageBitmap(await (await fetch(png)).blob());
+      const created = await createSdfStudioGpu(document.createElement('canvas'), bitmap);
+      if ('reason' in created) return { reason: created.reason as string };
+      const gpu = created.renderer;
+      const errors: string[] = await gpu.compilationErrors();
+      // res, tempo, modo | passos, zoom, fusão, energia | giro, inclinação, ponteiro.
+      const frame = async (mode: number, steps: number) => {
+        const image: ImageData = await gpu.snapshot(
+          new Float32Array([480, 270, 0.2, mode, steps, 1, 0, 0, 0.35, 0.31, 0, 0]),
+          480,
+          270,
+        );
+        let lit = 0;
+        let sum = 0;
+        for (let i = 0; i < image.data.length; i += 4) {
+          if (image.data[i] > 200 && image.data[i + 1] > 170 && image.data[i + 2] < 90) lit++;
+          sum += image.data[i];
+        }
+        return { lit, sum, size: `${image.width}x${image.height}` };
+      };
+      const text = await frame(0, 128);
+      const low = await frame(1, 48);
+      const high = await frame(1, 128);
+      gpu.dispose();
+      return { errors, text, low, high };
+    },
+    [`/assets/${studioChunk}`, `/assets/${studioText}`],
+  );
+
+  expect(result.reason, 'adaptador WebGPU (SwiftShader)').toBeUndefined();
+  expect(result.errors).toEqual([]);
+  expect(result.text!.size).toBe('480x270');
+  expect(result.text!.lit, 'letras do texto SDF').toBeGreaterThan(1_500);
+  expect(result.high!.lit, 'prisma amarelo do ray marching').toBeGreaterThan(300);
+  // Mais passos de marcha mudam a sombra: os dois quadros não são idênticos.
+  expect(result.high!.sum).not.toBe(result.low!.sum);
+});
+
 test('Produto 3D: WebGPURenderer do Three.js desenha em WebGPU ou cai para WebGL2 com o motivo (#71)', async ({
   page,
 }) => {

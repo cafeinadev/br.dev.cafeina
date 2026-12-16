@@ -83,6 +83,17 @@ A seção `#sdf-field` de `/lab/vfx/` demonstra um componente de fundo reutiliz�
 - **Qualidade adaptativa:** a cada 40 quadros o componente mede o tempo e troca resolução (50%, 75% ou 100%, com dpr até 1,5) e passos de marcha (12, 24 ou 40) para segurar 60 fps.
 - **Movimento e economia:** botão de pausa (WCAG 2.2.2), pausa fora da viewport e com a aba oculta, e um único quadro estático com `prefers-reduced-motion`. O texto fica numa placa escura com contraste AA sobre qualquer ponto do campo. `sdf-field` está na lista de módulos proibidos no JS inicial e nunca entra na landing.
 
+### Texto SDF e ray marching (WGSL + GLSL)
+
+A seção `#sdf-studio` de `/lab/vfx/` (#67) desenha, num só canvas, dois usos de _signed distance fields_:
+
+- **Texto SDF:** `scripts/sdf/text_sdf.py` lê os contornos da Friends UltraBold com `fonttools`, rasteriza "Cafeína Dev" em 8x e grava a distância até a borda em `src/design-system/lab/media/sdf-text.png` (1024 × 256, 24 px de alcance, 0,5 na borda). O shader recorta a borda com `fwidth`, então o texto fica nítido em qualquer ampliação (até 24×), com contorno, brilho e uma fusão que faz o hexágono do símbolo crescer do centro e entalha o raio.
+- **Ray marching:** uma cena curta com o prisma hexagonal do símbolo, o raio entalhado e três gotas de café fundidas com `smooth min`, sobre um chão com sombra suave e oclusão ambiente.
+- **Backends:** o mesmo shader em WGSL (WebGPU, chunk `sdf-studio-gpu` baixado só com adaptador) e GLSL ES 3.0 (WebGL2), em `sdf-studio-shaders.ts`. Se o dispositivo WebGPU cair, um canvas novo reabre em WebGL2. Sem GPU ou sem JavaScript ficam os pôsteres, renderizados pelo próprio shader com `npm run sdf:posters`.
+- **Controles:** modo, ampliação, fusão, giro e inclinação. No palco, setas giram a câmera (ou movem o ponto ampliado no texto), `+`/`-` ampliam e `Enter`/`Espaço` dão um pulso.
+- **Qualidade adaptativa:** a cada 40 quadros o componente mede o tempo e troca resolução (50%, 75% ou 100%, dpr até 1,5) e passos de marcha (48, 80 ou 128). Quadros parados vão sempre na qualidade máxima.
+- **Movimento e economia:** botão de pausa, pausa fora da viewport e com a aba oculta, e, com `prefers-reduced-motion`, quadros parados que só redesenham quando um controle muda. `sdf-studio` está na lista de módulos proibidos no JS inicial e nunca entra na landing.
+
 ### Som espacial (Web Audio)
 
 Camada sonora opcional das experiências imersivas, evolução do Sonic Lab: 0 KB de áudio, tudo sintetizado e posicionado por `PannerNode` em HRTF (`src/design-system/lab/spatial-audio.ts`).

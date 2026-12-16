@@ -233,3 +233,30 @@
     aspect-ratio: auto;
   }
 }
+
+/* Texto SDF e ray marching (#67): pôster sem JS ou sem GPU; o canvas entra quando o shader liga. */
+#sdf-studio [hidden] {
+  display: none;
+}
+
+.sdfs-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-background-deep);
+  touch-action: pan-y;
+}
+
+.sdfs-stage:focus-visible {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+  outline-offset: 3px;
+}
+
+.sdfs-stage img,
+.sdfs-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

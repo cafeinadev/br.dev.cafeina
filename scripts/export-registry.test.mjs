@@ -31,7 +31,7 @@ test('captures tokens, treatments, shaders, art directions and skills', () => {
   assert.equal(registry.typographyTreatments.length, 10);
   assert.deepEqual(
     registry.shaders.map((s) => s.id),
-    ['fbm', 'ribbed', 'bayer', 'bloom', 'flow-particles', 'sdf-field'],
+    ['fbm', 'ribbed', 'bayer', 'bloom', 'flow-particles', 'sdf-field', 'sdf-studio'],
   );
   assert.equal(registry.artDirection.directions.length, 3);
   assert.equal(registry.artDirection.models.find((m) => m.id === 'veo-3-1')?.output, 'video');
@@ -101,8 +101,8 @@ test('cada shader lista linguagem e backend, com WGSL/WebGPU antes do GLSL (#56)
         language: 'WGSL',
         backend: 'WebGPU',
         source:
-          shader.id === 'sdf-field'
-            ? 'src/design-system/lab/sdf-field-shaders.ts'
+          shader.id === 'sdf-field' || shader.id === 'sdf-studio'
+            ? `src/design-system/lab/${shader.id}-shaders.ts`
             : 'src/design-system/lab/vfx-wgsl.ts',
       });
     }
@@ -128,4 +128,15 @@ test('o fundo SDF entra com WGSL/WebGPU e GLSL/WebGL2 na mesma fonte (#75)', () 
   );
   const vfx = registry.routes.find((r) => r.path === '/lab/vfx/');
   assert.ok(vfx.sections.some((s) => s.id === 'sdf-field'));
+});
+
+test('texto SDF e ray marching entram com WGSL/WebGPU e GLSL/WebGL2 na mesma fonte (#67)', () => {
+  const studio = registry.shaders.find((s) => s.id === 'sdf-studio');
+  assert.equal(studio.stage, 'fragment');
+  assert.deepEqual(
+    studio.backends.map((b) => `${b.language}/${b.backend}`),
+    ['WGSL/WebGPU', 'GLSL ES/WebGL2'],
+  );
+  const vfx = registry.routes.find((r) => r.path === '/lab/vfx/');
+  assert.ok(vfx.sections.some((s) => s.id === 'sdf-studio'));
 });

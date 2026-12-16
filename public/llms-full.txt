@@ -152,6 +152,7 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Depth Parallax 2.5D em GPU: https://design-system.cafeina.dev.br/lab/vfx/#depth-parallax
 - Partículas em compute shader WGSL: https://design-system.cafeina.dev.br/lab/vfx/#vfx-particles
 - Fundo SDF reativo: https://design-system.cafeina.dev.br/lab/vfx/#sdf-field
+- Texto SDF e ray marching: https://design-system.cafeina.dev.br/lab/vfx/#sdf-studio
 
 ### Commerce Studio B2B (/lab/commerce/)
 https://design-system.cafeina.dev.br/lab/commerce/
@@ -283,6 +284,7 @@ Contraste auditado (WCAG):
 - Bloom / Chromatic Lens (bloom, fragment, /lab/vfx/): WGSL (WebGPU) → GLSL ES (WebGL2/WebGL1)
 - Flow Field Particles (flow-particles, compute, /lab/vfx/): WGSL (WebGPU)
 - Reactive SDF Field (sdf-field, fragment, /lab/vfx/): WGSL (WebGPU) → GLSL ES (WebGL2)
+- SDF Text & Ray Marching (sdf-studio, fragment, /lab/vfx/): WGSL (WebGPU) → GLSL ES (WebGL2)
 
 ## Direções de arte e modelos de IA (AI Studio)
 

@@ -672,6 +672,10 @@
         {
           "id": "sdf-field",
           "title": "Fundo SDF reativo"
+        },
+        {
+          "id": "sdf-studio",
+          "title": "Texto SDF e ray marching"
         }
       ],
       "area": "creative-lab",
@@ -1082,6 +1086,29 @@
           "source": "src/design-system/lab/sdf-field-shaders.ts"
         }
       ]
+    },
+    {
+      "id": "sdf-studio",
+      "name": "SDF Text & Ray Marching",
+      "stage": "fragment",
+      "route": "/lab/vfx/",
+      "language": "WGSL (WebGPU)",
+      "languages": [
+        "WGSL (WebGPU)",
+        "GLSL ES 3.0 (WebGL2)"
+      ],
+      "backends": [
+        {
+          "language": "WGSL",
+          "backend": "WebGPU",
+          "source": "src/design-system/lab/sdf-studio-shaders.ts"
+        },
+        {
+          "language": "GLSL ES",
+          "backend": "WebGL2",
+          "source": "src/design-system/lab/sdf-studio-shaders.ts"
+        }
+      ]
     }
   ],
   "artDirection": {
@@ -1165,6 +1192,7 @@
           "vfx-wgsl",
           "vfx-particles",
           "sdf-field",
+          "sdf-studio",
           "spatial-audio",
           "product-3d",
           "scroll-narrative",
