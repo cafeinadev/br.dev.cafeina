@@ -2002,6 +2002,8 @@ test.describe('GLSL Shader & VFX Bench (/lab/vfx/) (#32, #33)', () => {
     await expect(page.locator('#dp-status')).toContainText('/ -30%');
     await page.locator('#dp-show-depth').check();
     await expect(page.locator('#dp-status')).toContainText('Inspetor do mapa de profundidade');
+    await page.selectOption('#dp-photo', 'retrato');
+    await expect(page.locator('#dp-status')).toContainText('Environmental Portrait');
 
     // Reduced motion freezes shader playback and switches Depth Parallax back to static image
     await setReducedMotion(page, 'reduce');
