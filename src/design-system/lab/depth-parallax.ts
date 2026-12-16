@@ -13,8 +13,12 @@ import luzDepth from './media/depth/luz-depth.webp';
 import bravoBg from './media/depth/bravo-bg.webp';
 import bravoFg from './media/depth/bravo-fg.webp';
 import bravoDepth from './media/depth/bravo-depth.webp';
+import retratoUrl from './media/portraits/environmental.webp';
+import retratoBg from './media/depth/retrato-bg.webp';
+import retratoFg from './media/depth/retrato-fg.webp';
+import retratoDepth from './media/depth/retrato-depth.webp';
 
-type PhotoId = 'luz' | 'bravo';
+type PhotoId = 'luz' | 'bravo' | 'retrato';
 
 interface Photo {
   url: string;
@@ -24,6 +28,8 @@ interface Photo {
   depth: string;
   /** Profundidade (0 longe, 1 perto) que fica parada: o plano em que a câmera orbita. */
   focus: number;
+  /** Centro vertical do recorte (0 topo, 1 base): numa foto em pé, segura o rosto no quadro. */
+  centerY?: number;
 }
 
 const PHOTOS: Record<PhotoId, Photo> = {
@@ -42,6 +48,15 @@ const PHOTOS: Record<PhotoId, Photo> = {
     fg: bravoFg,
     depth: bravoDepth,
     focus: 0.7,
+  },
+  retrato: {
+    url: retratoUrl,
+    label: 'Environmental Portrait',
+    bg: retratoBg,
+    fg: retratoFg,
+    depth: retratoDepth,
+    focus: 0.6,
+    centerY: 0.3,
   },
 };
 
@@ -217,7 +232,9 @@ export function mountDepthParallax(section: HTMLElement): void {
     let sy = OVERSCAN;
     if (imageAspect > stageAspect) sx *= stageAspect / imageAspect;
     else sy *= imageAspect / stageAspect;
-    gl.uniform4f(gl.getUniformLocation(prog, 'uCover'), 0.5 - sx / 2, 0.5 - sy / 2, sx, sy);
+    // O centro vem da foto (de cima para baixo); a textura sobe invertida, então v = 1 - centerY.
+    const cy = Math.min(1 - sy / 2, Math.max(sy / 2, 1 - (photo.centerY ?? 0.5)));
+    gl.uniform4f(gl.getUniformLocation(prog, 'uCover'), 0.5 - sx / 2, cy - sy / 2, sx, sy);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
 
@@ -260,6 +277,7 @@ export function mountDepthParallax(section: HTMLElement): void {
     photo = PHOTOS[id] ?? PHOTOS.luz;
     img.src = photo.url;
     img.alt = photo.label;
+    img.style.objectPosition = `50% ${Math.round((photo.centerY ?? 0.5) * 100)}%`;
     imageReady = false;
     const token = ++loadToken;
     if (!gl || !prog) {

@@ -30,9 +30,11 @@ OUT = os.path.join(MEDIA, 'depth')
 PHOTOS = {
     'luz': ('luz-de-estudio-poster.webp', [(0.32, 0.0, 0.68, 0.66), (0.385, 0.62, 0.615, 0.89)]),
     'bravo': ('industrial/bravo-wide.webp', [(0.07, 0.11, 0.915, 0.94)]),
+    'retrato': ('portraits/environmental.webp', [(0.0, 0.12, 1.0, 1.0)]),
 }
+# Largura de trabalho (fotos maiores são reduzidas, nunca ampliadas) e do mapa de profundidade.
 WIDTH = 1280
-DEPTH_SIZE = (640, 360)
+DEPTH_WIDTH = 640
 MEAN = np.array([0.485, 0.456, 0.406], np.float32)
 STD = np.array([0.229, 0.224, 0.225], np.float32)
 
@@ -154,7 +156,7 @@ def main():
         if args.only and pid != args.only:
             continue
         rgb = np.array(Image.open(os.path.join(MEDIA, src)).convert('RGB'))
-        if rgb.shape[1] != WIDTH:
+        if rgb.shape[1] > WIDTH:
             h = int(round(rgb.shape[0] * WIDTH / rgb.shape[1]))
             rgb = cv2.resize(rgb, (WIDTH, h), interpolation=cv2.INTER_LANCZOS4)
         depth = estimate_depth(depth_s, rgb)
@@ -162,6 +164,7 @@ def main():
         hole = cv2.dilate(solid, np.ones((31, 31), np.uint8))
         bg = inpaint_lama(lama_s, rgb, hole)
         bg_depth, fg_depth = layer_depths(depth, hole, solid)
+        depth_size = (DEPTH_WIDTH, int(round(DEPTH_WIDTH * rgb.shape[0] / rgb.shape[1])))
         fg = extend_colors(rgb, solid)
         Image.fromarray(bg).save(os.path.join(OUT, f'{pid}-bg.webp'), quality=82, method=6)
         rgba = np.dstack([fg, (alpha * 255).astype(np.uint8)])
@@ -169,9 +172,9 @@ def main():
             os.path.join(OUT, f'{pid}-fg.webp'), quality=82, alpha_quality=100, method=6
         )
         packed = np.dstack([
-            cv2.resize(to8(bg_depth), DEPTH_SIZE, interpolation=cv2.INTER_AREA),
-            cv2.resize(to8(fg_depth), DEPTH_SIZE, interpolation=cv2.INTER_AREA),
-            np.zeros(DEPTH_SIZE[::-1], np.uint8),
+            cv2.resize(to8(bg_depth), depth_size, interpolation=cv2.INTER_AREA),
+            cv2.resize(to8(fg_depth), depth_size, interpolation=cv2.INTER_AREA),
+            np.zeros(depth_size[::-1], np.uint8),
         ])
         Image.fromarray(packed).save(os.path.join(OUT, f'{pid}-depth.webp'), lossless=True)
         # Inspeção local (fora do repo).
