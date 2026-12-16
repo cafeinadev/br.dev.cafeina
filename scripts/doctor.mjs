@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { copyFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { get as httpGet } from 'node:http';
 import { basename, dirname, join, resolve } from 'node:path';
 
@@ -99,8 +99,8 @@ allOk =
   }) && allOk;
 
 allOk =
-  runStep('Media weight audit (src/design-system/lab/media)', () => {
-    const files = walkFiles(resolve('src/design-system/lab/media'));
+  runStep('Media weight audit (Creative Lab)', () => {
+    const files = [...walkFiles(resolve('apps/lab/media')), resolve('public/brand/aneis.webp')];
     const violations = [];
     for (const file of files) {
       const size = statSync(file).size;
@@ -143,18 +143,15 @@ allOk =
 let discoveredRoutes = ['/'];
 allOk =
   runStep('Landing & DS builds, sitemap parity e budgets', () => {
-    execNode('./node_modules/.bin/vite', ['build'], { APP: 'landing' });
-    execNode('./node_modules/.bin/vite', ['build'], { APP: 'design-system' });
-    copyFileSync(
-      resolve('src/design-system/sitemap.xml'),
-      resolve('dist/design-system/sitemap.xml'),
-    );
+    for (const workspace of ['@cafeina/landing', '@cafeina/design-system']) {
+      execNode('npm', ['run', 'build', '--workspace', workspace]);
+    }
     const budgetOut = execFileSync('node', ['scripts/check-budgets.mjs'], {
       encoding: 'utf8',
     });
     const budgetsSrc = readFileSync(resolve('scripts/check-budgets.mjs'), 'utf8');
-    discoveredRoutes = Array.from(budgetsSrc.matchAll(/route:\s*'([^']+)'/g), (m) => m[1]);
-    const sitemap = readFileSync(resolve('src/design-system/sitemap.xml'), 'utf8');
+    discoveredRoutes = [...new Set(Array.from(budgetsSrc.matchAll(/route:\s*'([^']+)'/g), (m) => m[1]))];
+    const sitemap = readFileSync(resolve('apps/design-system/sitemap.xml'), 'utf8');
     const missing = discoveredRoutes.filter(
       (r) => !sitemap.includes(`https://design-system.cafeina.dev.br${r}<`),
     );

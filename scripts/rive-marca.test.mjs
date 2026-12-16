@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const riv = readFileSync(new URL('../src/design-system/lab/media/marca.riv', import.meta.url));
+const riv = readFileSync(new URL('../apps/lab/media/marca.riv', import.meta.url));
 
 test('marca.riv tem cabeçalho RIVE 7.x', () => {
   assert.equal(riv.subarray(0, 4).toString('latin1'), 'RIVE');

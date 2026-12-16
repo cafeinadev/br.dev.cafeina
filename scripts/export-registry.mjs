@@ -7,8 +7,13 @@ import { pathToFileURL } from 'node:url';
 import { MAX_PHOTO_BYTES, MAX_VIDEO_BYTES } from './media-ingest.mjs';
 import { readSchema, REGISTRY_SCHEMA_VERSION, SCHEMA_PATH, validate } from './registry-schema.mjs';
 
-const SITE = 'https://design-system.cafeina.dev.br';
-const DS_ROOT = 'src/design-system';
+import {
+  DESIGN_SYSTEM_ORIGIN as SITE,
+  designSystemEntries as readEntries,
+  designSystemSource,
+} from './site-pages.mjs';
+
+export { readEntries };
 
 const read = (root, path) => readFileSync(resolve(root, path), 'utf8');
 
@@ -22,16 +27,6 @@ const decode = (text) =>
     .replace(/&#39;/g, "'")
     .replace(/\s+/g, ' ')
     .trim();
-
-/** Entradas MPA declaradas no vite.config.js, na ordem do build. */
-export function readEntries(root) {
-  const config = read(root, 'vite.config.js');
-  const block = config.slice(
-    config.indexOf("app === 'design-system'"),
-    config.indexOf(": ['index.html']"),
-  );
-  return Array.from(block.matchAll(/'([\w/-]*index\.html)'/g), (m) => m[1]);
-}
 
 /** Limites por rota e globais de scripts/check-budgets.mjs. */
 export function readBudgets(root) {
@@ -82,7 +77,8 @@ export function readBudgets(root) {
 
 /** Título, descrição, URL canônica e seções de uma página HTML. */
 export function readPage(root, entry) {
-  const html = read(root, join(DS_ROOT, entry));
+  const source = `apps/${designSystemSource(entry)}`;
+  const html = read(root, source);
   const meta = (name) =>
     decode(html.match(new RegExp(`name="${name}"\\s+content="([^"]*)"`))?.[1] ?? '');
   const headings = new Map(
@@ -101,7 +97,7 @@ export function readPage(root, entry) {
   return {
     path,
     url: `${SITE}${path}`,
-    entry: `${DS_ROOT}/${entry}`,
+    entry: source,
     title: decode(html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '').replace(
       / \| Cafeína Dev Design System$/,
       '',
@@ -164,7 +160,7 @@ const NATIVE_COMPONENTS = [
 ];
 
 function readTypography(root) {
-  const source = read(root, `${DS_ROOT}/lab/kinetic-typography.ts`);
+  const source = read(root, `apps/lab/kinetic-typography.ts`);
   const block = source.match(/EFFECT_LABELS[^{]*\{([\s\S]*?)\};/)?.[1] ?? '';
   return Array.from(block.matchAll(/'?([\w-]+)'?:\s*'([^']+)'/g), ([, id, label]) => ({
     id,
@@ -173,9 +169,9 @@ function readTypography(root) {
 }
 
 function readShaders(root) {
-  const source = read(root, `${DS_ROOT}/lab/vfx-studio.ts`);
+  const source = read(root, `apps/lab/vfx-studio.ts`);
   const block = source.slice(source.indexOf('const FRAG_BODIES'));
-  const wgslSource = read(root, `${DS_ROOT}/lab/vfx-wgsl.ts`);
+  const wgslSource = read(root, `apps/lab/vfx-wgsl.ts`);
   const wgsl = wgslSource.slice(wgslSource.indexOf('export const WGSL_BODIES'));
   return Array.from(
     block.matchAll(/^\s{2}'?([\w-]+)'?:\s*\{\s*name:\s*'([^']+)'/gm),
@@ -184,9 +180,9 @@ function readShaders(root) {
       // Backends em ordem de preferência: WebGPU (WGSL) primeiro, GLSL como fallback (#56).
       const backends = [
         ...(hasWgsl
-          ? [{ language: 'WGSL', backend: 'WebGPU', source: `${DS_ROOT}/lab/vfx-wgsl.ts` }]
+          ? [{ language: 'WGSL', backend: 'WebGPU', source: `apps/lab/vfx-wgsl.ts` }]
           : []),
-        { language: 'GLSL ES', backend: 'WebGL2/WebGL1', source: `${DS_ROOT}/lab/vfx-studio.ts` },
+        { language: 'GLSL ES', backend: 'WebGL2/WebGL1', source: `apps/lab/vfx-studio.ts` },
       ];
       return {
         id,
@@ -208,7 +204,7 @@ function readShaders(root) {
 
 /** Texto SDF e ray marching (#67): um shader, dois modos, em WGSL (WebGPU) e GLSL ES 3.0 (WebGL2). */
 function readSdfStudioShaders(root) {
-  const path = `${DS_ROOT}/lab/sdf-studio-shaders.ts`;
+  const path = `apps/lab/sdf-studio-shaders.ts`;
   if (!existsSync(resolve(root, path))) return [];
   const match = read(root, path).match(/SDF_STUDIO_SHADER = \{ id: '([\w-]+)', name: '([^']+)' \}/);
   if (!match) return [];
@@ -230,7 +226,7 @@ function readSdfStudioShaders(root) {
 
 /** Fundo SDF reativo (#75): o mesmo campo em WGSL (WebGPU) e GLSL ES 3.0 (WebGL2). */
 function readSdfShaders(root) {
-  const path = `${DS_ROOT}/lab/sdf-field-shaders.ts`;
+  const path = `apps/lab/sdf-field-shaders.ts`;
   if (!existsSync(resolve(root, path))) return [];
   const match = read(root, path).match(/SDF_SHADER = \{ id: '([\w-]+)', name: '([^']+)' \}/);
   if (!match) return [];
@@ -252,7 +248,7 @@ function readSdfShaders(root) {
 
 /** Compute shaders WGSL (#58): só WebGPU, com quadro estático como alternativa. */
 function readComputeShaders(root) {
-  const path = `${DS_ROOT}/lab/vfx-particles-gpu.ts`;
+  const path = `apps/lab/vfx-particles-gpu.ts`;
   if (!existsSync(resolve(root, path))) return [];
   const match = read(root, path).match(/COMPUTE_SHADER = \{ id: '([\w-]+)', name: '([^']+)' \}/);
   if (!match) return [];
@@ -270,7 +266,7 @@ function readComputeShaders(root) {
 }
 
 function readArtDirections(root) {
-  const source = read(root, `${DS_ROOT}/lab/ai-matrix.ts`);
+  const source = read(root, `apps/lab/ai-matrix.ts`);
   const directions = source.slice(
     source.indexOf('export const DIRECTIONS'),
     source.indexOf('export const MODELS'),
@@ -365,11 +361,12 @@ function vitalsFor(budgets, app, route) {
 export function buildRegistry(root = process.cwd()) {
   const tokens = JSON.parse(read(root, 'public/brand/tokens.json'));
   const budgets = readBudgets(root);
-  const pages = readEntries(root).map((entry) => readPage(root, entry));
+  const entries = readEntries(root);
+  const pages = entries.map((entry) => readPage(root, entry));
   const { $description, $extensions, version, source, ...tokenGroups } = tokens;
   const contrastAudit = $extensions?.['cafeina.contrast'] ?? [];
 
-  const routes = pages.map(({ html, ...page }) => ({
+  const routes = pages.map(({ html, ...page }, index) => ({
     ...page,
     area:
       page.path === '/'
@@ -377,7 +374,7 @@ export function buildRegistry(root = process.cwd()) {
         : page.path.startsWith('/lab/')
           ? 'creative-lab'
           : 'engineering',
-    budget: budgets.routes[page.entry.replace(`${DS_ROOT}/`, '')] ?? null,
+    budget: budgets.routes[entries[index]] ?? null,
     webVitals: vitalsFor(budgets, 'design-system', page.path),
   }));
 

@@ -1,0 +1,14 @@
+{
+  "name": "@cafeina/lab",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "APP=design-system vite --config ../../vite.config.js --port 4300 --open /lab/",
+    "build": "APP=creative-lab vite build --config ../../vite.config.js"
+  },
+  "dependencies": {
+    "@rive-app/canvas-lite": "2.60.0",
+    "gsap": "^3.15.1",
+    "three": "^0.187.0"
+  }
+}

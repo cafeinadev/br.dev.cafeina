@@ -617,7 +617,7 @@
               "source": {
                 "type": "string",
                 "minLength": 1,
-                "pattern": "^src/.+\\.ts$"
+                "pattern": "^(?:src|apps)/.+\\.ts$"
               }
             },
             "required": ["language", "backend", "source"],

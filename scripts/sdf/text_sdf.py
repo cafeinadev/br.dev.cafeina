@@ -7,7 +7,7 @@ recorta a borda com fwidth(), então o texto fica nítido em qualquer zoom (os c
 quando a ampliação passa muito do tamanho da textura).
 
 Uso: python scripts/sdf/text_sdf.py   (fonttools, numpy, opencv-python-headless, pillow)
-Saída: src/design-system/lab/media/sdf-text.png
+Saída: apps/lab/media/sdf-text.png
 """
 import os
 
@@ -19,7 +19,7 @@ from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 FONT = os.path.join(ROOT, 'public', 'brand', 'fonts', 'Friends-UltraBold.ttf')
-OUT = os.path.join(ROOT, 'src', 'design-system', 'lab', 'media', 'sdf-text.png')
+OUT = os.path.join(ROOT, 'apps', 'lab', 'media', 'sdf-text.png')
 
 TEXT = 'Cafeína Dev'
 WIDTH, HEIGHT = 1024, 256  # textura final

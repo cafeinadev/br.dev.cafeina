@@ -273,7 +273,7 @@
     {
       "path": "/",
       "url": "https://design-system.cafeina.dev.br/",
-      "entry": "src/design-system/index.html",
+      "entry": "apps/design-system/index.html",
       "title": "Design System 2.9 | Cafeína Dev",
       "description": "Design System da Cafeína Dev: cores, tipografia, logotipo, símbolo, grid, componentes, experimentos e critérios de qualidade.",
       "sections": [
@@ -325,7 +325,7 @@
     {
       "path": "/lab/",
       "url": "https://design-system.cafeina.dev.br/lab/",
-      "entry": "src/design-system/lab/index.html",
+      "entry": "apps/lab/index.html",
       "title": "Creative Lab",
       "description": "Experimentos da Cafeína Dev 2.9 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa.",
       "sections": [
@@ -417,7 +417,7 @@
     {
       "path": "/lab/imaging/",
       "url": "https://design-system.cafeina.dev.br/lab/imaging/",
-      "entry": "src/design-system/lab/imaging/index.html",
+      "entry": "apps/lab/imaging/index.html",
       "title": "Photography & AI Imaging",
       "description": "Retratos de marca pessoal e decoração virtual com IA. Compare uma sala vazia com duas propostas no Real Estate Studio.",
       "sections": [
@@ -445,7 +445,7 @@
     {
       "path": "/lab/spatial/",
       "url": "https://design-system.cafeina.dev.br/lab/spatial/",
-      "entry": "src/design-system/lab/spatial/index.html",
+      "entry": "apps/lab/spatial/index.html",
       "title": "Spatial Design & WebGL",
       "description": "Estúdio 3D em WebGL2/WebGL nativo e shaders GLSL próprios com materiais metálico, fosco e vidro âmbar.",
       "sections": [
@@ -481,7 +481,7 @@
     {
       "path": "/lab/branding/",
       "url": "https://design-system.cafeina.dev.br/lab/branding/",
-      "entry": "src/design-system/lab/branding/index.html",
+      "entry": "apps/lab/branding/index.html",
       "title": "Branding, Art Direction & Industrial Pilot",
       "description": "Identidade em movimento SVG, piloto de abertura para a Landing 3.0 e piloto industrial com Bravo e Mega Equipamentos.",
       "sections": [
@@ -513,7 +513,7 @@
     {
       "path": "/lab/typography/",
       "url": "https://design-system.cafeina.dev.br/lab/typography/",
-      "entry": "src/design-system/lab/typography/index.html",
+      "entry": "apps/lab/typography/index.html",
       "title": "Kinetic Typography",
       "description": "Rota dedicada do Kinetic Typography Studio (Design System 2.9): dez tratamentos tipográficos em Friends com código reutilizável sem dependências.",
       "sections": [
@@ -537,7 +537,7 @@
     {
       "path": "/lab/css/",
       "url": "https://design-system.cafeina.dev.br/lab/css/",
-      "entry": "src/design-system/lab/css/index.html",
+      "entry": "apps/lab/css/index.html",
       "title": "CSS experimental",
       "description": "Fronteira experimental do CSS (Design System 2.9): 22 recursos recentes ou em teste, com selo de suporte e alternativa estática.",
       "sections": [
@@ -565,7 +565,7 @@
     {
       "path": "/lab/automation/",
       "url": "https://design-system.cafeina.dev.br/lab/automation/",
-      "entry": "src/design-system/lab/automation/index.html",
+      "entry": "apps/lab/automation/index.html",
       "title": "Creative Automation Studio",
       "description": "Gerador paramétrico determinístico multiformato alimentado pelos tokens CSS e contrato W3C DTCG do Design System.",
       "sections": [
@@ -589,7 +589,7 @@
     {
       "path": "/lab/showcase/",
       "url": "https://design-system.cafeina.dev.br/lab/showcase/",
-      "entry": "src/design-system/lab/showcase/index.html",
+      "entry": "apps/lab/showcase/index.html",
       "title": "Showcase",
       "description": "Showcase: abertura editorial com cortina WAAPI, spotlight @property, textura óptica SVG e galeria horizontal pinned com FLIP e View Transitions.",
       "sections": [
@@ -617,7 +617,7 @@
     {
       "path": "/lab/interaction/",
       "url": "https://design-system.cafeina.dev.br/lab/interaction/",
-      "entry": "src/design-system/lab/interaction/index.html",
+      "entry": "apps/lab/interaction/index.html",
       "title": "Interaction & Sonic Lab",
       "description": "Pilar B — Command Palette universal (⌘K), Dock Magnético com CSS Anchor Positioning e mola WAAPI, Split Inspector com snap points e Sonic Lab procedural opt-in.",
       "sections": [
@@ -661,7 +661,7 @@
     {
       "path": "/lab/vfx/",
       "url": "https://design-system.cafeina.dev.br/lab/vfx/",
-      "entry": "src/design-system/lab/vfx/index.html",
+      "entry": "apps/lab/vfx/index.html",
       "title": "GLSL Shader & VFX Bench",
       "description": "Pilar C — Bancada nativa WebGL2/GLSL sem bibliotecas externas com quatro fragment shaders da marca, Depth Parallax 2.5D sobre fotografias reais e exportação PNG 1080p.",
       "sections": [
@@ -701,7 +701,7 @@
     {
       "path": "/lab/commerce/",
       "url": "https://design-system.cafeina.dev.br/lab/commerce/",
-      "entry": "src/design-system/lab/commerce/index.html",
+      "entry": "apps/lab/commerce/index.html",
       "title": "Commerce Studio B2B",
       "description": "Pilar E — Configurador B2B de Escopo e Cotação sem backend, Simulador Executivo de ROI e Performance Web em SVG com tabela acessível e Case Study Conversion Theater com diálogo comercial nativo.",
       "sections": [
@@ -733,7 +733,7 @@
     {
       "path": "/lab/ai-studio/",
       "url": "https://design-system.cafeina.dev.br/lab/ai-studio/",
-      "entry": "src/design-system/lab/ai-studio/index.html",
+      "entry": "apps/lab/ai-studio/index.html",
       "title": "AI Studio",
       "description": "Pilar D — Prompt & Art Direction Matrix Builder com JSON técnico de câmera, lente e luz, e Inspetor Multimodelo com lupa óptica 2,5× e histograma de luminância em Canvas 2D.",
       "sections": [
@@ -761,7 +761,7 @@
     {
       "path": "/lab/film/",
       "url": "https://design-system.cafeina.dev.br/lab/film/",
-      "entry": "src/design-system/lab/film/index.html",
+      "entry": "apps/lab/film/index.html",
       "title": "Film & Cinematography",
       "description": "Film & Cinematography: filme de produto Luz de estúdio com máscara de vídeo, capítulos de câmera, rolagem opcional e cena WebGL no Creative Lab.",
       "sections": [
@@ -789,7 +789,7 @@
     {
       "path": "/lab/native/",
       "url": "https://design-system.cafeina.dev.br/lab/native/",
-      "entry": "src/design-system/lab/native/index.html",
+      "entry": "apps/lab/native/index.html",
       "title": "CSS nativo",
       "description": "CSS nativo (Design System 2.9): cena 3D em camadas, container queries, cor em oklch() com @layer, vidro líquido, stagger com sibling-index() e animações guiadas pela rolagem, sem bibliotecas.",
       "sections": [
@@ -813,7 +813,7 @@
     {
       "path": "/engineering/",
       "url": "https://design-system.cafeina.dev.br/engineering/",
-      "entry": "src/design-system/engineering/index.html",
+      "entry": "apps/design-system/engineering/index.html",
       "title": "Engineering",
       "description": "Critérios de performance, acessibilidade e qualidade do Design System da Cafeína Dev.",
       "sections": [
@@ -1001,12 +1001,12 @@
         {
           "language": "WGSL",
           "backend": "WebGPU",
-          "source": "src/design-system/lab/vfx-wgsl.ts"
+          "source": "apps/lab/vfx-wgsl.ts"
         },
         {
           "language": "GLSL ES",
           "backend": "WebGL2/WebGL1",
-          "source": "src/design-system/lab/vfx-studio.ts"
+          "source": "apps/lab/vfx-studio.ts"
         }
       ]
     },
@@ -1024,12 +1024,12 @@
         {
           "language": "WGSL",
           "backend": "WebGPU",
-          "source": "src/design-system/lab/vfx-wgsl.ts"
+          "source": "apps/lab/vfx-wgsl.ts"
         },
         {
           "language": "GLSL ES",
           "backend": "WebGL2/WebGL1",
-          "source": "src/design-system/lab/vfx-studio.ts"
+          "source": "apps/lab/vfx-studio.ts"
         }
       ]
     },
@@ -1047,12 +1047,12 @@
         {
           "language": "WGSL",
           "backend": "WebGPU",
-          "source": "src/design-system/lab/vfx-wgsl.ts"
+          "source": "apps/lab/vfx-wgsl.ts"
         },
         {
           "language": "GLSL ES",
           "backend": "WebGL2/WebGL1",
-          "source": "src/design-system/lab/vfx-studio.ts"
+          "source": "apps/lab/vfx-studio.ts"
         }
       ]
     },
@@ -1070,12 +1070,12 @@
         {
           "language": "WGSL",
           "backend": "WebGPU",
-          "source": "src/design-system/lab/vfx-wgsl.ts"
+          "source": "apps/lab/vfx-wgsl.ts"
         },
         {
           "language": "GLSL ES",
           "backend": "WebGL2/WebGL1",
-          "source": "src/design-system/lab/vfx-studio.ts"
+          "source": "apps/lab/vfx-studio.ts"
         }
       ]
     },
@@ -1092,7 +1092,7 @@
         {
           "language": "WGSL",
           "backend": "WebGPU",
-          "source": "src/design-system/lab/vfx-particles-gpu.ts"
+          "source": "apps/lab/vfx-particles-gpu.ts"
         }
       ]
     },
@@ -1110,12 +1110,12 @@
         {
           "language": "WGSL",
           "backend": "WebGPU",
-          "source": "src/design-system/lab/sdf-field-shaders.ts"
+          "source": "apps/lab/sdf-field-shaders.ts"
         },
         {
           "language": "GLSL ES",
           "backend": "WebGL2",
-          "source": "src/design-system/lab/sdf-field-shaders.ts"
+          "source": "apps/lab/sdf-field-shaders.ts"
         }
       ]
     },
@@ -1133,12 +1133,12 @@
         {
           "language": "WGSL",
           "backend": "WebGPU",
-          "source": "src/design-system/lab/sdf-studio-shaders.ts"
+          "source": "apps/lab/sdf-studio-shaders.ts"
         },
         {
           "language": "GLSL ES",
           "backend": "WebGL2",
-          "source": "src/design-system/lab/sdf-studio-shaders.ts"
+          "source": "apps/lab/sdf-studio-shaders.ts"
         }
       ]
     }
@@ -1319,7 +1319,7 @@
     },
     {
       "name": "cafeina-landing-section",
-      "description": "Cria ou altera uma seção da landing da Cafeína Dev (cafeina.dev.br) em HTML semântico e CSS puro, sem JavaScript, dentro dos orçamentos, com axe zero, 320 px e movimento reduzido. Use ao adicionar ou mudar seções, cases ou CTAs em src/landing/.",
+      "description": "Cria ou altera uma seção da landing da Cafeína Dev (cafeina.dev.br) em HTML semântico e CSS puro, sem JavaScript, dentro dos orçamentos, com axe zero, 320 px e movimento reduzido. Use ao adicionar ou mudar seções, cases ou CTAs em apps/landing/.",
       "path": ".agents/skills/cafeina-landing-section/SKILL.md"
     },
     {

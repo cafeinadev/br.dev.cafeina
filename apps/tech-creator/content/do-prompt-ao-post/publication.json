@@ -1,0 +1,14 @@
+{
+  "title": "Do prompt ao post",
+  "research": "Como mudar um card sem refazer o carrossel inteiro?\n\nPartimos de três pedidos de edição: testar uma composição na capa, mudar o título do terceiro card e ajustar a tipografia do quinto. Cada pedido precisa gerar uma alteração que dê para revisar sozinha.\n\nO exemplo usa o próprio carrossel do Tech Creator. O arquivo publication.json define a sequência e a legenda. Em cards/, cada JSON reúne as decisões de uma página.",
+  "sources": "Briefing da Cafeína Dev — edição incremental de carrosséis com IA.\nExemplo local — cards/titulo.json e cards/tipografia.json.\nHistórico editorial — git log -- cards/titulo.json",
+  "caption": "Você pediu um título novo para o terceiro card. Por que revisar os outros cinco de novo?\n\nNa Cafeína Dev, cada card tem seu próprio arquivo. Eu consigo experimentar uma capa, comparar duas versões e voltar atrás só no trecho que mudou.\n\nQual decisão você gostaria de preservar na próxima rodada de edição?",
+  "order": [
+    "capa",
+    "estrutura",
+    "titulo",
+    "composicao",
+    "tipografia",
+    "revisao"
+  ]
+}

@@ -1,11 +1,11 @@
 ---
 name: cafeina-landing-section
-description: Cria ou altera uma seção da landing da Cafeína Dev (cafeina.dev.br) em HTML semântico e CSS puro, sem JavaScript, dentro dos orçamentos, com axe zero, 320 px e movimento reduzido. Use ao adicionar ou mudar seções, cases ou CTAs em src/landing/.
+description: Cria ou altera uma seção da landing da Cafeína Dev (cafeina.dev.br) em HTML semântico e CSS puro, sem JavaScript, dentro dos orçamentos, com axe zero, 320 px e movimento reduzido. Use ao adicionar ou mudar seções, cases ou CTAs em apps/landing/.
 ---
 
 # Nova seção da landing
 
-A landing (`src/landing/index.html` + `src/landing/landing.css`) é HTML semântico e CSS com os tokens de `src/shared/tokens.css`. Ela não tem JavaScript de módulo, e isso é um contrato. Leia o `DESIGN.md` antes de mexer na comunicação visual.
+A landing (`apps/landing/index.html` + `apps/landing/landing.css`) é HTML semântico e CSS com os tokens de `src/shared/tokens.css`. Ela não tem JavaScript de módulo, e isso é um contrato. Leia o `DESIGN.md` antes de mexer na comunicação visual.
 
 ## 1. Estrutura
 

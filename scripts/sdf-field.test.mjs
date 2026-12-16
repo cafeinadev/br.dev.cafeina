@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const source = readFileSync('src/design-system/lab/sdf-field-shaders.ts', 'utf8');
+const source = readFileSync('apps/lab/sdf-field-shaders.ts', 'utf8');
 const literal = (name) => {
   const start = source.indexOf(`export const ${name}`);
   const from = source.indexOf('`', start) + 1;

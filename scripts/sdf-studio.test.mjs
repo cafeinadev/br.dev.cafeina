@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 
-const source = readFileSync('src/design-system/lab/sdf-studio-shaders.ts', 'utf8');
+const source = readFileSync('apps/lab/sdf-studio-shaders.ts', 'utf8');
 const literal = (name) => {
   const start = source.indexOf(`export const ${name}`);
   const from = source.indexOf('`', start) + 1;
@@ -58,13 +58,13 @@ test('a textura é amostrada fora de desvios (controle de fluxo uniforme no WGSL
 });
 
 test('o campo do texto bate com as dimensões declaradas e é leve', () => {
-  const png = readFileSync('src/design-system/lab/media/sdf-text.png');
+  const png = readFileSync('apps/lab/media/sdf-text.png');
   const [width, height] = [png.readUInt32BE(16), png.readUInt32BE(20)];
   const declared = source.match(/SDF_TEXT = \{ width: (\d+), height: (\d+), spread: (\d+) \}/);
   assert.deepEqual([width, height], [Number(declared[1]), Number(declared[2])]);
   const script = readFileSync('scripts/sdf/text_sdf.py', 'utf8');
   assert.match(script, new RegExp(`SPREAD = ${declared[3]}\\b`));
-  assert.ok(statSync('src/design-system/lab/media/sdf-text.png').size < 40 * 1024);
+  assert.ok(statSync('apps/lab/media/sdf-text.png').size < 40 * 1024);
 });
 
 test('WGSL sem resíduos de GLSL', () => {

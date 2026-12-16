@@ -1,4 +1,4 @@
-// model:build — pipeline Blender → glTF → meshopt → src/design-system/lab/media (2.9 / #71).
+// model:build — pipeline Blender → glTF → meshopt → apps/lab/media (2.9 / #71).
 // Uso: npm run model:build            (usa `blender` do PATH ou BLENDER=/caminho/blender)
 //      BLENDER_PYTHON=python3 npm run model:build   (módulo bpy do PyPI, sem interface)
 // Gera caneca.glb (comprimido com gltfpack -cc, EXT_meshopt_compression), o pôster
@@ -11,7 +11,7 @@ import { join, resolve } from 'node:path';
 
 export const MAX_MODEL_BYTES = 120 * 1024;
 export const MAX_POSTER_BYTES = 90 * 1024;
-const OUT_DIR = resolve('src/design-system/lab/media');
+const OUT_DIR = resolve('apps/lab/media');
 const SCRIPT = resolve('scripts/blender/caneca.py');
 const STUDIO_SCRIPT = resolve('scripts/blender/estudio.py');
 

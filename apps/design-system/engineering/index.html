@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Critérios de performance, acessibilidade e qualidade do Design System da Cafeína Dev."
+    />
+    <meta name="theme-color" content="#191b16" />
+    <meta name="color-scheme" content="dark" />
+    <title>Engineering | Cafeína Dev Design System</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <!-- Fontes do h1 e da navegação pré-carregadas: a troca tardia deslocava o layout (CLS, #53). -->
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-SemiBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-UltraBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style>
+      @import '../../../src/shared/experience.css';
+      @import './engineering.css';
+    </style>
+    <!-- og:start (gerado por npm run og:export) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Cafeína Dev" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content="https://design-system.cafeina.dev.br/engineering/" />
+    <meta property="og:title" content="Engineering | Cafeína Dev Design System" />
+    <meta property="og:description" content="Critérios de performance, acessibilidade e qualidade do Design System da Cafeína Dev." />
+    <meta property="og:image" content="https://design-system.cafeina.dev.br/brand/og/engineering.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Engineering: Critérios de performance, acessibilidade e qualidade do Design System da Cafeína Dev." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Engineering | Cafeína Dev Design System" />
+    <meta name="twitter:description" content="Critérios de performance, acessibilidade e qualidade do Design System da Cafeína Dev." />
+    <meta name="twitter:image" content="https://design-system.cafeina.dev.br/brand/og/engineering.jpg" />
+    <meta name="twitter:image:alt" content="Engineering: Critérios de performance, acessibilidade e qualidade do Design System da Cafeína Dev." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://design-system.cafeina.dev.br/engineering/#webpage","url":"https://design-system.cafeina.dev.br/engineering/","name":"Engineering | Cafeína Dev Design System","description":"Critérios de performance, acessibilidade e qualidade do Design System da Cafeína Dev.","inLanguage":"pt-BR","image":"https://design-system.cafeina.dev.br/brand/og/engineering.jpg","isPartOf":{"@type":"WebSite","@id":"https://design-system.cafeina.dev.br/#website","name":"Design System da Cafeína Dev","url":"https://design-system.cafeina.dev.br/"},"author":{"@id":"https://cafeina.dev.br/#person"},"publisher":{"@id":"https://cafeina.dev.br/#organization"}}</script>
+    <!-- og:end -->
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <header class="experience-header">
+      <div class="experience-wrap experience-header__inner">
+        <a class="experience-brand" href="/" aria-label="Design System da Cafeína Dev">
+          <img
+            src="/brand/logo-horizontal-branco-336.webp"
+            width="168"
+            height="26"
+            alt="Cafeína Dev"
+          />
+        </a>
+        <nav aria-label="Áreas do Design System">
+          <a href="/" lang="en">Foundations</a>
+          <a href="/lab/" lang="en">Creative Lab</a>
+          <a href="/engineering/" aria-current="page" lang="en">Engineering</a>
+        </nav>
+      </div>
+    </header>
+    <main id="conteudo" class="experience-wrap" tabindex="-1">
+      <header class="engineering-hero">
+        <p class="experience-kicker">Design System 2.9</p>
+        <h1 lang="en">Engineering<span aria-hidden="true">.</span></h1>
+        <p>
+          Critérios de desempenho, acessibilidade e validação para levar os experimentos à produção.
+        </p>
+      </header>
+      <section
+        class="engineering-section"
+        id="performance-accessibility"
+        aria-labelledby="policy-title"
+      >
+        <h2 id="policy-title" lang="en">Performance &amp; Accessibility</h2>
+        <p>
+          O conteúdo e os controles precisam funcionar desde a primeira renderização. Cada
+          experiência deve ter uma alternativa que preserve sua informação.
+        </p>
+        <ul class="policy-list" role="list">
+          <li>
+            <h3><a href="/lab/#movimento" lang="en">Motion</a></h3>
+            <p>
+              Use a duração de Feedback para respostas imediatas e a de Ênfase como limite para a
+              coreografia completa. Com movimento reduzido, mostre o estado final e aguarde nova
+              ação se a preferência mudar.
+            </p>
+          </li>
+          <li>
+            <h3><a href="/lab/#cinematography" lang="en">Cinematography</a></h3>
+            <p>
+              Até 2 MB por clipe demonstrativo. Reserve o quadro, exiba um pôster, use controles
+              nativos e carregue o vídeo sob demanda. Descreva cenas silenciosas e legende conteúdo
+              falado. No <a href="/lab/#cinematography-studio" lang="en">Cinematography Studio</a>,
+              confira a composição completa do produto <em>Luz de estúdio</em> (headline com
+              estêncil em vídeo sob demanda, fotografias de plano aberto e detalhe, salto direto por
+              capítulo no player nativo, atalho para a cena 3D em
+              <a href="/lab/#spatial-design">WebGL</a> e componentes comerciais nativos); o modo
+              opcional <em>Explorar pela rolagem</em> carrega <code>GSAP + ScrollTrigger</code>
+              apenas ao ser ativado e fica desabilitado com movimento reduzido.
+            </p>
+          </li>
+          <li>
+            <h3><a href="/lab/#creative-coding" lang="en">Creative Coding</a></h3>
+            <p>
+              Até 160 partículas por composição e um redesenho por ajuste. Ofereça uma imagem
+              estática quando Canvas estiver indisponível ou JavaScript estiver desativado.
+            </p>
+          </li>
+          <li>
+            <h3><a href="/lab/#spatial-design" lang="en">Spatial Design &amp; WebGL</a></h3>
+            <p>
+              Renderização em tempo real com WebGL2/WebGL e shaders GLSL próprios para materiais
+              metálico, fosco e vidro âmbar, com fallback automático para Canvas 2D e quadro
+              estático. Órbita interativa via Pointer Events e teclado, pausa fora da tela com
+              <code>IntersectionObserver</code> e respeito a movimento reduzido.
+            </p>
+          </li>
+          <li>
+            <h3><a href="/lab/#scroll-experiences" lang="en">Scroll Experiences</a></h3>
+            <p>
+              Atualize o parallax e o progresso no máximo uma vez por quadro e só quando a história
+              estiver visível. A fixação sticky dos quadros e do painel usa rolagem nativa e pode
+              ser pausada; com movimento reduzido, os quadros permanecem estáticos.
+            </p>
+          </li>
+          <li>
+            <h3><a href="/lab/native/">CSS nativo</a></h3>
+            <p>
+              Recursos progressivos (<code>@container</code>, <code>@layer</code>,
+              <code>:has()</code>, <code>oklch()</code>, <code>@property</code>,
+              <code>anchor-name</code> e <code>startViewTransition</code>) protegidos por
+              <code>@supports</code>, controles nativos de teclado e Pointer Events com fallback
+              estático.
+            </p>
+          </li>
+          <li>
+            <h3><a href="/lab/#portrait-studio" lang="en">Portrait Studio</a></h3>
+            <p>
+              Até {{PHOTO_LIMIT}} por retrato em WebP 4:5 (800 × 1000 px), carregamento sob demanda e
+              comparador nativo via controle de intervalo por teclado. Sem JavaScript, as imagens
+              Antes/Depois, especificações e critérios de fidelidade seguem legíveis.
+            </p>
+          </li>
+          <li>
+            <h3><a href="/lab/#creative-automation" lang="en">Creative Automation</a></h3>
+            <p>
+              Pipeline em Node sem dependências externas gera <code>public/brand/tokens.json</code>
+              no padrão W3C DTCG e bloqueia o build se qualquer par auditado ficar abaixo de WCAG AA
+              (4.5:1). No Lab, o gerador de peças é carregado sob demanda com exportação SVG e PNG
+              no navegador e prévia vetorial estática sem JavaScript.
+            </p>
+          </li>
+          <li>
+            <h3><a href="/lab/#motion-branding" lang="en">SVG &amp; Motion Branding</a></h3>
+            <p>
+              Doze experimentos nativos sem dependências em runtime (<code>getTotalLength()</code>,
+              Web Animations API, filtros SVG e Pointer Events): seis leituras do símbolo oficial e
+              os dois padrões de entrega de clientes — SVG inline estruturado e revelação em camadas
+              sobre arquivo externo. Com JavaScript ausente ou falho, a marca permanece 100% visível
+              (<code>clip-path: none</code>); com movimento reduzido, exibe-se a geometria final
+              instantaneamente.
+            </p>
+          </li>
+          <li>
+            <h3><a href="/lab/#kinetic-typography" lang="en">Kinetic Typography</a></h3>
+            <p>
+              Estúdio editável em <code>Friends</code> com dez tratamentos e
+              <code>0</code> dependências obrigatórias (<code>Intl.Segmenter</code> em
+              <code>pt-BR</code>, Web Animations API, <code>cqi</code> + <code>clamp()</code>,
+              recorte tipográfico nativo (<code>background-clip: text</code> e estêncil em
+              <code>mix-blend-mode</code>), CSS 3D <code>perspective</code>,
+              <code>IntersectionObserver</code> e Pointer Events com
+              <code>touch-action: pan-y</code> e controles por teclado).
+              <code>Video Mask</code> mantém <code>preload="none"</code>, faz warm-up de metadados
+              por intenção, pausa fora da tela e exibe alternativa estática em
+              <code>prefers-reduced-motion</code>; cada tratamento exporta HTML/CSS/JS escapado
+              contra <code>&lt;/script&gt;</code> e entidades HTML.
+            </p>
+          </li>
+          <li>
+            <h3><a href="/lab/#art-direction" lang="en">Art Direction Studio</a></h3>
+            <p>
+              Abertura experimental da Landing 3.0 com retrato autoral, assinatura SVG e componentes
+              comerciais nativos renderizados em HTML/CSS estático para preservar LCP sem depender
+              de JavaScript, com switch de direções e parallax opcional sujeito a
+              <code>prefers-reduced-motion</code>.
+            </p>
+          </li>
+          <li>
+            <h3><a href="/lab/#industrial-pilot" lang="en">Industrial Direction Pilot</a></h3>
+            <p>
+              Piloto industrial para Bravo Equipamentos e Mega Equipamentos com malha técnica,
+              <code>Barlow Condensed</code> auto-hospedada em <code>.woff2</code> (<code
+                >SIL OFL 1.1</code
+              >), máscaras geométricas em <code>clip-path</code>, fotografias autorizadas em WebP
+              (até {{PHOTO_LIMIT}}) e alternância entre plano aberto e detalhe construtivo com alternativa
+              estática em <code>prefers-reduced-motion</code>.
+            </p>
+          </li>
+        </ul>
+      </section>
+      <section class="engineering-section" id="orcamentos" aria-labelledby="budgets-title">
+        <h2 id="budgets-title">Orçamentos de HTML, CSS, JavaScript e regressão visual (2.9)</h2>
+        <p>
+          Ancorados no baseline da DS 2.6 e verificados automaticamente na CI via
+          <code>npm run doctor</code> (com <code>budgets:check</code>) e
+          <code>npm run test:e2e</code> em todo pull request e antes de cada deploy; só o build
+          aprovado pelo job de verificação é publicado na Cloudflare Pages:
+        </p>
+        <ul class="engineering-checks">
+          <li>
+            <strong>JavaScript inicial do <code>/lab/</code></strong
+            >: limite máximo de <code>8 kB raw</code> (<code>3,5 kB gzip</code>), com
+            <strong>0</strong> dependências obrigatórias e exclusão total de módulos opcionais,
+            vídeo e <code>GSAP</code> no carregamento inicial (<code>4,69 kB raw</code> medidos no
+            hub 2.8; sub-rotas até <code>5 kB raw</code>).
+          </li>
+          <li>
+            <strong>Módulos sob demanda</strong>: limite máximo de <code>25 kB raw</code> (<code
+              >9 kB gzip</code
+            >) por estúdio carregado ao entrar na área de visão (<code>IntersectionObserver</code>).
+          </li>
+          <li>
+            <strong>HTML + CSS por rota (Arquitetura Multi-Rota 2.8, #26)</strong>: parciais nativas
+            em <code>apps/lab/partials/</code> via <code>vite.config.js</code> reduziram o
+            hub <code>/lab/</code> de <code>245 kB</code> para <code>99,3 kB</code> (limite
+            <code>125 kB</code> / <code>26 kB gzip</code>). As rotas dedicadas mantêm limites
+            próprios: <code>85 kB</code> em <code>/lab/showcase/</code> (até <code>3,5 kB</code> JS
+            inicial), <code>/lab/interaction/</code>, <code>/lab/vfx/</code>,
+            <code>/lab/commerce/</code>, <code>/lab/ai-studio/</code>, <code>/lab/imaging/</code> e
+            <code>/lab/film/</code>, <code>45 kB</code> em <code>/lab/spatial/</code>,
+            <code>115 kB</code> em <code>/lab/branding/</code>, <code>60 kB</code> em
+            <code>/lab/typography/</code>, <code>95 kB</code> em <code>/lab/css/</code>, <code>85 kB</code> em <code>/lab/native/</code> e
+            <code>60 kB</code> em <code>/lab/automation/</code>.
+          </li>
+          <li>
+            <strong>Referências visuais e estabilidade</strong>: capturas automatizadas em
+            <code>390 px</code> e <code>1440 px</code> após <code>document.fonts.ready</code> e
+            estabilização de animações, foco visível garantido por teclado e <code>0 px</code> de
+            overflow horizontal em <code>320 px</code>.
+          </li>
+        </ul>
+      </section>
+      <section class="engineering-section" id="web-vitals" aria-labelledby="vitals-title">
+        <h2 id="vitals-title">Web Vitals de laboratório por rota (2.9)</h2>
+        <p>
+          <code>tests/web-vitals.spec.ts</code> mede LCP, CLS e INP com
+          <code>PerformanceObserver</code>, sem dependências, na landing e em toda rota do sitemap:
+          carrega a página, interage com clique e teclado e rola até o fim para que as seções sob
+          demanda contem no CLS. Os limites ficam em <code>scripts/check-budgets.mjs</code> (padrão
+          LCP ≤ 2,5 s, CLS ≤ 0,1 e INP ≤ 200 ms), seguem para o <code>registry.json</code> e o
+          relatório de cada execução aparece no resumo do job de verificação da CI.
+        </p>
+        <!-- vitals:start (gerado por npm run vitals:report -- --write) -->
+        <div class="engineering-table-wrap" role="region" aria-labelledby="vitals-caption" tabindex="0">
+          <table class="engineering-table">
+            <caption id="vitals-caption">Medição de laboratório em 16/12/2026 (Chromium, 1440 × 900). Limites: LCP ≤ 2,50 s, CLS ≤ 0,1 e INP ≤ 200 ms.</caption>
+            <thead><tr><th scope="col">Rota</th><th scope="col">LCP</th><th scope="col">CLS</th><th scope="col">INP</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>Landing /</code></th><td>0,53 s</td><td>0,001</td><td>120 ms</td></tr>
+              <tr><th scope="row"><code>/</code></th><td>0,25 s</td><td>0,000</td><td>40 ms</td></tr>
+              <tr><th scope="row"><code>/lab/</code></th><td>0,44 s</td><td>0,000</td><td>48 ms</td></tr>
+              <tr><th scope="row"><code>/lab/imaging/</code></th><td>0,23 s</td><td>0,006</td><td>24 ms</td></tr>
+              <tr><th scope="row"><code>/lab/spatial/</code></th><td>0,14 s</td><td>0,000</td><td>24 ms</td></tr>
+              <tr><th scope="row"><code>/lab/branding/</code></th><td>0,24 s</td><td>0,000</td><td>32 ms</td></tr>
+              <tr><th scope="row"><code>/lab/typography/</code></th><td>0,19 s</td><td>0,001</td><td>56 ms</td></tr>
+              <tr><th scope="row"><code>/lab/css/</code></th><td>0,19 s</td><td>0,000</td><td>32 ms</td></tr>
+              <tr><th scope="row"><code>/lab/native/</code></th><td>0,18 s</td><td>0,000</td><td>24 ms</td></tr>
+              <tr><th scope="row"><code>/lab/automation/</code></th><td>0,18 s</td><td>0,000</td><td>24 ms</td></tr>
+              <tr><th scope="row"><code>/lab/showcase/</code></th><td>0,19 s</td><td>0,005</td><td>72 ms</td></tr>
+              <tr><th scope="row"><code>/lab/interaction/</code></th><td>0,21 s</td><td>0,000</td><td>56 ms</td></tr>
+              <tr><th scope="row"><code>/lab/vfx/</code></th><td>0,18 s</td><td>0,006</td><td>120 ms</td></tr>
+              <tr><th scope="row"><code>/lab/commerce/</code></th><td>0,27 s</td><td>0,000</td><td>32 ms</td></tr>
+              <tr><th scope="row"><code>/lab/ai-studio/</code></th><td>0,20 s</td><td>0,000</td><td>32 ms</td></tr>
+              <tr><th scope="row"><code>/lab/film/</code></th><td>0,20 s</td><td>0,002</td><td>40 ms</td></tr>
+              <tr><th scope="row"><code>/engineering/</code></th><td>0,18 s</td><td>0,008</td><td>32 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- vitals:end -->
+      </section>
+      <section class="engineering-section" id="rotas-lab" aria-labelledby="routes-title">
+        <h2 id="routes-title">
+          Hub modular (<code>/lab/</code>) e rotas dedicadas por especialidade (2.8 · #26)
+        </h2>
+        <p>
+          Com parciais HTML em tempo de build e
+          <em>Cross-Document View Transitions</em> (<code>@view-transition</code>), cada
+          especialidade pesada foi isolada em sua própria entrada MPA mantendo 100% das âncoras
+          originais no <a href="/lab/">Hub do Lab</a>:
+        </p>
+        <ul class="engineering-checks">
+          <li>
+            <strong>Hub integrado (<code>/lab/</code>)</strong>: caiu de <code>245 kB</code> para
+            <code>99,3 kB</code> de HTML + CSS inline (<code>20,8 kB</code> gzip, redução de ~60%) e
+            <code>4,7 kB</code> de JS inicial (<code>2,4 kB</code> gzip), preservando os demos base
+            e cartões-vitrine para cada especialidade.
+          </li>
+          <li>
+            <strong>Rotas isoladas dos estúdios</strong>:
+            <a href="/lab/showcase/"><code>/lab/showcase/</code></a
+            >, <a href="/lab/interaction/"><code>/lab/interaction/</code></a
+            >, <a href="/lab/vfx/"><code>/lab/vfx/</code></a
+            >, <a href="/lab/commerce/"><code>/lab/commerce/</code></a
+            >, <a href="/lab/ai-studio/"><code>/lab/ai-studio/</code></a
+            >, <a href="/lab/imaging/"><code>/lab/imaging/</code></a> (<code>50,1 kB</code>),
+            <a href="/lab/film/"><code>/lab/film/</code></a> (<code>47,1 kB</code>),
+            <a href="/lab/spatial/"><code>/lab/spatial/</code></a> (<code>27,5 kB</code>),
+            <a href="/lab/branding/"><code>/lab/branding/</code></a> (<code>100,5 kB</code>),
+            <a href="/lab/typography/"><code>/lab/typography/</code></a> (<code>49,2 kB</code>),
+            <a href="/lab/css/"><code>/lab/css/</code></a> (<code>80,6 kB</code>),
+            <a href="/lab/native/"><code>/lab/native/</code></a> e
+            <a href="/lab/automation/"><code>/lab/automation/</code></a> (<code>40,4 kB</code>)
+            carregam exclusivamente o CSS e os módulos sob demanda do respectivo estúdio.
+          </li>
+          <li>
+            <strong>Produtividade de engenharia (#27)</strong>: novas rotas nascem padronizadas com
+            <code>npm run lab:new -- &lt;slug&gt;</code> (HTML com parciais, TS estrito, orçamento,
+            rota no sitemap e teste E2E base).
+          </li>
+        </ul>
+      </section>
+      <section class="engineering-section" id="qualidade" aria-labelledby="quality-title">
+        <h2 id="quality-title">Automação e qualidade</h2>
+        <ul class="engineering-checks">
+          <li>
+            O build do Design System verifica o TypeScript em modo estrito e gera todas as rotas MPA
+            a partir das parciais em <code>apps/lab/partials/</code>.
+          </li>
+          <li>
+            Use <code>npm run doctor</code> antes de cada commit para rodar
+            <code>sync:design</code>, <code>tokens:export</code>, TypeScript estrito, auditoria de
+            peso de mídia, builds, paridade de sitemap, <code>npm run budgets:check</code> e
+            verificação <code>320 px</code> em fonte fallback.
+          </li>
+          <li>
+            A matriz de lançamento 2.9 percorre as 15 rotas do sitemap com
+            <code>axe-core</code> (zero violações), <code>0 px</code> de overflow em
+            <code>320 px</code> sob fonte fallback Verdana, modo sem JavaScript,
+            <code>prefers-reduced-motion: reduce</code> e capturas <code>390 px</code>/<code
+              >1440 px</code
+            >
+            publicadas no artefato <code>visual-references-2.9</code>.
+          </li>
+          <li>
+            A landing passa pela mesma matriz em <code>tests/landing.spec.ts</code> e tem orçamento
+            próprio: HTML + CSS até <code>65 kB</code> (<code>13 kB</code> gzip), zero JavaScript de
+            módulo e cada imagem com até <code>{{PHOTO_LIMIT}}</code>.
+          </li>
+          <li>
+            Use <code>npm run lab:new -- &lt;slug&gt;</code> para criar um novo estúdio já conectado
+            aos orçamentos, ao sitemap usado pelo Vite e à suíte E2E.
+          </li>
+          <li>
+            Agentes de IA leem o manifesto
+            <a href="/brand/registry.json"><code>/brand/registry.json</code></a> (tokens DTCG,
+            rotas, componentes nativos, tratamentos, shaders e contratos de orçamento e
+            acessibilidade) e a referência <a href="/llms-full.txt"><code>/llms-full.txt</code></a
+            >, gerados por <code>npm run registry:export</code> e verificados no build. As skills
+            <code>cafeina-studio-scaffold</code>, <code>cafeina-ai-media-ingest</code> e
+            <code>cafeina-quality-gate</code> ficam em <code>.agents/skills/</code>.
+          </li>
+          <li>
+            Use <code>npm run media:ingest</code> para converter saídas brutas de IA em
+            <code>inputs/</code> em WebP responsivo (<code>528w</code>, <code>960w</code>,
+            <code>1344w</code>), pôsteres e MP4 com <code>+faststart</code>. A CLI reduz a qualidade
+            até caber em <code>{{PHOTO_LIMIT}}</code> por foto e <code>{{VIDEO_LIMIT}}</code> por vídeo, informa as
+            dimensões reais e imprime o snippet <code>srcset</code>; os testes rodam em
+            <code>npm run test:scripts</code>.
+          </li>
+          <li>
+            Rode <code>npm run test:e2e</code> (Playwright + <code>axe-core</code>) em
+            <code>320 px</code> e <code>1280 px</code> e percorra os controles por teclado. Confira
+            o foco visível, a ordem de leitura e o contraste WCAG AA.
+          </li>
+          <li>
+            Compare mobile e desktop com Lighthouse e confira na rede se o vídeo fica fora da carga
+            inicial.
+          </li>
+          <li>
+            Teste com movimento reduzido e sem JavaScript para conferir os quadros estáticos, links
+            e conteúdo.
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="experience-wrap experience-footer">
+      <a href="/lab/">Voltar ao Creative Lab</a>
+    </footer>
+  </body>
+</html>

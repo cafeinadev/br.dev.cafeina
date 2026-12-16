@@ -2478,7 +2478,7 @@ test.describe('AI Studio (/lab/ai-studio/) (#34)', () => {
 });
 
 test.describe('Release 2.9 · matriz multi-rota (#38, #59)', () => {
-  const sitemap = readFileSync('src/design-system/sitemap.xml', 'utf8');
+  const sitemap = readFileSync('apps/design-system/sitemap.xml', 'utf8');
   const routes = [
     ...sitemap.matchAll(/<loc>https:\/\/design-system\.cafeina\.dev\.br(\/[^<]*)<\/loc>/g),
   ].map((match) => match[1]);

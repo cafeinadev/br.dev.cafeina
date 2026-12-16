@@ -4,16 +4,33 @@ A landing e o Design System são sites estáticos construídos com Vite. O Desig
 
 As regras do projeto (orçamentos, dependências e suas exceções, ferramentas permitidas com critério, matriz de qualidade, CI e merge) estão em [SPEC.md](SPEC.md), com os números gerados por `npm run spec:export`.
 
+## Monorepo
+
+| Projeto | Papel | Código | Rota pública |
+| --- | --- | --- | --- |
+| Landing page | Site da Cafeína Dev | [apps/landing](apps/landing) | [cafeina.dev.br](https://cafeina.dev.br) |
+| Design System | Como nos apresentamos | [apps/design-system](apps/design-system) | [design-system.cafeina.dev.br](https://design-system.cafeina.dev.br) |
+| Creative Lab | Como experimentamos | [apps/lab](apps/lab) | [design-system.cafeina.dev.br/lab/](https://design-system.cafeina.dev.br/lab/) |
+| Tech Creator | Como compartilhamos conhecimento | [apps/tech-creator](apps/tech-creator) | Editor local |
+| Cafeína HUB | Projeto futuro | [apps/hub](apps/hub) | |
+
+Os quatro projetos Vite usam npm workspaces. O HUB mantém seu projeto Angular, lockfile e automação próprios. Os tokens e estilos compartilhados ficam em `src/shared/` e os assets públicos da marca em `public/brand/`.
+
 ## Desenvolvimento
 
-Instale as dependências com `npm ci`.
+Instale as dependências dos sites com `npm ci` na raiz.
 
-| Site          | Desenvolvimento                          | Build                                                |
-| ------------- | ---------------------------------------- | ---------------------------------------------------- |
-| Landing       | `npm run dev` (porta 4200)               | `npm run build` → `dist/landing`                     |
-| Design system | `npm run dev:design-system` (porta 4300) | `npm run build:design-system` → `dist/design-system` |
+| Projeto | Desenvolvimento | Build |
+| --- | --- | --- |
+| Landing page | `npm run dev` (porta 4200) | `npm run build` → `dist/landing` |
+| Design System | `npm run dev:design-system` (porta 4300) | `npm run build:design-system` → `dist/design-system` |
+| Creative Lab | `npm run dev:creative-lab` (porta 4300, abre `/lab/`) | `npm run build:creative-lab` → `dist/creative-lab` |
+| Tech Creator | `npm run dev:tech-creator` (porta 4400) | `npm run build:tech-creator` → `dist/tech-creator` |
+| Cafeína HUB | [Instruções do HUB](apps/hub/README.md) | |
 
-O código fica em `src/landing/` e `src/design-system/`. Os tokens ficam em `src/shared/` e os assets da marca em `public/brand/`. O Design System usa parciais HTML em `src/design-system/partials/` via `vite.config.js` e oferece Foundations em `/`, Hub do Creative Lab em `/lab/`, rotas isoladas por especialidade (`/lab/imaging/`, `/lab/spatial/`, `/lab/branding/`, `/lab/typography/`, `/lab/native/`, `/lab/css/`, `/lab/automation/`, `/lab/showcase/`, `/lab/interaction/`, `/lab/vfx/`, `/lab/commerce/` e `/lab/ai-studio/`) e Engineering em `/engineering/`.
+O Design System e o Creative Lab usam o mesmo servidor de desenvolvimento. O build de publicação do Design System inclui o Lab e preserva as rotas `/engineering/` e `/lab/`, com as especialidades sob `/lab/`. O build isolado do Lab serve para testar apenas suas páginas.
+
+O [Tech Creator](apps/tech-creator/README.md) reúne pesquisa, produção e distribuição editorial. Cada card tem seu próprio arquivo. Use `npm run export:tech-creator` para gerar os PNGs, a legenda e os textos alternativos em `dist/editorial/`.
 
 Ao editar os tokens compartilhados, execute `npm run sync:design` e `npm run tokens:export` para atualizar o `DESIGN.md` e `public/brand/tokens.json`. O manifesto para agentes de IA em `public/brand/registry.json` e a referência `public/llms-full.txt` são gerados por `npm run registry:export` a partir de tokens, rotas, seções, componentes nativos, tratamentos tipográficos, shaders e orçamentos; o build falha se estiverem desatualizados ou se o manifesto não seguir o JSON Schema publicado em `public/brand/registry.schema.json` (versão do formato no campo `schemaVersion`). As skills locais para agentes (Claude Code e Antigravity) ficam em `.agents/skills/`. Para criar uma nova rota do Lab use `npm run lab:new -- <slug>`. Para publicar imagens e vídeos gerados com IA, coloque os arquivos brutos em `inputs/` (fora do Git) e rode `npm run media:ingest`: a CLI usa `ffmpeg` (ou `cwebp`) para gerar WebP em `528w`, `960w` e `1344w`, pôsteres e MP4 leves em `public/brand/ingest/`, valida os tetos de `90 KiB` por foto e `2 MiB` por vídeo, informa as dimensões reais e imprime o snippet `srcset` pronto para colar. O pré-voo completo para agentes e CI roda com `npm run doctor` (tokens, TypeScript estrito, auditoria de peso de mídia, builds, orçamentos em `npm run budgets:check` e verificação `scrollWidth === 320` sob fallback `Verdana`); a suíte completa de acessibilidade e interações roda com `npm run test:e2e` (Playwright + `axe-core`) e inclui a matriz de lançamento 2.9 e a suíte da landing (`tests/landing.spec.ts`, servida em `127.0.0.1:4201`: axe, 320 px com Verdana, sem JavaScript, movimento reduzido e capturas `landing-390`/`landing-1440`; o `budgets:check` também limita o HTML + CSS da landing, exige zero JS de módulo e imagens de até `90 KiB`). Os Web Vitals de laboratório (LCP, CLS e INP) são medidos com `PerformanceObserver` em `tests/web-vitals.spec.ts`, na landing e em toda rota do sitemap, contra limites por rota em `scripts/check-budgets.mjs` (padrão LCP ≤ 2,5 s, CLS ≤ 0,1 e INP ≤ 200 ms); `npm run vitals:report` imprime o relatório (também no resumo do job da CI) e, com `-- --write`, atualiza a tabela de `/engineering/#web-vitals`. O VFX Bench de `/lab/vfx/` roda os quatro shaders em WGSL (WebGPU, renderer em chunk sob demanda) e em GLSL (WebGL2), com fallback para quadro estático; o projeto Playwright `chromium-webgpu` usa WebGPU em software (SwiftShader) para compilar o WGSL no Tint e validar o renderer de produção fora da tela (mesmo caminho do export PNG), e `scripts/vfx-wgsl.test.mjs` faz a verificação estática sem GPU. A matriz 2.9 valida todas as rotas do sitemap com zero violações, overflow zero em `320 px` sob `Verdana`, modo sem JavaScript, movimento reduzido e capturas `390 px`/`1440 px` publicadas no artefato `visual-references-2.9`.
 
@@ -26,13 +43,13 @@ A seção `#depth-parallax` de `/lab/vfx/` reacende uma foto com uma luz que seg
 - **Profundidade:** Depth Anything V2 Small. O fundo fica plano por linha sob o objeto e o objeto vira um plano rígido.
 - **Luz:** Marigold Normals dá as normais e o Marigold IID (lighting) separa o sombreamento original. O shader troca esse sombreamento por um novo (ambiente, Lambert e um brilho curto), com a luz vindo da direção do ponteiro, e o fundo recebe metade dela.
 
-O site recebe cinco WebP por foto em `src/design-system/lab/media/depth/`: fundo, objeto com alfa, profundidade empacotada e duas texturas de luz (normal x/y em RG e sombreamento em B, sem alfa). Todos os modelos têm licença que permite uso comercial (Apache 2.0, MIT ou OpenRAIL++). Por isso o RMBG-2.0, o Depth Pro e o Depth Anything V2 Base/Large ficam de fora. Para regenerar, rode `HF_HUB_DISABLE_XET=1 python scripts/depth/depth_layers.py --models <pasta>` com `onnxruntime`, `numpy`, `opencv-python-headless`, `pillow`, `torch` e `diffusers`. Os modelos ONNX esperados estão listados no topo do script. O build não precisa do Python.
+O site recebe cinco WebP por foto em `apps/lab/media/depth/`: fundo, objeto com alfa, profundidade empacotada e duas texturas de luz (normal x/y em RG e sombreamento em B, sem alfa). Todos os modelos têm licença que permite uso comercial (Apache 2.0, MIT ou OpenRAIL++). Por isso o RMBG-2.0, o Depth Pro e o Depth Anything V2 Base/Large ficam de fora. Para regenerar, rode `HF_HUB_DISABLE_XET=1 python scripts/depth/depth_layers.py --models <pasta>` com `onnxruntime`, `numpy`, `opencv-python-headless`, `pillow`, `torch` e `diffusers`. Os modelos ONNX esperados estão listados no topo do script. O build não precisa do Python.
 
 ### Símbolo interativo (Rive)
 
 A seção `#rive-mark` de `/lab/interaction/` mostra o símbolo da Cafeína Dev em Rive, com uma _state machine_ (#66). O Rive é a única ferramenta de animação interativa do projeto: o Lottie não é usado.
 
-- **Arquivo gerado por código:** `scripts/rive/marca.mjs` escreve `src/design-system/lab/media/marca.riv` direto no formato binário do runtime (cabeçalho `RIVE` 7.x), a partir de `simbolo-amarelo.svg` e `raio.svg`. O resultado é o artboard `Marca` e a state machine `Interacao`, com a entrada `hover` (abre as peças e acende o raio) e o gatilho `pulse` (anel de energia). `npm run rive:build` regenera o arquivo e o pôster `marca-poster.webp`, renderizado pelo próprio runtime no Chromium. O build e o `doctor` falham se o `.riv` não bater com o gerador. Um arquivo feito no editor do Rive pode entrar no lugar, desde que mantenha os mesmos nomes.
+- **Arquivo gerado por código:** `scripts/rive/marca.mjs` escreve `apps/lab/media/marca.riv` direto no formato binário do runtime (cabeçalho `RIVE` 7.x), a partir de `simbolo-amarelo.svg` e `raio.svg`. O resultado é o artboard `Marca` e a state machine `Interacao`, com a entrada `hover` (abre as peças e acende o raio) e o gatilho `pulse` (anel de energia). `npm run rive:build` regenera o arquivo e o pôster `marca-poster.webp`, renderizado pelo próprio runtime no Chromium. O build e o `doctor` falham se o `.riv` não bater com o gerador. Um arquivo feito no editor do Rive pode entrar no lugar, desde que mantenha os mesmos nomes.
 - **Exceção à regra de zero dependências:** `@rive-app/canvas-lite` (versão fixa) só existe no chunk `rive-runtime` e no WASM dele, servidos pelo próprio site, sem CDN. O `budgets:check` dá teto próprio aos dois, proíbe `rive-runtime` e `rive-mark` no JS inicial e só aceita esse `.wasm` no build. A landing nunca carrega o Rive.
 - **Interação:** o palco é um `<button>`. Ponteiro e foco ligam o `hover`, e clique, `Enter` e `Espaço` disparam o `pulse`, com o estado anunciado num `role="status"`.
 - **Movimento e economia:** sem JavaScript, sem WASM ou com `prefers-reduced-motion` fica o pôster com o estado final do destaque. Fora da viewport ou com a aba oculta a animação pausa. O runtime só é baixado quando a seção se aproxima da tela.
@@ -50,7 +67,7 @@ A seção `#rive-mark` de `/lab/interaction/` mostra o símbolo da Cafeína Dev 
 
 A seção `#product-3d` de `/lab/spatial/` mostra a caneca Cafeína Dev, modelada no Blender a partir do `simbolo-amarelo.svg` oficial.
 
-- **Pipeline:** `scripts/blender/caneca.py` gera o modelo (corpo em torno, alça, café e emblema do SVG curvado sobre a parede), exporta glTF e renderiza o pôster no Cycles. `npm run model:build` roda o Blender (`blender` no PATH, `BLENDER=/caminho/blender` ou `BLENDER_PYTHON=python3` com o módulo `bpy` do PyPI), comprime com `gltfpack -cc` (meshopt) e grava `src/design-system/lab/media/caneca.glb` e `caneca-poster.webp`. O build não precisa do Blender: os arquivos gerados são versionados.
+- **Pipeline:** `scripts/blender/caneca.py` gera o modelo (corpo em torno, alça, café e emblema do SVG curvado sobre a parede), exporta glTF e renderiza o pôster no Cycles. `npm run model:build` roda o Blender (`blender` no PATH, `BLENDER=/caminho/blender` ou `BLENDER_PYTHON=python3` com o módulo `bpy` do PyPI), comprime com `gltfpack -cc` (meshopt) e grava `apps/lab/media/caneca.glb` e `caneca-poster.webp`. O build não precisa do Blender: os arquivos gerados são versionados.
 - **Exceção à regra de zero dependências:** `three` é dependência de produção, mas só existe no chunk `three-runtime`, compartilhado pelas cenas 3D (#71, #73, #74) e baixado sob demanda. O `budgets:check` proíbe `product-3d` no JS inicial de qualquer rota, limita esse chunk a `960 kB` raw / `260 kB` gzip e cada `.glb` a `120 KiB` (o `doctor` também audita o peso do modelo). A landing nunca carrega Three.js.
 - **Renderer:** `WebGPURenderer` com o backend WebGPU quando há adaptador. Antes de mostrar a cena, uma prova de vida desenha e lê um quadro; se falhar, a mesma cena reabre em WebGL2 num canvas novo, com o motivo no status. Sem GPU, sem JavaScript, antes do clique ou com falha de rede, fica o pôster.
 - **Controles:** arrastar orbita, pinça e roda (com o palco em foco) dão zoom; no teclado, setas giram, `+`/`-` aproximam, `1`–`3` trocam o acabamento e `0` reinicia. O estado é anunciado num `role="status"`. O giro automático não liga com `prefers-reduced-motion` e pausa fora da viewport ou com a aba oculta.
@@ -59,7 +76,7 @@ A seção `#product-3d` de `/lab/spatial/` mostra a caneca Cafeína Dev, modelad
 
 A seção `#scroll-narrative` de `/lab/film/` conta o case da caneca em cinco cenas (símbolo, modelagem, material, luz de estúdio e produto).
 
-- **Roteiro único:** `src/design-system/lab/scroll-narrative-shots.json` define câmera (azimute, inclinação, zoom, deslocamento), luz, wireframe e acabamento de cada cena. O Three.js interpola esses valores e o Blender usa os mesmos números para renderizar o storyboard (`narrativa-<cena>.webp`, gerado por `npm run model:build`).
+- **Roteiro único:** `apps/lab/scroll-narrative-shots.json` define câmera (azimute, inclinação, zoom, deslocamento), luz, wireframe e acabamento de cada cena. O Three.js interpola esses valores e o Blender usa os mesmos números para renderizar o storyboard (`narrativa-<cena>.webp`, gerado por `npm run model:build`).
 - **Rolagem nativa:** uma timeline GSAP com `ScrollTrigger` e `scrub` acompanha a rolagem, sem fixar nem sequestrar o scroll. O índice de cenas é feito de âncoras (`#cena-<id>`) que levam o foco para a cena.
 - **Sem JS ou com movimento reduzido:** storyboard estático, com quadro e texto por cena. Com movimento permitido, o palco fixo mostra primeiro os quadros e pré-carrega o da próxima cena; o Three.js e o glTF chegam quando a seção se aproxima e a cena 3D entra por cima (WebGPU, WebGL2 ou, se falhar, os quadros).
 - Nada disso entra na landing nem no JS inicial: `scroll-narrative` e `product-3d` estão na lista de módulos proibidos do `budgets:check`.
@@ -68,7 +85,7 @@ A seção `#scroll-narrative` de `/lab/film/` conta o case da caneca em cinco ce
 
 A seção `#before-after` de `/lab/spatial/` (#72) completa a vitrine interativa ao lado do Produto 3D: um slider compara a foto original de cada case com a mesma foto reacendida pelo Depth Parallax 2.5D (Luz de estúdio e Bravo Equipamentos).
 
-- **Componente nativo:** `src/design-system/lab/before-after.ts` (menos de 0,4 kB) liga um `input type="range"` que cobre o par e move o `clip-path` da imagem de depois por uma variável CSS. Não há laço de animação.
+- **Componente nativo:** `apps/lab/before-after.ts` (menos de 0,4 kB) liga um `input type="range"` que cobre o par e move o `clip-path` da imagem de depois por uma variável CSS. Não há laço de animação.
 - **Teclado:** setas andam 1%, `Page Up`/`Page Down` 10% e `Home`/`End` vão às pontas, com o valor anunciado em `aria-valuetext` ("60% antes, 40% depois") e foco visível no quadro.
 - **Sem JavaScript:** o par fica lado a lado, com as duas imagens inteiras e rotuladas.
 - **Imagens:** passam pelo `npm run media:ingest` (`vitrine-*-antes/depois` em `528w`, `960w` e `1344w`, todas abaixo de 90 KiB). `before-after` está na lista de módulos proibidos no JS inicial.
@@ -86,7 +103,7 @@ A seção `#studio-3d` de `/lab/spatial/` é um estúdio virtual com seis objeto
 
 A seção `#sdf-field` de `/lab/vfx/` demonstra um componente de fundo reutilizável: o hexágono do símbolo, o raio e gotas de café descritos por _signed distance fields_ que se fundem com `smooth min`.
 
-- **Uso:** um contêiner `.sdf-bg` com `<canvas class="sdf-bg__canvas" aria-hidden="true" hidden>` e o conteúdo em `.sdf-bg__content`; `mountSdfField(host, { toggle, onStatus, onStats })` de `src/design-system/lab/sdf-field.ts` liga o campo. `setEnergy(0–1)` recebe um nível externo (o áudio do #76).
+- **Uso:** um contêiner `.sdf-bg` com `<canvas class="sdf-bg__canvas" aria-hidden="true" hidden>` e o conteúdo em `.sdf-bg__content`; `mountSdfField(host, { toggle, onStatus, onStats })` de `apps/lab/sdf-field.ts` liga o campo. `setEnergy(0–1)` recebe um nível externo (o áudio do #76).
 - **Backends:** o mesmo campo em WGSL (WebGPU, chunk `sdf-field-gpu` baixado só com adaptador) e GLSL ES 3.0 (WebGL2), em `sdf-field-shaders.ts`. Se o dispositivo WebGPU cair, um canvas novo reabre em WebGL2. Sem GPU ou sem JavaScript fica o gradiente CSS equivalente do `.sdf-bg`.
 - **Reação:** a rolagem encaixa o raio no hexágono, o ponteiro arrasta uma gota e move a luz, e o clique dá um pulso de energia. A sombra suave é marchada sobre o próprio SDF.
 - **Qualidade adaptativa:** a cada 40 quadros o componente mede o tempo e troca resolução (50%, 75% ou 100%, com dpr até 1,5) e passos de marcha (12, 24 ou 40) para segurar 60 fps.
@@ -96,7 +113,7 @@ A seção `#sdf-field` de `/lab/vfx/` demonstra um componente de fundo reutiliz�
 
 A seção `#sdf-studio` de `/lab/vfx/` (#67) desenha, num só canvas, dois usos de _signed distance fields_:
 
-- **Texto SDF:** `scripts/sdf/text_sdf.py` lê os contornos da Friends UltraBold com `fonttools`, rasteriza "Cafeína Dev" em 8x e grava a distância até a borda em `src/design-system/lab/media/sdf-text.png` (1024 × 256, 24 px de alcance, 0,5 na borda). O shader recorta a borda com `fwidth`, então o texto fica nítido em qualquer ampliação (até 24×), com contorno, brilho e uma fusão que faz o hexágono do símbolo crescer do centro e entalha o raio.
+- **Texto SDF:** `scripts/sdf/text_sdf.py` lê os contornos da Friends UltraBold com `fonttools`, rasteriza "Cafeína Dev" em 8x e grava a distância até a borda em `apps/lab/media/sdf-text.png` (1024 × 256, 24 px de alcance, 0,5 na borda). O shader recorta a borda com `fwidth`, então o texto fica nítido em qualquer ampliação (até 24×), com contorno, brilho e uma fusão que faz o hexágono do símbolo crescer do centro e entalha o raio.
 - **Ray marching:** uma cena curta com o prisma hexagonal do símbolo, o raio entalhado e três gotas de café fundidas com `smooth min`, sobre um chão com sombra suave e oclusão ambiente.
 - **Backends:** o mesmo shader em WGSL (WebGPU, chunk `sdf-studio-gpu` baixado só com adaptador) e GLSL ES 3.0 (WebGL2), em `sdf-studio-shaders.ts`. Se o dispositivo WebGPU cair, um canvas novo reabre em WebGL2. Sem GPU ou sem JavaScript ficam os pôsteres, renderizados pelo próprio shader com `npm run sdf:posters`.
 - **Controles:** modo, ampliação, fusão, giro e inclinação. No palco, setas giram a câmera (ou movem o ponto ampliado no texto), `+`/`-` ampliam e `Enter`/`Espaço` dão um pulso.
@@ -105,7 +122,7 @@ A seção `#sdf-studio` de `/lab/vfx/` (#67) desenha, num só canvas, dois usos 
 
 ### Som espacial (Web Audio)
 
-Camada sonora opcional das experiências imersivas, evolução do Sonic Lab: 0 KB de áudio, tudo sintetizado e posicionado por `PannerNode` em HRTF (`src/design-system/lab/spatial-audio.ts`).
+Camada sonora opcional das experiências imersivas, evolução do Sonic Lab: 0 KB de áudio, tudo sintetizado e posicionado por `PannerNode` em HRTF (`apps/lab/spatial-audio.ts`).
 
 - **Desligado por padrão:** o `AudioContext` só nasce num gesto do usuário. A preferência e o volume ficam no `localStorage` (`cafeina-audio`) e valem em todas as rotas, mas o som só volta no primeiro gesto na página. No Safari/iOS, `navigator.audioSession.type = 'ambient'` respeita a chave de silêncio do sistema.
 - **Controle:** `.audio-control` (estilo em `lab/audio-control.css`) com botão liga/desliga, volume, medidor de nível e legenda visual de cada som (por exemplo, "♪ Pulso à direita"). Fica oculto sem JavaScript.

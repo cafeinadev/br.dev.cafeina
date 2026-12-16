@@ -18,7 +18,7 @@ test('o job "Visual diff" usa a imagem do Playwright instalado (#55)', () => {
 });
 
 test('há baseline em 390 e 1440 px para a landing e cada rota do sitemap (#55)', () => {
-  const sitemap = readFileSync(resolve(root, 'src/design-system/sitemap.xml'), 'utf8');
+  const sitemap = readFileSync(resolve(root, 'apps/design-system/sitemap.xml'), 'utf8');
   const names = [
     'landing',
     'estate-estar',
