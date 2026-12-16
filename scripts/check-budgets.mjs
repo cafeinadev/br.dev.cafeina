@@ -50,6 +50,7 @@ const ROUTE_BUDGETS = [
   // +2 kB / +0,5 kB no 2.9 (#52): metatags OG/Twitter e JSON-LD gerados por og:export.
   // +4 kB / +1 kB no 2.9 (#53): tabela de Web Vitals por rota e preload das fontes.
   { page: 'lab/film/index.html', route: '/lab/film/', maxRaw: 85_000, maxGzip: 18_000 },
+  { page: 'lab/native/index.html', route: '/lab/native/', maxRaw: 85_000, maxGzip: 18_000 },
   { page: 'engineering/index.html', route: '/engineering/', maxRaw: 48_000, maxGzip: 11_500 },
 ];
 
@@ -65,6 +66,7 @@ const WEB_VITALS_BUDGETS = [
   { app: 'design-system', route: '/lab/branding/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
   { app: 'design-system', route: '/lab/typography/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
   { app: 'design-system', route: '/lab/css/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
+  { app: 'design-system', route: '/lab/native/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
   { app: 'design-system', route: '/lab/automation/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
   { app: 'design-system', route: '/lab/showcase/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
   { app: 'design-system', route: '/lab/interaction/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },

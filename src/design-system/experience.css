@@ -492,6 +492,10 @@ fieldset.experiment__controls {
   view-transition-name: vt-native-frontier;
 }
 
+[data-vt='native'] {
+  view-transition-name: vt-native;
+}
+
 [data-vt='creative-automation'] {
   view-transition-name: vt-creative-automation;
 }

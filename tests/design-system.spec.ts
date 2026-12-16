@@ -827,6 +827,7 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
       '#scroll-experiences',
       '#css-nativo',
       '/lab/film/',
+      '/lab/native/',
       '/lab/css/',
       '#portrait-studio',
       '/lab/imaging/',
@@ -904,7 +905,7 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/lab/');
     await expect(page.locator('#native-frontier')).toHaveCount(0);
-    await expect(page.locator('.native-frontier-teaser a[href="/lab/css/"]')).toBeVisible();
+    await expect(page.locator('#css-nativo .experience-action[href="/lab/css/"]')).toBeVisible();
 
     const requestedUrls: string[] = [];
     page.on('request', (req) => requestedUrls.push(req.url()));
@@ -2484,8 +2485,8 @@ test.describe('Release 2.9 · matriz multi-rota (#38, #59)', () => {
   const slugOf = (route: string) =>
     route.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'foundations';
 
-  test('o sitemap lista as 15 rotas do Design System 2.9', () => {
-    expect(routes).toHaveLength(15);
+  test('o sitemap lista as 16 rotas do Design System 2.9', () => {
+    expect(routes).toHaveLength(16);
   });
 
   async function revealAllSections(page: Page) {
@@ -2579,4 +2580,55 @@ test.describe('Release 2.9 · matriz multi-rota (#38, #59)', () => {
       await noJsContext.close();
     });
   }
+});
+
+test.describe('CSS nativo em rota própria (/lab/native/) (#54)', () => {
+  test('demos sem JS, controles por teclado, movimento reduzido, axe e 320 px; o Hub não carrega o CSS delas', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/native/');
+    await expect(noJsPage.locator('#css-nativo .css-native__card').first()).toBeVisible();
+    await expect(noJsPage.locator('#native-yaw')).toBeDisabled();
+    await noJsContext.close();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/');
+    // O Hub só tem o card com link: nem as demos nem o CSS delas.
+    await expect(page.locator('#css-nativo a[href="/lab/native/#css-nativo"]')).toBeVisible();
+    await expect(page.locator('#native-angle-controls')).toHaveCount(0);
+    expect(
+      await page.evaluate(() =>
+        Array.from(document.styleSheets).some((sheet) =>
+          Array.from(sheet.cssRules).some((rule) => rule.cssText.includes('.native-glass')),
+        ),
+      ),
+    ).toBe(false);
+
+    await page.goto('/lab/native/');
+    const section = page.locator('#css-nativo');
+    await section.scrollIntoViewIfNeeded();
+    await expect(page.locator('#native-yaw')).toBeEnabled();
+    const yaw = page.locator('#native-yaw');
+    await yaw.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(yaw).toHaveValue('-17');
+    await expect(page.locator('#native-angle-readout')).toContainText('rotateY(-17deg)');
+
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(page);
+    }
+
+    const reducedContext = await browser.newContext({ reducedMotion: 'reduce' });
+    const reducedPage = await reducedContext.newPage();
+    await reducedPage.goto('/lab/native/');
+    await reducedPage.locator('#native-stagger').scrollIntoViewIfNeeded();
+    await expect(reducedPage.locator('#native-stagger-play')).toBeEnabled();
+    expect((await new AxeBuilder({ page: reducedPage }).analyze()).violations).toEqual([]);
+    await reducedContext.close();
+  });
 });

@@ -104,6 +104,7 @@ export default defineConfig({
             'lab/commerce/index.html',
             'lab/ai-studio/index.html',
             'lab/film/index.html',
+            'lab/native/index.html',
             'engineering/index.html',
           ]
         : ['index.html']
