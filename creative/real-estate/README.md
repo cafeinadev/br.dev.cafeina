@@ -41,13 +41,17 @@ npm run estate:compose -- --scene escritorio --base inputs/real-estate/sala-vazi
 node creative/real-estate/check-output.mjs tmp/revisao
 ```
 
-Revise a sobreposição das duas composições com a base a 100% antes de aprovar. Se ambas passarem, coloque somente as duas composições e a base na pasta de ingestão. O exemplo usa uma saída de teste para preservar a entrega anterior.
+Revise a sobreposição das duas composições com a base a 100%. Após a aprovação visual, registre os hashes dos três PNG revisados em um arquivo separado. O comando abaixo copia a base sem substituir arquivos e compara os bytes com o original antes de registrar a aprovação.
 
 ```sh
-mkdir tmp/selecionadas
-cp inputs/real-estate/sala-vazia.png tmp/revisao/sala-decorada.png tmp/revisao/sala-escritorio.png tmp/selecionadas/
-npm run media:ingest -- --in tmp/selecionadas --out tmp/web
+cp -n inputs/real-estate/sala-vazia.png tmp/revisao/
+cmp inputs/real-estate/sala-vazia.png tmp/revisao/sala-vazia.png &&
+  (cd tmp/revisao && shasum -a 256 sala-vazia.png sala-decorada.png sala-escritorio.png) > tmp/aprovados.sha256
+npm run estate:ingest -- --in tmp/revisao --approved tmp/aprovados.sha256 --out tmp/web --dry-run
+npm run estate:ingest -- --in tmp/revisao --approved tmp/aprovados.sha256 --out tmp/web
 ```
+
+A lista de aprovação identifica os arquivos revisados. Guarde-a separada das imagens. Se alguma cena mudar, revise-a novamente antes de emitir outra lista. O comando ignora rascunhos e máscaras fora da lista, recusa nomes inesperados, ausências ou hashes divergentes e encaminha os três originais ao mesmo pipeline de `media:ingest`. A troca de lote ocorre após a verificação das variantes e do manifesto.
 
 Compare com [o manifesto da entrega](../../public/brand/real-estate/media-manifest.json). Confira os nove WebP em 528, 960 e 1344 px com proporção 3:2 e até 90 KiB cada. Para preparar a entrega definitiva use o destino `public/brand/real-estate` seguindo a política de colisão do ingest. A compressão com perdas pode modificar até as áreas protegidas. Verifique contornos, cor e enquadramento novamente no comparador. A igualdade exata vale apenas para PNG antes da compressão.
 

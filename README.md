@@ -123,3 +123,18 @@ O workflow `.github/workflows/site-production.yml` tem três jobs. O `verify` ro
 ## Real Estate Studio
 
 Em `/lab/imaging/#real-estate-studio`, **Uma sala, dois usos** compara um ambiente fictício vazio com duas propostas de decoração por IA. O [guia do piloto](creative/real-estate/README.md) descreve os grafos do ComfyUI, as máscaras, a verificação de pixels e a preparação das imagens responsivas. O site e os testes de referência funcionam sem o ComfyUI.
+
+## Integridade dos lotes de mídia
+
+Use uma pasta de saída dedicada por lote e mantenha os originais fora do Git. Instale FFmpeg e ffprobe com suporte a libwebp e libx264 para executar as verificações completas.
+
+```sh
+npm run media:ingest -- --in inputs/campanha --out public/brand/campanha --dry-run
+npm run media:ingest -- --in inputs/campanha --out public/brand/campanha
+```
+
+Os dois comandos planejam os mesmos nomes, inclusive pôsteres. Se duas fontes disputarem um destino, renomeie uma delas. Para atualizar uma pasta, forneça todas as fontes do lote anterior. Para remover fontes deliberadamente, prepare o novo conjunto em outra pasta e revise as referências do site.
+
+A CLI confere os arquivos em uma pasta temporária irmã antes de substituir o lote. Cada variante registra dimensões, bytes e SHA-256. Entradas novas também registram o hash do original e uma chave por variante que considera os parâmetros de conversão. As variantes antigas sem chave são recodificadas na primeira reexecução. O `doctor` audita os manifestos em `public/` sem precisar dos originais. Os limites vêm de `scripts/media-limits.mjs`.
+
+Se o processo for interrompido e deixar uma pasta `.ingest-tmp`, confira se não há outra conversão ativa. Se o destino estiver ausente, recupere primeiro a subpasta `previous`. A subpasta `next` pode conter arquivos incompletos.

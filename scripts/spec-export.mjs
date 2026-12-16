@@ -1,12 +1,12 @@
 // SPEC.md (#68): as regras ficam escritas à mão, mas todo número vem das fontes de verdade
-// (scripts/check-budgets.mjs, scripts/media-ingest.mjs, scripts/doctor.mjs e package.json).
+// (scripts/check-budgets.mjs, scripts/media-limits.mjs, scripts/doctor.mjs e package.json).
 // Este script reescreve só o bloco entre spec:start e spec:end; com --check falha se o bloco
 // estiver desatualizado (roda no build do Design System e no doctor).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { format, resolveConfig } from 'prettier';
 import { readBudgets } from './export-registry.mjs';
-import { MAX_PHOTO_BYTES, MAX_VIDEO_BYTES } from './media-ingest.mjs';
+import { MAX_PHOTO_BYTES, MAX_VIDEO_BYTES } from './media-limits.mjs';
 
 const ROOT = resolve('.');
 const SPEC = resolve(ROOT, 'SPEC.md');
@@ -35,7 +35,7 @@ export function buildSpecBlock(root = ROOT) {
   const landing = {
     raw: num(checks, /LANDING_BUDGET = \{ maxRaw: ([\d_]+)/),
     gzip: num(checks, /LANDING_BUDGET = \{[^}]*maxGzip: ([\d_]+)/),
-    image: num(checks, /maxImageBytes: ([\d_ *]+) \}/),
+    image: MAX_PHOTO_BYTES,
   };
   const three = {
     raw: num(checks, /MAX_THREE_CHUNK_RAW = ([\d_]+)/),

@@ -147,7 +147,7 @@
           <li>
             <h3><a href="/lab/#portrait-studio" lang="en">Portrait Studio</a></h3>
             <p>
-              Até 100 KB por retrato em WebP 4:5 (800 × 1000 px), carregamento sob demanda e
+              Até {{PHOTO_LIMIT}} por retrato em WebP 4:5 (800 × 1000 px), carregamento sob demanda e
               comparador nativo via controle de intervalo por teclado. Sem JavaScript, as imagens
               Antes/Depois, especificações e critérios de fidelidade seguem legíveis.
             </p>
@@ -204,7 +204,7 @@
               <code>Barlow Condensed</code> auto-hospedada em <code>.woff2</code> (<code
                 >SIL OFL 1.1</code
               >), máscaras geométricas em <code>clip-path</code>, fotografias autorizadas em WebP
-              (&lt; 90 KB) e alternância entre plano aberto e detalhe construtivo com alternativa
+              (até {{PHOTO_LIMIT}}) e alternância entre plano aberto e detalhe construtivo com alternativa
               estática em <code>prefers-reduced-motion</code>.
             </p>
           </li>
@@ -356,7 +356,7 @@
           <li>
             A landing passa pela mesma matriz em <code>tests/landing.spec.ts</code> e tem orçamento
             próprio: HTML + CSS até <code>65 kB</code> (<code>13 kB</code> gzip), zero JavaScript de
-            módulo e cada imagem com até <code>90 KiB</code>.
+            módulo e cada imagem com até <code>{{PHOTO_LIMIT}}</code>.
           </li>
           <li>
             Use <code>npm run lab:new -- &lt;slug&gt;</code> para criar um novo estúdio já conectado
@@ -375,7 +375,7 @@
             Use <code>npm run media:ingest</code> para converter saídas brutas de IA em
             <code>inputs/</code> em WebP responsivo (<code>528w</code>, <code>960w</code>,
             <code>1344w</code>), pôsteres e MP4 com <code>+faststart</code>. A CLI reduz a qualidade
-            até caber em <code>90 KiB</code> por foto e <code>2 MiB</code> por vídeo, informa as
+            até caber em <code>{{PHOTO_LIMIT}}</code> por foto e <code>{{VIDEO_LIMIT}}</code> por vídeo, informa as
             dimensões reais e imprime o snippet <code>srcset</code>; os testes rodam em
             <code>npm run test:scripts</code>.
           </li>

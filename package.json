@@ -28,6 +28,7 @@
     "visual:update": "node scripts/visual.mjs --update",
     "test:scripts": "node --test scripts/*.test.mjs",
     "model:build": "node scripts/model-build.mjs",
+    "estate:ingest": "node scripts/estate-ingest.mjs",
     "estate:compose": "node scripts/real-estate.mjs"
   },
   "devDependencies": {

@@ -1,11 +1,12 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { copyFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { get as httpGet } from 'node:http';
-import { join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 
+import { MAX_PHOTO_BYTES, MAX_VIDEO_BYTES, PHOTO_LIMIT, VIDEO_LIMIT } from './media-limits.mjs';
+import { verifyManifest } from './media-ingest.mjs';
 const skipBrowser = process.argv.includes('--skip-browser');
-const MAX_WEBP_BYTES = 96 * 1024;
-const MAX_MP4_BYTES = 2 * 1024 * 1024;
+
 const MAX_SVG_BYTES = 32 * 1024;
 const MAX_GLB_BYTES = 120 * 1024; // modelos glTF com meshopt (#71)
 
@@ -103,10 +104,10 @@ allOk =
     const violations = [];
     for (const file of files) {
       const size = statSync(file).size;
-      if (file.endsWith('.webp') && size > MAX_WEBP_BYTES) {
-        violations.push(`${file}: ${Math.round(size / 1024)} KiB (> 96 KiB)`);
-      } else if (file.endsWith('.mp4') && size > MAX_MP4_BYTES) {
-        violations.push(`${file}: ${(size / (1024 * 1024)).toFixed(2)} MiB (> 2 MiB)`);
+      if (file.endsWith('.webp') && size > MAX_PHOTO_BYTES) {
+        violations.push(`${file}: ${Math.round(size / 1024)} KiB (> ${PHOTO_LIMIT})`);
+      } else if (file.endsWith('.mp4') && size > MAX_VIDEO_BYTES) {
+        violations.push(`${file}: ${(size / (1024 * 1024)).toFixed(2)} MiB (> ${VIDEO_LIMIT})`);
       } else if (file.endsWith('.svg') && size > MAX_SVG_BYTES) {
         violations.push(`${file}: ${Math.round(size / 1024)} KiB (> 32 KiB)`);
       } else if (file.endsWith('.glb') && size > MAX_GLB_BYTES) {
@@ -118,9 +119,24 @@ allOk =
   }) && allOk;
 
 allOk =
+  runStep('Integridade dos manifestos de mídia', () => {
+    const files = walkFiles(resolve('public')).filter((f) => basename(f) === 'media-manifest.json');
+    for (const dir of ['ingest', 'real-estate']) {
+      if (!files.includes(resolve('public/brand', dir, 'media-manifest.json')))
+        throw Error('Manifesto ausente em ' + dir);
+    }
+    for (const file of files) verifyManifest(dirname(file));
+    return files.length + ' lotes';
+  }) && allOk;
+
+allOk =
   runStep('Script tests (node --test scripts/*.test.mjs)', () => {
     const tests = readdirSync(resolve('scripts')).filter((f) => f.endsWith('.test.mjs'));
-    execNode(process.execPath, ['--test', ...tests.map((f) => join('scripts', f))]);
+    execFileSync(
+      process.execPath,
+      ['--test', '--test-reporter=spec', ...tests.map((f) => join('scripts', f))],
+      { stdio: 'inherit' },
+    );
     return `${tests.length} arquivo(s) de teste, incluindo media:ingest`;
   }) && allOk;
 

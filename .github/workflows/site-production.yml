@@ -39,6 +39,13 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
+      - name: Install FFmpeg for media checks
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: Doctor (tokens, registry, TypeScript, media, script tests, builds, budgets, 320px)

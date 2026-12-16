@@ -19,7 +19,8 @@
           "height": 352,
           "bytes": 15984,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "28a350e39b71a7a960d851bdd9623c20feff267594347c4fc11393aafa90a94c"
         },
         {
           "file": "ai-studio-inspetor-960.webp",
@@ -27,7 +28,8 @@
           "height": 640,
           "bytes": 40288,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "d3bddcb7b593cb547f3e27cf1272d588127d60401ef837f4062e54a7563e672d"
         },
         {
           "file": "ai-studio-inspetor-1344.webp",
@@ -35,7 +37,8 @@
           "height": 896,
           "bytes": 64610,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "63b06cffb7ea8c30632a1949ebfcec9aa4b8d33206202cc2061835ef74d055ec"
         }
       ],
       "ok": true,
@@ -54,7 +57,8 @@
           "height": 352,
           "bytes": 20298,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "9edc479ded5d917dbbe35e959042a3cd094339965f7335d0ac1caa153cd7fe33"
         },
         {
           "file": "commerce-configurador-960.webp",
@@ -62,7 +66,8 @@
           "height": 640,
           "bytes": 47732,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "2fcf7284edb10f9e21f2d156da79850d12050ab66fa5f74f164fecf70790f0a1"
         },
         {
           "file": "commerce-configurador-1344.webp",
@@ -70,7 +75,8 @@
           "height": 896,
           "bytes": 74048,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "6504a48c9bb09c04dc14c6b3c65439c77508b2920abb04fdba735659fe1479a0"
         }
       ],
       "ok": true,
@@ -89,7 +95,8 @@
           "height": 330,
           "bytes": 13248,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "1f9f72c86758e0375a3748674d23147eb8e16c26134351e58ed25cea4b833a9f"
         },
         {
           "file": "vitrine-bravo-antes-960.webp",
@@ -97,7 +104,8 @@
           "height": 600,
           "bytes": 27276,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "b069a5ea30231346ef32e01a79969403a4bf5f40d3318c04881e6d5f583997eb"
         },
         {
           "file": "vitrine-bravo-antes-1344.webp",
@@ -105,7 +113,8 @@
           "height": 840,
           "bytes": 39636,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "f903d955b8f3f6f74fd0d5e1340a09f4fce1ff43cf5bc78a16c1861188f379c1"
         }
       ],
       "ok": true,
@@ -124,7 +133,8 @@
           "height": 330,
           "bytes": 12628,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "823b7fbede93fe7ab689fa44c7ad7ecb4faf3aee26912049465797678e0c3aa4"
         },
         {
           "file": "vitrine-bravo-depois-960.webp",
@@ -132,7 +142,8 @@
           "height": 600,
           "bytes": 25244,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "bff95d8b5e9f8ebb0242d155c7455556d2b4ce05a67b667a3d8bffd8f6e950c9"
         },
         {
           "file": "vitrine-bravo-depois-1344.webp",
@@ -140,7 +151,8 @@
           "height": 840,
           "bytes": 37896,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "3795e7ea6fbcd21e5386fd5e753db6a7e74bf11ddb3bc4477a2ceb4dc681a130"
         }
       ],
       "ok": true,
@@ -159,7 +171,8 @@
           "height": 330,
           "bytes": 10834,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "8e8a1d99ff8fc4d6cc9ea92d53937359a94a04c34396252b33e97b9c83e4e93c"
         },
         {
           "file": "vitrine-luz-antes-960.webp",
@@ -167,7 +180,8 @@
           "height": 600,
           "bytes": 22116,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "e00e4ab8d987a45efdee1f769c44620e82ba8a3bd5cc2ba429b6a7ef33aa3440"
         },
         {
           "file": "vitrine-luz-antes-1344.webp",
@@ -175,7 +189,8 @@
           "height": 840,
           "bytes": 32998,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "3fef2982136136f596818f316e0a18bda2eed31df1b92387cc1eaaff3a20081c"
         }
       ],
       "ok": true,
@@ -194,7 +209,8 @@
           "height": 330,
           "bytes": 11148,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "4cd339133bce28beafb0c41a12d89aaa4dfb444ea28053d9fc9fe592eb228424"
         },
         {
           "file": "vitrine-luz-depois-960.webp",
@@ -202,7 +218,8 @@
           "height": 600,
           "bytes": 23472,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "518ef1ec8e2535bca9d563f8cb87c52d5bd6c89e7374265f73ec14e177aec7d5"
         },
         {
           "file": "vitrine-luz-depois-1344.webp",
@@ -210,7 +227,8 @@
           "height": 840,
           "bytes": 34684,
           "quality": 82,
-          "ok": true
+          "ok": true,
+          "sha256": "f57167e9fbca41b71ff51e89af6004a783fb74dd89ab20168a5e83eb5153e36c"
         }
       ],
       "ok": true,
