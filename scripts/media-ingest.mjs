@@ -320,6 +320,8 @@ function plan(opts, tools, files) {
     const { width, height, duration } = probe(path);
     if (!(width > 0 && height > 0)) throw Error('Dimensões inválidas: ' + source);
     const inputHash = sha256(readFileSync(path));
+    if (opts.approved && opts.approved.get(source) !== inputHash)
+      throw Error('Arquivo alterado após aprovação: ' + source);
     const entry = {
       source,
       kind: video ? 'video' : 'image',
@@ -414,10 +416,13 @@ export function ingest(opts, tools = detectTools(), log = console.log) {
     throw Error('Separe a entrada do destino.');
   const files = readdirSync(input)
     .filter((name) => {
+      if (opts.approved && !opts.approved.has(name)) return false;
       const ext = extname(name).toLowerCase();
       return IMAGE_EXT.has(ext) || VIDEO_EXT.has(ext);
     })
     .sort();
+  if (opts.approved && files.length !== opts.approved.size)
+    throw Error('Arquivo aprovado ausente.');
   const jobs = plan(opts, tools, files);
   const entries = jobs.map((j) => j.entry);
   const publicBase = publicBaseFor(output);
