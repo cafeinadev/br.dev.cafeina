@@ -80,13 +80,14 @@ function waitForHttp(url, timeoutMs = 15_000) {
 let allOk = true;
 
 allOk =
-  runStep('Tokens DTCG, DESIGN.md, registry, OG & Web Vitals sync', () => {
+  runStep('Tokens DTCG, DESIGN.md, registry, OG, Web Vitals & SPEC sync', () => {
     execNode('node', ['scripts/sync-design.mjs', '--check']);
     execNode('node', ['scripts/export-tokens.mjs', '--check']);
     execNode('node', ['scripts/export-registry.mjs', '--check']);
     execNode('node', ['scripts/og-export.mjs', '--check']);
     execNode('node', ['scripts/web-vitals-report.mjs', '--check']);
-    return 'sync:design + tokens:export + registry:export + og:export + vitals:report OK';
+    execNode('node', ['scripts/spec-export.mjs', '--check']);
+    return 'sync:design + tokens:export + registry:export + og:export + vitals:report + spec:export OK';
   }) && allOk;
 
 allOk =

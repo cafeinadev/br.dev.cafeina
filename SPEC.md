@@ -1,0 +1,121 @@
+# SPEC — regras do projeto Cafeína Dev
+
+Este documento reúne num só lugar as regras que valem para a landing (`cafeina.dev.br`), o Design System e o Creative Lab (`design-system.cafeina.dev.br`). Pessoas e agentes de IA seguem o que está aqui. Os números da seção [Números](#números) são gerados a partir das fontes de verdade por `npm run spec:export`, e o build do Design System e o `npm run doctor` falham se o bloco estiver desatualizado. Para mudar um limite, edite a fonte (`scripts/check-budgets.mjs`, `scripts/media-ingest.mjs`, `scripts/doctor.mjs` ou `package.json`) e rode `npm run spec:export`.
+
+Documentos vizinhos: [DESIGN.md](DESIGN.md) (identidade visual e tokens), [README.md](README.md) (desenvolvimento e cada experiência do Lab), [AGENTS.md](AGENTS.md) (atalhos para agentes) e o manifesto [`public/brand/registry.json`](public/brand/registry.json).
+
+## Princípios
+
+1. **Conteúdo primeiro.** Toda página funciona sem JavaScript, com HTML semântico. O JavaScript melhora a experiência, mas nunca é a única forma de chegar ao conteúdo.
+2. **A landing é leve.** HTML e CSS puros, zero JavaScript de módulo, sem Three.js, GSAP, Rive ou shaders. Experimentos moram no Lab.
+3. **Plataforma antes de biblioteca.** Use CSS (incluindo scroll-driven animations e view transitions), WAAPI, Web Audio, WebGL2 e WebGPU antes de qualquer dependência.
+4. **Tudo sob demanda.** Código pesado só chega com um gesto do usuário (clique) ou quando a seção entra na viewport, num chunk com orçamento próprio.
+5. **Movimento é opcional.** `prefers-reduced-motion: reduce` sempre leva a um estado final imediato ou a um quadro estático.
+
+## Dependências de produção
+
+A regra é **zero dependências novas de produção**. As exceções aprovadas pelo Thiago estão listadas no bloco gerado (`package.json`) e seguem as regras do kit abaixo. Ferramentas de build e teste ficam em `devDependencies`. Modelos de IA e o Blender rodam offline e só os arquivos gerados entram no repositório.
+
+## Ferramentas permitidas com critério
+
+Fazem parte do kit, mas cada uso precisa se justificar. Regras comuns a todas:
+
+- nunca na landing;
+- carregamento sob demanda (clique ou entrada na viewport), fora do JS inicial de qualquer rota;
+- chunk com orçamento próprio no `scripts/check-budgets.mjs` e nome na lista de módulos proibidos no JS inicial;
+- `prefers-reduced-motion` respeitado e alternativa estática sem JavaScript (pôster, storyboard ou quadro).
+
+| Ferramenta   | Quando usar                                                                                                                                                                                     | Exemplo no Lab                                                          |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Blender**  | Modelar e renderizar objetos 3D da marca. Exporta glTF/GLB comprimido (meshopt) e pôsteres estáticos do próprio modelo. Roda offline (`npm run model:build`); o build do site não depende dele. | Caneca e estúdio (`scripts/blender/`)                                   |
+| **Three.js** | Cena 3D com modelos glTF, materiais PBR, iluminação ou controles de câmera.                                                                                                                     | Produto 3D, narrativa de rolagem e estúdio navegável                    |
+| **GSAP**     | Timelines complexas e coordenadas demais para CSS, scroll-driven animations ou WAAPI. O resto fica nas APIs nativas.                                                                            | Filme Luz de estúdio e narrativa de rolagem (ScrollTrigger com `scrub`) |
+| **Rive**     | Animações interativas com state machines desenhadas por design, no lugar do Lottie (#66).                                                                                                       | Ainda não usado                                                         |
+
+### Critério para gráficos e 3D
+
+- **Three.js** quando houver cena 3D com modelos glTF, materiais PBR, iluminação ou controles de câmera.
+- **Shaders próprios** (WGSL no WebGPU, com fallback em GLSL no WebGL2 e quadro estático) para efeitos 2D, campos SDF e fundos. Exemplos: VFX Bench, partículas em compute e fundo SDF reativo.
+- WebGPU é preferido quando há adaptador. O fallback para WebGL2 tem de mostrar o motivo no status e nunca pode deixar a área vazia.
+- Em qualquer caso, Three.js fica fora da landing e é carregado sob demanda.
+
+### Mídia gerada com IA e preparação offline
+
+- Fotos e vídeos gerados com IA passam por `npm run media:ingest` (WebP responsivo, pôster e tetos de peso) e são rotulados como IA.
+- Mapas de profundidade, recortes e preenchimentos (Depth Anything V2, LaMa) são gerados por `scripts/depth/depth_layers.py`. Só os WebP resultantes entram no site.
+- O retrato do Thiago aparece só no Portrait Studio.
+
+## Matriz de qualidade
+
+Toda rota do sitemap e a landing passam, em toda mudança:
+
+- **Acessibilidade:** axe-core com zero violações WCAG AA, foco visível, navegação completa por teclado e contraste AA (tokens auditados por `tokens:export`).
+- **320 px:** `scrollWidth` igual a 320 px, inclusive com a fonte fallback Verdana.
+- **Sem JavaScript:** conteúdo legível e alternativas estáticas visíveis.
+- **Movimento reduzido:** estado final imediato, sem animação contínua.
+- **Capturas:** 390 px e 1440 px por rota no artefato `visual-references-2.9`, e regressão visual da primeira dobra contra `tests/visual/` (até 1% dos pixels, gerada na imagem Docker do Playwright).
+- **Web Vitals de laboratório** dentro dos limites do bloco gerado.
+- **Fallback WebGPU:** WGSL compilado no Tint (projeto `chromium-webgpu`) e caminho WebGL2 coberto no projeto `chromium`.
+
+Animação contínua precisa de botão de pausa (WCAG 2.2.2) e pausa fora da viewport e com a aba oculta. Som é sempre opcional, desligado por padrão e só começa com um gesto do usuário.
+
+## Arquivos gerados
+
+Não edite à mão: rode o comando e versione o resultado. O build falha se algum estiver desatualizado.
+
+| Arquivo                                               | Comando                             |
+| ----------------------------------------------------- | ----------------------------------- |
+| `DESIGN.md` (tokens)                                  | `npm run sync:design`               |
+| `public/brand/tokens.json`                            | `npm run tokens:export`             |
+| `public/brand/registry.json` e `public/llms-full.txt` | `npm run registry:export`           |
+| Metatags OG/JSON-LD e `public/brand/og/*.jpg`         | `npm run og:export`                 |
+| Tabela de Web Vitals em `/engineering/`               | `npm run vitals:report -- --write`  |
+| Bloco de números deste `SPEC.md`                      | `npm run spec:export`               |
+| Baselines visuais em `tests/visual/`                  | `npm run visual:update` (no Docker) |
+| Modelos `.glb`, pôsteres e storyboard                 | `npm run model:build` (Blender)     |
+
+## CI, merge e publicação
+
+1. Todo trabalho acontece numa branch, com pull request em rascunho.
+2. O job **Verify** (doctor, orçamentos e E2E com axe) e o **Visual diff** rodam em todo PR e precisam ficar verdes.
+3. O merge é squash e acontece só com a aprovação explícita do Thiago.
+4. No push para o `main`, o **Deploy** publica na Cloudflare Pages exatamente o build verificado: landing em `cafeina.dev.br` e Design System em `design-system.cafeina.dev.br`.
+5. Antes de cada commit, rode `npm run doctor`. Use a skill `cafeina-quality-gate` como checklist.
+
+## Números
+
+<!-- spec:start (gerado por npm run spec:export; não edite à mão) -->
+
+### Orçamentos (de `scripts/check-budgets.mjs`)
+
+| Rota                | HTML + CSS raw | HTML + CSS gzip |
+| ------------------- | -------------- | --------------- |
+| `/`                 | 70 kB          | 14 kB           |
+| `/lab/`             | 125 kB         | 26 kB           |
+| `/lab/imaging/`     | 85 kB          | 18 kB           |
+| `/lab/spatial/`     | 45 kB          | 11 kB           |
+| `/lab/branding/`    | 115 kB         | 24 kB           |
+| `/lab/typography/`  | 60 kB          | 12 kB           |
+| `/lab/css/`         | 95 kB          | 18 kB           |
+| `/lab/automation/`  | 60 kB          | 13 kB           |
+| `/lab/showcase/`    | 85 kB          | 18 kB           |
+| `/lab/interaction/` | 85 kB          | 18 kB           |
+| `/lab/vfx/`         | 85 kB          | 18 kB           |
+| `/lab/commerce/`    | 85 kB          | 18 kB           |
+| `/lab/ai-studio/`   | 85 kB          | 18 kB           |
+| `/lab/film/`        | 85 kB          | 18 kB           |
+| `/engineering/`     | 48 kB          | 11,5 kB         |
+| Landing `/`         | 65 kB          | 13 kB           |
+
+- **JS inicial:** Hub `/lab/` até 8 kB raw (3,5 kB gzip); sub-rotas do Lab até 5 kB raw (`/lab/showcase/` até 3,5 kB); a landing tem **zero** JS de módulo.
+- **Módulos sob demanda:** até 25 kB raw (9 kB gzip) cada. Exceções com teto próprio: o chunk `three-runtime` (960 kB raw / 260 kB gzip) e os vendors opt-in do GSAP.
+- **Proibidos no JS inicial de qualquer rota:** `gsap`, `ScrollTrigger`, `portrait-studio`, `spatial-studio`, `automation-studio`, `motion-branding`, `motion-lab`, `scroll-experience`, `kinetic-typography`, `kinetic-snippets`, `kinetic-spatial`, `native-css`, `native-frontier`, `native-glass`, `art-direction`, `product-studio`, `industrial-pilot`, `graphics`, `scroll-video`, `showcase-studio`, `command-palette`, `interaction-studio`, `sonic-lab`, `symptom-map`, `vfx-studio`, `vfx-webgpu`, `vfx-wgsl`, `vfx-particles`, `sdf-field`, `spatial-audio`, `product-3d`, `scroll-narrative`, `studio-3d`, `three-runtime`, `depth-parallax`, `commerce-studio`, `ai-matrix`, `ai-inspector`.
+- **Mídia:** foto até 90 KiB (também na landing: 90 KiB), vídeo até 2.048 KiB, SVG até 32 KiB, modelo `.glb` até 120 KiB.
+- **Web Vitals de laboratório:** LCP ≤ 2500 ms, CLS ≤ 0.1 e INP ≤ 200 ms em 16 rotas (landing e todo o sitemap do Design System).
+
+### Dependências de produção (de `package.json`)
+
+- `gsap` ^3.15.1
+- `three` ^0.187.0
+
+<!-- spec:end -->
