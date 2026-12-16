@@ -1986,10 +1986,10 @@ test.describe('GLSL Shader & VFX Bench (/lab/vfx/) (#32, #33)', () => {
     // #33 Depth Parallax 2.5D controls + depth inspector
     const dpSection = page.locator('#depth-parallax');
     await dpSection.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
-    await page.selectOption('#dp-photo', 'editorial');
+    await page.selectOption('#dp-photo', 'bravo');
     await page.locator('#dp-tilt-x').fill('40');
     await page.locator('#dp-tilt-x').dispatchEvent('input');
-    await expect(page.locator('#dp-status')).toContainText('Retrato Editorial');
+    await expect(page.locator('#dp-status')).toContainText('Bravo Equipamentos');
     // The aria-live status only speaks when an adjustment ends, not on every input
     await expect(page.locator('#dp-status')).toContainText('Parallax 40% / 0%');
     await page.mouse.move(0, 0);
@@ -2001,7 +2001,7 @@ test.describe('GLSL Shader & VFX Bench (/lab/vfx/) (#32, #33)', () => {
     await page.locator('#dp-tilt-y').dispatchEvent('change');
     await expect(page.locator('#dp-status')).toContainText('/ -30%');
     await page.locator('#dp-show-depth').check();
-    await expect(page.locator('#dp-status')).toContainText('Inspetor de profundidade');
+    await expect(page.locator('#dp-status')).toContainText('Inspetor do mapa de profundidade');
 
     // Reduced motion freezes shader playback and switches Depth Parallax back to static image
     await setReducedMotion(page, 'reduce');

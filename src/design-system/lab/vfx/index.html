@@ -271,16 +271,22 @@
         <div class="experiment__intro">
           <h2 id="dp-title"><span lang="en">Depth Parallax 2.5D</span> em GPU</h2>
           <p>
-            Projeção espacial em <em>fragment shader</em> combinando deslocamento UV por gradiente
-            óptico e resposta a ponteiro ou teclado sobre fotografias reais do Creative Lab. Em
-            <code>prefers-reduced-motion: reduce</code> exibe a fotografia original sem distorção.
+            A foto vira duas camadas: o objeto recortado com alfa e o fundo atrás dele preenchido
+            por IA. O <em>fragment shader</em> move cada camada pela própria profundidade, então
+            mover o ponteiro ou o teclado gira a câmera de verdade em volta do objeto, sem esticar a
+            imagem. Em <code>prefers-reduced-motion: reduce</code> exibe a fotografia original.
           </p>
           <dl class="experiment__notes">
-            <dt>Profundidade estimada</dt>
+            <dt>Preparação offline</dt>
             <dd>
-              Sem mapa de profundidade real: o shader aproxima primeiro plano e fundo pela distância
-              ao ponto focal de cada foto e pela luminância. O inspetor mostra essa estimativa, e a
-              foto é recortada em <code>cover</code>, sem esticar.
+              <code>scripts/depth/depth_layers.py</code> roda o Depth Anything V2 para o mapa de
+              profundidade, recorta o objeto pela profundidade com borda refinada no GrabCut e
+              preenche o fundo escondido com LaMa. O site só recebe três WebP por foto.
+            </dd>
+            <dt>Limites</dt>
+            <dd>
+              O deslocamento máximo cabe na margem do recorte em <code>cover</code>, então a borda
+              da foto nunca aparece. O inspetor mostra o mapa de profundidade real das duas camadas.
             </dd>
           </dl>
         </div>
@@ -290,7 +296,6 @@
               Fotografia
               <select id="dp-photo">
                 <option value="luz">Luz de estúdio (Produto)</option>
-                <option value="editorial">Retrato Editorial (IA)</option>
                 <option value="bravo">Bravo Equipamentos (Industrial)</option>
               </select>
             </label>
@@ -314,7 +319,7 @@
             /></label>
             <label class="experiment__check">
               <input type="checkbox" id="dp-show-depth" />
-              Inspecionar profundidade estimada
+              Inspecionar mapa de profundidade
             </label>
             <button type="button" class="ad-btn--ghost" id="dp-reset">Centralizar</button>
           </div>
