@@ -77,13 +77,42 @@ Apple M1 Pro com 16 GiB. Uma inicialização até a primeira resposta de `/syste
 | Estar      | 0,60 · 0,38 · 0,71         |  0,60 s |  673 MiB |
 | Escritório | 0,38 · 0,49 · 0,44         |  0,44 s |  672 MiB |
 
-Use o editor para ajustar contornos e a API para repetir uma composição aprovada. O tempo de pintura manual não foi medido. Esses números cobrem a composição, sem inferência ou geração de imagens. A CLI e o editor podem gravar metadados diferentes no PNG. Compare pixels decodificados.
+### Ajuste no Mask Editor e repetição pela API (#132)
 
-### Ensaio separado de Luz de estúdio
+Em outra rodada no mesmo M1 Pro de 16 GiB, o ComfyUI 0.49.1 iniciou em **6,389 s** até responder a `/system_stats`. Ambiente em CPU, frontend 1.61.21, Python 3.13 e PyTorch 2.15, com nós nativos. A entrada de cada cena foi a proposta original de 1536 × 1024 px, com o alfa invertido a partir da máscara versionada de estar ou escritório.
 
-`node creative/real-estate/luz.mjs http://127.0.0.1:8188` requer FFmpeg e a pasta `tmp/`. Gera apenas `tmp/luz-candidata.png` a partir de `luz-fg.webp`, com limiar de alfa 0,5. Para testar uma máscara refinada, passe como segundo argumento um PNG em tons de cinza de 1280 × 720 com branco sobre a luminária. Em uma prévia local de `/lab/vfx/#depth-parallax`, substitua somente a resposta da textura de primeiro plano no navegador e confira o eixo horizontal em −100% e +100%.
+No Mask Editor do nó 03, ajustei manualmente as regiões de sombra e contorno, com dois traços de borracha definidos por cena. O Playwright aplicou os mesmos pontos nas três repetições. Os valores da coluna Ajuste incluem configuração e traços. Não incluem a inspeção da imagem, a escolha dos pontos ou a curva de aprendizado de um operador humano. O salvamento do editor exportou a seleção. A execução do grafo mede do envio pelo editor até o registro no histórico. A execução da API inclui upload e recuperação do PNG, com as imagens e a máscara exportada já escolhidas.
 
-O teste de limiar levou 0,83 s e o processo da CLI atingiu cerca de 73 MiB de RSS. O recorte duro acentuou o serrilhado do vidro e da alça, sem melhora visível no fundo revelado. Mantivemos as cinco texturas originais e o exportador automático. Esse ensaio ainda não mede o ganho de um retoque manual no editor.
+| Cena       | Ajuste no editor (ms) | Salvar máscara (ms) | Executar pelo editor (ms) | Repetir pela API (ms) | RSS do servidor, editor / API |
+| ---------- | --------------------- | ------------------- | ------------------------- | --------------------- | ----------------------------- |
+| Estar      | 585, 584, 583         | 678, 668, 583       | 744, 329, 330             | 303, 272, 275         | 593 / 591 MiB                 |
+| Escritório | 553, 600, 500         | 608, 592, 592       | 383, 472, 275             | 273, 275, 271         | 609 / 591 MiB                 |
+
+RSS aproximado, amostrado a cada 50 ms no mesmo servidor, sem somar Chromium ou a CLI. Os tempos incluem fila, renderização e cache do ambiente local. As seis comparações usaram a máscara em tons de cinza exportada pelo nó 09. Nenhum pixel diferiu em mais de um nível por canal RGB entre editor e API. A diferença de um nível decorre da exportação intermediária em 8 bits.
+
+Para repetir o ajuste, use borracha com opacidade 65%, dureza 30% e passo 3 px. No estar, use espessura 26 px e trace sobre `(151,448) → (173,451) → (195,455) → (208,456)` e `(1337,637) → (1350,632) → (1364,630) → (1376,628)`. No escritório, use 27 px e trace sobre `(443,849) → (466,840) → (489,830) → (514,822)` e `(364,315) → (370,338) → (373,360) → (377,382)`. As coordenadas são relativas à origem da foto. Após salvar, execute o grafo e passe a máscara do nó 09 ao comando de composição da cena.
+
+Use o editor para correções de contorno e a API para repetir lotes aprovados. Essas medições cobrem composição em CPU com máscaras existentes. Elas não estimam o tempo de pintar uma máscara do zero, de gerar imagens ou de produzir vídeo.
+
+### Retoque da luminária no Depth Parallax (#133)
+
+Comparei o recorte publicado de SAM 2.1 + BiRefNet com uma correção na mesma foto de 1280 × 720 px. Carreguei o pôster original com a máscara automática como alfa invertido. No Mask Editor do ComfyUI, usei uma borracha suave sobre a borda interna da alça e as laterais do vidro. O [PNG em tons de cinza do editor](luz-mask-editor.png) guarda o retoque. A composição reaproveita as cores da textura de primeiro plano e mistura o alfa original com a máscara editada em nós nativos.
+
+```sh
+mkdir -p tmp
+node creative/real-estate/luz.mjs http://127.0.0.1:8188 creative/real-estate/luz-mask-editor.png 0.25 tmp/luz-suave.png
+node creative/real-estate/luz.mjs http://127.0.0.1:8188 creative/real-estate/luz-mask-editor.png 1 tmp/luz-integral.png
+```
+
+O script usa FFmpeg para ler o WebP e o ComfyUI para aplicar a máscara. Para reproduzir a captura, use a prévia local de `/lab/vfx/#depth-parallax`. Substitua somente a resposta do asset `luz-fg-*.webp` pelo PNG e repita em −100% e +100% de inclinação horizontal, inclinação vertical 0%, profundidade 100% e luz nova 70%. Compare com a renderização sem substituição.
+
+[Comparação nos extremos do parallax](luz-parallax-comparacao.webp)
+
+A aplicação integral interrompeu o contorno da alça e deixou o fundo preenchido aparecer em trechos do vidro. Com mistura a 25%, o contorno ficou mais contínuo, mas a diferença foi sutil e a alça ainda perdeu brilho em pontos. O fundo preservou a mesma textura, com mais área visível apenas onde o alfa diminuiu. O controle a 0% e o resultado a 25% tiveram RGB idêntico após a mesma decodificação. Houve diferença de mais de um nível de alfa em 7.063 pixels, com diferença máxima de 64 níveis.
+
+Os traços dirigidos levaram 1,85 s e o salvamento, 0,23 s, em uma aplicação automatizada no editor. O servidor chegou a cerca de 576 MiB de RSS na fase de edição. A composição a 25% levou 0,79 s da chamada da CLI à gravação, com cerca de 73 MiB de RSS para o processo da CLI. A escolha dos contornos e a revisão visual ocorreram fora desse cronômetro.
+
+**Decisão.** Manter o recorte automático da luminária em produção. O ajuste a 25% pode servir como ponto de partida para casos em que o halo seja perceptível. As cinco texturas, o shader e o exportador automático permanecem com os mesmos arquivos.
 
 ### Carregamento no navegador
 
