@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import childProcess, { execFileSync } from 'node:child_process';
+import { syncBuiltinESMExports } from 'node:module';
 import {
   copyFileSync,
   writeFileSync,
@@ -181,7 +182,7 @@ function fixture(t) {
     readdirSync(output)
       .sort()
       .map((f) => [f, readFileSync(join(output, f))]);
-  return { dir, input, output, source, run, snapshot };
+  return { input, output, source, run, snapshot };
 }
 
 test('planeja colisões de acentos e pôsteres também no dry-run', mediaOptions, (t) => {
@@ -253,32 +254,26 @@ test(
   'reutiliza sem codificar e mantém lote e manifesto quando o segundo encode falha',
   mediaOptions,
   (t) => {
-    const { dir, output, run, snapshot } = fixture(t);
+    const { output, run, snapshot } = fixture(t);
     run();
-    const path = process.env.PATH;
-    const binary = execFileSync('which', ['ffmpeg'], { encoding: 'utf8' }).trim();
-    const calls = join(dir, 'calls');
-    writeFileSync(
-      join(dir, 'ffmpeg'),
-      `#!/bin/sh
-echo "$@" >> "$CALLS"
-case "$*" in
-  *128.webp) exit 42 ;;
-esac
-exec "$REAL_FFMPEG" "$@"
-`,
-      { mode: 0o755 },
-    );
-    const env = process.env;
-    t.after(() => {
-      process.env = env;
+    const exec = childProcess.execFileSync;
+    let encodes = 0;
+    // Mantém o FFmpeg real e força uma opção inválida apenas na segunda conversão.
+    const spy = t.mock.method(childProcess, 'execFileSync', (cmd, args, opts) => {
+      if (cmd === 'ffmpeg' && ++encodes === 2)
+        return exec(cmd, ['-opcao-inexistente-cafeina', ...args], opts);
+      return exec(cmd, args, opts);
     });
-    process.env = { ...env, PATH: dir + ':' + path, CALLS: calls, REAL_FFMPEG: binary };
+    syncBuiltinESMExports();
+    t.after(() => {
+      spy.mock.restore();
+      syncBuiltinESMExports();
+    });
     run();
-    assert.equal(existsSync(calls), false);
+    assert.equal(encodes, 0);
     const before = snapshot();
-    assert.throws(() => run({ quality: 60 }), /Command failed/);
-    assert.equal(readFileSync(calls, 'utf8').trim().split('\n').length, 2);
+    assert.throws(() => run({ quality: 60 }), /opcao-inexistente-cafeina/);
+    assert.equal(encodes, 2);
     assert.deepEqual(snapshot(), before);
     assert.equal(existsSync(output + '.ingest-tmp'), false);
   },
