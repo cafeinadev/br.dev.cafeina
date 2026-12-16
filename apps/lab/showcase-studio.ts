@@ -1,3 +1,4 @@
+import { publicHref } from './navigation';
 import bravoDetailUrl from './media/industrial/bravo-detail.webp';
 import megaDetailUrl from './media/industrial/mega-detail.webp';
 
@@ -361,7 +362,7 @@ function mountEditorialReel(doc: Document, reducedMotion: MediaQueryList): void 
     if (direction) direction.textContent = detail.direction;
     if (stack) stack.textContent = detail.stack;
     if (metric) metric.textContent = detail.metric;
-    if (link) link.href = detail.href;
+    if (link) link.href = publicHref(detail.href);
   };
 
   const openCase = (caseId: string, trigger: HTMLElement | null) => {

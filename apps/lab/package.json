@@ -3,8 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "APP=design-system vite --config ../../vite.config.js --port 4300 --open /lab/",
-    "build": "APP=creative-lab vite build --config ../../vite.config.js"
+    "dev": "APP=creative-lab vite --config ../../vite.config.js --port 4500",
+    "build": "tsc -p tsconfig.json && APP=creative-lab vite build --config ../../vite.config.js",
+    "test": "node --test standalone.test.mjs",
+    "preview": "APP=creative-lab vite preview --config ../../vite.config.js --port 4501"
   },
   "dependencies": {
     "@rive-app/canvas-lite": "2.60.0",

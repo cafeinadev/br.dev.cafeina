@@ -7,8 +7,14 @@ import { editorApi } from './editor-api.mjs';
 const content = join(import.meta.dirname, 'content');
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
-function editions() {
-  const paths = globSync('*/publication.json', { cwd: content }).sort();
+function editions(publicOnly) {
+  const paths = publicOnly
+    ? read(join(import.meta.dirname, 'published.json')).map((slug) => {
+        if (typeof slug !== 'string' || !validId.test(slug))
+          throw new Error('Edição pública inválida.');
+        return slug + '/publication.json';
+      })
+    : globSync('*/publication.json', { cwd: content }).sort();
   if (!paths.length) throw new Error('Crie uma publicação em content/.');
   return paths.map((path) => {
     const slug = path.split(/[\\/]/)[0];
@@ -29,17 +35,43 @@ function editions() {
 const escape = (text) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-export default defineConfig({
+export default defineConfig(({ command, mode }) => ({
   publicDir: '../../public',
   appType: 'mpa',
   server: { watch: { ignored: ['**/tech-creator/content/**'] } },
-  build: { outDir: '../../dist/tech-creator', emptyOutDir: true, target: 'es2022' },
+  build: {
+    copyPublicDir: false,
+    outDir: mode === 'editorial' ? '../../dist/editorial-preview' : '../../dist/tech-creator',
+    emptyOutDir: true,
+    target: 'es2022',
+  },
   plugins: [
     editorApi(),
     {
       name: 'tech-creator-content',
+      generateBundle() {
+        const assets = [
+          '_headers',
+          'brand/icone-amarelo.png',
+          'brand/logos/horizontal-preto.png',
+          'brand/logos/horizontal-branco.png',
+          ...globSync('brand/fonts/*.woff2', { cwd: join(import.meta.dirname, '../../public') }),
+        ];
+        for (const fileName of assets) {
+          this.emitFile({
+            type: 'asset',
+            fileName,
+            source: readFileSync(join(import.meta.dirname, '../../public', fileName)),
+          });
+        }
+        this.emitFile({
+          type: 'asset',
+          fileName: 'robots.txt',
+          source: 'User-agent: *\nDisallow: /\n',
+        });
+      },
       transformIndexHtml(html) {
-        const publications = editions();
+        const publications = editions(command === 'build' && mode !== 'editorial');
         const fallback = publications
           .map(
             ({ publication, cards }) =>
@@ -58,4 +90,4 @@ export default defineConfig({
       },
     },
   ],
-});
+}));

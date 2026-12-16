@@ -16,7 +16,7 @@ Criação de sites e landing pages com direção de arte, tipografia cinética e
 - [Landing principal](https://cafeina.dev.br/): apresentação, método de trabalho e portfólio.
 - [Portfólio](https://cafeina.dev.br/#portfolio): sites, landing pages e estudos de fotografia com IA.
 - [Design System 2.9](https://design-system.cafeina.dev.br/): identidade visual, tokens compartilhados, componentes comerciais nativos (`<dialog>`, `Popover API`, `<details name>`, formulários) e ativos da marca.
-- [Creative Lab 2.9](https://design-system.cafeina.dev.br/lab/): dez tratamentos do Kinetic Typography Studio com código reutilizável, Art Direction Studio (prévia da Landing 3.0), Motion Branding em SVG, cinematografia, código criativo, 3D WebGL, rolagem, Portrait Studio e automação criativa.
+- [Creative Lab 2.9](https://lab.cafeina.dev.br/): dez tratamentos do Kinetic Typography Studio com código reutilizável, Art Direction Studio (prévia da Landing 3.0), Motion Branding em SVG, cinematografia, código criativo, 3D WebGL, rolagem, Portrait Studio e automação criativa.
 - [Engineering 2.9](https://design-system.cafeina.dev.br/engineering/): orçamentos de JavaScript, acessibilidade WCAG AA/AAA, regressão visual e testes automatizados.
 - [Tokens DTCG (JSON)](https://design-system.cafeina.dev.br/brand/tokens.json): tokens versão 2.9 exportados com auditoria automática de contraste WCAG.
 - [Registry (JSON)](https://design-system.cafeina.dev.br/brand/registry.json): manifesto para agentes com tokens, rotas MPA, componentes nativos, tratamentos tipográficos, shaders, direções de arte e contratos de orçamento e acessibilidade.

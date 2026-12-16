@@ -4,7 +4,7 @@ import { gzipSync } from 'node:zlib';
 
 import { MAX_PHOTO_BYTES, PHOTO_LIMIT } from './media-limits.mjs';
 
-const DIST_ROOT = resolve('dist/design-system');
+const DIST_ROOT = resolve('dist/integration');
 const ASSETS_DIR = resolve(DIST_ROOT, 'assets');
 
 const MAX_INITIAL_LAB_RAW = 8_000;
@@ -181,7 +181,7 @@ const initialLabRefs = labMetrics.jsHrefs;
 
 if (initialLabRefs.length === 0) {
   console.error(
-    'Nenhuma referência inicial de JS encontrada em dist/design-system/lab/index.html.',
+    'Nenhuma referência inicial de JS encontrada em dist/integration/lab/index.html.',
   );
   process.exit(1);
 }

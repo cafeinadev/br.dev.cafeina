@@ -95,6 +95,7 @@ allOk =
 allOk =
   runStep('TypeScript strict check (design-system)', () => {
     execNode('./node_modules/.bin/tsc', ['-p', 'tsconfig.design-system.json']);
+    execNode('./node_modules/.bin/tsc', ['-p', 'apps/lab/tsconfig.json']);
     return '0 erros';
   }) && allOk;
 
@@ -146,6 +147,7 @@ allOk =
     for (const workspace of ['@cafeina/landing', '@cafeina/design-system']) {
       execNode('npm', ['run', 'build', '--workspace', workspace]);
     }
+    execNode('npm', ['run', 'build:integration']);
     const budgetOut = execFileSync('node', ['scripts/check-budgets.mjs'], {
       encoding: 'utf8',
     });
@@ -166,7 +168,7 @@ if (!skipBrowser) {
   allOk =
     (await runAsyncStep('Chromium 320px overflow check (fallback Verdana)', async () => {
       const { chromium } = await import('playwright');
-      const cleanEnv = { ...process.env, APP: 'design-system' };
+      const cleanEnv = { ...process.env, APP: 'integration' };
       delete cleanEnv.http_proxy;
       delete cleanEnv.https_proxy;
       delete cleanEnv.HTTP_PROXY;

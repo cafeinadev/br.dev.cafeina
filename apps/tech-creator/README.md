@@ -32,4 +32,6 @@ Para iniciar outro carrossel, copie a pasta da edição com um nome em letras mi
 
 Com o Chromium instalado por `npx playwright install chromium`, rode `npm run export:tech-creator` na raiz. A CLI compila e exporta todas as edições salvas para `dist/editorial/<edição>/` com PNGs de 1080 × 1350 px, `legenda.txt` e `textos-alternativos.txt`. Use o mesmo ambiente e a versão do Chromium do lockfile para comparações byte a byte.
 
-O build em `dist/tech-creator/` inclui as pautas e os rascunhos. Em prévia estática, o editor oferece download dos JSONs. A gravação no repositório e a leitura do Git funcionam no servidor local de desenvolvimento. Para distribuição, use o pacote exportado.
+O build de `tech.cafeina.dev.br` em `dist/tech-creator/` inclui somente as edições listadas em [published.json](published.json). Cada identificador corresponde à pasta da edição. A publicação expõe todos os campos dessa edição, inclusive pesquisa e fontes. Revise-os antes de adicionar o identificador. O editor local e a exportação em `dist/editorial-preview/` continuam lendo todas as edições. Essa prévia fica fora do deploy.
+
+Em prévia estática, o editor oferece download dos JSONs. A gravação no repositório e a leitura do Git funcionam no servidor local de desenvolvimento. Para distribuição, use o pacote exportado.

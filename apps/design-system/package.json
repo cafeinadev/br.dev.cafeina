@@ -4,6 +4,6 @@
   "private": true,
   "scripts": {
     "dev": "APP=design-system vite --config ../../vite.config.js --port 4300",
-    "build": "APP=design-system vite build --config ../../vite.config.js && cp sitemap.xml ../../dist/design-system/"
+    "build": "APP=design-system vite build --config ../../vite.config.js"
   }
 }

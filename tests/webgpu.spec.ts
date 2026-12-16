@@ -11,7 +11,7 @@ import { expect, test } from '@playwright/test';
  */
 
 const SHADERS = ['fbm', 'ribbed', 'bayer', 'bloom'] as const;
-const chunk = readdirSync('dist/design-system/assets').find((file) =>
+const chunk = readdirSync('dist/integration/assets').find((file) =>
   /^vfx-webgpu-.*\.js$/.test(file),
 );
 
@@ -66,7 +66,7 @@ test('WGSL compila no Tint e o renderer WebGPU desenha os 4 shaders fora da tela
   }
 });
 
-const particlesChunk = readdirSync('dist/design-system/assets').find((file) =>
+const particlesChunk = readdirSync('dist/integration/assets').find((file) =>
   /^vfx-particles-gpu-.*\.js$/.test(file),
 );
 
@@ -134,7 +134,7 @@ test('compute WGSL integra 100 mil partículas e o render instanciado desenha fo
   );
 });
 
-const sdfChunk = readdirSync('dist/design-system/assets').find((file) =>
+const sdfChunk = readdirSync('dist/integration/assets').find((file) =>
   /^sdf-field-gpu-.*\.js$/.test(file),
 );
 
@@ -180,10 +180,10 @@ test('fundo SDF: WGSL compila no Tint e desenha formas, luz e sombra marchada fo
   expect(result.high!.sum).not.toBe(result.low!.sum);
 });
 
-const studioChunk = readdirSync('dist/design-system/assets').find((file) =>
+const studioChunk = readdirSync('dist/integration/assets').find((file) =>
   /^sdf-studio-gpu-.*\.js$/.test(file),
 );
-const studioText = readdirSync('dist/design-system/assets').find((file) =>
+const studioText = readdirSync('dist/integration/assets').find((file) =>
   /^sdf-text-.*\.png$/.test(file),
 );
 

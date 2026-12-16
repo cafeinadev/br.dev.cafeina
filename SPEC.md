@@ -1,6 +1,6 @@
 # SPEC — regras do projeto Cafeína Dev
 
-Este documento reúne num só lugar as regras que valem para a landing (`cafeina.dev.br`), o Design System e o Creative Lab (`design-system.cafeina.dev.br`). Pessoas e agentes de IA seguem o que está aqui. Os números da seção [Números](#números) são gerados a partir das fontes de verdade por `npm run spec:export`, e o build do Design System e o `npm run doctor` falham se o bloco estiver desatualizado. Para mudar um limite, edite a fonte (`scripts/check-budgets.mjs`, `scripts/media-ingest.mjs`, `scripts/doctor.mjs` ou `apps/lab/package.json`) e rode `npm run spec:export`.
+Este documento reúne num só lugar as regras que valem para a landing (`cafeina.dev.br`), o Design System (`design-system.cafeina.dev.br`), o Creative Lab (`lab.cafeina.dev.br`) e o Tech Creator (`tech.cafeina.dev.br`). Pessoas e agentes de IA seguem o que está aqui. Os números da seção [Números](#números) são gerados a partir das fontes de verdade por `npm run spec:export`, e o `npm run doctor` e a CI falham se o bloco estiver desatualizado. Para mudar um limite, edite a fonte (`scripts/check-budgets.mjs`, `scripts/media-ingest.mjs`, `scripts/doctor.mjs` ou `apps/lab/package.json`) e rode `npm run spec:export`.
 
 Documentos vizinhos: [DESIGN.md](DESIGN.md) (identidade visual e tokens), [README.md](README.md) (desenvolvimento e cada experiência do Lab), [AGENTS.md](AGENTS.md) (atalhos para agentes) e o manifesto [`public/brand/registry.json`](public/brand/registry.json).
 
@@ -61,7 +61,7 @@ Animação contínua precisa de botão de pausa (WCAG 2.2.2) e pausa fora da vie
 
 ## Arquivos gerados
 
-Não edite à mão: rode o comando e versione o resultado. O build falha se algum estiver desatualizado.
+Não edite à mão: rode o comando e versione o resultado. O doctor falha se algum estiver desatualizado.
 
 | Arquivo                                               | Comando                             |
 | ----------------------------------------------------- | ----------------------------------- |
@@ -79,7 +79,7 @@ Não edite à mão: rode o comando e versione o resultado. O build falha se algu
 1. Todo trabalho acontece numa branch, com pull request em rascunho.
 2. O job **Verify** (doctor, orçamentos e E2E com axe) e o **Visual diff** rodam em todo PR e precisam ficar verdes.
 3. O merge é squash e acontece só com a aprovação explícita do Thiago.
-4. No push para o `main`, o **Deploy** publica na Cloudflare Pages exatamente o build verificado: landing em `cafeina.dev.br` e Design System em `design-system.cafeina.dev.br`.
+4. Os workflows publicam artefatos verificados da `main`. Landing e Design System usam Cloudflare Pages. Creative Lab e Tech Creator têm workflows independentes com Workers Static Assets. A montagem de integração em `dist/integration` serve apenas para testes.
 5. Antes de cada commit, rode `npm run doctor`. Use a skill `cafeina-quality-gate` como checklist.
 
 ## Números

@@ -10,8 +10,8 @@ As regras do projeto (orçamentos, dependências e suas exceções, ferramentas 
 | --- | --- | --- | --- |
 | Landing page | Site da Cafeína Dev | [apps/landing](apps/landing) | [cafeina.dev.br](https://cafeina.dev.br) |
 | Design System | Como nos apresentamos | [apps/design-system](apps/design-system) | [design-system.cafeina.dev.br](https://design-system.cafeina.dev.br) |
-| Creative Lab | Como experimentamos | [apps/lab](apps/lab) | [design-system.cafeina.dev.br/lab/](https://design-system.cafeina.dev.br/lab/) |
-| Tech Creator | Como compartilhamos conhecimento | [apps/tech-creator](apps/tech-creator) | Editor local |
+| Creative Lab | Como experimentamos | [apps/lab](apps/lab) | [lab.cafeina.dev.br/](https://lab.cafeina.dev.br/) |
+| Tech Creator | Como compartilhamos conhecimento | [apps/tech-creator](apps/tech-creator) | [tech.cafeina.dev.br](https://tech.cafeina.dev.br) |
 | Cafeína HUB | Projeto futuro | [apps/hub](apps/hub) | |
 
 Os quatro projetos Vite usam npm workspaces. O HUB mantém seu projeto Angular, lockfile e automação próprios. Os tokens e estilos compartilhados ficam em `src/shared/` e os assets públicos da marca em `public/brand/`.
@@ -24,11 +24,13 @@ Instale as dependências dos sites com `npm ci` na raiz.
 | --- | --- | --- |
 | Landing page | `npm run dev` (porta 4200) | `npm run build` → `dist/landing` |
 | Design System | `npm run dev:design-system` (porta 4300) | `npm run build:design-system` → `dist/design-system` |
-| Creative Lab | `npm run dev:creative-lab` (porta 4300, abre `/lab/`) | `npm run build:creative-lab` → `dist/creative-lab` |
+| Creative Lab | `npm run dev:creative-lab` (porta 4500) | `npm run build:creative-lab` → `dist/creative-lab` |
 | Tech Creator | `npm run dev:tech-creator` (porta 4400) | `npm run build:tech-creator` → `dist/tech-creator` |
 | Cafeína HUB | [Instruções do HUB](apps/hub/README.md) | |
 
-O Design System e o Creative Lab usam o mesmo servidor de desenvolvimento. O build de publicação do Design System inclui o Lab e preserva as rotas `/engineering/` e `/lab/`, com as especialidades sob `/lab/`. O build isolado do Lab serve para testar apenas suas páginas.
+O Creative Lab abre em `/` e tem rotas próprias, como `/film/` e `/imaging/`. O Design System preserva `/engineering/` e redireciona as antigas URLs `/lab/*` para o subdomínio do Lab. Depois do build, use `npm run preview:creative-lab` (4501) ou `npm run preview:tech-creator` (4401).
+
+Para a matriz de regressão, `npm run doctor` prepara também `dist/integration` com as rotas históricas do Design System e do Lab. Esse diretório só serve aos testes. Rode `npm run test:e2e` depois do doctor, com as portas 4201 e 4300 livres. Os testes independentes usam os respectivos builds e rodam com `npm test -w @cafeina/lab` e `npm test -w @cafeina/tech-creator`.
 
 O [Tech Creator](apps/tech-creator/README.md) reúne pesquisa, produção e distribuição editorial. Cada card tem seu próprio arquivo. Use `npm run export:tech-creator` para gerar os PNGs, a legenda e os textos alternativos em `dist/editorial/`.
 
@@ -136,6 +138,17 @@ O workflow `.github/workflows/site-production.yml` tem três jobs. O `verify` ro
 
 - Landing (`cafeina-landing`) em [cafeina.dev.br](https://cafeina.dev.br)
 - Design System (`cafeina-design-system`) em [design-system.cafeina.dev.br](https://design-system.cafeina.dev.br)
+
+### Deploys independentes
+
+| Aplicação | Workflow | Worker de arquivos estáticos |
+| --- | --- | --- |
+| Creative Lab | [creative-lab-production.yml](.github/workflows/creative-lab-production.yml) | `cafeina-creative-lab` |
+| Tech Creator | [tech-creator-production.yml](.github/workflows/tech-creator-production.yml) | `cafeina-tech-creator` |
+
+Alterações específicas em `apps/lab/` ou `apps/tech-creator/` publicam apenas a aplicação afetada ao entrar na `main`. Mudanças compartilhadas podem acionar mais de um fluxo. Cada workflow testa o próprio build, simula o deploy e publica o artefato verificado. Para republicar uma aplicação, execute seu workflow na `main` pelo GitHub Actions. PRs fazem apenas verificação.
+
+Os domínios ficam no `wrangler.jsonc` de cada aplicação. O ambiente GitHub `hub-production` é o mesmo usado pela landing para obter `CLOUDFLARE_API_TOKEN`. A credencial precisa permitir o deploy de Workers e a configuração dos domínios na zona `cafeina.dev.br`. O HUB mantém seu fluxo separado.
 
 ## Real Estate Studio
 

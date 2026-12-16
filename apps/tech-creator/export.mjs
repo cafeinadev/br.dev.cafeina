@@ -59,7 +59,7 @@ async function render(stage) {
   const server = await preview({
     configFile: false,
     appType: 'mpa',
-    build: { outDir: join(dist, 'tech-creator') },
+    build: { outDir: join(dist, 'editorial-preview') },
     preview: { host: '127.0.0.1', port: 0 },
   });
   let browser;
