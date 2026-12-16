@@ -9,7 +9,7 @@ Para cada foto:
   4. Luz: Marigold Normals dá as normais e o Marigold IID (lighting) separa o sombreamento
      original. O shader troca esse sombreamento por um novo, com a luz seguindo o ponteiro.
 
-Saída em src/design-system/lab/media/depth/:
+Saída em apps/lab/media/depth/:
   <id>-bg.webp        fundo preenchido (RGB)
   <id>-fg.webp        objeto com alfa (RGBA), cores estendidas para fora da borda
   <id>-depth.webp     R = profundidade do fundo, G = do objeto (lossless)
@@ -39,7 +39,7 @@ import onnxruntime as ort
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-MEDIA = os.path.join(ROOT, 'src', 'design-system', 'lab', 'media')
+MEDIA = os.path.join(ROOT, 'apps', 'lab', 'media')
 OUT = os.path.join(MEDIA, 'depth')
 
 # id: (foto de origem, caixa x0, y0, x1, y1 em 0–1 que indica o objeto ao SAM, recorte).

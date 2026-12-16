@@ -1,6 +1,6 @@
 # Uma sala, dois usos
 
-O [Real Estate Studio](../../src/design-system/lab/imaging/index.html) usa uma sala fictícia inspirada no Recife. As três imagens são simulações com IA. Não representam um anúncio nem garantem dimensões. O ImageGen gerou a sala vazia e, a partir dela, duas edições independentes. O ComfyUI combina cada edição com a sala vazia. Só os WebP e o manifesto de mídia vão para a pasta pública do estudo.
+O [Real Estate Studio](../../apps/lab/imaging/index.html) usa uma sala fictícia inspirada no Recife. As três imagens são simulações com IA. Não representam um anúncio nem garantem dimensões. O ImageGen gerou a sala vazia e, a partir dela, duas edições independentes. O ComfyUI combina cada edição com a sala vazia. Só os WebP e o manifesto de mídia vão para a pasta pública do estudo.
 
 ## Preparar uma reprodução
 

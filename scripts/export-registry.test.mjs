@@ -9,7 +9,7 @@ const registry = buildRegistry();
 test('lists every MPA entry with a budget and at least one section', () => {
   const entries = readEntries(process.cwd());
   assert.equal(registry.routes.length, entries.length);
-  const sitemap = readFileSync('src/design-system/sitemap.xml', 'utf8');
+  const sitemap = readFileSync('apps/design-system/sitemap.xml', 'utf8');
   for (const route of registry.routes) {
     assert.ok(route.budget, `sem orçamento: ${route.path}`);
     assert.ok(route.sections.length > 0, `sem seções: ${route.path}`);
@@ -102,8 +102,8 @@ test('cada shader lista linguagem e backend, com WGSL/WebGPU antes do GLSL (#56)
         backend: 'WebGPU',
         source:
           shader.id === 'sdf-field' || shader.id === 'sdf-studio'
-            ? `src/design-system/lab/${shader.id}-shaders.ts`
-            : 'src/design-system/lab/vfx-wgsl.ts',
+            ? `apps/lab/${shader.id}-shaders.ts`
+            : 'apps/lab/vfx-wgsl.ts',
       });
     }
   }

@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Experimentos da Cafeína Dev 2.9 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa."
+    />
+    <meta name="theme-color" content="#191b16" />
+    <meta name="color-scheme" content="dark" />
+    <title>Creative Lab | Cafeína Dev Design System</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <!-- Fontes do h1 e da navegação pré-carregadas: a troca tardia deslocava o layout (CLS, #53). -->
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-SemiBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-UltraBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style>
+      @import '../../src/shared/experience.css';
+      @import './hub-cards.css';
+      @import './motion-lab.css';
+      @import './scroll-experience.css';
+      @import './creative-coding.css';
+    </style>
+    <script type="module" src="./lab.ts"></script>
+    <!-- og:start (gerado por npm run og:export) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Cafeína Dev" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content="https://design-system.cafeina.dev.br/lab/" />
+    <meta property="og:title" content="Creative Lab | Cafeína Dev Design System" />
+    <meta property="og:description" content="Experimentos da Cafeína Dev 2.9 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa." />
+    <meta property="og:image" content="https://design-system.cafeina.dev.br/brand/og/lab.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Creative Lab: Experimentos da Cafeína Dev 2.9 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Creative Lab | Cafeína Dev Design System" />
+    <meta name="twitter:description" content="Experimentos da Cafeína Dev 2.9 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa." />
+    <meta name="twitter:image" content="https://design-system.cafeina.dev.br/brand/og/lab.jpg" />
+    <meta name="twitter:image:alt" content="Creative Lab: Experimentos da Cafeína Dev 2.9 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://design-system.cafeina.dev.br/lab/#webpage","url":"https://design-system.cafeina.dev.br/lab/","name":"Creative Lab | Cafeína Dev Design System","description":"Experimentos da Cafeína Dev 2.9 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa.","inLanguage":"pt-BR","image":"https://design-system.cafeina.dev.br/brand/og/lab.jpg","isPartOf":{"@type":"WebSite","@id":"https://design-system.cafeina.dev.br/#website","name":"Design System da Cafeína Dev","url":"https://design-system.cafeina.dev.br/"},"author":{"@id":"https://cafeina.dev.br/#person"},"publisher":{"@id":"https://cafeina.dev.br/#organization"}}</script>
+    <!-- og:end -->
+  </head>
+  <body>
+    <!-- @include partials/experience-header-lab.html -->
+    <main id="conteudo" class="experience-wrap" tabindex="-1">
+      <header class="lab-hero">
+        <div class="lab-hero__copy">
+          <p class="experience-kicker">Design System 2.9 · Modular Lab</p>
+          <h1 lang="en">Creative Lab<span aria-hidden="true">.</span></h1>
+          <p>
+            Experimente como tempo, luz, código, perspectiva e rolagem mudam a mesma linguagem
+            visual.
+          </p>
+          <a class="experience-action" href="#movimento">Explorar experimentos</a>
+        </div>
+        <figure class="lab-hero__image">
+          <img
+            src="/brand/aneis.webp"
+            width="1280"
+            height="720"
+            fetchpriority="high"
+            alt="Escultura de anéis amarelos iluminada sobre fundo escuro"
+          />
+        </figure>
+      </header>
+      <!-- @include partials/lab-specialty-nav.html -->
+      <noscript
+        ><p>
+          As descrições, o vídeo e as cenas estáticas funcionam sem JavaScript. Ative-o para
+          interagir com as demos que usam controles por script.
+        </p></noscript
+      >
+
+      <section class="experiment" id="movimento" aria-labelledby="motion-title">
+        <div class="experiment__intro">
+          <h2 id="motion-title" lang="en">Motion</h2>
+          <p>
+            Compare a mesma transição com velocidade constante e com a curva escolhida. O gráfico
+            mostra a forma da curva, e a coreografia encadeia o deslocamento e o destaque final.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Duração</dt>
+            <dd>
+              Use Feedback para respostas imediatas e Entrada para revelar um bloco. Reserve Ênfase
+              para destaques maiores.
+            </dd>
+            <dt>Curva</dt>
+            <dd>
+              Desacelerar chega devagar e serve a entradas. Use Padrão nas mudanças de estado,
+              Acelerar em saídas e Mola quando a peça pode passar do ponto e voltar.
+            </dd>
+            <dt>Intensidade e coreografia</dt>
+            <dd>
+              Desloque, destaque em escala e retorne ao tamanho original. Use o destaque expressivo
+              apenas quando a peça for o centro da atenção.
+            </dd>
+          </dl>
+          <details class="motion-code">
+            <summary>Código desta configuração (CSS, WAAPI e GSAP)</summary>
+            <p>
+              O código acompanha as escolhas do painel e lê durações, curvas e escalas dos tokens.
+            </p>
+            <div class="motion-code__actions">
+              <button type="button" id="motion-copy" disabled>Copiar código</button>
+              <span class="experiment__note" id="motion-copy-status" role="status"></span>
+            </div>
+            <pre tabindex="0"><code id="motion-code-output">/* CSS: transição com os tokens */
+.marca {
+  transition: translate var(--cd-motion-duration-entrance) var(--cd-motion-easing-entrance);
+}</code></pre>
+          </details>
+        </div>
+        <div class="experiment__panel">
+          <div class="motion-stage">
+            <div class="motion-demo" aria-hidden="true">
+              <div>
+                <span>Linear</span>
+                <div class="motion-track">
+                  <span class="motion-trail" data-trail="linear" hidden></span>
+                  <i data-motion="linear"></i>
+                </div>
+              </div>
+              <div>
+                <span>Curva</span>
+                <div class="motion-track">
+                  <span class="motion-trail" data-trail="chosen" hidden></span>
+                  <i data-motion="chosen"></i>
+                </div>
+              </div>
+            </div>
+            <figure class="motion-graph">
+              <svg viewBox="0 0 100 100" role="img" aria-labelledby="motion-graph-title">
+                <title id="motion-graph-title">
+                  Gráfico da curva Desacelerar: progresso ao longo do tempo, comparado à linear.
+                </title>
+                <path class="motion-graph__grid" d="M5 85H95M5 15H95M5 5V95" />
+                <path class="motion-graph__linear" d="M5 85L95 15" />
+                <path
+                  class="motion-graph__curve"
+                  id="motion-graph-curve"
+                  d="M5 85C19.4 15 32 15 95 15"
+                />
+                <circle
+                  class="motion-graph__dot motion-graph__dot--linear"
+                  cx="5"
+                  cy="85"
+                  r="2.5"
+                />
+                <g class="motion-graph__dot-x">
+                  <circle class="motion-graph__dot" cx="5" cy="85" r="3" />
+                </g>
+              </svg>
+              <figcaption>Tempo → · progresso ↑ · tracejado: linear</figcaption>
+            </figure>
+          </div>
+          <fieldset
+            class="experiment__controls"
+            id="motion-controls"
+            aria-label="Ajustes de movimento"
+            disabled
+          >
+            <label>
+              Duração
+              <select id="motion-duration">
+                <option value="feedback">Feedback</option>
+                <option value="transition">Transição</option>
+                <option value="entrance" selected>Entrada</option>
+                <option value="emphasis">Ênfase</option>
+              </select>
+            </label>
+            <label>
+              Curva
+              <select id="motion-easing">
+                <option value="entrance">Desacelerar</option>
+                <option value="standard">Padrão</option>
+                <option value="accelerate">Acelerar</option>
+                <option value="spring">Mola</option>
+              </select>
+            </label>
+            <label>
+              Intensidade
+              <select id="motion-intensity">
+                <option value="subtle">Sutil</option>
+                <option value="expressive" selected>Expressivo</option>
+              </select>
+            </label>
+            <label class="experiment__check"
+              ><input type="checkbox" id="motion-slow" /> Câmera lenta (×0,25)</label
+            >
+            <label class="experiment__check"
+              ><input type="checkbox" id="motion-trail" /> Rastro de quadros</label
+            >
+            <button type="button" id="motion-play">Comparar curvas</button>
+          </fieldset>
+          <p class="experiment__note" id="motion-status" role="status">A cena começa em repouso.</p>
+        </div>
+      </section>
+
+      <section class="experiment" id="cinematography" aria-labelledby="cinematography-title">
+        <div class="experiment__intro">
+          <h2 id="cinematography-title" lang="en">Cinematography</h2>
+          <p>
+            Uma volta da escultura de anéis. O amarelo recorta a forma, e a iluminação lateral
+            revela o volume sobre fundo escuro.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Enquadramento</dt>
+            <dd>Plano aberto para mostrar a silhueta, detalhe para destacar o material.</dd>
+            <dt>Tratamento</dt>
+            <dd>Preserve o preto e limite o brilho para manter textura e contraste.</dd>
+            <dt>Loop</dt>
+            <dd>
+              Combine o fim e o início do movimento e deixe a repetição a cargo de quem assiste.
+            </dd>
+          </dl>
+        </div>
+        <div class="experiment__panel">
+          <div class="experiment__stage film-stage">
+            <video
+              id="film"
+              controls
+              muted
+              playsinline
+              preload="none"
+              width="1280"
+              height="720"
+              poster="/brand/aneis.webp"
+              src="./media/aneis.mp4"
+              aria-label="Uma volta da escultura de anéis, sem áudio"
+            >
+              <a href="./media/aneis.mp4">Abrir o vídeo da escultura</a>
+            </video>
+          </div>
+          <div class="experiment__controls">
+            <label
+              >Enquadramento
+              <select id="film-frame">
+                <option value="wide">Plano aberto</option>
+                <option value="detail">Detalhe (2×)</option>
+              </select>
+            </label>
+            <label class="experiment__check"
+              ><input type="checkbox" id="film-loop" /> Repetir vídeo</label
+            >
+          </div>
+          <div class="film-frames">
+            <figure>
+              <div>
+                <img
+                  src="/brand/aneis.webp"
+                  width="1280"
+                  height="720"
+                  alt="Escultura inteira de anéis amarelos sobre fundo escuro"
+                />
+              </div>
+              <figcaption>Plano aberto</figcaption>
+            </figure>
+            <figure>
+              <div>
+                <img
+                  src="/brand/aneis.webp"
+                  width="1280"
+                  height="720"
+                  alt="Encontro dos anéis no centro da escultura"
+                />
+              </div>
+              <figcaption>Detalhe (2×)</figcaption>
+            </figure>
+          </div>
+          <p class="experiment__note">
+            Vídeo de 6 s, 1280 × 720, sem áudio. Os anéis giram juntos e retornam à pose inicial.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="experiment studio-card"
+        id="cinematography-studio"
+        aria-labelledby="cinema-studio-title"
+      >
+        <div class="experiment__intro">
+          <p class="experience-kicker">Motion &amp; Film · Produto</p>
+          <h2 id="cinema-studio-title" data-vt="cinema-studio" lang="en">Cinematography Studio</h2>
+          <p>
+            Composição completa do case Luz de estúdio integrando máscara de vídeo em estêncil
+            nativo, fotografias inicial e final, salto rápido por capítulo no player e exploração
+            opcional guiada por rolagem.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Mídia sob demanda</dt>
+            <dd>
+              Zero bytes de vídeo na carga inicial (preload="none"), warm-up por intenção e pausa
+              automática fora da tela.
+            </dd>
+            <dt>Continuidade multimodelo</dt>
+            <dd>
+              Integração entre stills em estúdio, filme Veo 3.1 e atalho para inspeção 3D em WebGL.
+            </dd>
+          </dl>
+        </div>
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
+            <img
+              src="./media/luz-de-estudio-poster.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="Luminária âmbar Luz de estúdio sobre mesa texturizada escura"
+            />
+          </figure>
+          <ul class="studio-card__pills" role="list">
+            <li>Estêncil em vídeo</li>
+            <li>Player nativo</li>
+            <li>Capítulos diretos</li>
+            <li>GSAP opt-in</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/film/#cinematography-studio"
+              >Abrir estúdio Cinematography <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="experiment" id="creative-coding" aria-labelledby="coding-title">
+        <div class="experiment__intro">
+          <h2 id="coding-title" lang="en">Creative Coding</h2>
+          <p>
+            O mesmo campo de partículas é desenhado em Canvas ou SVG. A semente repete exatamente
+            uma composição, inclusive pelo link, e a densidade ajusta quantos pontos entram nela.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Canvas</dt>
+            <dd>Redesenhe um quadro em uma única superfície.</dd>
+            <dt>SVG</dt>
+            <dd>Use pontos vetoriais para preservar a nitidez em qualquer escala.</dd>
+            <dt>Semente</dt>
+            <dd>
+              Um gerador pseudoaleatório com semente fixa produz sempre o mesmo campo. Compartilhe o
+              link para repetir a composição em outra tela.
+            </dd>
+          </dl>
+        </div>
+        <div class="experiment__panel">
+          <div
+            class="experiment__stage generative-stage"
+            role="img"
+            aria-label="Campo de partículas amarelas distribuídas em braços espirais"
+          >
+            <img
+              class="experiment__fallback"
+              src="./media/particulas.svg"
+              width="640"
+              height="360"
+              loading="lazy"
+              alt=""
+            />
+            <canvas
+              id="particles-canvas"
+              width="640"
+              height="360"
+              aria-hidden="true"
+              hidden
+            ></canvas>
+            <svg id="particles-svg" viewBox="0 0 640 360" aria-hidden="true" hidden></svg>
+          </div>
+          <fieldset
+            class="experiment__controls cc-controls"
+            id="particles-controls"
+            aria-label="Ajustes do campo de partículas"
+            disabled
+          >
+            <label
+              >Renderização
+              <select id="particles-medium">
+                <option value="canvas">Canvas</option>
+                <option value="svg">SVG</option>
+              </select>
+            </label>
+            <label
+              >Densidade
+              <input
+                type="range"
+                id="particles-density"
+                min="40"
+                max="160"
+                step="20"
+                value="100"
+                aria-valuetext="100 partículas"
+            /></label>
+            <label
+              >Semente
+              <input
+                type="number"
+                id="particles-seed-input"
+                min="1"
+                max="9999"
+                step="1"
+                value="1"
+                inputmode="numeric"
+            /></label>
+            <button type="button" id="particles-seed">Nova composição</button>
+            <label class="experiment__check"
+              ><input type="checkbox" id="particles-animate" /> Animar campo</label
+            >
+          </fieldset>
+          <div class="cc-actions">
+            <button type="button" class="cc-btn--ghost" id="particles-copy" disabled>
+              Copiar link
+            </button>
+            <button type="button" class="cc-btn--ghost" id="particles-png" disabled>
+              Baixar PNG
+            </button>
+            <button type="button" class="cc-btn--ghost" id="particles-svg-download" disabled>
+              Baixar SVG
+            </button>
+          </div>
+          <p id="particles-status" class="experiment__note" role="status">
+            Semente 1 · 100 partículas
+          </p>
+        </div>
+      </section>
+
+      <section class="experiment studio-card" id="spatial-design" aria-labelledby="spatial-title">
+        <div class="experiment__intro">
+          <p class="experience-kicker">Creative Coding &amp; 3D</p>
+          <h2 id="spatial-title" data-vt="spatial-design" lang="en">Spatial Design &amp; WebGL</h2>
+          <p>
+            Motor tridimensional próprio em WebGL2 e WebGL com shaders GLSL para materiais metálico,
+            fosco e vidro âmbar translúcido, além de comparativo direto em Canvas 2D.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Shaders &amp; iluminação</dt>
+            <dd>
+              Cálculo de luz difusa, especular Blinn-Phong e Fresnel na GPU sem bibliotecas
+              externas.
+            </dd>
+            <dt>Órbita acessível</dt>
+            <dd>
+              Arraste por Pointer Events, ajuste fino por teclado e pausa automática fora da área
+              visível.
+            </dd>
+          </dl>
+        </div>
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
+            <img
+              src="/brand/aneis.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="Escultura metálica de três anéis iluminada em perspectiva"
+            />
+          </figure>
+          <ul class="studio-card__pills" role="list">
+            <li>WebGL2 + GLSL</li>
+            <li>Blinn-Phong &amp; Fresnel</li>
+            <li>Vidro âmbar</li>
+            <li>Canvas 2D fallback</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/spatial/#spatial-design"
+              >Abrir estúdio Spatial 3D <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="experiment experiment--scroll"
+        id="scroll-experiences"
+        aria-labelledby="scroll-title"
+      >
+        <div class="experiment__intro">
+          <h2 id="scroll-title" lang="en">Scroll Experiences</h2>
+          <p>
+            Três quadros conduzem a leitura. Enquanto o painel acompanha a rolagem, cada quadro se
+            fixa em pilha (<strong>sticky</strong>) e o fundo desliza com
+            <strong>parallax</strong> em CSS nativo (<code>animation-timeline</code>). O JavaScript
+            entra só nos navegadores sem suporte.
+          </p>
+          <div class="scroll-meter">
+            <nav aria-label="Quadros da história">
+              <ol class="scroll-chapters" id="scroll-chapters">
+                <li>
+                  <a href="#scroll-step-0" data-chapter="0" aria-current="step"
+                    ><span>01</span> Entrada</a
+                  >
+                </li>
+                <li>
+                  <a href="#scroll-step-1" data-chapter="1"><span>02</span> Detalhe</a>
+                </li>
+                <li>
+                  <a href="#scroll-step-2" data-chapter="2"><span>03</span> Composição</a>
+                </li>
+              </ol>
+            </nav>
+            <div class="scroll-progress" aria-hidden="true">
+              <span id="scroll-progress-bar"></span>
+            </div>
+          </div>
+          <div class="experiment__controls">
+            <button type="button" id="scroll-toggle" aria-pressed="true">Pausar parallax</button>
+            <label class="experiment__check"
+              ><input type="checkbox" id="scroll-sticky" checked /> Fixar quadros (sticky)</label
+            >
+          </div>
+          <p class="experiment__note" id="scroll-status" role="status">
+            Parallax e fixação sticky ativos. Role ou escolha um quadro para acompanhar a história.
+          </p>
+        </div>
+        <div class="scroll-story" id="scroll-story">
+          <figure
+            id="scroll-step-0"
+            data-step="0"
+            data-active="true"
+            tabindex="-1"
+            style="--step-index: 0"
+          >
+            <div class="scroll-frame scroll-frame--light" aria-hidden="true"></div>
+            <figcaption>
+              <span class="scroll-step">01</span>
+              <strong>Entrada</strong>
+              <span>A luz revela a silhueta.</span>
+            </figcaption>
+          </figure>
+          <figure
+            id="scroll-step-1"
+            data-step="1"
+            data-active="false"
+            tabindex="-1"
+            style="--step-index: 1"
+          >
+            <div class="scroll-frame scroll-frame--detail" aria-hidden="true"></div>
+            <figcaption>
+              <span class="scroll-step">02</span>
+              <strong>Detalhe</strong>
+              <span>As bordas iluminadas dão escala ao volume.</span>
+            </figcaption>
+          </figure>
+          <figure
+            id="scroll-step-2"
+            data-step="2"
+            data-active="false"
+            tabindex="-1"
+            style="--step-index: 2"
+          >
+            <div class="scroll-frame scroll-frame--wide" aria-hidden="true"></div>
+            <figcaption>
+              <span class="scroll-step">03</span>
+              <strong>Composição</strong>
+              <span>O plano aberto reúne os anéis.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="experiment studio-card" id="css-nativo" aria-labelledby="css-native-title">
+        <div class="experiment__intro">
+          <p class="experience-kicker">Motion &amp; Interaction</p>
+          <h2 id="css-native-title" data-vt="native">CSS nativo</h2>
+          <p>
+            Gire uma cena em camadas, altere a largura de um componente, ajuste cores em
+            <code>oklch()</code> e acompanhe animações conduzidas pela rolagem, tudo sem bibliotecas.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Rota própria</dt>
+            <dd>
+              As demos ao vivo e o CSS delas carregam só em <code>/lab/native/</code>, para o Hub
+              continuar leve.
+            </dd>
+            <dt>Fronteira experimental</dt>
+            <dd>
+              Os 22 recursos ainda em teste, como <code>if()</code> e <code>@function</code>, ficam
+              em <a href="/lab/css/">/lab/css/</a>.
+            </dd>
+          </dl>
+        </div>
+        <div class="studio-card__panel">
+          <ul class="studio-card__pills" role="list">
+            <li>CSS 3D &amp; Perspective</li>
+            <li>Container Queries</li>
+            <li>:has() e @layer</li>
+            <li>oklch() e cor relativa</li>
+            <li>Scroll-driven</li>
+            <li>sibling-index()</li>
+            <li>Vidro líquido</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/native/#css-nativo"
+              >Abrir CSS nativo <span aria-hidden="true">↗</span></a
+            >
+            <a class="experience-action" href="/lab/css/"
+              >Abrir CSS experimental <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="experiment studio-card" id="portrait-studio" aria-labelledby="portrait-title">
+        <div class="experiment__intro">
+          <p class="experience-kicker">Photography &amp; AI Imaging · Personal Branding</p>
+          <h2 id="portrait-title" data-vt="portrait-studio" lang="en">Portrait Studio</h2>
+          <p>
+            Série de 8 direções fotográficas guiadas pela paleta Outono Profundo com comparador
+            Antes/Depois por arraste e teclado, matriz de prompts e critérios de fidelidade
+            anatômica.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Auditoria visual</dt>
+            <dd>
+              Comparativo lado a lado preservando textura real de pele, barba, cabelo e geometria
+              facial.
+            </dd>
+            <dt>Registro técnico</dt>
+            <dd>
+              Lentes 35 mm / 50 mm / 85 mm, iluminação Rembrandt/âmbar e exportação dos prompts.
+            </dd>
+          </dl>
+        </div>
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
+            <img
+              src="./media/portraits/creative-developer.webp"
+              width="800"
+              height="1000"
+              loading="lazy"
+              decoding="async"
+              alt="Retrato Creative Developer de Thiago Prazeres com recorte âmbar"
+            />
+            <img
+              src="./media/portraits/cinematic.webp"
+              width="800"
+              height="1000"
+              loading="lazy"
+              decoding="async"
+              alt="Retrato Cinematic Portrait de alto contraste"
+            />
+          </figure>
+          <ul class="studio-card__pills" role="list">
+            <li>Comparador Antes/Depois</li>
+            <li>8 direções fotográficas</li>
+            <li>Outono Profundo</li>
+            <li>Prompts auditados</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/imaging/#portrait-studio"
+              >Abrir Portrait Studio <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="experiment studio-card"
+        id="creative-automation"
+        aria-labelledby="automation-title"
+      >
+        <div class="experiment__intro">
+          <p class="experience-kicker">Design Systems &amp; Automação</p>
+          <h2 id="automation-title" data-vt="creative-automation" lang="en">Creative Automation</h2>
+          <p>
+            Estúdio paramétrico alimentado diretamente pelos tokens CSS e contrato W3C DTCG para
+            gerar peças Open Graph, Feed 1:1, Story 9:16 e Thumbnail com auditoria de contraste.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Saída multiformato</dt>
+            <dd>
+              Mesmo briefing deriva os quatro formatos com semente determinística e exportação
+              SVG/PNG.
+            </dd>
+            <dt>Gate de acessibilidade</dt>
+            <dd>Pares de cor auditados contra WCAG AA/AAA com manifesto JSON copiável.</dd>
+          </dl>
+        </div>
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
+            <img
+              src="./media/particulas.svg"
+              width="640"
+              height="360"
+              loading="lazy"
+              decoding="async"
+              alt="Diagrama vetorial paramétrico da automação criativa"
+            />
+          </figure>
+          <ul class="studio-card__pills" role="list">
+            <li>W3C DTCG</li>
+            <li>SVG + PNG no navegador</li>
+            <li>4 formatos simultâneos</li>
+            <li>Auditoria WCAG AAA</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/automation/#creative-automation"
+              >Abrir Creative Automation <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="experiment studio-card"
+        id="motion-branding"
+        aria-labelledby="motion-branding-title"
+      >
+        <div class="experiment__intro">
+          <p class="experience-kicker">Brand &amp; Typography</p>
+          <h2 id="motion-branding-title" data-vt="motion-branding" lang="en">
+            SVG &amp; Motion Branding
+          </h2>
+          <p>
+            Doze experimentos vetoriais nativos sem dependências: seis leituras autorais do símbolo
+            da Cafeína Dev e os dois padrões de produção em clientes (SVG inline estruturado e
+            revelação em camadas).
+          </p>
+          <dl class="experiment__notes">
+            <dt>Controle vetorial</dt>
+            <dd>Path drawing com getTotalLength(), WAAPI, morphing procedural e filtros SVG.</dd>
+            <dt>Segurança visual</dt>
+            <dd>
+              Garantia de visibilidade sem JavaScript e estado final imediato em movimento reduzido.
+            </dd>
+          </dl>
+        </div>
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
+            <img
+              src="/brand/aneis.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="Estudo de iluminação e movimento de marca"
+            />
+          </figure>
+          <ul class="studio-card__pills" role="list">
+            <li>6 leituras do símbolo</li>
+            <li>Padrão Luiza Moneta</li>
+            <li>Padrão Bravo</li>
+            <li>WAAPI nativo</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/branding/#motion-branding"
+              >Abrir SVG & Motion Branding <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="experiment studio-card"
+        id="kinetic-typography"
+        aria-labelledby="kinetic-title"
+      >
+        <div class="experiment__intro">
+          <p class="experience-kicker">Brand &amp; Typography</p>
+          <h2 id="kinetic-title" data-vt="kinetic-typography" lang="en">
+            Kinetic Typography Studio
+          </h2>
+          <p>
+            Estúdio editável em Friends com dez tratamentos tipográficos (Split, Mask Reveal,
+            Scramble, Marquee, Fluid, Image/Video Mask, 3D, Scroll e Interactive) e código
+            HTML/CSS/JS copiável.
+          </p>
+          <dl class="experiment__notes">
+            <dt>APIs 100% nativas</dt>
+            <dd>Intl.Segmenter em pt-BR, WAAPI, CSS 3D preserve-3d, cqi e física de mola 2D.</dd>
+            <dt>Snippets seguros</dt>
+            <dd>
+              Exportação autossuficiente com escape contra &lt;/script&gt; e foco completo por
+              teclado.
+            </dd>
+          </dl>
+        </div>
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
+            <div
+              class="studio-card__type studio-card__type--dark"
+              role="img"
+              aria-label="Prévia tipográfica: frase Código que ganha movimento em Friends UltraBold"
+            >
+              <span>Código que ganha <em>movimento.</em></span>
+            </div>
+          </figure>
+          <ul class="studio-card__pills" role="list">
+            <li>10 tratamentos</li>
+            <li>Texto editável pt-BR</li>
+            <li>Física magnética 2D</li>
+            <li>Código copiável</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/typography/#kinetic-typography"
+              >Abrir Kinetic Typography <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+      <section
+        class="experiment studio-card"
+        id="art-direction"
+        aria-labelledby="art-direction-title"
+      >
+        <div class="experiment__intro">
+          <p class="experience-kicker">Brand &amp; Typography · Prévia Landing 3.0</p>
+          <h2 id="art-direction-title" data-vt="art-direction" lang="en">Art Direction Studio</h2>
+          <p>
+            Composição de abertura institucional combinando assinatura SVG animada, pôster
+            tipográfico 4:5 com parallax sutil e componentes comerciais nativos com LCP estático.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Primeiro byte rápido</dt>
+            <dd>
+              Headline e pôster tipográfico chegam prontos em HTML/CSS antes de qualquer script.
+            </dd>
+            <dt>Componentes comerciais</dt>
+            <dd>
+              Reutilização direta de dialog, acordeão exclusivo e provas sem bibliotecas externas.
+            </dd>
+          </dl>
+        </div>
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
+            <div
+              class="studio-card__type"
+              role="img"
+              aria-label="Prévia do pôster tipográfico da Landing 3.0: monograma Cd sobre âmbar"
+            >
+              <span class="studio-card__mono">Cd.</span>
+            </div>
+          </figure>
+          <ul class="studio-card__pills" role="list">
+            <li>LCP estático</li>
+            <li>Assinatura SVG</li>
+            <li>Direções tipográficas</li>
+            <li>Dialog comercial nativo</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/branding/#art-direction"
+              >Abrir Art Direction Studio <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="experiment studio-card"
+        id="industrial-pilot"
+        aria-labelledby="industrial-pilot-title"
+      >
+        <div class="experiment__intro">
+          <p class="experience-kicker">Brand &amp; Typography · Setor Industrial</p>
+          <h2 id="industrial-pilot-title" data-vt="industrial-pilot" lang="en">
+            Industrial Direction Pilot
+          </h2>
+          <p>
+            Piloto industrial com Bravo Equipamentos e Mega Equipamentos reunindo malha blueprint,
+            Barlow Condensed auto-hospedada (SIL OFL 1.1), máscaras chanfradas e comparação plano
+            aberto/detalhe.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Ativos autorizados</dt>
+            <dd>
+              Fotografias reais em WebP (&lt; 90 KB) e licença tipográfica documentada em
+              /brand/fonts/.
+            </dd>
+            <dt>Direção sob medida</dt>
+            <dd>
+              Troca entre operação de contêineres ISO 20' e geradores 5 kVA com CTAs comerciais.
+            </dd>
+          </dl>
+        </div>
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
+            <img
+              src="./media/industrial/bravo-wide.webp"
+              width="960"
+              height="640"
+              loading="lazy"
+              decoding="async"
+              alt="Módulo escritório em contêiner ISO da Bravo Equipamentos"
+            />
+            <img
+              src="./media/industrial/mega-wide.webp"
+              width="960"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="Gerador 5 kVA da Mega Equipamentos em operação"
+            />
+          </figure>
+          <ul class="studio-card__pills" role="list">
+            <li>Bravo &amp; Mega</li>
+            <li>Barlow Condensed OFL</li>
+            <li>Chanfro geométrico</li>
+            <li>Escala &amp; materiais</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/branding/#industrial-pilot"
+              >Abrir Piloto Industrial <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="experiment studio-card"
+        id="showcase"
+        aria-labelledby="showcase-card-title"
+      >
+        <div class="experiment__intro">
+          <p class="experience-kicker">Pilar A · Visual Showcase</p>
+          <h2 id="showcase-card-title" data-vt="showcase" lang="en">Showcase</h2>
+          <p>
+            Abertura editorial em 60 fps combinando cortina WAAPI, spotlight atmosférico em
+            <code>@property</code>, textura óptica SVG e galeria horizontal pinned com expansão por
+            <code>startViewTransition()</code> e fallback FLIP.
+          </p>
+        </div>
+        <div class="studio-card__panel">
+          <figure class="studio-card__preview">
+            <img
+              src="./media/luz-de-estudio-poster.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="Showreel Hero e galeria editorial do Creative Lab"
+            />
+          </figure>
+          <ul class="studio-card__pills" role="list">
+            <li>&lt;= 3,5 kB JS inicial</li>
+            <li>Curtain WAAPI</li>
+            <li>Pinned Reel + FLIP</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/showcase/"
+              >Abrir Showcase <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="experiment studio-card"
+        id="interaction-studio"
+        aria-labelledby="interaction-card-title"
+      >
+        <div class="experiment__intro">
+          <p class="experience-kicker">Pilar B · UI/UX &amp; Audio</p>
+          <h2 id="interaction-card-title" data-vt="interaction" lang="en">
+            Interaction &amp; Sonic Lab
+          </h2>
+          <p>
+            Command Palette universal (<code>⌘K</code>), dock magnético em
+            <code>CSS Anchor Positioning</code> com fallback WAAPI, divisor redimensionável e
+            micro-interações sonoras procedurais opt-in em Web Audio API.
+          </p>
+        </div>
+        <div class="studio-card__panel">
+          <ul class="studio-card__pills" role="list">
+            <li>Command Palette ⌘K</li>
+            <li>CSS Anchor Dock</li>
+            <li>Split 30/55/75%</li>
+            <li>Web Audio Opt-In</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/interaction/"
+              >Abrir Interaction &amp; Sonic Lab <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="experiment studio-card" id="vfx-bench" aria-labelledby="vfx-card-title">
+        <div class="experiment__intro">
+          <p class="experience-kicker">Pilar C · GPU &amp; Shaders</p>
+          <h2 id="vfx-card-title" data-vt="vfx" lang="en">GLSL Shader &amp; VFX Bench</h2>
+          <p>
+            Quatro shaders calibrados na paleta da marca (FBM, vidro canelado refratando tipografia,
+            dithering Bayer 8×8 e halo cromático) em WGSL no WebGPU e em GLSL no WebGL2, lado a
+            lado, com Depth Parallax 2.5D em GPU e exportação
+            <strong>PNG Full HD (1920×1080)</strong>.
+          </p>
+        </div>
+        <div class="studio-card__panel">
+          <ul class="studio-card__pills" role="list">
+            <li>0 Three.js</li>
+            <li>4 Shaders WGSL + GLSL</li>
+            <li>Depth Parallax 2.5D</li>
+            <li>PNG 1920×1080</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/vfx/"
+              >Abrir Shader &amp; VFX Bench <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="experiment studio-card" id="ai-studio" aria-labelledby="ai-card-title">
+        <div class="experiment__intro">
+          <p class="experience-kicker">Pilar D · IA para Conteúdo</p>
+          <h2 id="ai-card-title" data-vt="ai-studio" lang="en">AI Studio</h2>
+          <p>
+            Matriz de direção de arte para ImageGen, Nano Banana Pro e Veo 3.1 com JSON técnico,
+            prompt, negativos e checklist de fidelidade, mais um inspetor com lupa 2,5× e histograma
+            de luminância.
+          </p>
+        </div>
+        <div class="studio-card__panel">
+          <ul class="studio-card__pills" role="list">
+            <li>3 direções</li>
+            <li>3 modelos</li>
+            <li>Lupa 2,5×</li>
+            <li>Histograma Rec. 709</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/ai-studio/"
+              >Abrir AI Studio <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="experiment studio-card"
+        id="commerce-studio"
+        aria-labelledby="commerce-card-title"
+      >
+        <div class="experiment__intro">
+          <p class="experience-kicker">Pilar E · Valor Comercial B2B</p>
+          <h2 id="commerce-card-title" data-vt="commerce" lang="en">Commerce Studio</h2>
+          <p>
+            Configurador de escopo e cotação sem backend, simulador de ROI a partir de LCP, TTFB e
+            Slow 4G em SVG com tabela acessível e um teatro de cases que termina em um
+            <code>&lt;dialog&gt;</code> comercial.
+          </p>
+        </div>
+        <div class="studio-card__panel">
+          <ul class="studio-card__pills" role="list">
+            <li>2 presets B2B</li>
+            <li>WhatsApp · E-mail · CRM</li>
+            <li>SVG + tabela</li>
+            <li>Dialog nativo</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/commerce/"
+              >Abrir Commerce Studio <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="experience-wrap experience-footer">
+      <a href="/engineering/#performance-accessibility"
+        >Limites e alternativas de cada experiência</a
+      >
+    </footer>
+  </body>
+</html>

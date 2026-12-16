@@ -1,5 +1,5 @@
 // SPEC.md (#68): as regras ficam escritas à mão, mas todo número vem das fontes de verdade
-// (scripts/check-budgets.mjs, scripts/media-limits.mjs, scripts/doctor.mjs e package.json).
+// (scripts/check-budgets.mjs, scripts/media-limits.mjs, scripts/doctor.mjs e apps/lab/package.json).
 // Este script reescreve só o bloco entre spec:start e spec:end; com --check falha se o bloco
 // estiver desatualizado (roda no build do Design System e no doctor).
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -31,7 +31,7 @@ export function buildSpecBlock(root = ROOT) {
   const budgets = readBudgets(root);
   const checks = read('scripts/check-budgets.mjs');
   const doctor = read('scripts/doctor.mjs');
-  const pkg = JSON.parse(read('package.json'));
+  const pkg = JSON.parse(read('apps/lab/package.json'));
   const landing = {
     raw: num(checks, /LANDING_BUDGET = \{ maxRaw: ([\d_]+)/),
     gzip: num(checks, /LANDING_BUDGET = \{[^}]*maxGzip: ([\d_]+)/),
@@ -71,7 +71,7 @@ export function buildSpecBlock(root = ROOT) {
     `- **Mídia:** foto até ${kib(MAX_PHOTO_BYTES)} (também na landing: ${kib(landing.image)}), vídeo até ${kib(MAX_VIDEO_BYTES)}, SVG até ${kib(svg)}, modelo \`.glb\` até ${kib(three.model)}.`,
     `- **Web Vitals de laboratório:** LCP ≤ ${vitals.lcpMs} ms, CLS ≤ ${vitals.cls} e INP ≤ ${vitals.inpMs} ms em ${budgets.webVitals.routes.length} rotas (landing e todo o sitemap do Design System).`,
     '',
-    '### Dependências de produção (de `package.json`)',
+    '### Dependências de produção (de `apps/lab/package.json`)',
     '',
     ...Object.entries(pkg.dependencies ?? {}).map(([name, version]) => `- \`${name}\` ${version}`),
     '',

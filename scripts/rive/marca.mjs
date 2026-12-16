@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Gera src/design-system/lab/media/marca.riv: o símbolo da Cafeína Dev em Rive, com uma state
+ * Gera apps/lab/media/marca.riv: o símbolo da Cafeína Dev em Rive, com uma state
  * machine interativa (#66). O arquivo é escrito direto no formato binário do runtime do Rive
  * (cabeçalho "RIVE" 7.x, objetos com typeKey e propriedades), a partir dos SVGs oficiais em
  * public/brand/logos/. Os números de tipo e propriedade vêm dos *_base.hpp gerados do
@@ -17,8 +17,8 @@ import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
-const OUT = resolve(ROOT, 'src/design-system/lab/media/marca.riv');
-const POSTER = resolve(ROOT, 'src/design-system/lab/media/marca-poster.webp');
+const OUT = resolve(ROOT, 'apps/lab/media/marca.riv');
+const POSTER = resolve(ROOT, 'apps/lab/media/marca-poster.webp');
 
 // ── Formato ─────────────────────────────────────────────────────────────────────────────────
 const T = {

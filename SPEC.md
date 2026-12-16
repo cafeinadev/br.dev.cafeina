@@ -1,6 +1,6 @@
 # SPEC — regras do projeto Cafeína Dev
 
-Este documento reúne num só lugar as regras que valem para a landing (`cafeina.dev.br`), o Design System e o Creative Lab (`design-system.cafeina.dev.br`). Pessoas e agentes de IA seguem o que está aqui. Os números da seção [Números](#números) são gerados a partir das fontes de verdade por `npm run spec:export`, e o build do Design System e o `npm run doctor` falham se o bloco estiver desatualizado. Para mudar um limite, edite a fonte (`scripts/check-budgets.mjs`, `scripts/media-ingest.mjs`, `scripts/doctor.mjs` ou `package.json`) e rode `npm run spec:export`.
+Este documento reúne num só lugar as regras que valem para a landing (`cafeina.dev.br`), o Design System e o Creative Lab (`design-system.cafeina.dev.br`). Pessoas e agentes de IA seguem o que está aqui. Os números da seção [Números](#números) são gerados a partir das fontes de verdade por `npm run spec:export`, e o build do Design System e o `npm run doctor` falham se o bloco estiver desatualizado. Para mudar um limite, edite a fonte (`scripts/check-budgets.mjs`, `scripts/media-ingest.mjs`, `scripts/doctor.mjs` ou `apps/lab/package.json`) e rode `npm run spec:export`.
 
 Documentos vizinhos: [DESIGN.md](DESIGN.md) (identidade visual e tokens), [README.md](README.md) (desenvolvimento e cada experiência do Lab), [AGENTS.md](AGENTS.md) (atalhos para agentes) e o manifesto [`public/brand/registry.json`](public/brand/registry.json).
 
@@ -14,7 +14,7 @@ Documentos vizinhos: [DESIGN.md](DESIGN.md) (identidade visual e tokens), [READM
 
 ## Dependências de produção
 
-A regra é **zero dependências novas de produção**. As exceções aprovadas pelo Thiago estão listadas no bloco gerado (`package.json`) e seguem as regras do kit abaixo. Ferramentas de build e teste ficam em `devDependencies`. Modelos de IA e o Blender rodam offline e só os arquivos gerados entram no repositório.
+A regra é **zero dependências novas de produção**. As exceções aprovadas pelo Thiago estão listadas no bloco gerado (`apps/lab/package.json`) e seguem as regras do kit abaixo. Ferramentas de build e teste ficam em `devDependencies`. Modelos de IA e o Blender rodam offline e só os arquivos gerados entram no repositório.
 
 ## Ferramentas permitidas com critério
 
@@ -114,7 +114,7 @@ Não edite à mão: rode o comando e versione o resultado. O build falha se algu
 - **Mídia:** foto até 90 KiB (também na landing: 90 KiB), vídeo até 2.048 KiB, SVG até 32 KiB, modelo `.glb` até 120 KiB.
 - **Web Vitals de laboratório:** LCP ≤ 2500 ms, CLS ≤ 0.1 e INP ≤ 200 ms em 17 rotas (landing e todo o sitemap do Design System).
 
-### Dependências de produção (de `package.json`)
+### Dependências de produção (de `apps/lab/package.json`)
 
 - `@rive-app/canvas-lite` 2.60.0
 - `gsap` ^3.15.1

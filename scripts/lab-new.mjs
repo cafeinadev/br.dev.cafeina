@@ -40,9 +40,9 @@ const humanTitle =
     .join(' ');
 const specialty = getOption('--specialty', 'Creative Lab');
 
-const dirPath = resolve(`src/design-system/lab/${slug}`);
+const dirPath = resolve(`apps/lab/${slug}`);
 if (existsSync(dirPath)) {
-  console.error(`Erro: a rota src/design-system/lab/${slug}/ já existe.`);
+  console.error(`Erro: a rota apps/lab/${slug}/ já existe.`);
   process.exit(1);
 }
 
@@ -61,7 +61,7 @@ const htmlContent = `<!doctype html>
     <title>${humanTitle} | Cafeína Dev Design System</title>
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <style>
-      @import '../../experience.css';
+      @import '../../../src/shared/experience.css';
       @import './${slug}.css';
     </style>
     <script type="module" src="./${slug}.ts"></script>
@@ -143,18 +143,6 @@ observeSections({
 });
 `;
 
-const vitePath = resolve('vite.config.js');
-const viteSource = readFileSync(vitePath, 'utf8');
-const viteMarker = "            'engineering/index.html',";
-if (!viteSource.includes(viteMarker)) {
-  console.error('Marcador engineering/index.html não encontrado em vite.config.js.');
-  process.exit(1);
-}
-const updatedVite = viteSource.replace(
-  viteMarker,
-  `            'lab/${slug}/index.html',\n${viteMarker}`,
-);
-
 const budgetsPath = resolve('scripts/check-budgets.mjs');
 const budgetsSource = readFileSync(budgetsPath, 'utf8');
 // A linha de /engineering/ muda quando o orçamento é recalibrado: localize-a pelo prefixo.
@@ -172,11 +160,11 @@ const updatedBudgets = budgetsSource.replace(
   `  { page: 'lab/${slug}/index.html', route: '/lab/${slug}/', maxRaw: 85_000, maxGzip: 18_000 },\n${budgetsMarker}`,
 );
 
-const sitemapPath = resolve('src/design-system/sitemap.xml');
+const sitemapPath = resolve('apps/design-system/sitemap.xml');
 const sitemapSource = readFileSync(sitemapPath, 'utf8');
 const sitemapMarker = '  <url>\n    <loc>https://design-system.cafeina.dev.br/engineering/</loc>';
 if (!sitemapSource.includes(sitemapMarker)) {
-  console.error('Marcador /engineering/ não encontrado em src/design-system/sitemap.xml.');
+  console.error('Marcador /engineering/ não encontrado em apps/design-system/sitemap.xml.');
   process.exit(1);
 }
 const updatedSitemap = sitemapSource.replace(
@@ -201,11 +189,11 @@ test.describe('${humanTitle} (/lab/${slug}/)', () => {
 
 if (dryRun) {
   console.log(`[dry-run] Criando rota MPA /lab/${slug}/ (${humanTitle} · ${specialty}):`);
-  console.log(`  - src/design-system/lab/${slug}/index.html`);
-  console.log(`  - src/design-system/lab/${slug}/${slug}.css`);
-  console.log(`  - src/design-system/lab/${slug}/${slug}.ts`);
+  console.log(`  - apps/lab/${slug}/index.html`);
+  console.log(`  - apps/lab/${slug}/${slug}.css`);
+  console.log(`  - apps/lab/${slug}/${slug}.ts`);
   console.log(
-    '  - registro em vite.config.js, scripts/check-budgets.mjs e src/design-system/sitemap.xml',
+    '  - registro em scripts/check-budgets.mjs e apps/design-system/sitemap.xml',
   );
   if (!skipTest) console.log('  - bloco E2E + axe-core adicionado em tests/design-system.spec.ts');
   process.exit(0);
@@ -215,7 +203,6 @@ mkdirSync(dirPath, { recursive: true });
 writeFileSync(resolve(dirPath, 'index.html'), htmlContent);
 writeFileSync(resolve(dirPath, `${slug}.css`), cssContent);
 writeFileSync(resolve(dirPath, `${slug}.ts`), tsContent);
-writeFileSync(vitePath, updatedVite);
 writeFileSync(budgetsPath, updatedBudgets);
 writeFileSync(sitemapPath, updatedSitemap);
 if (!skipTest) {

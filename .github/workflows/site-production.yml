@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - 'src/**'
+      - 'apps/landing/**'
+      - 'apps/design-system/**'
+      - 'apps/lab/**'
+      - 'tsconfig.design-system.json'
       - 'public/**'
       - 'scripts/**'
       - 'creative/real-estate/**'

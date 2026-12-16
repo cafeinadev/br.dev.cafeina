@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url';
 import { readBudgets } from './export-registry.mjs';
 
 const RESULTS_DIR = 'test-results/web-vitals';
-const ENGINEERING = 'src/design-system/engineering/index.html';
+const ENGINEERING = 'apps/design-system/engineering/index.html';
 const START = '<!-- vitals:start (gerado por npm run vitals:report -- --write) -->';
 const END = '<!-- vitals:end -->';
 

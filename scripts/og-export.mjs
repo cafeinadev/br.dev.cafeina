@@ -5,6 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { designSystemEntries, designSystemSource } from './site-pages.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OG_DIR = resolve(ROOT, 'public/brand/og');
@@ -48,27 +49,24 @@ function readMeta(html, file) {
 
 /** Rotas do sitemap do DS + a landing, na ordem em que as imagens são geradas. */
 export function collectPages() {
-  const sitemap = readFileSync(resolve(ROOT, 'src/design-system/sitemap.xml'), 'utf8');
-  const routes = [
-    ...sitemap.matchAll(/<loc>https:\/\/design-system\.cafeina\.dev\.br(\/[^<]*)<\/loc>/g),
-  ].map((m) => m[1]);
   const pages = [
     {
       site: 'landing',
       route: '/',
       slug: 'landing',
-      file: 'src/landing/index.html',
+      file: 'apps/landing/index.html',
       url: `${LANDING_ORIGIN}/`,
       origin: LANDING_ORIGIN,
     },
-    ...routes.map((route) => {
+    ...designSystemEntries(ROOT).map((entry) => {
+      const route = `/${entry.replace(/index\.html$/, '')}`;
       const slug =
         route === '/' ? 'design-system' : route.replace(/^\/|\/$/g, '').replace(/\//g, '-');
       return {
         site: 'design-system',
         route,
         slug,
-        file: `src/design-system${route}index.html`,
+        file: `apps/${designSystemSource(entry)}`,
         url: `${DS_ORIGIN}${route}`,
         origin: DS_ORIGIN,
       };
@@ -220,7 +218,7 @@ async function bundleAutomation() {
       write: false,
       minify: false,
       lib: {
-        entry: resolve(ROOT, 'src/design-system/lab/automation-studio.ts'),
+        entry: resolve(ROOT, 'apps/lab/automation-studio.ts'),
         formats: ['es'],
         fileName: 'automation',
       },

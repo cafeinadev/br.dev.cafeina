@@ -6,7 +6,7 @@ Uso (Blender 4.2+ ou o módulo bpy do PyPI):
   python scripts/blender/caneca.py <saida.glb> [<poster.png>] [--storyboard <pasta>]
 
 Com --storyboard, renderiza um quadro por cena da narrativa de rolagem (#73) a partir de
-src/design-system/lab/scroll-narrative-shots.json, com a mesma câmera do Three.js.
+apps/lab/scroll-narrative-shots.json, com a mesma câmera do Three.js.
 
 O corpo é um torno (Screw) de um perfil, a alça é um toro achatado e o emblema é o
 public/brand/logos/simbolo-amarelo.svg importado, extrudado e curvado sobre a parede.
@@ -219,7 +219,7 @@ if OUT_POSTER:
 if OUT_POSTER and STORYBOARD:
     import json
 
-    shots = json.load(open(os.path.join(ROOT, 'src/design-system/lab/scroll-narrative-shots.json')))
+    shots = json.load(open(os.path.join(ROOT, 'apps/lab/scroll-narrative-shots.json')))
     finishes = {
         'grafite': ('#333530', 0.42, '#fdda0d'),
         'amarelo': ('#fdda0d', 0.34, '#333530'),

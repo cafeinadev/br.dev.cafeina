@@ -4,14 +4,14 @@
  * reduzido (quadro parado), escolhe o modo e salva o canvas em WebP 1280 × 720.
  *
  * Uso: npm run sdf:posters   (PLAYWRIGHT_CHROMIUM_EXECUTABLE=/caminho/chromium, se preciso)
- * Saída: src/design-system/lab/media/sdf-text-poster.webp e sdf-march-poster.webp
+ * Saída: apps/lab/media/sdf-text-poster.webp e sdf-march-poster.webp
  */
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createServer } from 'vite';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
-const MEDIA = resolve(ROOT, 'src/design-system/lab/media');
+const MEDIA = resolve(ROOT, 'apps/lab/media');
 const SHOTS = [
   { mode: 'text', file: 'sdf-text-poster.webp', morph: '0', zoom: '1' },
   { mode: 'march', file: 'sdf-march-poster.webp' },

@@ -383,8 +383,8 @@ const sitemapRoutes = (file, origin) =>
     m[1].replace(origin, ''),
   );
 const vitalsExpected = [
-  ...sitemapRoutes('src/landing/sitemap.xml', 'https://cafeina.dev.br').map((r) => `landing ${r}`),
-  ...sitemapRoutes('src/design-system/sitemap.xml', 'https://design-system.cafeina.dev.br').map(
+  ...sitemapRoutes('apps/landing/sitemap.xml', 'https://cafeina.dev.br').map((r) => `landing ${r}`),
+  ...sitemapRoutes('apps/design-system/sitemap.xml', 'https://design-system.cafeina.dev.br').map(
     (r) => `design-system ${r}`,
   ),
 ];

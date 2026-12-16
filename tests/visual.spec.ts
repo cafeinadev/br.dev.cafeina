@@ -12,7 +12,7 @@ const DS_ORIGIN = 'http://127.0.0.1:4300';
 const LANDING_ORIGIN = 'http://127.0.0.1:4201';
 
 const dsRoutes = [
-  ...readFileSync('src/design-system/sitemap.xml', 'utf8').matchAll(
+  ...readFileSync('apps/design-system/sitemap.xml', 'utf8').matchAll(
     /<loc>https:\/\/design-system\.cafeina\.dev\.br(\/[^<]*)<\/loc>/g,
   ),
 ].map((match) => match[1]);

@@ -13,7 +13,7 @@ const files = {
       '-v',
       'error',
       '-i',
-      'src/design-system/lab/media/depth/luz-fg.webp',
+      'apps/lab/media/depth/luz-fg.webp',
       '-f',
       'image2pipe',
       '-vcodec',

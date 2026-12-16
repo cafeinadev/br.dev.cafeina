@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const source = readFileSync('src/design-system/lab/vfx-wgsl.ts', 'utf8');
+const source = readFileSync('apps/lab/vfx-wgsl.ts', 'utf8');
 const literal = (start) => {
   const from = source.indexOf('`', start) + 1;
   return source.slice(from, source.indexOf('`', from));
@@ -18,7 +18,7 @@ const bodies = Object.fromEntries(
   ]),
 );
 const glslIds = Array.from(
-  readFileSync('src/design-system/lab/vfx-studio.ts', 'utf8').matchAll(/^ {2}(\w+): \{\s*name:/gm),
+  readFileSync('apps/lab/vfx-studio.ts', 'utf8').matchAll(/^ {2}(\w+): \{\s*name:/gm),
   (m) => m[1],
 );
 
