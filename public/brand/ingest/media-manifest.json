@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T14:09:28.341Z",
+  "generatedAt": "2026-12-16T03:57:15.471Z",
   "publicBase": "/brand/ingest",
   "caps": {
     "photoBytes": 92160,
@@ -75,6 +75,146 @@
       ],
       "ok": true,
       "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/ingest/commerce-configurador-960.webp\"\n  srcset=\"\n    /brand/ingest/commerce-configurador-528.webp 528w,\n    /brand/ingest/commerce-configurador-960.webp 960w,\n    /brand/ingest/commerce-configurador-1344.webp 1344w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"960\"\n  height=\"640\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    },
+    {
+      "source": "vitrine-bravo-antes.png",
+      "kind": "image",
+      "width": 1440,
+      "height": 900,
+      "bytes": 549583,
+      "variants": [
+        {
+          "file": "vitrine-bravo-antes-528.webp",
+          "width": 528,
+          "height": 330,
+          "bytes": 13248,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "vitrine-bravo-antes-960.webp",
+          "width": 960,
+          "height": 600,
+          "bytes": 27276,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "vitrine-bravo-antes-1344.webp",
+          "width": 1344,
+          "height": 840,
+          "bytes": 39636,
+          "quality": 82,
+          "ok": true
+        }
+      ],
+      "ok": true,
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/ingest/vitrine-bravo-antes-960.webp\"\n  srcset=\"\n    /brand/ingest/vitrine-bravo-antes-528.webp 528w,\n    /brand/ingest/vitrine-bravo-antes-960.webp 960w,\n    /brand/ingest/vitrine-bravo-antes-1344.webp 1344w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"960\"\n  height=\"600\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    },
+    {
+      "source": "vitrine-bravo-depois.png",
+      "kind": "image",
+      "width": 1440,
+      "height": 900,
+      "bytes": 609248,
+      "variants": [
+        {
+          "file": "vitrine-bravo-depois-528.webp",
+          "width": 528,
+          "height": 330,
+          "bytes": 12628,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "vitrine-bravo-depois-960.webp",
+          "width": 960,
+          "height": 600,
+          "bytes": 25244,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "vitrine-bravo-depois-1344.webp",
+          "width": 1344,
+          "height": 840,
+          "bytes": 37896,
+          "quality": 82,
+          "ok": true
+        }
+      ],
+      "ok": true,
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/ingest/vitrine-bravo-depois-960.webp\"\n  srcset=\"\n    /brand/ingest/vitrine-bravo-depois-528.webp 528w,\n    /brand/ingest/vitrine-bravo-depois-960.webp 960w,\n    /brand/ingest/vitrine-bravo-depois-1344.webp 1344w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"960\"\n  height=\"600\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    },
+    {
+      "source": "vitrine-luz-antes.png",
+      "kind": "image",
+      "width": 1440,
+      "height": 900,
+      "bytes": 653671,
+      "variants": [
+        {
+          "file": "vitrine-luz-antes-528.webp",
+          "width": 528,
+          "height": 330,
+          "bytes": 10834,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "vitrine-luz-antes-960.webp",
+          "width": 960,
+          "height": 600,
+          "bytes": 22116,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "vitrine-luz-antes-1344.webp",
+          "width": 1344,
+          "height": 840,
+          "bytes": 32998,
+          "quality": 82,
+          "ok": true
+        }
+      ],
+      "ok": true,
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/ingest/vitrine-luz-antes-960.webp\"\n  srcset=\"\n    /brand/ingest/vitrine-luz-antes-528.webp 528w,\n    /brand/ingest/vitrine-luz-antes-960.webp 960w,\n    /brand/ingest/vitrine-luz-antes-1344.webp 1344w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"960\"\n  height=\"600\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    },
+    {
+      "source": "vitrine-luz-depois.png",
+      "kind": "image",
+      "width": 1440,
+      "height": 900,
+      "bytes": 700357,
+      "variants": [
+        {
+          "file": "vitrine-luz-depois-528.webp",
+          "width": 528,
+          "height": 330,
+          "bytes": 11148,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "vitrine-luz-depois-960.webp",
+          "width": 960,
+          "height": 600,
+          "bytes": 23472,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "vitrine-luz-depois-1344.webp",
+          "width": 1344,
+          "height": 840,
+          "bytes": 34684,
+          "quality": 82,
+          "ok": true
+        }
+      ],
+      "ok": true,
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/ingest/vitrine-luz-depois-960.webp\"\n  srcset=\"\n    /brand/ingest/vitrine-luz-depois-528.webp 528w,\n    /brand/ingest/vitrine-luz-depois-960.webp 960w,\n    /brand/ingest/vitrine-luz-depois-1344.webp 1344w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"960\"\n  height=\"600\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
     }
   ]
 }

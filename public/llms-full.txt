@@ -90,6 +90,7 @@ Orçamento HTML + CSS: 45 kB raw / 11 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Spatial Design & WebGL: https://design-system.cafeina.dev.br/lab/spatial/#spatial-design
 - Produto 3D: caneca Cafeína Dev: https://design-system.cafeina.dev.br/lab/spatial/#product-3d
+- Vitrine: antes e depois dos cases: https://design-system.cafeina.dev.br/lab/spatial/#before-after
 - Estúdio 3D: cada objeto abre um projeto: https://design-system.cafeina.dev.br/lab/spatial/#studio-3d
 
 ### Branding, Art Direction & Industrial Pilot (/lab/branding/)

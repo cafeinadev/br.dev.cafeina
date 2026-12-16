@@ -311,17 +311,103 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
             <div class="ba__stage">
               <div class="ba__frame">
                 <figure class="ba__side ba__side--before">
-                  <img src="../media/luz-de-estudio-poster.webp" width="1280" height="720" loading="lazy" decoding="async" alt="TESTE antes" />
+                  <img
+                    src="/brand/ingest/vitrine-luz-antes-960.webp"
+                    srcset="
+                      /brand/ingest/vitrine-luz-antes-528.webp   528w,
+                      /brand/ingest/vitrine-luz-antes-960.webp   960w,
+                      /brand/ingest/vitrine-luz-antes-1344.webp 1344w
+                    "
+                    sizes="(min-width: 64rem) 40vw, 100vw"
+                    width="960"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Lanterna de vidro âmbar sobre mesa de pedra, com a luz original vindo da esquerda."
+                  />
                   <figcaption class="ba__label">Antes</figcaption>
                 </figure>
                 <figure class="ba__side ba__side--after">
-                  <img src="../media/depth/luz-bg.webp" width="1280" height="720" loading="lazy" decoding="async" alt="TESTE depois" />
+                  <img
+                    src="/brand/ingest/vitrine-luz-depois-960.webp"
+                    srcset="
+                      /brand/ingest/vitrine-luz-depois-528.webp   528w,
+                      /brand/ingest/vitrine-luz-depois-960.webp   960w,
+                      /brand/ingest/vitrine-luz-depois-1344.webp 1344w
+                    "
+                    sizes="(min-width: 64rem) 40vw, 100vw"
+                    width="960"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                    alt="A mesma lanterna reacendida pela direita: a vela brilha mais e o vidro ganha reflexo do outro lado."
+                  />
                   <figcaption class="ba__label">Depois</figcaption>
                 </figure>
               </div>
-              <input class="ba__range" type="range" min="0" max="100" value="50" aria-label="Comparar antes e depois: teste" hidden />
+              <input
+                class="ba__range"
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="Comparar antes e depois: Luz de estúdio"
+                aria-valuetext="50% antes, 50% depois"
+                hidden
+              />
             </div>
-            <figcaption>Teste</figcaption>
+            <figcaption><strong>Luz de estúdio.</strong> Foto original × a mesma foto reacendida pelo Depth Parallax 2.5D do <a href="../vfx/#depth-parallax">/lab/vfx/</a> (Marigold Normals + IID), com a luz vinda da direita.</figcaption>
+          </figure>
+          <figure class="ba" data-ba>
+            <div class="ba__stage">
+              <div class="ba__frame">
+                <figure class="ba__side ba__side--before">
+                  <img
+                    src="/brand/ingest/vitrine-bravo-antes-960.webp"
+                    srcset="
+                      /brand/ingest/vitrine-bravo-antes-528.webp   528w,
+                      /brand/ingest/vitrine-bravo-antes-960.webp   960w,
+                      /brand/ingest/vitrine-bravo-antes-1344.webp 1344w
+                    "
+                    sizes="(min-width: 64rem) 40vw, 100vw"
+                    width="960"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Contêiner escritório amarelo da Bravo com porta branca e janela, sob céu azul."
+                  />
+                  <figcaption class="ba__label">Antes</figcaption>
+                </figure>
+                <figure class="ba__side ba__side--after">
+                  <img
+                    src="/brand/ingest/vitrine-bravo-depois-960.webp"
+                    srcset="
+                      /brand/ingest/vitrine-bravo-depois-528.webp   528w,
+                      /brand/ingest/vitrine-bravo-depois-960.webp   960w,
+                      /brand/ingest/vitrine-bravo-depois-1344.webp 1344w
+                    "
+                    sizes="(min-width: 64rem) 40vw, 100vw"
+                    width="960"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                    alt="O mesmo contêiner reacendido pelo alto à direita: a chapa fica mais uniforme e a porta, mais escura."
+                  />
+                  <figcaption class="ba__label">Depois</figcaption>
+                </figure>
+              </div>
+              <input
+                class="ba__range"
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="Comparar antes e depois: Bravo Equipamentos"
+                aria-valuetext="50% antes, 50% depois"
+                hidden
+              />
+            </div>
+            <figcaption><strong>Bravo Equipamentos.</strong> Foto do case industrial × reacendimento com luz do alto à direita, no mesmo pipeline.</figcaption>
           </figure>
         </div>
       </section>
