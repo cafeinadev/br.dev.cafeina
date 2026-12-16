@@ -2232,7 +2232,7 @@ test.describe('AI Studio (/lab/ai-studio/) (#34)', () => {
   });
 });
 
-test.describe('Release 2.8 · matriz multi-rota (#38)', () => {
+test.describe('Release 2.9 · matriz multi-rota (#38, #59)', () => {
   const sitemap = readFileSync('src/design-system/sitemap.xml', 'utf8');
   const routes = [
     ...sitemap.matchAll(/<loc>https:\/\/design-system\.cafeina\.dev\.br(\/[^<]*)<\/loc>/g),
@@ -2240,7 +2240,7 @@ test.describe('Release 2.8 · matriz multi-rota (#38)', () => {
   const slugOf = (route: string) =>
     route.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'foundations';
 
-  test('o sitemap lista as 15 rotas do Design System 2.8', () => {
+  test('o sitemap lista as 15 rotas do Design System 2.9', () => {
     expect(routes).toHaveLength(15);
   });
 
@@ -2307,13 +2307,13 @@ test.describe('Release 2.8 · matriz multi-rota (#38)', () => {
       await revealAllSections(page);
       await assertNoHorizontalOverflow(page);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-      await page.screenshot({ path: `${refDir}/release-2.8-${slug}-1440.png` });
+      await page.screenshot({ path: `${refDir}/release-2.9-${slug}-1440.png` });
 
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(route);
       await revealAllSections(page);
       await assertNoHorizontalOverflow(page);
-      await page.screenshot({ path: `${refDir}/release-2.8-${slug}-390.png` });
+      await page.screenshot({ path: `${refDir}/release-2.9-${slug}-390.png` });
 
       await page.setViewportSize({ width: 320, height: 720 });
       await page.goto(route);

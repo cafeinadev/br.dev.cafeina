@@ -70,7 +70,7 @@ const htmlContent = `<!doctype html>
 <!-- @include partials/experience-header-lab.html -->
     <main id="conteudo" class="experience-wrap" tabindex="-1">
       <header class="engineering-hero">
-        <p class="experience-kicker">Design System 2.8 · ${specialty}</p>
+        <p class="experience-kicker">Design System 2.9 · ${specialty}</p>
         <h1>${humanTitle}<span aria-hidden="true">.</span></h1>
         <p>Descrição inicial da experiência em ${humanTitle} com carga sob demanda e fallback estático.</p>
       </header>
