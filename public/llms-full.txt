@@ -15,10 +15,10 @@ Criação de sites e landing pages com direção de arte, tipografia cinética e
 ## Páginas principais
 - [Landing principal](https://cafeina.dev.br/): apresentação, método de trabalho e portfólio.
 - [Portfólio](https://cafeina.dev.br/#portfolio): sites, landing pages e estudos de fotografia com IA.
-- [Design System 2.8](https://design-system.cafeina.dev.br/): identidade visual, tokens compartilhados, componentes comerciais nativos (`<dialog>`, `Popover API`, `<details name>`, formulários) e ativos da marca.
-- [Creative Lab 2.8](https://design-system.cafeina.dev.br/lab/): dez tratamentos do Kinetic Typography Studio com código reutilizável, Art Direction Studio (prévia da Landing 3.0), Motion Branding em SVG, cinematografia, código criativo, 3D WebGL, rolagem, Portrait Studio e automação criativa.
-- [Engineering 2.8](https://design-system.cafeina.dev.br/engineering/): orçamentos de JavaScript, acessibilidade WCAG AA/AAA, regressão visual e testes automatizados.
-- [Tokens DTCG (JSON)](https://design-system.cafeina.dev.br/brand/tokens.json): tokens versão 2.8 exportados com auditoria automática de contraste WCAG.
+- [Design System 2.9](https://design-system.cafeina.dev.br/): identidade visual, tokens compartilhados, componentes comerciais nativos (`<dialog>`, `Popover API`, `<details name>`, formulários) e ativos da marca.
+- [Creative Lab 2.9](https://design-system.cafeina.dev.br/lab/): dez tratamentos do Kinetic Typography Studio com código reutilizável, Art Direction Studio (prévia da Landing 3.0), Motion Branding em SVG, cinematografia, código criativo, 3D WebGL, rolagem, Portrait Studio e automação criativa.
+- [Engineering 2.9](https://design-system.cafeina.dev.br/engineering/): orçamentos de JavaScript, acessibilidade WCAG AA/AAA, regressão visual e testes automatizados.
+- [Tokens DTCG (JSON)](https://design-system.cafeina.dev.br/brand/tokens.json): tokens versão 2.9 exportados com auditoria automática de contraste WCAG.
 - [Registry (JSON)](https://design-system.cafeina.dev.br/brand/registry.json): manifesto para agentes com tokens, rotas MPA, componentes nativos, tratamentos tipográficos, shaders, direções de arte e contratos de orçamento e acessibilidade.
 - [Referência completa (llms-full.txt)](https://design-system.cafeina.dev.br/llms-full.txt): versão em texto do registry com todas as rotas, seções e tokens CSS.
 
@@ -32,13 +32,13 @@ Criação de sites e landing pages com direção de arte, tipografia cinética e
 - DEV Community: https://dev.to/cafeinadesign
 - Medium: https://thiagoprazeres.medium.com/
 
-# Design System 2.8 — referência completa para agentes
+# Design System 2.9 — referência completa para agentes
 
 Manifesto JSON: https://design-system.cafeina.dev.br/brand/registry.json (schema 1.0.0: https://design-system.cafeina.dev.br/brand/registry.schema.json) · Tokens DTCG: https://design-system.cafeina.dev.br/brand/tokens.json
 
 ## Rotas
 
-### Design System 2.8 | Cafeína Dev (/)
+### Design System 2.9 | Cafeína Dev (/)
 https://design-system.cafeina.dev.br/
 Design System da Cafeína Dev: cores, tipografia, logotipo, símbolo, grid, componentes, experimentos e critérios de qualidade.
 Orçamento HTML + CSS: 70 kB raw / 14 kB gzip.
@@ -54,7 +54,7 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 
 ### Creative Lab (/lab/)
 https://design-system.cafeina.dev.br/lab/
-Experimentos da Cafeína Dev 2.8 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa.
+Experimentos da Cafeína Dev 2.9 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa.
 Orçamento HTML + CSS: 125 kB raw / 26 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Motion: https://design-system.cafeina.dev.br/lab/#movimento
@@ -103,14 +103,14 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 
 ### Kinetic Typography (/lab/typography/)
 https://design-system.cafeina.dev.br/lab/typography/
-Rota dedicada do Kinetic Typography Studio (Design System 2.8): dez tratamentos tipográficos em Friends com código reutilizável sem dependências.
+Rota dedicada do Kinetic Typography Studio (Design System 2.9): dez tratamentos tipográficos em Friends com código reutilizável sem dependências.
 Orçamento HTML + CSS: 60 kB raw / 12 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Kinetic Typography Studio: https://design-system.cafeina.dev.br/lab/typography/#kinetic-typography
 
 ### CSS experimental (/lab/css/)
 https://design-system.cafeina.dev.br/lab/css/
-Fronteira experimental do CSS (Design System 2.8): 22 recursos recentes ou em teste, com selo de suporte e alternativa estática.
+Fronteira experimental do CSS (Design System 2.9): 22 recursos recentes ou em teste, com selo de suporte e alternativa estática.
 Orçamento HTML + CSS: 95 kB raw / 18 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Fronteira experimental do CSS: https://design-system.cafeina.dev.br/lab/css/#css-experimental
@@ -183,7 +183,7 @@ Critérios de performance, acessibilidade e qualidade do Design System da Cafeí
 Orçamento HTML + CSS: 48 kB raw / 11.5 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Performance & Accessibility: https://design-system.cafeina.dev.br/engineering/#performance-accessibility
-- Orçamentos de HTML, CSS, JavaScript e regressão visual (2.8): https://design-system.cafeina.dev.br/engineering/#orcamentos
+- Orçamentos de HTML, CSS, JavaScript e regressão visual (2.9): https://design-system.cafeina.dev.br/engineering/#orcamentos
 - Web Vitals de laboratório por rota (2.9): https://design-system.cafeina.dev.br/engineering/#web-vitals
 - Hub modular (/lab/) e rotas dedicadas por especialidade (2.8 · #26): https://design-system.cafeina.dev.br/engineering/#rotas-lab
 - Automação e qualidade: https://design-system.cafeina.dev.br/engineering/#qualidade

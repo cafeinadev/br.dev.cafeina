@@ -2,7 +2,7 @@
   "$schema": "https://design-system.cafeina.dev.br/brand/registry.schema.json",
   "schemaVersion": "1.0.0",
   "name": "Cafeína Dev Design System",
-  "version": "2.8",
+  "version": "2.9",
   "site": "https://design-system.cafeina.dev.br",
   "generatedBy": "scripts/export-registry.mjs",
   "tokens": {
@@ -274,7 +274,7 @@
       "path": "/",
       "url": "https://design-system.cafeina.dev.br/",
       "entry": "src/design-system/index.html",
-      "title": "Design System 2.8 | Cafeína Dev",
+      "title": "Design System 2.9 | Cafeína Dev",
       "description": "Design System da Cafeína Dev: cores, tipografia, logotipo, símbolo, grid, componentes, experimentos e critérios de qualidade.",
       "sections": [
         {
@@ -327,7 +327,7 @@
       "url": "https://design-system.cafeina.dev.br/lab/",
       "entry": "src/design-system/lab/index.html",
       "title": "Creative Lab",
-      "description": "Experimentos da Cafeína Dev 2.8 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa.",
+      "description": "Experimentos da Cafeína Dev 2.9 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa.",
       "sections": [
         {
           "id": "movimento",
@@ -507,7 +507,7 @@
       "url": "https://design-system.cafeina.dev.br/lab/typography/",
       "entry": "src/design-system/lab/typography/index.html",
       "title": "Kinetic Typography",
-      "description": "Rota dedicada do Kinetic Typography Studio (Design System 2.8): dez tratamentos tipográficos em Friends com código reutilizável sem dependências.",
+      "description": "Rota dedicada do Kinetic Typography Studio (Design System 2.9): dez tratamentos tipográficos em Friends com código reutilizável sem dependências.",
       "sections": [
         {
           "id": "kinetic-typography",
@@ -531,7 +531,7 @@
       "url": "https://design-system.cafeina.dev.br/lab/css/",
       "entry": "src/design-system/lab/css/index.html",
       "title": "CSS experimental",
-      "description": "Fronteira experimental do CSS (Design System 2.8): 22 recursos recentes ou em teste, com selo de suporte e alternativa estática.",
+      "description": "Fronteira experimental do CSS (Design System 2.9): 22 recursos recentes ou em teste, com selo de suporte e alternativa estática.",
       "sections": [
         {
           "id": "css-experimental",
@@ -783,7 +783,7 @@
         },
         {
           "id": "orcamentos",
-          "title": "Orçamentos de HTML, CSS, JavaScript e regressão visual (2.8)"
+          "title": "Orçamentos de HTML, CSS, JavaScript e regressão visual (2.9)"
         },
         {
           "id": "web-vitals",

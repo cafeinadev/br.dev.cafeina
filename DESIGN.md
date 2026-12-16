@@ -1,5 +1,5 @@
 ---
-version: '2.8'
+version: '2.9'
 name: Cafeína Dev
 description: Identidade visual e orientações de interface da Cafeína Dev.
 colors:
@@ -49,7 +49,7 @@ components:
 
 ## Overview
 
-A identidade combina fundos escuros, tipografia firme e amarelo de alto contraste. A landing apresenta Thiago Prazeres como Creative Developer e mostra seu trabalho com movimento, código criativo e interação na web. O Design System 2.8 reúne [Foundations](https://design-system.cafeina.dev.br/) para identidade e componentes comerciais nativos, [Creative Lab](https://design-system.cafeina.dev.br/lab/) para experimentos — incluindo os dez tratamentos do **Kinetic Typography Studio** e o piloto **Art Direction Studio** com código reutilizável — e [Engineering](https://design-system.cafeina.dev.br/engineering/) para orçamentos e critérios de produção.
+A identidade combina fundos escuros, tipografia firme e amarelo de alto contraste. A landing apresenta Thiago Prazeres como Creative Developer e mostra seu trabalho com movimento, código criativo e interação na web. O Design System 2.9 reúne [Foundations](https://design-system.cafeina.dev.br/) para identidade e componentes comerciais nativos, [Creative Lab](https://design-system.cafeina.dev.br/lab/) para experimentos — incluindo os dez tratamentos do **Kinetic Typography Studio** e o piloto **Art Direction Studio** com código reutilizável — e [Engineering](https://design-system.cafeina.dev.br/engineering/) para orçamentos e critérios de produção.
 
 Os [tokens CSS](src/shared/tokens.css) são a fonte dos valores da interface e geram [tokens.json](public/brand/tokens.json) em formato W3C DTCG via `npm run tokens:export`. Ao editar um token, execute `npm run sync:design` e `npm run tokens:export`. A página Foundations lê as amostras diretamente do CSS.
 
