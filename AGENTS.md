@@ -1,5 +1,7 @@
 # Cafeína Dev
 
+- As regras do projeto (orçamentos, dependências, ferramentas permitidas com critério, matriz de qualidade, CI e merge) estão em [SPEC.md](SPEC.md). Siga-o em toda mudança.
+
 - A landing e o Design System usam HTML semântico e CSS com Vite. O código do Design System usa TypeScript em modo estrito e APIs nativas do navegador.
 - Consulte [DESIGN.md](DESIGN.md) ao trabalhar na interface, na comunicação visual ou em assets da marca.
 - Use os tokens de cor, tipografia e espaçamento de `src/shared/tokens.css`.

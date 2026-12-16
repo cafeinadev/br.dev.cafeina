@@ -2,6 +2,8 @@
 
 A landing e o Design System são sites estáticos construídos com Vite. O Design System (versão 2.9) usa TypeScript em modo estrito. O filme Luz de estúdio carrega GSAP e ScrollTrigger ao ativar a exploração pela rolagem, e o Produto 3D de `/lab/spatial/` carrega Three.js só depois do clique.
 
+As regras do projeto (orçamentos, dependências e suas exceções, ferramentas permitidas com critério, matriz de qualidade, CI e merge) estão em [SPEC.md](SPEC.md), com os números gerados por `npm run spec:export`.
+
 ## Desenvolvimento
 
 Instale as dependências com `npm ci`.

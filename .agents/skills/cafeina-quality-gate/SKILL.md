@@ -5,6 +5,8 @@ description: Roda o pré-voo de qualidade da Cafeína Dev (tokens, registry, Typ
 
 # Quality gate da Cafeína Dev
 
+As regras completas e os números atuais estão no [SPEC.md](../../../SPEC.md) da raiz. Esta skill é o checklist de execução.
+
 ## Quando os tokens mudarem
 
 Depois de editar `src/shared/tokens.css`, rode:
@@ -13,6 +15,7 @@ Depois de editar `src/shared/tokens.css`, rode:
 npm run sync:design     # atualiza o DESIGN.md
 npm run tokens:export   # atualiza public/brand/tokens.json e audita contraste WCAG AA
 npm run registry:export # atualiza public/brand/registry.json e public/llms-full.txt
+npm run spec:export     # atualiza o bloco de números do SPEC.md (rode também ao mudar orçamentos)
 ```
 
 O `build:design-system` roda os três em modo `--check` e falha se algum arquivo gerado estiver desatualizado.
@@ -33,13 +36,9 @@ Use `npm run doctor -- --skip-browser` quando não houver Chromium disponível, 
 - `scrollWidth` igual a 320 px em todas as rotas, inclusive com a fonte fallback Verdana.
 - `prefers-reduced-motion`: estado final imediato e alternativa estática no Creative Lab.
 - Conteúdo legível com `javaScriptEnabled: false`.
-- Orçamentos de `scripts/check-budgets.mjs`:
-  - JS inicial do Hub até 8 kB (3,5 kB gzip);
-  - sub-rotas até 5 kB;
-  - módulos sob demanda até 25 kB (9 kB gzip);
-  - HTML + CSS por rota conforme `ROUTE_BUDGETS`.
-- Zero dependências novas de produção.
+- Orçamentos de `scripts/check-budgets.mjs`, listados na seção Números do `SPEC.md`.
+- Zero dependências novas de produção, fora as exceções do kit com critério do `SPEC.md`.
 
 ## Publicação
 
-O deploy roda no push para `main` pelo `.github/workflows/site-production.yml`, depois dos builds e do `test:e2e`. O check `deploy` sempre falha em PRs, porque o ambiente de produção só aceita `main`. Confira a suíte localmente antes do merge.
+O `Verify` e o `Visual diff` rodam em todo PR e precisam ficar verdes. O `Deploy` fica skipped em PR e, no push para `main`, publica na Cloudflare Pages o build verificado. Veja a seção CI, merge e publicação do `SPEC.md`.
