@@ -536,6 +536,10 @@
         {
           "id": "css-experimental",
           "title": "Fronteira experimental do CSS"
+        },
+        {
+          "id": "jornada-scroll",
+          "title": "Jornada guiada pela rolagem"
         }
       ],
       "area": "creative-lab",

@@ -1,0 +1,161 @@
+/* Jornada guiada pela rolagem (#93, ref. Cleydson Sobral): scroll-driven animations em CSS,
+   sem JavaScript. O estado final é o padrão; a animação só entra com suporte e movimento permitido. */
+.jr {
+  --jr-orange: #e84e0f;
+  --jr-orange-deep: #c2410c;
+  --jr-ink: #101010;
+  /* Laranja clareado para texto sobre o painel escuro (AA). */
+  --jr-orange-text: #ff7a45;
+}
+
+.jr-panel {
+  gap: var(--cd-space-24);
+  padding: var(--cd-space-24);
+}
+
+.jr-kicker {
+  margin: 0;
+  color: var(--jr-orange-text);
+  font-size: 0.8125rem;
+  font-weight: var(--cd-font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.jr-heading {
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  line-height: var(--cd-line-height-tight);
+}
+
+.jr-steps {
+  position: relative;
+  display: grid;
+  gap: var(--cd-space-24);
+  margin: 0;
+  padding: 0 0 0 var(--cd-space-48);
+  list-style: none;
+  counter-reset: jr;
+  view-timeline: --jr-list block;
+}
+
+/* Trilho e preenchimento da jornada. */
+.jr-steps::before,
+.jr-steps::after {
+  content: '';
+  position: absolute;
+  inset-block: 1.25rem;
+  inset-inline-start: calc(1.25rem - 1px);
+  width: 2px;
+  border-radius: var(--cd-radius-pill);
+  background: var(--cd-color-border-on-dark-strong);
+}
+
+.jr-steps::after {
+  background: var(--jr-orange);
+  transform-origin: top;
+}
+
+.jr-step {
+  position: relative;
+  counter-increment: jr;
+}
+
+.jr-step::before {
+  content: counter(jr);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(-1 * var(--cd-space-48));
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--jr-orange);
+  border-radius: 50%;
+  background: var(--jr-orange);
+  color: var(--jr-ink);
+  font-weight: var(--cd-font-weight-ultrabold);
+  z-index: 1;
+}
+
+.jr-step h4 {
+  margin: 0 0 var(--cd-space-4);
+  font-size: 1.125rem;
+  line-height: 2.5rem;
+}
+
+.jr-step p {
+  margin: 0;
+  color: var(--cd-color-text-muted-on-dark);
+  line-height: var(--cd-line-height-relaxed);
+}
+
+.jr-cta {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: var(--cd-space-8) var(--cd-space-24);
+  border-radius: var(--cd-radius-pill);
+  background: var(--jr-orange-deep);
+  color: var(--cd-color-neutral-white);
+  font-weight: var(--cd-font-weight-semibold);
+  text-decoration: none;
+}
+
+.jr-cta:hover {
+  background: #a8380a;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .jr-steps::after {
+      animation: jr-fill linear both;
+      animation-timeline: --jr-list;
+      animation-range: cover 20% cover 70%;
+    }
+
+    .jr-step {
+      animation: jr-in linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 35%;
+    }
+
+    .jr-step::before {
+      animation: jr-mark linear both;
+      animation-timeline: view();
+      animation-range: cover 35% cover 50%;
+    }
+  }
+}
+
+@keyframes jr-fill {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes jr-in {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes jr-mark {
+  from {
+    background: var(--cd-color-surface-elevated-dark);
+    color: var(--jr-orange-text);
+  }
+  to {
+    background: var(--jr-orange);
+    color: var(--jr-ink);
+  }
+}
