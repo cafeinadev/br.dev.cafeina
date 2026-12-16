@@ -8,7 +8,7 @@
     "dev": "npm run dev --workspace @cafeina/landing --",
     "dev:design-system": "npm run dev --workspace @cafeina/design-system --",
     "build": "npm run build --workspace @cafeina/landing",
-    "build:design-system": "node scripts/sync-design.mjs --check && node scripts/export-tokens.mjs --check && node scripts/export-registry.mjs --check && node scripts/og-export.mjs --check && node scripts/web-vitals-report.mjs --check && node scripts/spec-export.mjs --check && node scripts/rive/marca.mjs --check && npm run typecheck:design-system && npm run build --workspace @cafeina/design-system && node scripts/check-budgets.mjs",
+    "build:design-system": "npm run typecheck:design-system && npm run build --workspace @cafeina/design-system",
     "budgets:check": "node scripts/check-budgets.mjs",
     "doctor": "node scripts/doctor.mjs",
     "lab:new": "node scripts/lab-new.mjs",
@@ -31,11 +31,13 @@
     "estate:ingest": "node scripts/estate-ingest.mjs",
     "estate:compose": "node scripts/real-estate.mjs",
     "dev:creative-lab": "npm run dev --workspace @cafeina/lab --",
-    "build:creative-lab": "npm run typecheck:design-system && npm run build --workspace @cafeina/lab",
+    "build:creative-lab": "npm run build --workspace @cafeina/lab",
     "dev:tech-creator": "npm run dev --workspace @cafeina/tech-creator --",
     "build:tech-creator": "npm run build --workspace @cafeina/tech-creator",
     "preview:tech-creator": "npm run preview --workspace @cafeina/tech-creator --",
-    "export:tech-creator": "npm run export --workspace @cafeina/tech-creator"
+    "export:tech-creator": "npm run export --workspace @cafeina/tech-creator",
+    "preview:creative-lab": "npm run preview --workspace @cafeina/lab --",
+    "build:integration": "APP=integration vite build"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

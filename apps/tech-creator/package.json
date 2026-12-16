@@ -8,6 +8,6 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4401",
     "test": "node --test editor.test.mjs",
-    "export": "npm run build && node export.mjs"
+    "export": "tsc --noEmit && vite build --mode editorial && node export.mjs"
   }
 }

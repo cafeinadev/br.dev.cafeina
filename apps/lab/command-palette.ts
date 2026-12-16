@@ -1,3 +1,4 @@
+import { publicHref } from './navigation';
 import paletteCss from './command-palette.css?inline';
 import { readToken } from '../../src/shared/token-values';
 
@@ -524,7 +525,7 @@ function ensureDialog(): HTMLDialogElement {
       live.textContent = msg;
       onExecuteObserver?.(msg);
       closeDialog();
-      window.location.assign(item.href);
+      window.location.assign(publicHref(item.href));
       return;
     }
     if (item.payload) {

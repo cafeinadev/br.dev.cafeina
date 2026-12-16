@@ -1,0 +1,86 @@
+name: Creative Lab
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/lab/**'
+      - 'public/**'
+      - 'src/shared/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.node-version'
+      - '.github/workflows/creative-lab-production.yml'
+      - 'vite.config.js'
+      - 'scripts/site-pages.mjs'
+      - 'scripts/media-limits.mjs'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/lab/**'
+      - 'public/**'
+      - 'src/shared/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.node-version'
+      - '.github/workflows/creative-lab-production.yml'
+      - 'vite.config.js'
+      - 'scripts/site-pages.mjs'
+      - 'scripts/media-limits.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: creative-lab-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:creative-lab
+      - run: npm test --workspace @cafeina/lab
+      - run: npx wrangler deploy --config apps/lab/wrangler.jsonc --dry-run
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: creative-lab
+          path: dist/creative-lab/
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: hub-production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: creative-lab
+          path: dist/creative-lab/
+      - run: npx wrangler deploy --config apps/lab/wrangler.jsonc
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 8cf70581cea03a8db5c88433fd948bd0
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

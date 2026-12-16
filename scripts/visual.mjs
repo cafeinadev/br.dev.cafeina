@@ -17,7 +17,7 @@ const update = process.argv.includes('--update');
 const inner = [
   'npm ci --no-audit --no-fund',
   'npm run build',
-  'npm run build:design-system',
+  'npm run build:integration',
   `PW_VISUAL=1 npx playwright test --project=visual --reporter=line${update ? ' --update-snapshots=all' : ''}`,
 ].join(' && ');
 

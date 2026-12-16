@@ -139,11 +139,11 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     const cases = [
       {
         id: '#case-commerce',
-        lab: 'https://design-system.cafeina.dev.br/lab/commerce/#scope-configurator',
+        lab: 'https://lab.cafeina.dev.br/commerce/#scope-configurator',
       },
       {
         id: '#case-ai-studio',
-        lab: 'https://design-system.cafeina.dev.br/lab/ai-studio/#model-inspector',
+        lab: 'https://lab.cafeina.dev.br/ai-studio/#model-inspector',
       },
     ];
     for (const { id, lab } of cases) {

@@ -41,7 +41,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'APP=design-system npx vite preview --host 127.0.0.1 --port 4300 --strictPort',
+      command: 'APP=integration npx vite preview --host 127.0.0.1 --port 4300 --strictPort',
       url: 'http://127.0.0.1:4300',
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,

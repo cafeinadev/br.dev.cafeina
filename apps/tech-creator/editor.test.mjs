@@ -49,3 +49,30 @@ test('editar e restaurar um card preserva os demais e a prévia corresponde à s
     );
   }
 });
+
+test('o site estático inclui apenas as edições liberadas e permite baixar JSON', async (t) => {
+  const { readFileSync } = await import('node:fs');
+  const { preview } = await import('vite');
+  const server = await preview({ preview: { host: '127.0.0.1', port: 0 } });
+  t.after(() => server.close());
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  const failures = [];
+  page.on('pageerror', (error) => failures.push(error.message));
+  page.on('response', (res) => {
+    if (res.status() >= 400) failures.push(res.url());
+  });
+  await page.goto('http://127.0.0.1:' + server.httpServer.address().port + '/#producao');
+  await page.locator('#cards canvas').first().waitFor();
+  const editions = JSON.parse(await page.locator('#editions').textContent());
+  assert.deepEqual(
+    editions.map((item) => item.slug),
+    JSON.parse(readFileSync('published.json', 'utf8')),
+  );
+  assert.equal(await page.locator('#save-card').textContent(), 'Baixar JSON do card');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#save-card')]);
+  assert.match(file.suggestedFilename(), /\.json$/);
+  assert.deepEqual(failures, []);
+});

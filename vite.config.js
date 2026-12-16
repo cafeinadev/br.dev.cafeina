@@ -1,19 +1,110 @@
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { designSystemEntries, designSystemSource } from './scripts/site-pages.mjs';
+import {
+  designSystemEntries,
+  designSystemSource,
+  DESIGN_SYSTEM_ORIGIN,
+} from './scripts/site-pages.mjs';
 import { PHOTO_LIMIT, VIDEO_LIMIT } from './scripts/media-limits.mjs';
 import { defineConfig } from 'vite';
 
-const app = ['design-system', 'creative-lab'].includes(process.env.APP) ? process.env.APP : 'landing';
+const app = ['design-system', 'creative-lab', 'integration'].includes(process.env.APP)
+  ? process.env.APP
+  : 'landing';
 const root = import.meta.dirname;
 const isLanding = app === 'landing';
-const appRoot = resolve(root, isLanding ? 'apps/landing' : 'apps');
-const entries = isLanding ? ['index.html'] : designSystemEntries(root);
-const siteEntries =
-  app === 'creative-lab' ? entries.filter((entry) => entry.startsWith('lab/')) : entries;
+const isLab = app === 'creative-lab';
+const isDesign = app === 'design-system';
+const labOrigin = 'https://lab.cafeina.dev.br';
+const appRoot = resolve(root, isLanding ? 'apps/landing' : isLab ? 'apps/lab' : 'apps');
+// A matriz histórica usa uma montagem conjunta, nunca publicada.
+const entries = isLanding
+  ? ['index.html']
+  : isLab
+    ? globSync(['index.html', '*/index.html'], { cwd: appRoot }).sort()
+    : designSystemEntries(root).filter((entry) => !isDesign || !entry.startsWith('lab/'));
 const pages = new Map(
-  siteEntries.map((entry) => [entry, isLanding ? entry : designSystemSource(entry)]),
+  entries.map((entry) => [entry, isLanding || isLab ? entry : designSystemSource(entry)]),
 );
+
+function publicLinks(html) {
+  if (isDesign) return html.replaceAll('href="/lab/', 'href="' + labOrigin + '/');
+  if (!isLab) return html;
+  return html
+    .replace(/href="(\/(?:engineering\/)?)(?=["#])/g, 'href="' + DESIGN_SYSTEM_ORIGIN + '$1')
+    .replaceAll('href="/lab/', 'href="/')
+    .replaceAll(DESIGN_SYSTEM_ORIGIN + '/lab/', labOrigin + '/')
+    .replaceAll(DESIGN_SYSTEM_ORIGIN + '/brand/', labOrigin + '/brand/')
+    .replaceAll('Cafeína Dev Design System', 'Cafeína Dev')
+    .replaceAll(' (/lab/)', '')
+    .replaceAll('>/lab/', '>/')
+    .replace(
+      /(<script type="application\/ld\+json">)([^<]+)(<\/script>)/g,
+      (_, start, data, end) => {
+        const page = JSON.parse(data);
+        if (page.isPartOf?.['@type'] === 'WebSite') {
+          page.isPartOf = {
+            '@type': 'WebSite',
+            '@id': labOrigin + '/#website',
+            name: 'Creative Lab',
+            url: labOrigin + '/',
+          };
+        }
+        return start + JSON.stringify(page) + end;
+      },
+    );
+}
+
+function siteMetadata() {
+  const origin = isLab ? labOrigin : DESIGN_SYSTEM_ORIGIN;
+  return {
+    name: 'cafeina-site-metadata',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle }) {
+        // O Vite atualiza o src do vídeo, mas não o href do fallback sem JS.
+        if (!isLab || !bundle) return html;
+        return html.replace(/href="\.{1,2}\/media\/([^"]+\.mp4)"/g, (_, name) => {
+          const video = Object.values(bundle).find(
+            (asset) => asset.type === 'asset' && asset.names.includes(name),
+          );
+          if (!video) throw new Error('Vídeo ausente no build: ' + name);
+          return 'href="/' + video.fileName + '"';
+        });
+      },
+    },
+    generateBundle() {
+      const urls = entries.map(
+        (entry) =>
+          '  <url><loc>' + origin + '/' + entry.replace(/index\.html$/, '') + '</loc></url>',
+      );
+      const source = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        ...urls,
+        '</urlset>',
+        '',
+      ].join('\n');
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source });
+      if (isDesign)
+        this.emitFile({
+          type: 'asset',
+          fileName: '_redirects',
+          source: `/lab ${labOrigin}/ 301\n/lab/* ${labOrigin}/:splat 301\n`,
+        });
+    },
+    writeBundle() {
+      const robots = resolve(root, 'dist', app, 'robots.txt');
+      writeFileSync(
+        robots,
+        readFileSync(resolve(root, 'public/robots.txt'), 'utf8').replace(
+          'https://cafeina.dev.br',
+          origin,
+        ),
+      );
+    },
+  };
+}
 
 function htmlPartialsPlugin(partialsDir) {
   const resolveIncludes = (html, fileDir, seen = new Set()) =>
@@ -37,7 +128,7 @@ function htmlPartialsPlugin(partialsDir) {
       order: 'pre',
       handler(html, ctx) {
         const fileDir = ctx.filename ? dirname(ctx.filename) : appRoot;
-        return resolveIncludes(html, fileDir)
+        return publicLinks(resolveIncludes(html, fileDir))
           .replaceAll('{{PHOTO_LIMIT}}', PHOTO_LIMIT)
           .replaceAll('{{VIDEO_LIMIT}}', VIDEO_LIMIT);
       },
@@ -85,8 +176,7 @@ function htmlIndentationPlugin() {
   };
 }
 
-// O Design System e o Lab compartilham o domínio. Preserve as URLs públicas ao
-// servir e publicar as páginas do Design System que ficam em um diretório próprio.
+// Retira o prefixo do diretório de fontes do Design System.
 function sitePagePaths() {
   const devPageSources = new Map();
   for (const [entry, source] of pages) {
@@ -125,11 +215,13 @@ export default defineConfig({
   root: appRoot,
   publicDir: resolve(root, 'public'),
   base: '/',
+  define: { 'import.meta.env.STANDALONE_LAB': JSON.stringify(isLab) },
   appType: 'mpa',
   plugins: [
     !isLanding && htmlPartialsPlugin(resolve(root, 'apps/lab/partials')),
     htmlIndentationPlugin(),
-    !isLanding && sitePagePaths(),
+    !isLanding && !isLab && sitePagePaths(),
+    (isDesign || isLab) && siteMetadata(),
   ],
   build: {
     outDir: resolve(root, 'dist', app),
