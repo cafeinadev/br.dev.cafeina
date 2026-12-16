@@ -78,10 +78,11 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 
 ### Photography & AI Imaging (/lab/imaging/)
 https://design-system.cafeina.dev.br/lab/imaging/
-Portrait Studio: retratos de Personal Branding com IA, fidelidade facial auditada e paleta Outono Profundo no Creative Lab.
+Retratos de marca pessoal e decoração virtual com IA. Compare uma sala vazia com duas propostas no Real Estate Studio.
 Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Portrait Studio: https://design-system.cafeina.dev.br/lab/imaging/#portrait-studio
+- Uma sala, dois usos: https://design-system.cafeina.dev.br/lab/imaging/#real-estate-studio
 
 ### Spatial Design & WebGL (/lab/spatial/)
 https://design-system.cafeina.dev.br/lab/spatial/

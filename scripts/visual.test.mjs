@@ -21,6 +21,8 @@ test('há baseline em 390 e 1440 px para a landing e cada rota do sitemap (#55)'
   const sitemap = readFileSync(resolve(root, 'src/design-system/sitemap.xml'), 'utf8');
   const names = [
     'landing',
+    'estate-estar',
+    'estate-escritorio',
     ...[...sitemap.matchAll(/<loc>https:\/\/design-system\.cafeina\.dev\.br(\/[^<]*)<\/loc>/g)].map(
       ([, route]) => route.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'foundations',
     ),

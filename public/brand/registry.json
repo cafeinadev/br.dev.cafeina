@@ -419,11 +419,15 @@
       "url": "https://design-system.cafeina.dev.br/lab/imaging/",
       "entry": "src/design-system/lab/imaging/index.html",
       "title": "Photography & AI Imaging",
-      "description": "Portrait Studio: retratos de Personal Branding com IA, fidelidade facial auditada e paleta Outono Profundo no Creative Lab.",
+      "description": "Retratos de marca pessoal e decoração virtual com IA. Compare uma sala vazia com duas propostas no Real Estate Studio.",
       "sections": [
         {
           "id": "portrait-studio",
           "title": "Portrait Studio"
+        },
+        {
+          "id": "real-estate-studio",
+          "title": "Uma sala, dois usos"
         }
       ],
       "area": "creative-lab",

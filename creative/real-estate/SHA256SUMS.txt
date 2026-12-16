@@ -1,0 +1,9 @@
+42d657d7d2b9243741d2621385fac45ab51527fd35675ae9d5768d67513a79f0  ../../inputs/real-estate/sala-decorada.png
+e2c1dc7825319b5c013691d5c9ddfd714282b3b57c20751745425b822411f7ab  ../../inputs/real-estate/sala-escritorio.png
+b724199cbe027660d55dadf1c9eef79ff45c8571a1637ab082f6733dc2764f24  ../../inputs/real-estate/sala-vazia.png
+8facc766b6782a2debbfa52fa1c5dac481b17ecdfdac7c51f6dd2ac227ac763c  comfyui/escritorio-api.json
+fb2007b54ff171c88982fc1253f058069e0d15c8265bd1d830eca8c3c2fd55cf  comfyui/escritorio.json
+88de0afbfa8e44e73470e004622ac1fdb574526e3a25e34075d827484510eee0  comfyui/sala-virtual-api.json
+b8c34896c301eb8be7329dd94e4cefa9968110a15e12e99608e1d471cdde70c4  comfyui/sala-virtual.json
+d711e67777b13face4229b7d02c836c2dca95b0f95f3c5b2fa13e90f4911a9af  estar.png
+55db5ee5a7f406fafaaa9f921ef19dd63cdd8593d2a40ff4218ede54d4214649  escritorio.png

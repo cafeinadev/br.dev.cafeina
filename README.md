@@ -119,3 +119,7 @@ O workflow `.github/workflows/site-production.yml` tem três jobs. O `verify` ro
 
 - Landing (`cafeina-landing`) em [cafeina.dev.br](https://cafeina.dev.br)
 - Design System (`cafeina-design-system`) em [design-system.cafeina.dev.br](https://design-system.cafeina.dev.br)
+
+## Real Estate Studio
+
+Em `/lab/imaging/#real-estate-studio`, **Uma sala, dois usos** compara um ambiente fictício vazio com duas propostas de decoração por IA. O [guia do piloto](creative/real-estate/README.md) descreve os grafos do ComfyUI, as máscaras, a verificação de pixels e a preparação das imagens responsivas. O site e os testes de referência funcionam sem o ComfyUI.
