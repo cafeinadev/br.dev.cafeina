@@ -454,6 +454,10 @@
           "title": "Produto 3D: caneca Cafeína Dev"
         },
         {
+          "id": "before-after",
+          "title": "Vitrine: antes e depois dos cases"
+        },
+        {
           "id": "studio-3d",
           "title": "Estúdio 3D: cada objeto abre um projeto"
         }
@@ -1193,6 +1197,7 @@
           "vfx-particles",
           "sdf-field",
           "sdf-studio",
+          "before-after",
           "spatial-audio",
           "product-3d",
           "scroll-narrative",

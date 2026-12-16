@@ -64,6 +64,15 @@ A seção `#scroll-narrative` de `/lab/film/` conta o case da caneca em cinco ce
 - **Sem JS ou com movimento reduzido:** storyboard estático, com quadro e texto por cena. Com movimento permitido, o palco fixo mostra primeiro os quadros e pré-carrega o da próxima cena; o Three.js e o glTF chegam quando a seção se aproxima e a cena 3D entra por cima (WebGPU, WebGL2 ou, se falhar, os quadros).
 - Nada disso entra na landing nem no JS inicial: `scroll-narrative` e `product-3d` estão na lista de módulos proibidos do `budgets:check`.
 
+### Vitrine: antes e depois dos cases
+
+A seção `#before-after` de `/lab/spatial/` (#72) completa a vitrine interativa ao lado do Produto 3D: um slider compara a foto original de cada case com a mesma foto reacendida pelo Depth Parallax 2.5D (Luz de estúdio e Bravo Equipamentos).
+
+- **Componente nativo:** `src/design-system/lab/before-after.ts` (menos de 0,4 kB) liga um `input type="range"` que cobre o par e move o `clip-path` da imagem de depois por uma variável CSS. Não há laço de animação.
+- **Teclado:** setas andam 1%, `Page Up`/`Page Down` 10% e `Home`/`End` vão às pontas, com o valor anunciado em `aria-valuetext` ("60% antes, 40% depois") e foco visível no quadro.
+- **Sem JavaScript:** o par fica lado a lado, com as duas imagens inteiras e rotuladas.
+- **Imagens:** passam pelo `npm run media:ingest` (`vitrine-*-antes/depois` em `528w`, `960w` e `1344w`, todas abaixo de 90 KiB). `before-after` está na lista de módulos proibidos no JS inicial.
+
 ### Estúdio 3D navegável (Three.js)
 
 A seção `#studio-3d` de `/lab/spatial/` é um estúdio virtual com seis objetos sobre pedestais, cada um ligado a um projeto do portfólio (Jairo Rocha Imóveis, RU da UFPE, Mega Equipamentos, Luz de estúdio, Commerce Studio e a caneca).

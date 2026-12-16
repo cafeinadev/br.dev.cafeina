@@ -106,6 +106,7 @@ const FORBIDDEN_INITIAL_MODULES = [
   'vfx-particles',
   'sdf-field',
   'sdf-studio',
+  'before-after',
   'spatial-audio',
   'product-3d',
   'scroll-narrative',

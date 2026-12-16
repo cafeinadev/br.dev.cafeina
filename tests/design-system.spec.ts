@@ -1638,6 +1638,53 @@ test.describe('Produto 3D: Blender + Three.js (/lab/spatial/) (#71)', () => {
   });
 });
 
+test.describe('Vitrine: antes e depois dos cases (/lab/spatial/#before-after) (#72)', () => {
+  test('par lado a lado sem JS, range com clip-path, teclado com valor anunciado, axe e 320 px', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.setViewportSize({ width: 1280, height: 800 });
+    await noJsPage.goto('/lab/spatial/#before-after');
+    const staticPair = noJsPage.locator('#before-after .ba').first();
+    await expect(staticPair.locator('.ba__range')).toBeHidden();
+    const before = await staticPair.locator('.ba__side--before img').boundingBox();
+    const after = await staticPair.locator('.ba__side--after img').boundingBox();
+    // Lado a lado: as duas imagens inteiras, a de depois à direita da de antes.
+    expect(after!.x).toBeGreaterThan(before!.x + before!.width - 1);
+    await noJsContext.close();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/spatial/');
+    const section = page.locator('#before-after');
+    await section.scrollIntoViewIfNeeded();
+    const pair = section.locator('.ba').first();
+    await expect(pair).toHaveClass(/is-live/);
+    await expect(section.locator('.ba__range')).toHaveCount(2);
+    const range = pair.locator('.ba__range');
+    await range.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(range).toHaveValue('51');
+    await page.keyboard.press('PageDown');
+    await expect(range).toHaveValue('41');
+    await expect(range).toHaveAttribute('aria-valuetext', '41% antes, 59% depois');
+    await page.keyboard.press('End');
+    await expect(range).toHaveAttribute('aria-valuetext', '100% antes, 0% depois');
+    expect(
+      await pair.locator('.ba__side--after').evaluate((el) => getComputedStyle(el).clipPath),
+    ).toBe('inset(0px 0px 0px 100%)');
+
+    expect((await new AxeBuilder({ page }).include('#before-after').analyze()).violations).toEqual(
+      [],
+    );
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(page);
+    }
+  });
+});
+
 test.describe('Estúdio 3D navegável (/lab/spatial/) (#74)', () => {
   test('lista de projetos sem JS, Three.js só após o clique, Tab pelos objetos, dialog e axe', async ({
     browser,

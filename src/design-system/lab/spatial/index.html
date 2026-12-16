@@ -72,6 +72,7 @@
             <a href="/lab/#creative-coding" lang="en">Creative Coding</a>
             <a class="experience-index__route" href="/lab/vfx/" lang="en">GLSL &amp; VFX ↗</a>
             <a href="#product-3d">Produto 3D (Blender + Three.js)</a>
+            <a href="#before-after">Antes e depois dos cases</a>
             <a href="#studio-3d">Estúdio 3D navegável</a>
             <a href="/lab/film/#cinematography-studio" lang="en">Luz de estúdio (Film)</a>
           </div>
@@ -280,6 +281,134 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
             Pôster estático renderizado no Blender. Com JavaScript, carregue a cena 3D para
             manipular o modelo.
           </p>
+        </div>
+      </section>
+      <section class="experiment" id="before-after" aria-labelledby="ba-title">
+        <div class="experiment__intro">
+          <h2 id="ba-title">Vitrine: antes e depois dos cases</h2>
+          <p>
+            A segunda metade da vitrine interativa, ao lado do produto 3D: arraste a linha (ou use
+            as setas) para comparar o antes e o depois de cada case.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Componente nativo</dt>
+            <dd>
+              Um <code>input type="range"</code> sobre o par de imagens move um
+              <code>clip-path</code> na imagem de depois. Sem biblioteca e sem laço de animação.
+            </dd>
+            <dt>Teclado e leitor de tela</dt>
+            <dd>
+              Setas andam 1%, <kbd>Page Up</kbd> e <kbd>Page Down</kbd> andam 10%,
+              <kbd>Home</kbd> e <kbd>End</kbd> vão às pontas. O valor é anunciado como "60% antes,
+              40% depois".
+            </dd>
+            <dt>Sem JavaScript</dt>
+            <dd>O par fica lado a lado, com as duas imagens inteiras e rotuladas.</dd>
+          </dl>
+        </div>
+        <div class="experiment__panel ba-list">
+          <figure class="ba" data-ba>
+            <div class="ba__stage">
+              <div class="ba__frame">
+                <figure class="ba__side ba__side--before">
+                  <img
+                    src="/brand/ingest/vitrine-luz-antes-960.webp"
+                    srcset="
+                      /brand/ingest/vitrine-luz-antes-528.webp   528w,
+                      /brand/ingest/vitrine-luz-antes-960.webp   960w,
+                      /brand/ingest/vitrine-luz-antes-1344.webp 1344w
+                    "
+                    sizes="(min-width: 64rem) 40vw, 100vw"
+                    width="960"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Lanterna de vidro âmbar sobre mesa de pedra, com a luz original vindo da esquerda."
+                  />
+                  <figcaption class="ba__label">Antes</figcaption>
+                </figure>
+                <figure class="ba__side ba__side--after">
+                  <img
+                    src="/brand/ingest/vitrine-luz-depois-960.webp"
+                    srcset="
+                      /brand/ingest/vitrine-luz-depois-528.webp   528w,
+                      /brand/ingest/vitrine-luz-depois-960.webp   960w,
+                      /brand/ingest/vitrine-luz-depois-1344.webp 1344w
+                    "
+                    sizes="(min-width: 64rem) 40vw, 100vw"
+                    width="960"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                    alt="A mesma lanterna reacendida pela direita: a vela brilha mais e o vidro ganha reflexo do outro lado."
+                  />
+                  <figcaption class="ba__label">Depois</figcaption>
+                </figure>
+              </div>
+              <input
+                class="ba__range"
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="Comparar antes e depois: Luz de estúdio"
+                aria-valuetext="50% antes, 50% depois"
+                hidden
+              />
+            </div>
+            <figcaption><strong>Luz de estúdio.</strong> Foto original × a mesma foto reacendida pelo Depth Parallax 2.5D do <a href="../vfx/#depth-parallax">/lab/vfx/</a> (Marigold Normals + IID), com a luz vinda da direita.</figcaption>
+          </figure>
+          <figure class="ba" data-ba>
+            <div class="ba__stage">
+              <div class="ba__frame">
+                <figure class="ba__side ba__side--before">
+                  <img
+                    src="/brand/ingest/vitrine-bravo-antes-960.webp"
+                    srcset="
+                      /brand/ingest/vitrine-bravo-antes-528.webp   528w,
+                      /brand/ingest/vitrine-bravo-antes-960.webp   960w,
+                      /brand/ingest/vitrine-bravo-antes-1344.webp 1344w
+                    "
+                    sizes="(min-width: 64rem) 40vw, 100vw"
+                    width="960"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Contêiner escritório amarelo da Bravo com porta branca e janela, sob céu azul."
+                  />
+                  <figcaption class="ba__label">Antes</figcaption>
+                </figure>
+                <figure class="ba__side ba__side--after">
+                  <img
+                    src="/brand/ingest/vitrine-bravo-depois-960.webp"
+                    srcset="
+                      /brand/ingest/vitrine-bravo-depois-528.webp   528w,
+                      /brand/ingest/vitrine-bravo-depois-960.webp   960w,
+                      /brand/ingest/vitrine-bravo-depois-1344.webp 1344w
+                    "
+                    sizes="(min-width: 64rem) 40vw, 100vw"
+                    width="960"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                    alt="O mesmo contêiner reacendido pelo alto à direita: a chapa fica mais uniforme e a porta, mais escura."
+                  />
+                  <figcaption class="ba__label">Depois</figcaption>
+                </figure>
+              </div>
+              <input
+                class="ba__range"
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="Comparar antes e depois: Bravo Equipamentos"
+                aria-valuetext="50% antes, 50% depois"
+                hidden
+              />
+            </div>
+            <figcaption><strong>Bravo Equipamentos.</strong> Foto do case industrial × reacendimento com luz do alto à direita, no mesmo pipeline.</figcaption>
+          </figure>
         </div>
       </section>
       <section class="experiment" id="studio-3d" aria-labelledby="studio-3d-title">

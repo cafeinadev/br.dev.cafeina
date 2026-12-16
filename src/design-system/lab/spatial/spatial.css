@@ -221,3 +221,119 @@
   outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
   outline-offset: calc(-1 * var(--cd-stroke-focus));
 }
+
+/* Antes e depois (#72). Sem JS: par lado a lado. Com JS (.is-live): imagens sobrepostas, o range
+   cobre o quadro e move o recorte da imagem de depois. */
+#before-after [hidden] {
+  display: none;
+}
+
+.ba-list {
+  display: grid;
+  gap: var(--cd-space-24);
+}
+
+.ba {
+  margin: 0;
+  display: grid;
+  gap: var(--cd-space-8);
+}
+
+.ba__frame {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cd-space-8);
+}
+
+.ba__side {
+  margin: 0;
+  display: grid;
+  gap: var(--cd-space-4);
+}
+
+.ba__side img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--cd-radius-md);
+}
+
+.ba__label {
+  font-size: 0.85rem;
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.ba.is-live .ba__frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--cd-radius-md);
+}
+
+.ba.is-live .ba__side img {
+  border-radius: 0;
+}
+
+.ba.is-live .ba__side--after {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 var(--ba-pos, 50%));
+}
+
+.ba.is-live .ba__label {
+  position: absolute;
+  top: var(--cd-space-8);
+  padding: var(--cd-space-4) var(--cd-space-8);
+  border-radius: var(--cd-radius-md);
+  background: rgb(17 18 9 / 0.85);
+  color: var(--cd-color-text-primary);
+}
+
+.ba.is-live .ba__side--before .ba__label {
+  left: var(--cd-space-8);
+}
+
+.ba.is-live .ba__side--after .ba__label {
+  right: var(--cd-space-8);
+}
+
+/* Linha e alça no ponto de corte. */
+.ba.is-live .ba__frame::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--ba-pos, 50%);
+  width: 3px;
+  translate: -50% 0;
+  background: var(--cd-color-brand-energy);
+  box-shadow: 0 0 0 1px rgb(17 18 9 / 0.6);
+  pointer-events: none;
+}
+
+.ba__range {
+  display: none;
+}
+
+.ba.is-live .ba__range {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.ba__stage {
+  position: relative;
+}
+
+.ba.is-live .ba__stage:has(.ba__range:focus-visible) {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+  outline-offset: 3px;
+  border-radius: var(--cd-radius-md);
+}
