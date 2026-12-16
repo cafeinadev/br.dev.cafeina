@@ -37,5 +37,5 @@ Ela reduz a qualidade até cada foto caber em **90 KiB** e cada vídeo em **2 Mi
 - Cole o snippet impresso (`<img srcset sizes width height loading="lazy">` ou `<video poster preload="none">`).
 - Escreva um `alt` descritivo no lugar de `DESCREVA A IMAGEM`.
 - Identifique na legenda que a imagem foi gerada com IA, como pede o `DESIGN.md`.
-- Mídia dentro de `src/design-system/lab/media/` também passa pela auditoria do `npm run doctor`: 96 KiB por WebP e 2 MiB por MP4.
+- Mídia dentro de `src/design-system/lab/media/` também passa pela auditoria do `npm run doctor`: 90 KiB por WebP e 2 MiB por MP4.
 - Vídeos precisam de controle de pausa e alternativa estática com `prefers-reduced-motion`.

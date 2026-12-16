@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { PHOTO_LIMIT, VIDEO_LIMIT } from './scripts/media-limits.mjs';
 import { defineConfig } from 'vite';
 
 const app = process.env.APP === 'design-system' ? 'design-system' : 'landing';
@@ -28,7 +29,9 @@ function htmlPartialsPlugin(baseRoot) {
       order: 'pre',
       handler(html, ctx) {
         const fileDir = ctx.filename ? dirname(ctx.filename) : baseRoot;
-        return resolveIncludes(html, fileDir);
+        return resolveIncludes(html, fileDir)
+          .replaceAll('{{PHOTO_LIMIT}}', PHOTO_LIMIT)
+          .replaceAll('{{VIDEO_LIMIT}}', VIDEO_LIMIT);
       },
     },
     configureServer(server) {

@@ -2,6 +2,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
+import { MAX_PHOTO_BYTES, PHOTO_LIMIT } from './media-limits.mjs';
+
 const DIST_ROOT = resolve('dist/design-system');
 const ASSETS_DIR = resolve(DIST_ROOT, 'assets');
 
@@ -320,7 +322,7 @@ for (const file of readdirSync(ASSETS_DIR).filter((name) => name.endsWith('.wasm
 
 // Landing (#50): HTML + CSS sem JavaScript de módulo e imagens dentro do teto de mídia.
 const LANDING_ROOT = resolve('dist/landing');
-const LANDING_BUDGET = { maxRaw: 65_000, maxGzip: 13_000, maxImageBytes: 90 * 1024 };
+const LANDING_BUDGET = { maxRaw: 65_000, maxGzip: 13_000, maxImageBytes: MAX_PHOTO_BYTES };
 
 if (!existsSync(resolve(LANDING_ROOT, 'index.html'))) {
   console.error('dist/landing/index.html não encontrado: rode npm run build antes dos orçamentos.');
@@ -372,7 +374,7 @@ for (const url of landingImages) {
 }
 
 reportLines.push(
-  `Landing (/): ${formatKb(landingRaw)} raw (${Math.round((landingRaw / LANDING_BUDGET.maxRaw) * 100)}% do limite) | ${formatKb(landingGzip)} gzip (${Math.round((landingGzip / LANDING_BUDGET.maxGzip) * 100)}%) | JS 0 B | ${landingImages.size} imagens, ${formatKb(landingImageBytes)} (cada uma ≤ 90 KiB)`,
+  `Landing (/): ${formatKb(landingRaw)} raw (${Math.round((landingRaw / LANDING_BUDGET.maxRaw) * 100)}% do limite) | ${formatKb(landingGzip)} gzip (${Math.round((landingGzip / LANDING_BUDGET.maxGzip) * 100)}%) | JS 0 B | ${landingImages.size} imagens, ${formatKb(landingImageBytes)} (cada uma ≤ ${PHOTO_LIMIT})`,
 );
 
 // Web Vitals (#53): toda rota dos sitemaps tem limite, e nenhum limite passa do padrão "bom".

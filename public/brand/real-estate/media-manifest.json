@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T07:12:12.431Z",
+  "generatedAt": "2026-12-16T13:58:08.185Z",
   "publicBase": "/brand/real-estate",
   "caps": {
     "photoBytes": 92160,
@@ -12,33 +12,40 @@
       "width": 1536,
       "height": 1024,
       "bytes": 2428736,
+      "inputHash": "89bc69653bca39acdef6f24692cb61cbacbdce01b66fe352326a1dee0d6ecee8",
+      "ok": true,
       "variants": [
         {
           "file": "sala-decorada-528.webp",
           "width": 528,
           "height": 352,
+          "key": "728dfaadecac87c30d14b39aecf485fed021090b2dae6f830589a720f3182201",
           "bytes": 26612,
-          "quality": 82,
-          "ok": true
+          "sha256": "371d9724c6fec09270b0252bd672709c9d6b1523c9de493e25561d1f4d804105",
+          "ok": true,
+          "quality": 82
         },
         {
           "file": "sala-decorada-960.webp",
           "width": 960,
           "height": 640,
+          "key": "b2899e8e4ee6420d7a491de37becbd754286e5f210a26c18dab708eaec1817d4",
           "bytes": 81136,
-          "quality": 82,
-          "ok": true
+          "sha256": "ac02f8eb00e2e938d3d525a3cbe082fc12e2e4eba1d28d30e0a3c0fac569969c",
+          "ok": true,
+          "quality": 82
         },
         {
           "file": "sala-decorada-1344.webp",
           "width": 1344,
           "height": 896,
+          "key": "1b285b7ff4a886751aa0d17cf54827b90a47722006783e5f5420b2e91811ea75",
           "bytes": 88780,
-          "quality": 58,
-          "ok": true
+          "sha256": "7a4edbafd1ef6d84143eee9a2bad696fbd0233fe3d91dfa3974a11949db5a9b8",
+          "ok": true,
+          "quality": 58
         }
       ],
-      "ok": true,
       "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/real-estate/sala-decorada-960.webp\"\n  srcset=\"\n    /brand/real-estate/sala-decorada-528.webp 528w,\n    /brand/real-estate/sala-decorada-960.webp 960w,\n    /brand/real-estate/sala-decorada-1344.webp 1344w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"960\"\n  height=\"640\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
     },
     {
@@ -47,33 +54,40 @@
       "width": 1536,
       "height": 1024,
       "bytes": 2248522,
+      "inputHash": "58f9b0f30ab3edd51dceabf01eb486970b28f0642dd3b6a5fc93f9dc66584d84",
+      "ok": true,
       "variants": [
         {
           "file": "sala-escritorio-528.webp",
           "width": 528,
           "height": 352,
+          "key": "1897ac4628dff79a834a4902a687e8c51ccf989e13afd99b011360de92566e44",
           "bytes": 24360,
-          "quality": 82,
-          "ok": true
+          "sha256": "792fd9265614086b7c883806f6db10ec646f7fbd6dcefd93c01100e0bd2fa3ec",
+          "ok": true,
+          "quality": 82
         },
         {
           "file": "sala-escritorio-960.webp",
           "width": 960,
           "height": 640,
+          "key": "fd69465430b867b756d9160223f635bf6a91bb2e70c6871e6afb30229b8ed854",
           "bytes": 70748,
-          "quality": 82,
-          "ok": true
+          "sha256": "161aeff68d869c321025f13e07218b7d43403fabed283fbb81a0bd34f4bd9720",
+          "ok": true,
+          "quality": 82
         },
         {
           "file": "sala-escritorio-1344.webp",
           "width": 1344,
           "height": 896,
+          "key": "554b96a6df2b7974432e32b0505961fd1d4b8900db956a74525e0cad9a858a1d",
           "bytes": 83294,
-          "quality": 66,
-          "ok": true
+          "sha256": "67a41e876f50271c88311616667dea58b19ab74a1799d078c58047f5d171a501",
+          "ok": true,
+          "quality": 66
         }
       ],
-      "ok": true,
       "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/real-estate/sala-escritorio-960.webp\"\n  srcset=\"\n    /brand/real-estate/sala-escritorio-528.webp 528w,\n    /brand/real-estate/sala-escritorio-960.webp 960w,\n    /brand/real-estate/sala-escritorio-1344.webp 1344w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"960\"\n  height=\"640\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
     },
     {
@@ -82,33 +96,40 @@
       "width": 1536,
       "height": 1024,
       "bytes": 2152261,
+      "inputHash": "b724199cbe027660d55dadf1c9eef79ff45c8571a1637ab082f6733dc2764f24",
+      "ok": true,
       "variants": [
         {
           "file": "sala-vazia-528.webp",
           "width": 528,
           "height": 352,
+          "key": "4eb51a2402fbf4972a026c909c2bda1f180bf9b907720459fd2ba742945ee002",
           "bytes": 16554,
-          "quality": 82,
-          "ok": true
+          "sha256": "a660c388439fc244b12284787496d692125b82435a75c4d98f6fb5b305222aee",
+          "ok": true,
+          "quality": 82
         },
         {
           "file": "sala-vazia-960.webp",
           "width": 960,
           "height": 640,
+          "key": "2f9ce757fb942ee145ed352d64de47bbdbc76fb5fa37b3aa85f510527da7bb5c",
           "bytes": 46866,
-          "quality": 82,
-          "ok": true
+          "sha256": "f2a1bd4a43de0631919fb229dc12f80ab535e39673a1b5202a35a4be60f67f8a",
+          "ok": true,
+          "quality": 82
         },
         {
           "file": "sala-vazia-1344.webp",
           "width": 1344,
           "height": 896,
+          "key": "3cae6d10cf02815faaf64f2a076d59ba5a6a26729bfdbd4407a5821885a10560",
           "bytes": 83786,
-          "quality": 82,
-          "ok": true
+          "sha256": "d36bfe72153b2fbd2f4b446bb02390db0665f903635aacfa3f2b7b4b9b4ca425",
+          "ok": true,
+          "quality": 82
         }
       ],
-      "ok": true,
       "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/real-estate/sala-vazia-960.webp\"\n  srcset=\"\n    /brand/real-estate/sala-vazia-528.webp 528w,\n    /brand/real-estate/sala-vazia-960.webp 960w,\n    /brand/real-estate/sala-vazia-1344.webp 1344w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"960\"\n  height=\"640\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
     }
   ]

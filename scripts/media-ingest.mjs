@@ -2,12 +2,24 @@
 // Uso: npm run media:ingest -- [--in inputs] [--out public/brand/ingest] [--widths 528,960,1344]
 //      [--quality 82] [--poster-at 0] [--keep-audio] [--dry-run] [--json]
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { basename, extname, join, relative, resolve } from 'node:path';
+import {
+  copyFileSync,
+  lstatSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { dirname, sep, basename, extname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const MAX_PHOTO_BYTES = 90 * 1024;
-export const MAX_VIDEO_BYTES = 2 * 1024 * 1024;
+import { createHash } from 'node:crypto';
+import { MAX_PHOTO_BYTES, MAX_VIDEO_BYTES, PHOTO_LIMIT, VIDEO_LIMIT } from './media-limits.mjs';
+export { MAX_PHOTO_BYTES, MAX_VIDEO_BYTES };
 export const DEFAULT_WIDTHS = [528, 960, 1344];
 export const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.tif', '.tiff']);
 export const VIDEO_EXT = new Set(['.mp4', '.mov', '.webm', '.m4v']);
@@ -251,113 +263,229 @@ export function publicBaseFor(outputDir, root = process.cwd()) {
   return rel.startsWith('..') ? `/${relative(root, resolve(root, outputDir))}` : `/${rel}`;
 }
 
-export function ingest(opts, tools = detectTools(), log = console.log) {
-  if (!tools.ffmpeg) {
-    throw new Error(
-      'ffmpeg e ffprobe são obrigatórios (ex.: brew install ffmpeg ou apt install ffmpeg).',
-    );
-  }
-  if (!tools.ffmpegWebp && !tools.cwebp) {
-    throw new Error('Nenhum codificador WebP: instale ffmpeg com libwebp ou o cwebp.');
-  }
-  const inputDir = resolve(opts.input);
-  if (!existsSync(inputDir)) throw new Error(`Pasta de entrada não encontrada: ${opts.input}`);
-  const outputDir = resolve(opts.output);
-  const publicBase = publicBaseFor(opts.output);
-  const files = readdirSync(inputDir)
-    .filter(
-      (f) => IMAGE_EXT.has(extname(f).toLowerCase()) || VIDEO_EXT.has(extname(f).toLowerCase()),
-    )
-    .sort();
-  if (!opts.dryRun) mkdirSync(outputDir, { recursive: true });
+const MANIFEST = 'media-manifest.json';
+const caps = { photoBytes: MAX_PHOTO_BYTES, videoBytes: MAX_VIDEO_BYTES };
+export const sha256 = (data) => createHash('sha256').update(data).digest('hex');
+const outputs = (entry) => (entry.video ? [...entry.variants, entry.video] : entry.variants);
+const readManifest = (dir) => JSON.parse(readFileSync(join(dir, MANIFEST), 'utf8'));
 
-  const entries = [];
-  for (const file of files) {
-    const input = join(inputDir, file);
-    const ext = extname(file).toLowerCase();
-    const slug = slugify(basename(file, extname(file)));
-    const meta = probe(input);
-    const isVideo = VIDEO_EXT.has(ext);
+function inspect(path) {
+  const info = lstatSync(path);
+  if (!info.isFile()) throw Error('Arquivo inválido: ' + path);
+  const { width, height } = probe(path);
+  if (!(width > 0 && height > 0)) throw Error('Dimensões inválidas: ' + path);
+  return { width, height, bytes: info.size, sha256: sha256(readFileSync(path)) };
+}
+
+function verifyVariant(dir, v) {
+  if (!/^[a-z0-9-]+-\d+\.(webp|mp4)$/.test(v.file)) throw Error('Nome inválido: ' + v.file);
+  const actual = inspect(join(dir, v.file));
+  const limit = v.file.endsWith('.mp4') ? MAX_VIDEO_BYTES : MAX_PHOTO_BYTES;
+  if (!v.ok || actual.bytes > limit || Object.keys(actual).some((k) => v[k] !== actual[k]))
+    throw Error('Variante inválida: ' + v.file);
+}
+
+export function verifyManifest(dir) {
+  const manifest = readManifest(dir);
+  if (
+    !manifest.entries.length ||
+    manifest.caps.photoBytes !== MAX_PHOTO_BYTES ||
+    manifest.caps.videoBytes !== MAX_VIDEO_BYTES
+  )
+    throw Error('Manifesto ou limites inválidos: ' + dir);
+  const names = new Set([MANIFEST]);
+  for (const e of manifest.entries) {
+    if (!e.ok || !e.variants.length || (e.kind === 'video') !== Boolean(e.video))
+      throw Error('Entrada inválida: ' + e.source);
+    for (const v of outputs(e)) {
+      if (names.has(v.file)) throw Error('Variante duplicada: ' + v.file);
+      names.add(v.file);
+      verifyVariant(dir, v);
+    }
+  }
+  for (const name of readdirSync(dir))
+    if (!names.has(name)) throw Error('Arquivo fora do manifesto: ' + name);
+}
+
+function plan(opts, tools, files) {
+  const owners = new Map();
+  return files.map((source) => {
+    const path = resolve(opts.input, source);
+    const ext = extname(source);
+    const slug = slugify(basename(source, ext));
+    const video = VIDEO_EXT.has(ext.toLowerCase());
+    if (video && (!tools.x264 || !tools.ffmpegWebp))
+      throw Error('Vídeos exigem libx264 e libwebp.');
+    if (!lstatSync(path).isFile()) throw Error('Entrada inválida: ' + source);
+    const { width, height, duration } = probe(path);
+    if (!(width > 0 && height > 0)) throw Error('Dimensões inválidas: ' + source);
+    const inputHash = sha256(readFileSync(path));
     const entry = {
-      source: file,
-      kind: isVideo ? 'video' : 'image',
-      width: meta.width,
-      height: meta.height,
-      bytes: statSync(input).size,
-      variants: [],
+      source,
+      kind: video ? 'video' : 'image',
+      width,
+      height,
+      bytes: statSync(path).size,
+      inputHash,
       ok: true,
     };
-
-    if (isVideo && !tools.ffmpegWebp) {
-      throw new Error('Pôsteres de vídeo precisam do ffmpeg com libwebp.');
+    const seek = video ? Math.min(opts.posterAt, Math.max(0, duration - 0.1)) : undefined;
+    function target(file, w, params) {
+      if (owners.has(file))
+        throw Error('Colisão: ' + owners.get(file) + ' e ' + source + ' → ' + file);
+      owners.set(file, source);
+      // Incremente a versão ao mudar opções fixas dos codificadores.
+      const key = sha256(JSON.stringify([1, inputHash, w, params]));
+      return { file, width: w, height: heightFor(width, height, w), key };
     }
-    const widths = planWidths(meta.width, opts.widths);
-    for (const width of widths) {
-      const name = `${slug}${isVideo ? '-poster' : ''}-${width}.webp`;
-      const variant = { file: name, width, height: heightFor(meta.width, meta.height, width) };
-      if (!opts.dryRun) {
-        const result = encodeWithinCap(
-          tools,
-          input,
-          join(outputDir, name),
-          width,
-          opts.quality,
-          isVideo ? Math.min(opts.posterAt, Math.max(0, meta.duration - 0.1)) : undefined,
-        );
-        Object.assign(variant, { bytes: result.size, quality: result.quality, ok: result.ok });
-        entry.ok &&= result.ok;
+    entry.variants = planWidths(width, opts.widths).map((w) =>
+      target(slug + (video ? '-poster' : '') + '-' + w + '.webp', w, [
+        'webp',
+        tools.ffmpegWebp,
+        opts.quality,
+        QUALITY_STEPS,
+        seek,
+        MAX_PHOTO_BYTES,
+      ]),
+    );
+    if (video) {
+      const w = Math.min(width, MAX_VIDEO_WIDTH);
+      entry.video = target(slug + '-' + w + '.mp4', w, [
+        'mp4',
+        opts.keepAudio,
+        VIDEO_CRF,
+        MAX_VIDEO_BYTES,
+      ]);
+    }
+    return { entry, path, seek };
+  });
+}
+
+function reusable(dir, variant) {
+  try {
+    verifyVariant(dir, variant);
+    return true;
+  } catch {
+    // Um cache ausente ou inválido é regenerado a partir do original.
+    return false;
+  }
+}
+
+function renderBatch(jobs, opts, tools, stage, old) {
+  for (const { entry, path, seek } of jobs) {
+    for (const v of outputs(entry)) {
+      const dest = join(stage, v.file);
+      const previous = old.get(v.file);
+      if (previous?.key === v.key && reusable(opts.output, previous)) {
+        copyFileSync(join(opts.output, v.file), dest);
+        Object.assign(v, previous);
+        continue;
       }
-      entry.variants.push(variant);
-    }
-
-    if (isVideo) {
-      if (!tools.x264)
-        throw new Error('O ffmpeg instalado não tem libx264 para recodificar vídeos.');
-      const width = Math.min(meta.width, MAX_VIDEO_WIDTH);
-      const video = {
-        file: `${slug}-${width}.mp4`,
-        width,
-        height: heightFor(meta.width, meta.height, width),
-      };
-      if (!opts.dryRun) {
-        const result = encodeVideo(input, join(outputDir, video.file), width, opts.keepAudio);
-        Object.assign(video, { bytes: result.size, crf: result.crf, ok: result.ok });
-        entry.ok &&= result.ok;
-      }
-      entry.video = video;
-      const poster = entry.variants.find((v) => v.width >= 960) ?? entry.variants.at(-1);
-      entry.snippet = videoSnippet({ publicBase, video, poster });
-    } else {
-      entry.snippet = imageSnippet({ publicBase, variants: entry.variants });
-    }
-    entries.push(entry);
-
-    if (!opts.json) {
-      log(
-        `\n${entry.ok ? '✓' : '✗'} ${file} · ${meta.width} × ${meta.height} · ${formatBytes(entry.bytes)}`,
+      const encoded =
+        v === entry.video
+          ? encodeVideo(path, dest, v.width, opts.keepAudio)
+          : encodeWithinCap(tools, path, dest, v.width, opts.quality, seek);
+      if (!encoded.ok) throw Error('Acima do teto: ' + v.file);
+      const actual = inspect(dest);
+      if (actual.width !== v.width) throw Error('Largura inválida: ' + v.file);
+      Object.assign(
+        v,
+        actual,
+        { ok: true },
+        v === entry.video ? { crf: encoded.crf } : { quality: encoded.quality },
       );
-      for (const v of [...entry.variants, ...(entry.video ? [entry.video] : [])]) {
-        const cap = v.file.endsWith('.mp4') ? MAX_VIDEO_BYTES : MAX_PHOTO_BYTES;
-        const weight =
-          v.bytes === undefined
-            ? 'dry-run'
-            : `${formatBytes(v.bytes)} / ${formatBytes(cap)}${v.quality ? ` · q${v.quality}` : ''}${v.crf ? ` · crf ${v.crf}` : ''}`;
-        const mark = v.ok === false ? '✗' : '·';
-        log(`  ${mark} ${v.file} · ${v.width} × ${v.height} · ${weight}`);
-      }
-      log(`\n${entry.snippet}`);
+    }
+    if (sha256(readFileSync(path)) !== entry.inputHash)
+      throw Error('Entrada alterada durante a conversão: ' + entry.source);
+  }
+}
+
+export function ingest(opts, tools = detectTools(), log = console.log) {
+  if (!tools.ffmpeg || !(tools.ffmpegWebp || tools.cwebp))
+    throw Error('Instale FFmpeg, ffprobe e um codificador WebP.');
+  const input = resolve(opts.input),
+    output = resolve(opts.output);
+  if (
+    !opts.output ||
+    output === dirname(output) ||
+    input === output ||
+    input.startsWith(output + sep)
+  )
+    throw Error('Separe a entrada do destino.');
+  const files = readdirSync(input)
+    .filter((name) => {
+      const ext = extname(name).toLowerCase();
+      return IMAGE_EXT.has(ext) || VIDEO_EXT.has(ext);
+    })
+    .sort();
+  const jobs = plan(opts, tools, files);
+  const entries = jobs.map((j) => j.entry);
+  const publicBase = publicBaseFor(output);
+  const manifest = { generatedAt: new Date().toISOString(), publicBase, caps, entries };
+  function snippets() {
+    for (const e of entries) {
+      const poster = e.variants.find((v) => v.width >= 960) ?? e.variants.at(-1);
+      e.snippet = e.video
+        ? videoSnippet({ publicBase, video: e.video, poster })
+        : imageSnippet({ publicBase, variants: e.variants });
     }
   }
-
-  const manifest = {
-    generatedAt: new Date().toISOString(),
-    publicBase,
-    caps: { photoBytes: MAX_PHOTO_BYTES, videoBytes: MAX_VIDEO_BYTES },
-    entries,
-  };
-  if (!opts.dryRun && entries.length) {
-    writeFileSync(join(outputDir, 'media-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  if (opts.dryRun) snippets();
+  if (!jobs.length) return manifest;
+  const old = new Map();
+  if (existsSync(output)) {
+    if (!lstatSync(output).isDirectory()) throw Error('Destino inválido: ' + output);
+    if (existsSync(join(output, MANIFEST))) {
+      if (!lstatSync(join(output, MANIFEST)).isFile()) throw Error('Manifesto inválido');
+      for (const e of readManifest(output).entries) {
+        if (!files.includes(e.source))
+          throw Error('Lote incompleto. Fonte anterior ausente: ' + e.source);
+        for (const v of outputs(e)) old.set(v.file, v);
+      }
+    }
+    for (const name of readdirSync(output)) {
+      if ((name !== MANIFEST && !old.has(name)) || !lstatSync(join(output, name)).isFile())
+        throw Error('Destino contém arquivo não gerenciado: ' + name);
+    }
   }
+  if (!opts.dryRun) {
+    mkdirSync(dirname(output), { recursive: true });
+    const temp = output + '.ingest-tmp';
+    // mkdir exclusivo impede duas conversões simultâneas no mesmo destino.
+    mkdirSync(temp);
+    const stage = join(temp, 'next'),
+      backup = join(temp, 'previous');
+    let retainBackup = false;
+    try {
+      mkdirSync(stage);
+      renderBatch(jobs, opts, tools, stage, old);
+      snippets();
+      writeFileSync(join(stage, MANIFEST), JSON.stringify(manifest, null, 2) + '\n');
+      verifyManifest(stage);
+      if (existsSync(output)) renameSync(output, backup);
+      try {
+        renameSync(stage, output);
+      } catch (error) {
+        if (existsSync(backup)) {
+          retainBackup = true;
+          renameSync(backup, output);
+          retainBackup = false;
+        }
+        throw error;
+      }
+    } finally {
+      if (!retainBackup) rmSync(temp, { recursive: true, force: true });
+    }
+  }
+  if (!opts.json)
+    for (const e of entries) {
+      log(`\n✓ ${e.source} · ${e.width} × ${e.height} · ${formatBytes(e.bytes)}`);
+      for (const v of outputs(e))
+        log(
+          `  · ${v.file} · ${opts.dryRun ? 'dry-run' : formatBytes(v.bytes) + ' / ' + (v === e.video ? VIDEO_LIMIT : PHOTO_LIMIT)}`,
+        );
+      log('\n' + e.snippet);
+    }
   return manifest;
 }
 
@@ -371,7 +499,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       console.log(`Nenhuma imagem ou vídeo em ${opts.input}/.`);
     } else if (!opts.json) {
       console.log(
-        `\n${manifest.entries.length - failed.length}/${manifest.entries.length} arquivos dentro dos tetos (fotos ≤ 90 KiB, vídeos ≤ 2 MiB)${
+        `\n${manifest.entries.length - failed.length}/${manifest.entries.length} arquivos dentro dos tetos (fotos ≤ ${PHOTO_LIMIT}, vídeos ≤ ${VIDEO_LIMIT})${
           opts.dryRun
             ? ' · dry-run, nada foi gravado'
             : ` · manifesto em ${opts.output}/media-manifest.json`
