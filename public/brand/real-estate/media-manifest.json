@@ -1,0 +1,115 @@
+{
+  "generatedAt": "2026-12-16T07:12:12.431Z",
+  "publicBase": "/brand/real-estate",
+  "caps": {
+    "photoBytes": 92160,
+    "videoBytes": 2097152
+  },
+  "entries": [
+    {
+      "source": "sala-decorada.png",
+      "kind": "image",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2428736,
+      "variants": [
+        {
+          "file": "sala-decorada-528.webp",
+          "width": 528,
+          "height": 352,
+          "bytes": 26612,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "sala-decorada-960.webp",
+          "width": 960,
+          "height": 640,
+          "bytes": 81136,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "sala-decorada-1344.webp",
+          "width": 1344,
+          "height": 896,
+          "bytes": 88780,
+          "quality": 58,
+          "ok": true
+        }
+      ],
+      "ok": true,
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/real-estate/sala-decorada-960.webp\"\n  srcset=\"\n    /brand/real-estate/sala-decorada-528.webp 528w,\n    /brand/real-estate/sala-decorada-960.webp 960w,\n    /brand/real-estate/sala-decorada-1344.webp 1344w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"960\"\n  height=\"640\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    },
+    {
+      "source": "sala-escritorio.png",
+      "kind": "image",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2248522,
+      "variants": [
+        {
+          "file": "sala-escritorio-528.webp",
+          "width": 528,
+          "height": 352,
+          "bytes": 24360,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "sala-escritorio-960.webp",
+          "width": 960,
+          "height": 640,
+          "bytes": 70748,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "sala-escritorio-1344.webp",
+          "width": 1344,
+          "height": 896,
+          "bytes": 83294,
+          "quality": 66,
+          "ok": true
+        }
+      ],
+      "ok": true,
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/real-estate/sala-escritorio-960.webp\"\n  srcset=\"\n    /brand/real-estate/sala-escritorio-528.webp 528w,\n    /brand/real-estate/sala-escritorio-960.webp 960w,\n    /brand/real-estate/sala-escritorio-1344.webp 1344w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"960\"\n  height=\"640\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    },
+    {
+      "source": "sala-vazia.png",
+      "kind": "image",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2152261,
+      "variants": [
+        {
+          "file": "sala-vazia-528.webp",
+          "width": 528,
+          "height": 352,
+          "bytes": 16554,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "sala-vazia-960.webp",
+          "width": 960,
+          "height": 640,
+          "bytes": 46866,
+          "quality": 82,
+          "ok": true
+        },
+        {
+          "file": "sala-vazia-1344.webp",
+          "width": 1344,
+          "height": 896,
+          "bytes": 83786,
+          "quality": 82,
+          "ok": true
+        }
+      ],
+      "ok": true,
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/real-estate/sala-vazia-960.webp\"\n  srcset=\"\n    /brand/real-estate/sala-vazia-528.webp 528w,\n    /brand/real-estate/sala-vazia-960.webp 960w,\n    /brand/real-estate/sala-vazia-1344.webp 1344w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"960\"\n  height=\"640\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    }
+  ]
+}

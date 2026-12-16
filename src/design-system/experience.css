@@ -148,6 +148,7 @@
 
 .lab-hero h1,
 .engineering-hero h1 {
+  overflow-wrap: anywhere;
   margin: 0;
   font-size: clamp(2.5rem, 8vw, 6rem);
   font-weight: var(--cd-font-weight-ultrabold);

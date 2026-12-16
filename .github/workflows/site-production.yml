@@ -7,6 +7,7 @@ on:
       - 'src/**'
       - 'public/**'
       - 'scripts/**'
+      - 'creative/real-estate/**'
       - 'tests/**'
       - 'playwright.config.ts'
       - 'package.json'
@@ -42,6 +43,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Doctor (tokens, registry, TypeScript, media, script tests, builds, budgets, 320px)
         run: npm run doctor
+      - name: Verify Real Estate Studio reference pixels offline
+        run: node creative/real-estate/verify.mjs --offline
       - name: Run Design System E2E & axe-core checks
         run: npm run test:e2e
       - name: Web Vitals report (LCP, CLS, INP por rota)

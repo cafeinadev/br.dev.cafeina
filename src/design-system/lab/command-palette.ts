@@ -283,6 +283,14 @@ const EXPERIMENTS: CmdItem[] = [
     href: '/lab/#creative-coding',
   },
   {
+    id: 'e-estate',
+    category: 'experiment',
+    title: 'Real Estate Studio',
+    meta: 'Uma sala, dois usos',
+    keywords: 'imóveis decoração sala escritório imobiliário',
+    href: '/lab/imaging/#real-estate-studio',
+  },
+  {
     id: 'e-prt',
     category: 'experiment',
     title: 'Portrait Studio (#portrait-studio)',

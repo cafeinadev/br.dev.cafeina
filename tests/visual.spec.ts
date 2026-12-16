@@ -76,3 +76,29 @@ test.describe('Regressão visual (#55)', () => {
     }
   }
 });
+
+for (const width of [390, 1440])
+  for (const name of ['estar', 'escritorio']) {
+    test('Real Estate Studio ' + name + ' em ' + width + ' px', async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/lab/imaging/#real-estate-studio');
+      const section = page.locator('#real-estate-studio');
+      await section
+        .getByRole('radio', { name: name === 'estar' ? 'Sala de estar' : 'Escritório' })
+        .check();
+      await section.getByRole('button', { name: 'Mobiliada' }).click();
+      const stage = section.locator('.estate-stage');
+      await stage.scrollIntoViewIfNeeded();
+      await stage
+        .locator('figure:visible img')
+        .evaluateAll(async (imgs) =>
+          Promise.all(imgs.map((i) => (i as HTMLImageElement).decode())),
+        );
+      await settle(page);
+      await expect(stage).toHaveScreenshot(
+        'estate-' + name + '-' + width + '.png',
+        SCREENSHOT_OPTIONS,
+      );
+    });
+  }
