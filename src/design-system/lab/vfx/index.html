@@ -77,6 +77,7 @@
             <a href="#depth-parallax" lang="en">Depth Parallax 2.5D</a>
             <a href="#vfx-particles">Partículas em compute</a>
             <a href="#sdf-field">Fundo SDF reativo</a>
+            <a href="#sdf-studio">Texto SDF e ray marching</a>
             <a class="experience-index__route" href="/lab/spatial/" lang="en">Spatial 3D Pro ↗</a>
           </div>
         </div>
@@ -498,6 +499,113 @@
           <p class="experiment__note" id="sdf-status" role="status" aria-live="polite">
             Gradiente CSS equivalente. Com JavaScript e GPU, o campo SDF reage ao ponteiro e à
             rolagem.
+          </p>
+        </div>
+      </section>
+      <section class="experiment" id="sdf-studio" aria-labelledby="sdfs-title">
+        <div class="experiment__intro">
+          <h2 id="sdfs-title">Texto SDF e <span lang="en">ray marching</span></h2>
+          <p>
+            O nome da Cafeína Dev guardado como um campo de distância de 1024 × 256 px: o shader lê a
+            distância até a borda de cada letra, então o contorno continua nítido em qualquer
+            ampliação, com borda, brilho e um <em>morph</em> que funde o texto no hexágono do
+            símbolo. No segundo modo, uma cena curta em <em>ray marching</em>: o prisma do símbolo
+            com o raio entalhado e gotas de café, com sombra suave e oclusão ambiente.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Nítido em qualquer escala</dt>
+            <dd>
+              O campo é gerado offline a partir da Friends UltraBold (<code>scripts/sdf/</code>) e
+              pesa menos que um PNG do texto em alta resolução. O antisserrilhado usa
+              <code>fwidth</code> sobre a distância, não sobre os pixels.
+            </dd>
+            <dt>WGSL com GLSL de reserva</dt>
+            <dd>
+              O mesmo shader em WGSL no WebGPU e em GLSL ES 3.0 no WebGL2. Sem GPU ou sem
+              JavaScript, ficam os pôsteres, renderizados pelo próprio shader.
+            </dd>
+            <dt>Qualidade adaptativa</dt>
+            <dd>
+              A cada 40 quadros o componente mede o tempo e troca a resolução (50%, 75% ou 100%) e
+              os passos de marcha (48, 80 ou 128) para segurar 60 fps em GPU integrada.
+            </dd>
+            <dt>Movimento e economia</dt>
+            <dd>
+              Pausa fora da tela, com a aba oculta e pelo botão. Em
+              <code>prefers-reduced-motion: reduce</code> a cena fica parada e só redesenha quando
+              um controle muda.
+            </dd>
+          </dl>
+        </div>
+        <div class="experiment__panel">
+          <div class="experiment__controls" id="sdfs-controls" hidden>
+            <label>
+              Modo
+              <select id="sdfs-mode">
+                <option value="text">Texto SDF</option>
+                <option value="march" lang="en">Ray marching</option>
+              </select>
+            </label>
+            <label data-sdfs-for="text"
+              >Ampliação
+              <input type="range" id="sdfs-zoom" min="1" max="24" value="1" aria-valuetext="1×"
+            /></label>
+            <label data-sdfs-for="text"
+              >Fusão com o símbolo
+              <input type="range" id="sdfs-morph" min="0" max="100" value="0" aria-valuetext="0%"
+            /></label>
+            <label data-sdfs-for="march" hidden
+              >Giro
+              <input
+                type="range"
+                id="sdfs-yaw"
+                min="-180"
+                max="180"
+                value="20"
+                aria-valuetext="20°"
+            /></label>
+            <label data-sdfs-for="march" hidden
+              >Inclinação
+              <input type="range" id="sdfs-pitch" min="5" max="60" value="18" aria-valuetext="18°"
+            /></label>
+            <button type="button" id="sdfs-toggle" aria-pressed="false" hidden>Animar</button>
+          </div>
+          <div
+            class="experiment__stage sdfs-stage"
+            id="sdfs-stage"
+            tabindex="0"
+            role="group"
+            aria-label="Palco SDF. Setas giram a câmera ou movem o ponto ampliado, + e − ampliam, Enter dá um pulso."
+          >
+            <img
+              data-sdfs-poster="text"
+              src="../media/sdf-text-poster.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="Texto Cafeína Dev em amarelo com contorno e brilho, desenhado a partir de um campo de distância."
+            />
+            <img
+              data-sdfs-poster="march"
+              src="../media/sdf-march-poster.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="Prisma hexagonal amarelo com o raio entalhado e gotas de café, com sombra suave sobre o chão."
+              hidden
+            />
+            <canvas
+              id="sdfs-canvas"
+              role="img"
+              aria-label="Renderização ao vivo do texto SDF ou da cena em ray marching"
+              hidden
+            ></canvas>
+          </div>
+          <p class="experiment__note" id="sdfs-readout" aria-hidden="true"></p>
+          <p class="experiment__note" id="sdfs-status" role="status" aria-live="polite">
+            Pôster estático. Com JavaScript e GPU, o shader desenha ao vivo.
           </p>
         </div>
       </section>

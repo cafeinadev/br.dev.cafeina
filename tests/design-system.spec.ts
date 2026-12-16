@@ -1946,6 +1946,92 @@ test.describe('GLSL Shader & VFX Bench (/lab/vfx/) (#32, #33)', () => {
     await reducedContext.close();
   });
 
+  test('texto SDF e ray marching: pôsteres sem JS, WebGL2, teclado, pausa, movimento reduzido e axe (#67)', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/vfx/#sdf-studio');
+    await expect(noJsPage.locator('[data-sdfs-poster="text"]')).toBeVisible();
+    await expect(noJsPage.locator('[data-sdfs-poster="march"]')).toBeHidden();
+    await expect(noJsPage.locator('#sdfs-canvas')).toBeHidden();
+    await expect(noJsPage.locator('#sdfs-controls')).toBeHidden();
+    await noJsContext.close();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/lab/vfx/');
+    const section = page.locator('#sdf-studio');
+    await section.scrollIntoViewIfNeeded();
+    const stage = page.locator('#sdfs-stage');
+    // O projeto chromium não tem adaptador WebGPU: o mesmo shader roda em GLSL no WebGL2.
+    await expect(stage).toHaveAttribute('data-sdfs-backend', 'WebGL2');
+    await expect(stage).toHaveAttribute('data-sdfs-quality', /^[0-2]$/);
+    await expect(page.locator('#sdfs-canvas')).toBeVisible();
+    await expect(section.locator('[data-sdfs-poster]:visible')).toHaveCount(0);
+    await expect(page.locator('#sdfs-status')).toContainText('WebGL2 ativo');
+    await expect(page.locator('#sdfs-zoom')).toBeVisible();
+    await expect(page.locator('#sdfs-yaw')).toBeHidden();
+
+    // Teclado no palco: + amplia o texto.
+    await stage.focus();
+    await page.keyboard.press('+');
+    await page.keyboard.press('+');
+    await expect(page.locator('#sdfs-zoom')).toHaveValue('3');
+    await expect(page.locator('#sdfs-zoom')).toHaveAttribute('aria-valuetext', '3×');
+
+    // O texto desenhado tem pixels amarelos: o campo de distância chegou ao shader.
+    const yellow = () =>
+      page.evaluate(() => {
+        const canvas = document.querySelector<HTMLCanvasElement>('#sdfs-canvas')!;
+        const copy = document.createElement('canvas');
+        copy.width = 160;
+        copy.height = 90;
+        const ctx = copy.getContext('2d')!;
+        ctx.drawImage(canvas, 0, 0, 160, 90);
+        const data = ctx.getImageData(0, 0, 160, 90).data;
+        let lit = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i] > 200 && data[i + 1] > 170 && data[i + 2] < 90) lit++;
+        }
+        return lit;
+      });
+    await expect.poll(yellow).toBeGreaterThan(300);
+
+    // Modo ray marching: setas giram a câmera.
+    await page.selectOption('#sdfs-mode', 'march');
+    await expect(page.locator('#sdfs-yaw')).toBeVisible();
+    await expect(page.locator('#sdfs-zoom')).toBeHidden();
+    await expect(page.locator('#sdfs-readout')).toContainText('passos');
+    await stage.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#sdfs-yaw')).toHaveValue('30');
+    await expect.poll(yellow).toBeGreaterThan(100);
+
+    const toggle = page.locator('#sdfs-toggle');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#sdfs-status')).toContainText('animação pausada');
+
+    expect((await new AxeBuilder({ page }).include('#sdf-studio').analyze()).violations).toEqual(
+      [],
+    );
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(page);
+    }
+
+    const reducedContext = await browser.newContext({ reducedMotion: 'reduce' });
+    const reducedPage = await reducedContext.newPage();
+    await reducedPage.goto('/lab/vfx/');
+    await reducedPage.locator('#sdf-studio').scrollIntoViewIfNeeded();
+    await expect(reducedPage.locator('#sdfs-status')).toContainText('quadros parados');
+    await expect(reducedPage.locator('#sdfs-toggle')).toBeDisabled();
+    await expect(reducedPage.locator('#sdfs-stage')).toHaveAttribute('data-sdfs-quality', '2');
+    await reducedContext.close();
+  });
+
   test('partículas em compute WGSL: quadro estático sem JS ou sem WebGPU, teclado e axe (#58)', async ({
     browser,
     page,
