@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T23:16:05.028Z",
+  "generatedAt": "2026-12-17T20:32:40.745Z",
   "publicBase": "/apps/lab/media/cinema-frames",
   "caps": {
     "photoBytes": 92160,
@@ -11,17 +11,17 @@
       "kind": "image",
       "width": 1920,
       "height": 804,
-      "bytes": 2156195,
-      "inputHash": "e14211e23f9e94e316e3eb8f5f480336e30346bcc3640ca570880b05b9fb0df6",
+      "bytes": 2145720,
+      "inputHash": "fd1f58e184b3bf1816d8b5b6bb8b34b650ea290f934ff12e7534473895be8cf3",
       "ok": true,
       "variants": [
         {
           "file": "fechado-528.webp",
           "width": 528,
           "height": 222,
-          "key": "b14a67221ef8774a33a7fbbabb3e636ebac74ebcad49a373a8bae752024510b8",
-          "bytes": 18324,
-          "sha256": "13a11144a543bf14f8ae4f26e47c7d62d1a0031804f2b03960f43adddbf095c5",
+          "key": "ce566ddca64e4eebcc639fcafb851d80cbef597cdfa3bab9f3435419e1a308b6",
+          "bytes": 17974,
+          "sha256": "78e66acebad73a9c1063b2da26013114cc6730707b0f0428fa8fc6bf31ee7c9c",
           "ok": true,
           "quality": 82
         }
@@ -33,17 +33,17 @@
       "kind": "image",
       "width": 1920,
       "height": 804,
-      "bytes": 2150681,
-      "inputHash": "8a061750b8b55ad95f5fa13511dfc467c275ce2964c17a7d6938ead42c358f90",
+      "bytes": 2132993,
+      "inputHash": "3f41f2e9d251fecf2d07eaf1abdc3fb07379cf2a691c53ebce7d4d7be045c305",
       "ok": true,
       "variants": [
         {
           "file": "luz-528.webp",
           "width": 528,
           "height": 222,
-          "key": "b4f65898ea267e65f4766de52e4323b1cca315fc8e1a9a9803c0abf032be3db4",
-          "bytes": 19204,
-          "sha256": "0dfb9184e6d7dda79384e637310fd9e11df4ca50214688075227b8443ad83f75",
+          "key": "0e3732b69f5754139b4e03cd9cac8c51470e0471696bec1e17ebcab1df269773",
+          "bytes": 19086,
+          "sha256": "b166ab56063cd3a4a2ff9faecaab139e984dfc511ed6fa49455aa5d864c21845",
           "ok": true,
           "quality": 82
         }
@@ -55,17 +55,17 @@
       "kind": "image",
       "width": 1920,
       "height": 804,
-      "bytes": 2202647,
-      "inputHash": "ea7a46dcd81a709688f8b4684cad2bdb29dfd796beee25c0518d0a3db1518a39",
+      "bytes": 1851006,
+      "inputHash": "42ae5b2dd652c212818b0798efa56815387090d9f024eb0201ab017f6740b880",
       "ok": true,
       "variants": [
         {
           "file": "reflexo-528.webp",
           "width": 528,
           "height": 222,
-          "key": "08e4f0fefa9f2cfc46e81c864d95699106896c7b8d43e986df9c369b9c96e1a1",
-          "bytes": 25448,
-          "sha256": "5ffea4c5f4d9524344c1915a8a2ad088334d14eb5d139717181079297ae8216e",
+          "key": "d26be513c30aeff6e6c9c28b81462aafc5e608e87e3502eedb8a740315980750",
+          "bytes": 26864,
+          "sha256": "00c2a7b7aab158779db17bf4576e12878a1aa3927304c86f4dc590b31939032f",
           "ok": true,
           "quality": 82
         }

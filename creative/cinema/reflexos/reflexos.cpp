@@ -299,9 +299,11 @@ void frame(int n,int samples){
  });
  fwrite(output,1,sizeof(output),stdout);
 }
+#ifndef REFLEXOS_LIBRARY
 int main(int argc,char**argv){
  if(argc!=4)return 1;
  dry.load("cache/fechado.rgba");lit.load("cache/aceso.rgba");street.load("cache/agua.rgba");hand.load("cache/mao.rgba",true);
  initwaves();
  for(int n=atoi(argv[1]);n<atoi(argv[2]);n++){if(n%12==0)fprintf(stderr,"frame %d\n",n);frame(n,atoi(argv[3]));}
 }
+#endif
