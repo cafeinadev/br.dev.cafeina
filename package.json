@@ -36,6 +36,7 @@
     "build:tech-creator": "npm run build --workspace @cafeina/tech-creator",
     "preview:tech-creator": "npm run preview --workspace @cafeina/tech-creator --",
     "export:tech-creator": "npm run export --workspace @cafeina/tech-creator",
+    "figma:check": "npm run figma:check --workspace @cafeina/tech-creator",
     "preview:creative-lab": "npm run preview --workspace @cafeina/lab --",
     "build:integration": "APP=integration vite build"
   },

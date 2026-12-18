@@ -1,0 +1,15 @@
+{
+  "fileKey": "IB4ermWf5FmJswTGZ3PMI2",
+  "fileUrl": "https://www.figma.com/design/IB4ermWf5FmJswTGZ3PMI2",
+  "pageId": "0:1",
+  "pageName": "Do prompt ao post",
+  "fontFallback": "Barlow Condensed",
+  "cards": {
+    "capa": { "frameId": "2:8", "titleNodeId": "2:12", "bodyNodeId": "2:13" },
+    "estrutura": { "frameId": "2:26", "titleNodeId": "2:30", "bodyNodeId": "2:31" },
+    "titulo": { "frameId": "2:44", "titleNodeId": "2:48", "bodyNodeId": "2:49" },
+    "composicao": { "frameId": "2:62", "titleNodeId": "2:66", "bodyNodeId": "2:67" },
+    "tipografia": { "frameId": "2:80", "titleNodeId": "2:84", "bodyNodeId": "2:85" },
+    "revisao": { "frameId": "2:98", "titleNodeId": "2:102", "bodyNodeId": "2:103" }
+  }
+}
