@@ -156,8 +156,15 @@
   line-height: var(--cd-line-height-tight);
 }
 
-.lab-hero h1 span,
-.engineering-hero h1 span {
+/* Palavra longa do título (#114): fica inteira enquanto couber numa linha e só quebra no `&shy;`
+   quando não cabe nem sozinha. Sem o bloco, o `text-wrap: balance` preferia o hífen a 390 px. */
+.engineering-hero h1 .hero-word {
+  display: inline-block;
+  color: inherit;
+}
+
+.lab-hero h1 span:not(.hero-word),
+.engineering-hero h1 span:not(.hero-word) {
   color: var(--cd-color-brand-energy);
 }
 
