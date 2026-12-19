@@ -366,6 +366,9 @@ export function mountSpatial(section: HTMLElement) {
     if (threeCanvas) threeCanvas.hidden = active !== 'three';
     stage.dataset.interactive = '';
     stage.dataset.engine = active;
+    // Estado da troca do GLSL pelo Three.js (idle, loading, ready ou failed; off se outro motor
+    // foi escolhido): a regressão visual espera essa troca terminar antes de capturar.
+    stage.dataset.three = engine === 'three' ? threeState : 'off';
 
     if (statusEl) {
       const glLabel = renderer?.mode === 'webgl2' ? 'WebGL2 + GLSL' : 'WebGL + GLSL';
