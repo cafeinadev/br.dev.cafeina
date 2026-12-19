@@ -226,12 +226,14 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
           <h2 id="product-3d-title">Produto 3D: caneca Cafeína Dev</h2>
           <p>
             Um produto real da marca, modelado no Blender a partir do símbolo oficial em SVG e
-            exportado em glTF comprimido. Gire, aproxime e troque o acabamento em tempo real.
+            exportado em glTF comprimido. Gire, aproxime e troque o acabamento em tempo real. A
+            cônica, de sublimação, traz a assinatura impressa e só é baixada quando escolhida.
           </p>
           <dl class="experiment__notes">
             <dt>Pipeline</dt>
             <dd>
-              Blender (script em <code>scripts/blender/caneca.py</code>) → glTF →
+              Blender (<code>scripts/blender/caneca.py</code> e
+              <code>caneca_conica.py</code>) → glTF →
               <code>gltfpack</code> com meshopt → <code>npm run model:build</code>. O pôster é um
               render Cycles do mesmo modelo.
             </dd>
@@ -243,8 +245,8 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
             <dt>Mouse, toque e teclado</dt>
             <dd>
               Arraste para orbitar, role ou faça pinça para o zoom. No palco, setas giram,
-              <kbd>+</kbd> e <kbd>-</kbd> aproximam, <kbd>1</kbd> a <kbd>3</kbd> trocam o acabamento
-              e <kbd>0</kbd> volta ao enquadramento inicial.
+              <kbd>+</kbd> e <kbd>-</kbd> aproximam, <kbd>1</kbd> a <kbd>7</kbd> trocam a caneca e
+              o acabamento e <kbd>0</kbd> volta ao enquadramento inicial.
             </dd>
           </dl>
         </div>
@@ -264,21 +266,41 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
               height="720"
               tabindex="0"
               role="img"
-              aria-label="Caneca Cafeína Dev em 3D. Setas giram, mais e menos aproximam, 1 a 3 trocam o acabamento e 0 reinicia."
+              aria-label="Caneca Cafeína Dev em 3D. Setas giram, mais e menos aproximam, 1 a 7 trocam a caneca e o acabamento e 0 reinicia."
               hidden
             ></canvas>
           </div>
           <div class="experiment__controls">
             <button type="button" class="spatial-btn" id="p3d-load" hidden>Carregar cena 3D</button>
             <fieldset class="p3d-finish" id="p3d-finish" disabled>
-              <legend>Acabamento</legend>
-              <label
-                ><input type="radio" name="p3d-finish" value="grafite" checked /> Grafite</label
-              >
-              <label
-                ><input type="radio" name="p3d-finish" value="amarelo" /> Esmalte amarelo</label
-              >
-              <label><input type="radio" name="p3d-finish" value="branco" /> Cerâmica branca</label>
+              <legend>Caneca e acabamento</legend>
+              <fieldset>
+                <legend>Clássica</legend>
+                <label
+                  ><input type="radio" name="p3d-finish" value="grafite" checked /> Grafite</label
+                >
+                <label
+                  ><input type="radio" name="p3d-finish" value="amarelo" /> Esmalte amarelo</label
+                >
+                <label
+                  ><input type="radio" name="p3d-finish" value="branco" /> Cerâmica branca</label
+                >
+              </fieldset>
+              <fieldset>
+                <legend>Cônica</legend>
+                <label
+                  ><input type="radio" name="p3d-finish" value="conica-amarela" /> Amarela</label
+                >
+                <label
+                  ><input type="radio" name="p3d-finish" value="conica-amarela-mono" /> Amarela,
+                  logo preto</label
+                >
+                <label><input type="radio" name="p3d-finish" value="conica-preta" /> Preta</label>
+                <label
+                  ><input type="radio" name="p3d-finish" value="conica-preta-mono" /> Preta, logo
+                  preto</label
+                >
+              </fieldset>
             </fieldset>
             <button type="button" class="spatial-btn" id="p3d-spin" aria-pressed="false" disabled>
               Giro automático

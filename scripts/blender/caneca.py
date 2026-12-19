@@ -21,6 +21,9 @@ import bpy  # noqa: I001 (o módulo bpy registra bmesh e mathutils)
 import bmesh
 from mathutils import Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import web_prep  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 argv = sys.argv[sys.argv.index('--') + 1 :] if '--' in sys.argv else sys.argv[1:]
 STORYBOARD = None
@@ -284,6 +287,10 @@ bpy.ops.object.join()
 caneca = bpy.context.active_object
 bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS')
 caneca.location = (0, 0, 0)
+
+# Web: some com as faces que ninguém vê (web_prep.py).
+CULLED = web_prep.cull_hidden([caneca])
+print(f'Web: {CULLED} faces escondidas removidas')
 
 os.makedirs(os.path.dirname(OUT_GLB), exist_ok=True)
 bpy.ops.export_scene.gltf(

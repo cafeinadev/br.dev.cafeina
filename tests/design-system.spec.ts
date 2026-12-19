@@ -1633,6 +1633,16 @@ test.describe('Produto 3D: Blender + Three.js (/lab/spatial/) (#71)', () => {
     await expect(page.locator('input[name="p3d-finish"][value="amarelo"]')).toBeChecked();
     await page.locator('input[name="p3d-finish"][value="branco"]').check();
     await expect(stage).toHaveAttribute('data-finish', 'branco');
+    // A caneca cônica só é baixada quando um acabamento dela é escolhido.
+    const conicaRequested = () => requested.some((url) => /caneca-conica-.*\.glb/.test(url));
+    expect(conicaRequested()).toBe(false);
+    await page.locator('input[name="p3d-finish"][value="conica-preta-mono"]').check();
+    await expect(stage).toHaveAttribute('data-finish', 'conica-preta-mono', { timeout: 30_000 });
+    expect(conicaRequested()).toBe(true);
+    await expect(page.locator('#p3d-status')).toContainText('acabamento Cônica preta, logo preto');
+    await page.locator('#p3d-canvas').focus();
+    await page.keyboard.press('1');
+    await expect(stage).toHaveAttribute('data-finish', 'grafite');
     await page.locator('#p3d-reset').click();
     await expect(stage).toHaveAttribute('data-azimuth', '342');
     await expect(stage).toHaveAttribute('data-zoom', '1.00');

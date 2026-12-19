@@ -8,22 +8,31 @@
  */
 import {
   Box3,
+  CanvasTexture,
   Color,
   DirectionalLight,
   HemisphereLight,
   type Mesh,
   Mesh as MeshObject,
   type MeshStandardMaterial,
+  type Object3D,
   PCFSoftShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
   ShadowNodeMaterial,
+  type Texture,
   Vector3,
 } from 'three/webgpu';
 import { createRenderer, loadGltf, proveWebGpu, studioEnvironment } from './three-runtime';
 
-export type FinishId = 'grafite' | 'amarelo' | 'branco';
+/** Caneca clássica (caneca.py): a da narrativa e do Estúdio. */
+export type ClassicFinishId = 'grafite' | 'amarelo' | 'branco';
+/** Caneca cônica de sublimação (caneca_conica.py): cor do interior e da alça e logo. */
+export type ConicaFinishId =
+  'conica-amarela' | 'conica-amarela-mono' | 'conica-preta' | 'conica-preta-mono';
+export type FinishId = ClassicFinishId | ConicaFinishId;
+export type ModelId = 'classica' | 'conica';
 
 export interface ProductView {
   /** Graus em torno do eixo vertical; 0 = emblema de frente. */
@@ -40,9 +49,10 @@ export interface ProductScene {
   backend: 'WebGPU' | 'WebGL2';
   view(): ProductView;
   setView(next: Partial<ProductView>): void;
-  setFinish(id: FinishId): void;
+  /** Troca o acabamento; o da cônica baixa o modelo dela na primeira vez. */
+  setFinish(id: FinishId): Promise<void>;
   /** Mistura dois acabamentos (0 = from, 1 = to); usado pela narrativa de rolagem (#73). */
-  blendFinish(from: FinishId, to: FinishId, t: number): void;
+  blendFinish(from: ClassicFinishId, to: ClassicFinishId, t: number): void;
   /** Multiplicadores da luz principal e do recorte âmbar. */
   setLighting(key: number, rim: number): void;
   setWireframe(on: boolean): void;
@@ -56,11 +66,20 @@ export const INITIAL_VIEW: ProductView = { azimuth: -18, elevation: 16, zoom: 1,
 export const ELEVATION_RANGE = [-10, 60] as const;
 export const ZOOM_RANGE = [0.7, 2.2] as const;
 
-const FINISHES: Record<FinishId, { body: string; roughness: number; emblem: string }> = {
+const FINISHES: Record<ClassicFinishId, { body: string; roughness: number; emblem: string }> = {
   grafite: { body: '#333530', roughness: 0.42, emblem: '#fdda0d' },
   amarelo: { body: '#fdda0d', roughness: 0.34, emblem: '#333530' },
   branco: { body: '#efece4', roughness: 0.5, emblem: '#fdda0d' },
 };
+// Interior e alça esmaltados; a estampa é a assinatura colorida ou toda em preto.
+const CONICA: Record<ConicaFinishId, { color: string; mono: boolean }> = {
+  'conica-amarela': { color: '#fdda0d', mono: false },
+  'conica-amarela-mono': { color: '#fdda0d', mono: true },
+  'conica-preta': { color: '#1f201e', mono: false },
+  'conica-preta-mono': { color: '#1f201e', mono: true },
+};
+const MONO_INK = '#1f201e';
+const isConica = (id: FinishId): id is ConicaFinishId => id in CONICA;
 
 const clamp = (value: number, [min, max]: readonly [number, number]) =>
   Math.min(max, Math.max(min, value));
@@ -68,6 +87,15 @@ const clamp = (value: number, [min, max]: readonly [number, number]) =>
 export interface ProductSceneOptions {
   /** Distância da câmera em múltiplos do maior lado do modelo; menor enquadra mais perto. */
   framing?: number;
+  /** URL do glTF da caneca cônica; sem ele, só os acabamentos da clássica. */
+  conicaUrl?: string;
+}
+
+interface Variant {
+  root: Object3D;
+  size: Vector3;
+  materials: Map<string, MeshStandardMaterial>;
+  meshes: Mesh[];
 }
 
 export async function createProductScene(
@@ -98,43 +126,88 @@ export async function createProductScene(
   fill.position.set(2.4, 0.6, 1.6);
   scene.add(key, key.target, rim, fill, new HemisphereLight(0xffffff, 0x1a1b18, 0.3));
 
-  const gltf = await loadGltf(modelUrl);
-  const model = gltf.scene;
-  const box = new Box3().setFromObject(model);
-  const center = box.getCenter(new Vector3());
-  const size = box.getSize(new Vector3());
-  model.position.sub(center);
-  scene.add(model);
+  // Cada modelo fica centrado na origem, com o chão sob a base; a câmera não muda entre eles.
+  const prepare = (root: Object3D): Variant => {
+    const box = new Box3().setFromObject(root);
+    root.position.sub(box.getCenter(new Vector3()));
+    const materials = new Map<string, MeshStandardMaterial>();
+    const meshes: Mesh[] = [];
+    root.traverse((node) => {
+      const mesh = node as Mesh;
+      if (!mesh.isMesh) return;
+      const own = [mesh.material].flat() as MeshStandardMaterial[];
+      // A estampa transparente não projeta sombra própria sobre a parede.
+      mesh.castShadow = !own.some((material) => material.transparent);
+      meshes.push(mesh);
+      for (const material of own) materials.set(material.name, material);
+    });
+    return { root, size: box.getSize(new Vector3()), materials, meshes };
+  };
+
+  const classic = prepare((await loadGltf(modelUrl)).scene);
+  const size = classic.size;
+  let active = classic;
+  let conica: Promise<Variant> | null = null;
+  let monoStamp: Texture | null = null;
 
   // Chão invisível que só recebe a sombra: a caneca pousa no palco em vez de flutuar.
   const ground = new MeshObject(new PlaneGeometry(1, 1), new ShadowNodeMaterial());
   (ground.material as ShadowNodeMaterial).opacity = 0.55;
   ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -size.y / 2;
   ground.scale.setScalar(Math.max(size.x, size.z) * 6);
   ground.receiveShadow = true;
   scene.add(ground);
-  const reach = Math.max(size.x, size.y, size.z);
+  const reach = Math.max(size.x, size.y, size.z) * 1.1;
   key.shadow.camera.left = key.shadow.camera.bottom = -reach;
   key.shadow.camera.right = key.shadow.camera.top = reach;
   key.shadow.camera.near = 0.1;
   key.shadow.camera.far = 8;
   key.shadow.camera.updateProjectionMatrix();
 
-  const materials = new Map<string, MeshStandardMaterial>();
-  const meshes: Mesh[] = [];
-  model.traverse((node) => {
-    const mesh = node as Mesh;
-    if (!mesh.isMesh) return;
-    mesh.castShadow = true;
-    meshes.push(mesh);
-    for (const material of [mesh.material].flat() as MeshStandardMaterial[]) {
-      materials.set(material.name, material);
+  const show = (variant: Variant) => {
+    scene.remove(active.root);
+    active = variant;
+    scene.add(variant.root);
+    ground.position.y = -variant.size.y / 2;
+    for (const mesh of variant.meshes) {
+      const own = [mesh.material].flat() as MeshStandardMaterial[];
+      for (const material of own) material.wireframe = wireframe;
+      mesh.castShadow = !wireframe && !own.some((material) => material.transparent);
     }
-  });
+  };
+  let wireframe = false;
+  show(classic);
+
+  // Assinatura monocromática: a mesma textura com a tinta preta no lugar das cores.
+  const monoFrom = (map: Texture): Texture => {
+    if (monoStamp) return monoStamp;
+    const image = map.image as CanvasImageSource & { width: number; height: number };
+    const canvas2d = document.createElement('canvas');
+    canvas2d.width = image.width;
+    canvas2d.height = image.height;
+    const ctx = canvas2d.getContext('2d');
+    if (!ctx) return map;
+    ctx.drawImage(image, 0, 0);
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = MONO_INK;
+    ctx.fillRect(0, 0, canvas2d.width, canvas2d.height);
+    const texture = new CanvasTexture(canvas2d);
+    // Mesma amostragem da original, inclusive o KHR_texture_transform da quantização.
+    texture.flipY = map.flipY;
+    texture.colorSpace = map.colorSpace;
+    texture.anisotropy = map.anisotropy;
+    texture.channel = map.channel;
+    texture.offset.copy(map.offset);
+    texture.repeat.copy(map.repeat);
+    texture.rotation = map.rotation;
+    texture.center.copy(map.center);
+    monoStamp = texture;
+    return texture;
+  };
 
   const camera = new PerspectiveCamera(32, 16 / 9, 0.05, 20);
   const baseDistance = Math.max(size.x, size.y, size.z) * (options.framing ?? 2.6);
+  let colorStamp: Texture | null = null;
   const view: ProductView = { ...INITIAL_VIEW, azimuth: (INITIAL_VIEW.azimuth + 360) % 360 };
   let spin = false;
   let running = false;
@@ -180,18 +253,36 @@ export async function createProductScene(
 
   const colorA = new Color();
   const colorB = new Color();
-  const blendFinish = (from: FinishId, to: FinishId, t: number) => {
+  const blendFinish = (from: ClassicFinishId, to: ClassicFinishId, t: number) => {
+    if (active !== classic) show(classic);
     const a = FINISHES[from];
     const b = FINISHES[to];
-    const body = materials.get('corpo');
-    const emblem = materials.get('emblema');
+    const body = classic.materials.get('corpo');
+    const emblem = classic.materials.get('emblema');
     if (body) {
       body.color.lerpColors(colorA.set(a.body), colorB.set(b.body), t);
       body.roughness = a.roughness + (b.roughness - a.roughness) * t;
     }
     emblem?.color.lerpColors(colorA.set(a.emblem), colorB.set(b.emblem), t);
   };
-  const setFinish = (id: FinishId) => blendFinish(id, id, 1);
+  const setFinish = async (id: FinishId) => {
+    if (!isConica(id)) {
+      blendFinish(id, id, 1);
+      return;
+    }
+    if (!options.conicaUrl) throw new Error('modelo da caneca cônica ausente');
+    conica ??= loadGltf(options.conicaUrl).then((gltf) => prepare(gltf.scene));
+    const variant = await conica;
+    const finish = CONICA[id];
+    variant.materials.get('cor')?.color.set(finish.color);
+    const stamp = variant.materials.get('estampa');
+    if (stamp?.map) {
+      colorStamp ??= stamp.map;
+      stamp.map = finish.mono ? monoFrom(colorStamp) : colorStamp;
+      stamp.needsUpdate = true;
+    }
+    if (active !== variant) show(variant);
+  };
   const KEY_INTENSITY = key.intensity;
   const RIM_INTENSITY = rim.intensity;
   const FILL_INTENSITY = fill.intensity;
@@ -207,7 +298,7 @@ export async function createProductScene(
 
   resize();
   place();
-  setFinish('grafite');
+  blendFinish('grafite', 'grafite', 1);
 
   if (backend === 'WebGPU') await proveWebGpu(renderer, scene, camera);
   renderer.render(scene, camera);
@@ -222,8 +313,8 @@ export async function createProductScene(
       if (next.panX !== undefined) view.panX = next.panX;
       redraw();
     },
-    setFinish(id) {
-      setFinish(id);
+    async setFinish(id) {
+      await setFinish(id);
       redraw();
     },
     blendFinish(from, to, t) {
@@ -239,9 +330,9 @@ export async function createProductScene(
       redraw();
     },
     setWireframe(on) {
-      for (const material of materials.values()) material.wireframe = on;
       // A malha não projeta a sombra do sólido.
-      for (const mesh of meshes) mesh.castShadow = !on;
+      wireframe = on;
+      show(active);
       redraw();
     },
     setSpin(on) {
@@ -256,6 +347,7 @@ export async function createProductScene(
       setRunning(false);
       cancelAnimationFrame(pending);
       pmrem.dispose();
+      monoStamp?.dispose();
       ground.geometry.dispose();
       (ground.material as ShadowNodeMaterial).dispose();
       renderer.dispose();
