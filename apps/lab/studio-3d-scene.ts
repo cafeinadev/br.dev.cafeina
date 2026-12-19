@@ -16,9 +16,13 @@ import {
   Scene,
   Vector3,
 } from 'three/webgpu';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { type Backend, createRenderer, proveWebGpu, studioEnvironment } from './three-runtime';
+import {
+  type Backend,
+  createRenderer,
+  loadGltf,
+  proveWebGpu,
+  studioEnvironment,
+} from './three-runtime';
 
 export interface StudioView {
   azimuth: number;
@@ -105,9 +109,7 @@ export async function createStudioScene(
   fill.position.set(2.4, 1, 2.8);
   scene.add(key, key.target, rim, fill);
 
-  const loader = new GLTFLoader();
-  loader.setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(modelUrl);
+  const gltf = await loadGltf(modelUrl);
   scene.add(gltf.scene);
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((child) => {

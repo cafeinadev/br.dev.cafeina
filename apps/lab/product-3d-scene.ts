@@ -21,9 +21,7 @@ import {
   ShadowNodeMaterial,
   Vector3,
 } from 'three/webgpu';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { createRenderer, proveWebGpu, studioEnvironment } from './three-runtime';
+import { createRenderer, loadGltf, proveWebGpu, studioEnvironment } from './three-runtime';
 
 export type FinishId = 'grafite' | 'amarelo' | 'branco';
 
@@ -100,9 +98,7 @@ export async function createProductScene(
   fill.position.set(2.4, 0.6, 1.6);
   scene.add(key, key.target, rim, fill, new HemisphereLight(0xffffff, 0x1a1b18, 0.3));
 
-  const loader = new GLTFLoader();
-  loader.setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(modelUrl);
+  const gltf = await loadGltf(modelUrl);
   const model = gltf.scene;
   const box = new Box3().setFromObject(model);
   const center = box.getCenter(new Vector3());

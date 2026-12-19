@@ -13,6 +13,8 @@ import {
   WebGPURenderer,
 } from 'three/webgpu';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 export type Backend = 'WebGPU' | 'WebGL2';
 
@@ -28,6 +30,16 @@ export async function createRenderer(
   renderer.outputColorSpace = SRGBColorSpace;
   const info = renderer.backend as { isWebGPUBackend?: boolean };
   return { renderer, backend: info.isWebGPUBackend ? 'WebGPU' : 'WebGL2' };
+}
+
+/**
+ * Carrega um glTF comprimido com meshopt (gltfpack -cc). O loader e o decoder vivem neste
+ * módulo para ficarem no chunk three-runtime, e não num chunk solto, em toda rota que usa 3D.
+ */
+export function loadGltf(url: string): Promise<GLTF> {
+  const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  return loader.loadAsync(url);
 }
 
 /** Ilumina a cena com um estúdio neutro pré-filtrado (PMREM); devolve o gerador para descarte. */
