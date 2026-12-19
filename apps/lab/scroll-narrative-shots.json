@@ -36,11 +36,11 @@
     },
     {
       "id": "luz",
-      "azimuth": 150,
-      "elevation": 24,
-      "zoom": 1.05,
-      "key": 0.45,
-      "rim": 2.4,
+      "azimuth": -40,
+      "elevation": 8,
+      "zoom": 1.2,
+      "key": 0.18,
+      "rim": 3.2,
       "wire": false,
       "finish": "grafite",
       "panX": 0

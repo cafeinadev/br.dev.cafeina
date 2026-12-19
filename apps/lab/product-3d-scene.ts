@@ -82,7 +82,8 @@ export async function createProductScene(
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFSoftShadowMap;
   const scene = new Scene();
-  const pmrem = studioEnvironment(renderer, scene, 0.6);
+  const ENV_INTENSITY = 0.6;
+  const pmrem = studioEnvironment(renderer, scene, ENV_INTENSITY);
 
   // Luz principal alta e à esquerda (faz a sombra no chão), recorte quente por trás para
   // separar a silhueta do fundo e um preenchimento frio e fraco do lado da alça.
@@ -125,10 +126,12 @@ export async function createProductScene(
   key.shadow.camera.updateProjectionMatrix();
 
   const materials = new Map<string, MeshStandardMaterial>();
+  const meshes: Mesh[] = [];
   model.traverse((node) => {
     const mesh = node as Mesh;
     if (!mesh.isMesh) return;
     mesh.castShadow = true;
+    meshes.push(mesh);
     for (const material of [mesh.material].flat() as MeshStandardMaterial[]) {
       materials.set(material.name, material);
     }
@@ -195,6 +198,7 @@ export async function createProductScene(
   const setFinish = (id: FinishId) => blendFinish(id, id, 1);
   const KEY_INTENSITY = key.intensity;
   const RIM_INTENSITY = rim.intensity;
+  const FILL_INTENSITY = fill.intensity;
   // Várias mudanças no mesmo quadro (rolagem, teclado) viram um único desenho.
   let pending = 0;
   const redraw = () => {
@@ -233,10 +237,15 @@ export async function createProductScene(
     setLighting(keyScale, rimScale) {
       key.intensity = KEY_INTENSITY * keyScale;
       rim.intensity = RIM_INTENSITY * rimScale;
+      fill.intensity = FILL_INTENSITY * keyScale;
+      // O ambiente acompanha a luz principal: na penumbra, só o recorte desenha a borda.
+      scene.environmentIntensity = ENV_INTENSITY * (0.2 + 0.8 * Math.min(1, keyScale));
       redraw();
     },
     setWireframe(on) {
       for (const material of materials.values()) material.wireframe = on;
+      // A malha não projeta a sombra do sólido.
+      for (const mesh of meshes) mesh.castShadow = !on;
       redraw();
     },
     setSpin(on) {
