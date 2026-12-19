@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, statSync } from 'node:fs';
+import { applyWideFallback, measureOverflow } from './fixtures/fonts/wide-fallback.mjs';
 
 async function scrollLazyLabSections(page: Page) {
   const sectionIds = ['#movimento', '#creative-coding', '#scroll-experiences', '#css-nativo'];
@@ -40,6 +41,21 @@ async function assertNoHorizontalOverflow(page: Page) {
     innerWidth: window.innerWidth,
   }));
   expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+}
+
+/**
+ * Sem overflow horizontal e com o título inteiro (#114): `scrollWidth <= clientWidth`, nenhum
+ * elemento passa da borda sem um ancestral que o recorte, o h1 não é cortado e nenhuma palavra
+ * dele quebra fora de um `&shy;` (o `overflow-wrap: anywhere` do hero não conta como solução).
+ */
+async function assertTitleFits(page: Page, label: string) {
+  const report = await measureOverflow(page);
+  expect(report.scrollWidth, `${label}: ${report.offenders.join(', ')}`).toBeLessThanOrEqual(
+    report.clientWidth,
+  );
+  expect(report.offenders, `${label}: elementos além da borda`).toEqual([]);
+  expect(report.h1Clipped, `${label}: h1 recortado`).toBe(false);
+  expect(report.brokenWords, `${label}: palavras do h1 quebradas no meio`).toEqual([]);
 }
 
 test.describe('Foundations (#21) + Engineering', () => {
@@ -2533,9 +2549,9 @@ test.describe('Release 2.9 · matriz multi-rota (#38, #59)', () => {
   });
 
   for (const route of routes) {
-    test(`${route}: axe, 320 px (Verdana), sem JS, movimento reduzido e capturas 390/1440`, async ({
+    test(`${route}: axe, 320 px (marca e fonte larga), sem JS, movimento reduzido e capturas 390/1440`, async ({
       browser,
-    }) => {
+    }, testInfo) => {
       test.setTimeout(90_000);
       const slug = slugOf(route);
       const refDir = 'test-results/visual-references';
@@ -2552,21 +2568,26 @@ test.describe('Release 2.9 · matriz multi-rota (#38, #59)', () => {
       await page.goto(route);
       await expect(page.locator('h1').first()).toBeVisible();
       await revealAllSections(page);
-      await assertNoHorizontalOverflow(page);
+      await assertTitleFits(page, `${route} 1440 px`);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
       await page.screenshot({ path: `${refDir}/release-2.9-${slug}-1440.png` });
 
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(route);
       await revealAllSections(page);
-      await assertNoHorizontalOverflow(page);
+      await assertTitleFits(page, `${route} 390 px`);
       await page.screenshot({ path: `${refDir}/release-2.9-${slug}-390.png` });
 
       await page.setViewportSize({ width: 320, height: 720 });
       await page.goto(route);
-      await page.addStyleTag({ content: '* { font-family: Verdana, sans-serif !important; }' });
       await revealAllSections(page);
-      await assertNoHorizontalOverflow(page);
+      await assertTitleFits(page, `${route} 320 px (marca)`);
+
+      // Fonte larga reproduzível no lugar da Verdana, que o Linux troca por outra família (#114).
+      const fonts = await applyWideFallback(page);
+      testInfo.annotations.push({ type: 'fonte 320 px', description: fonts.join(', ') });
+      await revealAllSections(page);
+      await assertTitleFits(page, `${route} 320 px (${fonts.join(', ')})`);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
       expect(errors).toEqual([]);
       await context.close();

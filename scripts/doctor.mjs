@@ -151,7 +151,9 @@ allOk =
       encoding: 'utf8',
     });
     const budgetsSrc = readFileSync(resolve('scripts/check-budgets.mjs'), 'utf8');
-    discoveredRoutes = [...new Set(Array.from(budgetsSrc.matchAll(/route:\s*'([^']+)'/g), (m) => m[1]))];
+    discoveredRoutes = [
+      ...new Set(Array.from(budgetsSrc.matchAll(/route:\s*'([^']+)'/g), (m) => m[1])),
+    ];
     const sitemap = readFileSync(resolve('apps/design-system/sitemap.xml'), 'utf8');
     const missing = discoveredRoutes.filter(
       (r) => !sitemap.includes(`https://design-system.cafeina.dev.br${r}<`),
@@ -165,7 +167,7 @@ allOk =
 
 if (!skipBrowser) {
   allOk =
-    (await runAsyncStep('Chromium 320px overflow check (fallback Verdana)', async () => {
+    (await runAsyncStep('Chromium 320px overflow check (marca + fonte larga)', async () => {
       const { chromium } = await import('playwright');
       const cleanEnv = { ...process.env, APP: 'integration' };
       delete cleanEnv.http_proxy;
@@ -184,16 +186,34 @@ if (!skipBrowser) {
         await waitForHttp('http://127.0.0.1:4399/');
         browser = await chromium.launch();
         const page = await browser.newPage({ viewport: { width: 320, height: 568 } });
+        const { applyWideFallback, measureOverflow } =
+          await import('../tests/fixtures/fonts/wide-fallback.mjs');
         const failed = [];
+        const rendered = new Set();
+        const check = (route, label, report) => {
+          const problems = [];
+          if (report.scrollWidth > report.clientWidth) {
+            problems.push(
+              `scrollWidth=${report.scrollWidth}px ${report.offenders.join(' ')}`.trim(),
+            );
+          }
+          if (report.h1Clipped) problems.push('h1 recortado');
+          if (report.brokenWords.length)
+            problems.push(`h1 quebrado em ${report.brokenWords.join(', ')}`);
+          if (problems.length) failed.push(`${route} (${label}): ${problems.join('; ')}`);
+        };
         for (const route of discoveredRoutes) {
           await page.goto(`http://127.0.0.1:4399${route}`);
-          await page.addStyleTag({ content: '* { font-family: Verdana, sans-serif !important; }' });
+          await page.evaluate(() => document.fonts.ready);
+          check(route, 'marca', await measureOverflow(page));
+          // Fonte larga versionada no repo no lugar da Verdana, que o Linux troca por outra (#114).
+          const fonts = await applyWideFallback(page);
+          fonts.forEach((font) => rendered.add(font));
           await page.waitForTimeout(80);
-          const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-          if (scrollWidth > 320) failed.push(`${route}=${scrollWidth}px`);
+          check(route, fonts.join(', '), await measureOverflow(page));
         }
-        if (failed.length > 0) throw new Error(`Overflow em 320px: ${failed.join(', ')}`);
-        return `${discoveredRoutes.length}/${discoveredRoutes.length} rotas com scrollWidth=320`;
+        if (failed.length > 0) throw new Error(`Overflow em 320px:\n  ${failed.join('\n  ')}`);
+        return `${discoveredRoutes.length}/${discoveredRoutes.length} rotas sem overflow e com o h1 inteiro em 320 px (marca e ${[...rendered].join(', ')})`;
       } finally {
         await browser?.close();
         srv.kill();

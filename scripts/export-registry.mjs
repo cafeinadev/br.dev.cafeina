@@ -408,7 +408,7 @@ export function buildRegistry(root = process.cwd()) {
         axeViolations: 0,
         minViewportPx: 320,
         horizontalOverflowPx: 0,
-        fallbackFont: 'Verdana',
+        fallbackFont: 'Cafeina Wide Fallback, com as larguras da Verdana',
         reducedMotion:
           'Estado final imediato; experiências do Creative Lab oferecem alternativa estática.',
         noJavaScript: 'Conteúdo base legível com JavaScript desativado.',

@@ -50,7 +50,7 @@ Acrescente em `tests/landing.spec.ts`:
 
 - a seção visível com `javaScriptEnabled: false`;
 - zero violações do `AxeBuilder`;
-- `assertNoHorizontalOverflow` em 1440, 390 e 320 px (Verdana);
+- `assertTitleFits` em 1440, 390 e 320 px, com a fonte da marca e com a fonte larga `Cafeina Wide Fallback` (`tests/fixtures/fonts/`): sem overflow e sem palavra do h1 quebrada no meio;
 - o estado final com `prefers-reduced-motion: reduce`.
 
 Depois rode:
