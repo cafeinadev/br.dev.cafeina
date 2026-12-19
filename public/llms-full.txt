@@ -323,7 +323,7 @@ Contraste auditado (WCAG):
 
 ## CLIs
 
-- `npm run lab:new -- <slug> [--title] [--specialty]`: Cria uma rota MPA do Lab já registrada no Vite, orçamentos, sitemap e E2E.
+- `npm run lab:new -- <slug> [--title] [--specialty] [--dry-run]`: Cria uma rota MPA do Lab já registrada no Vite, orçamentos, sitemap e E2E.
 - `npm run media:ingest -- [--in inputs] [--out public/brand/ingest]`: Converte mídia de IA em WebP 528/960/1344w, pôsteres e MP4 dentro dos tetos.
 - `npm run doctor [-- --skip-browser]`: Pré-voo completo: tokens, registry, TS estrito, mídia, testes de scripts, builds, orçamentos e 320 px.
 - `npm run registry:export`: Regenera public/brand/registry.json e public/llms-full.txt.

@@ -13,6 +13,7 @@
     "domains:check": "node scripts/verify-domains.mjs",
     "budgets:check": "node scripts/check-budgets.mjs",
     "routes:check": "node scripts/routes.mjs",
+    "routes:engineering": "node scripts/engineering-routes.mjs",
     "doctor": "node scripts/doctor.mjs",
     "lab:new": "node scripts/lab-new.mjs",
     "media:ingest": "node scripts/media-ingest.mjs",

@@ -232,17 +232,11 @@
             >) por estúdio carregado ao entrar na área de visão (<code>IntersectionObserver</code>).
           </li>
           <li>
-            <strong>HTML + CSS por rota (Arquitetura Multi-Rota 2.8, #26)</strong>: parciais nativas
-            em <code>apps/lab/partials/</code> via <code>vite.config.js</code> reduziram o
-            hub <code>/lab/</code> de <code>245 kB</code> para <code>99,3 kB</code> (limite
-            <code>125 kB</code> / <code>26 kB gzip</code>). As rotas dedicadas mantêm limites
-            próprios: <code>85 kB</code> em <code>/lab/showcase/</code> (até <code>3,5 kB</code> JS
-            inicial), <code>/lab/interaction/</code>, <code>/lab/vfx/</code>,
-            <code>/lab/commerce/</code>, <code>/lab/ai-studio/</code>, <code>/lab/imaging/</code>, <code>/lab/cinema/</code> e
-            <code>/lab/film/</code>, <code>45 kB</code> em <code>/lab/spatial/</code>,
-            <code>115 kB</code> em <code>/lab/branding/</code>, <code>60 kB</code> em
-            <code>/lab/typography/</code>, <code>95 kB</code> em <code>/lab/css/</code>, <code>85 kB</code> em <code>/lab/native/</code> e
-            <code>60 kB</code> em <code>/lab/automation/</code>.
+            <!-- routes:budgets:start (gerado por npm run routes:engineering) -->
+            <strong>HTML + CSS por rota</strong>: limites do <code>routes.json</code>, conferidos pelo
+            <code>budgets:check</code> no build de integração: <code>70 kB</code> (<code>14 kB gzip</code>) em <code>/</code>; <code>125 kB</code> (<code>26 kB gzip</code>) em <code>/lab/</code>; <code>85 kB</code> (<code>18 kB gzip</code>) em <code>/lab/imaging/</code>, <code>/lab/spatial/</code>, <code>/lab/showcase/</code>, <code>/lab/interaction/</code>, <code>/lab/vfx/</code>, <code>/lab/commerce/</code>, <code>/lab/ai-studio/</code>, <code>/lab/film/</code>, <code>/lab/native/</code> e <code>/lab/cinema/</code>; <code>115 kB</code> (<code>24 kB gzip</code>) em <code>/lab/branding/</code>; <code>60 kB</code> (<code>12 kB gzip</code>) em <code>/lab/typography/</code>; <code>95 kB</code> (<code>18 kB gzip</code>) em <code>/lab/css/</code>; <code>60 kB</code> (<code>13 kB gzip</code>) em <code>/lab/automation/</code>; <code>48 kB</code> (<code>11,5 kB gzip</code>) em <code>/engineering/</code>.
+            JS inicial das sub-rotas do Lab até <code>5 kB</code> (<code>/lab/showcase/</code> até <code>3,5 kB</code>).
+            <!-- routes:budgets:end -->
           </li>
           <li>
             <strong>Referências visuais e estabilidade</strong>: capturas automatizadas em
@@ -309,22 +303,10 @@
             e cartões-vitrine para cada especialidade.
           </li>
           <li>
-            <strong>Rotas isoladas dos estúdios</strong>:
-            <a href="/lab/showcase/"><code>/lab/showcase/</code></a
-            >, <a href="/lab/interaction/"><code>/lab/interaction/</code></a
-            >, <a href="/lab/vfx/"><code>/lab/vfx/</code></a
-            >, <a href="/lab/commerce/"><code>/lab/commerce/</code></a
-            >, <a href="/lab/ai-studio/"><code>/lab/ai-studio/</code></a
-            >, <a href="/lab/imaging/"><code>/lab/imaging/</code></a> (<code>50,1 kB</code>),
-            <a href="/lab/cinema/"><code>/lab/cinema/</code></a>,
-            <a href="/lab/film/"><code>/lab/film/</code></a> (<code>47,1 kB</code>),
-            <a href="/lab/spatial/"><code>/lab/spatial/</code></a> (<code>27,5 kB</code>),
-            <a href="/lab/branding/"><code>/lab/branding/</code></a> (<code>100,5 kB</code>),
-            <a href="/lab/typography/"><code>/lab/typography/</code></a> (<code>49,2 kB</code>),
-            <a href="/lab/css/"><code>/lab/css/</code></a> (<code>80,6 kB</code>),
-            <a href="/lab/native/"><code>/lab/native/</code></a> e
-            <a href="/lab/automation/"><code>/lab/automation/</code></a> (<code>40,4 kB</code>)
+            <!-- routes:isolated:start (gerado por npm run routes:engineering) -->
+            <strong>Rotas isoladas dos estúdios</strong>: <a href="/lab/imaging/"><code>/lab/imaging/</code></a>, <a href="/lab/spatial/"><code>/lab/spatial/</code></a>, <a href="/lab/branding/"><code>/lab/branding/</code></a>, <a href="/lab/typography/"><code>/lab/typography/</code></a>, <a href="/lab/css/"><code>/lab/css/</code></a>, <a href="/lab/automation/"><code>/lab/automation/</code></a>, <a href="/lab/showcase/"><code>/lab/showcase/</code></a>, <a href="/lab/interaction/"><code>/lab/interaction/</code></a>, <a href="/lab/vfx/"><code>/lab/vfx/</code></a>, <a href="/lab/commerce/"><code>/lab/commerce/</code></a>, <a href="/lab/ai-studio/"><code>/lab/ai-studio/</code></a>, <a href="/lab/film/"><code>/lab/film/</code></a>, <a href="/lab/native/"><code>/lab/native/</code></a> e <a href="/lab/cinema/"><code>/lab/cinema/</code></a>
             carregam exclusivamente o CSS e os módulos sob demanda do respectivo estúdio.
+            <!-- routes:isolated:end -->
           </li>
           <li>
             <strong>Produtividade de engenharia (#27)</strong>: novas rotas nascem padronizadas com
