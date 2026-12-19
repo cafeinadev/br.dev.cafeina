@@ -7,8 +7,9 @@ import { webGpuUnavailableReason } from './gpu-support';
 import type { FinishId, ProductScene, ProductView } from './product-3d-scene';
 
 const MODEL_URL = new URL('./media/caneca.glb', import.meta.url).href;
-// A cônica só é baixada quando um acabamento dela é escolhido.
+// A cônica e o copo só são baixados quando um acabamento deles é escolhido.
 const CONICA_URL = new URL('./media/caneca-conica.glb', import.meta.url).href;
+const TERMICO_URL = new URL('./media/copo-termico.glb', import.meta.url).href;
 // Mesmo enquadramento do pôster (scripts/blender/caneca.py, POSTER_FRAMING).
 const FRAMING = 2.5;
 const FINISH_LABEL: Record<FinishId, string> = {
@@ -19,6 +20,8 @@ const FINISH_LABEL: Record<FinishId, string> = {
   'conica-amarela-mono': 'Cônica amarela, logo preto',
   'conica-preta': 'Cônica preta',
   'conica-preta-mono': 'Cônica preta, logo preto',
+  'termico-preto': 'Copo térmico preto, gravação a laser',
+  'termico-amarelo': 'Copo térmico amarelo, gravação a laser',
 };
 const FINISH_KEYS: Record<string, FinishId> = {
   '1': 'grafite',
@@ -28,8 +31,15 @@ const FINISH_KEYS: Record<string, FinishId> = {
   '5': 'conica-amarela-mono',
   '6': 'conica-preta',
   '7': 'conica-preta-mono',
+  '8': 'termico-preto',
+  '9': 'termico-amarelo',
 };
-const OPTIONS = { framing: FRAMING, conicaUrl: CONICA_URL };
+const OPTIONS = { framing: FRAMING, conicaUrl: CONICA_URL, termicoUrl: TERMICO_URL };
+// Modelos baixados sob demanda: prefixo do acabamento, nome no status e marca no palco.
+const LAZY_MODELS = [
+  { prefix: 'conica', name: 'a caneca cônica' },
+  { prefix: 'termico', name: 'o copo térmico' },
+] as const;
 const ROTATE_STEP = 15;
 const TILT_STEP = 8;
 const ZOOM_STEP = 1.15;
@@ -107,18 +117,20 @@ export function mountProduct3d(section: HTMLElement): void {
       return;
     }
     const request = ++finishRequest;
-    const loading = id.startsWith('conica') && !stage.dataset.conica;
-    if (loading) {
+    const lazy = LAZY_MODELS.find((model) => id.startsWith(model.prefix));
+    const loading = lazy !== undefined && !(lazy.prefix in stage.dataset);
+    if (lazy && loading) {
       stage.setAttribute('aria-busy', 'true');
-      setStatus('Carregando a caneca cônica…');
+      setStatus(`Carregando ${lazy.name}…`);
     }
     try {
       await scene.setFinish(id);
-      if (id.startsWith('conica')) stage.dataset.conica = '';
+      if (lazy) stage.dataset[lazy.prefix] = '';
     } catch (error) {
-      if (request === finishRequest) {
+      if (lazy && request === finishRequest) {
+        const name = lazy.name.charAt(0).toUpperCase() + lazy.name.slice(1);
         setStatus(
-          `A caneca cônica não abriu: ${error instanceof Error ? error.message : 'falha de rede'}.`,
+          `${name} não abriu: ${error instanceof Error ? error.message : 'falha de rede'}.`,
         );
       }
       return;

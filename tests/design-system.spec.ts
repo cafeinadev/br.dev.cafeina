@@ -1640,7 +1640,17 @@ test.describe('Produto 3D: Blender + Three.js (/lab/spatial/) (#71)', () => {
     await expect(stage).toHaveAttribute('data-finish', 'conica-preta-mono', { timeout: 30_000 });
     expect(conicaRequested()).toBe(true);
     await expect(page.locator('#p3d-status')).toContainText('acabamento Cônica preta, logo preto');
+    // O copo térmico também só chega quando escolhido, aqui pela tecla 9.
+    const termicoRequested = () => requested.some((url) => /copo-termico-.*\.glb/.test(url));
+    expect(termicoRequested()).toBe(false);
     await page.locator('#p3d-canvas').focus();
+    await page.keyboard.press('9');
+    await expect(stage).toHaveAttribute('data-finish', 'termico-amarelo', { timeout: 30_000 });
+    expect(termicoRequested()).toBe(true);
+    await expect(page.locator('#p3d-status')).toContainText(
+      'acabamento Copo térmico amarelo, gravação a laser',
+    );
+    await expect(page.locator('input[name="p3d-finish"][value="termico-amarelo"]')).toBeChecked();
     await page.keyboard.press('1');
     await expect(stage).toHaveAttribute('data-finish', 'grafite');
     await page.locator('#p3d-reset').click();

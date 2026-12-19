@@ -31,8 +31,10 @@ export type ClassicFinishId = 'grafite' | 'amarelo' | 'branco';
 /** Caneca cônica de sublimação (caneca_conica.py): cor do interior e da alça e logo. */
 export type ConicaFinishId =
   'conica-amarela' | 'conica-amarela-mono' | 'conica-preta' | 'conica-preta-mono';
-export type FinishId = ClassicFinishId | ConicaFinishId;
-export type ModelId = 'classica' | 'conica';
+/** Copo térmico (copo_termico.py): cor da pintura, com a assinatura gravada a laser. */
+export type TermicoFinishId = 'termico-preto' | 'termico-amarelo';
+export type FinishId = ClassicFinishId | ConicaFinishId | TermicoFinishId;
+export type ModelId = 'classica' | 'conica' | 'termico';
 
 export interface ProductView {
   /** Graus em torno do eixo vertical; 0 = emblema de frente. */
@@ -49,7 +51,7 @@ export interface ProductScene {
   backend: 'WebGPU' | 'WebGL2';
   view(): ProductView;
   setView(next: Partial<ProductView>): void;
-  /** Troca o acabamento; o da cônica baixa o modelo dela na primeira vez. */
+  /** Troca o acabamento; o da cônica e o do copo baixam o modelo na primeira vez. */
   setFinish(id: FinishId): Promise<void>;
   /** Mistura dois acabamentos (0 = from, 1 = to); usado pela narrativa de rolagem (#73). */
   blendFinish(from: ClassicFinishId, to: ClassicFinishId, t: number): void;
@@ -79,7 +81,13 @@ const CONICA: Record<ConicaFinishId, { color: string; mono: boolean }> = {
   'conica-preta-mono': { color: '#1f201e', mono: true },
 };
 const MONO_INK = '#1f201e';
+// Pintura eletrostática fosca; a tampa é do mesmo tom, em plástico mais brilhante.
+const TERMICO: Record<TermicoFinishId, { paint: string; lid: string }> = {
+  'termico-preto': { paint: '#2b2c29', lid: '#1f201e' },
+  'termico-amarelo': { paint: '#fdda0d', lid: '#f0cf0c' },
+};
 const isConica = (id: FinishId): id is ConicaFinishId => id in CONICA;
+const isTermico = (id: FinishId): id is TermicoFinishId => id in TERMICO;
 
 const clamp = (value: number, [min, max]: readonly [number, number]) =>
   Math.min(max, Math.max(min, value));
@@ -87,8 +95,10 @@ const clamp = (value: number, [min, max]: readonly [number, number]) =>
 export interface ProductSceneOptions {
   /** Distância da câmera em múltiplos do maior lado do modelo; menor enquadra mais perto. */
   framing?: number;
-  /** URL do glTF da caneca cônica; sem ele, só os acabamentos da clássica. */
+  /** URL do glTF da caneca cônica; sem ele, os acabamentos dela falham. */
   conicaUrl?: string;
+  /** URL do glTF do copo térmico; sem ele, os acabamentos dele falham. */
+  termicoUrl?: string;
 }
 
 interface Variant {
@@ -148,6 +158,7 @@ export async function createProductScene(
   const size = classic.size;
   let active = classic;
   let conica: Promise<Variant> | null = null;
+  let termico: Promise<Variant> | null = null;
   let monoStamp: Texture | null = null;
 
   // Chão invisível que só recebe a sombra: a caneca pousa no palco em vez de flutuar.
@@ -157,18 +168,22 @@ export async function createProductScene(
   ground.scale.setScalar(Math.max(size.x, size.z) * 6);
   ground.receiveShadow = true;
   scene.add(ground);
-  const reach = Math.max(size.x, size.y, size.z) * 1.1;
-  key.shadow.camera.left = key.shadow.camera.bottom = -reach;
-  key.shadow.camera.right = key.shadow.camera.top = reach;
   key.shadow.camera.near = 0.1;
   key.shadow.camera.far = 8;
-  key.shadow.camera.updateProjectionMatrix();
 
   const show = (variant: Variant) => {
     scene.remove(active.root);
     active = variant;
     scene.add(variant.root);
     ground.position.y = -variant.size.y / 2;
+    // O copo é mais alto que as canecas: câmera e sombra acompanham o tamanho de cada modelo.
+    // A altura pesa menos que a largura: o palco é horizontal e a câmera olha de cima.
+    const extent = Math.max(variant.size.x, variant.size.y, variant.size.z);
+    baseDistance = Math.max(variant.size.x, variant.size.z, variant.size.y * 0.85) * framing;
+    const reach = extent * 1.1;
+    key.shadow.camera.left = key.shadow.camera.bottom = -reach;
+    key.shadow.camera.right = key.shadow.camera.top = reach;
+    key.shadow.camera.updateProjectionMatrix();
     for (const mesh of variant.meshes) {
       const own = [mesh.material].flat() as MeshStandardMaterial[];
       for (const material of own) material.wireframe = wireframe;
@@ -176,6 +191,8 @@ export async function createProductScene(
     }
   };
   let wireframe = false;
+  const framing = options.framing ?? 2.6;
+  let baseDistance = 0;
   show(classic);
 
   // Assinatura monocromática: a mesma textura com a tinta preta no lugar das cores.
@@ -206,7 +223,6 @@ export async function createProductScene(
   };
 
   const camera = new PerspectiveCamera(32, 16 / 9, 0.05, 20);
-  const baseDistance = Math.max(size.x, size.y, size.z) * (options.framing ?? 2.6);
   let colorStamp: Texture | null = null;
   const view: ProductView = { ...INITIAL_VIEW, azimuth: (INITIAL_VIEW.azimuth + 360) % 360 };
   let spin = false;
@@ -266,6 +282,16 @@ export async function createProductScene(
     emblem?.color.lerpColors(colorA.set(a.emblem), colorB.set(b.emblem), t);
   };
   const setFinish = async (id: FinishId) => {
+    if (isTermico(id)) {
+      if (!options.termicoUrl) throw new Error('modelo do copo térmico ausente');
+      termico ??= loadGltf(options.termicoUrl).then((gltf) => prepare(gltf.scene));
+      const variant = await termico;
+      const finish = TERMICO[id];
+      variant.materials.get('pintura')?.color.set(finish.paint);
+      variant.materials.get('tampa')?.color.set(finish.lid);
+      if (active !== variant) show(variant);
+      return;
+    }
     if (!isConica(id)) {
       blendFinish(id, id, 1);
       return;
