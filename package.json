@@ -9,6 +9,8 @@
     "dev:design-system": "npm run dev --workspace @cafeina/design-system --",
     "build": "npm run build --workspace @cafeina/landing",
     "build:design-system": "npm run typecheck:design-system && npm run build --workspace @cafeina/design-system",
+    "build:site": "npm run build && npm run build --workspace @cafeina/design-system && node scripts/site-dist.mjs",
+    "domains:check": "node scripts/verify-domains.mjs",
     "budgets:check": "node scripts/check-budgets.mjs",
     "doctor": "node scripts/doctor.mjs",
     "lab:new": "node scripts/lab-new.mjs",

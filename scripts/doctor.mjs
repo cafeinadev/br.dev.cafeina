@@ -143,10 +143,9 @@ allOk =
 
 let discoveredRoutes = ['/'];
 allOk =
-  runStep('Landing & DS builds, sitemap parity e budgets', () => {
-    for (const workspace of ['@cafeina/landing', '@cafeina/design-system']) {
-      execNode('npm', ['run', 'build', '--workspace', workspace]);
-    }
+  runStep('Landing & DS builds, pacote de deploy, sitemap parity e budgets', () => {
+    // Mesma rotina da CI: builds da landing e do DS e verificação do pacote de deploy (#112).
+    execNode('npm', ['run', 'build:site']);
     execNode('npm', ['run', 'build:integration']);
     const budgetOut = execFileSync('node', ['scripts/check-budgets.mjs'], {
       encoding: 'utf8',
