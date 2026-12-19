@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
+import { applyWideFallback, measureOverflow } from './fixtures/fonts/wide-fallback.mjs';
 
 // Landing (#50): mesma matriz de qualidade das rotas do Design System.
 const LANDING = 'http://127.0.0.1:4201/';
@@ -12,6 +13,17 @@ async function assertNoHorizontalOverflow(page: Page) {
     innerWidth: window.innerWidth,
   }));
   expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+}
+
+/** Sem overflow e com o h1 inteiro, sem palavra quebrada fora de um `&shy;` (#114). */
+async function assertTitleFits(page: Page, label: string) {
+  const report = await measureOverflow(page);
+  expect(report.scrollWidth, `${label}: ${report.offenders.join(', ')}`).toBeLessThanOrEqual(
+    report.clientWidth,
+  );
+  expect(report.offenders, `${label}: elementos além da borda`).toEqual([]);
+  expect(report.h1Clipped, `${label}: h1 recortado`).toBe(false);
+  expect(report.brokenWords, `${label}: palavras do h1 quebradas no meio`).toEqual([]);
 }
 
 /** Percorre a página para carregar imagens lazy e assentar as animações por rolagem. */
@@ -29,9 +41,9 @@ async function revealAllSections(page: Page) {
 }
 
 test.describe('Landing · matriz de qualidade (#50)', () => {
-  test('axe sem violações, sem overflow em 1440/390/320 px (Verdana) e capturas 390/1440', async ({
+  test('axe sem violações, sem overflow em 1440/390/320 px (marca e fonte larga) e capturas 390/1440', async ({
     browser,
-  }) => {
+  }, testInfo) => {
     mkdirSync(REF_DIR, { recursive: true });
     const context = await browser.newContext({
       reducedMotion: 'reduce',
@@ -57,9 +69,12 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
 
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto(LANDING);
-    await page.addStyleTag({ content: '* { font-family: Verdana, sans-serif !important; }' });
     await revealAllSections(page);
-    await assertNoHorizontalOverflow(page);
+    await assertTitleFits(page, '320 px (marca)');
+    const fonts = await applyWideFallback(page);
+    testInfo.annotations.push({ type: 'fonte 320 px', description: fonts.join(', ') });
+    await revealAllSections(page);
+    await assertTitleFits(page, `320 px (${fonts.join(', ')})`);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
     expect(errors).toEqual([]);

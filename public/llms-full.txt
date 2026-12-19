@@ -315,7 +315,7 @@ Contraste auditado (WCAG):
 
 ## Contratos
 
-- Acessibilidade: WCAG 2.2 AA, 0 violações axe, 0 px de overflow em 320 px (fonte Verdana). Estado final imediato; experiências do Creative Lab oferecem alternativa estática. Conteúdo base legível com JavaScript desativado. Todos os controles operáveis por teclado com foco visível.
+- Acessibilidade: WCAG 2.2 AA, 0 violações axe, 0 px de overflow em 320 px (fonte Cafeina Wide Fallback, com as larguras da Verdana). Estado final imediato; experiências do Creative Lab oferecem alternativa estática. Conteúdo base legível com JavaScript desativado. Todos os controles operáveis por teclado com foco visível.
 - JS inicial do Hub: 8 kB raw / 3.5 kB gzip; sub-rotas: 5 kB; módulos sob demanda: 25 kB raw / 9 kB gzip.
 - Web Vitals de laboratório: padrão LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms em toda rota e na landing, medidos por tests/web-vitals.spec.ts (PerformanceObserver no Playwright).
 - Mídia: fotos até 90 KiB, vídeos até 2 MiB, larguras 528, 960, 1344w.

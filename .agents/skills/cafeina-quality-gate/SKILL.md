@@ -23,7 +23,7 @@ O `build:design-system` roda os três em modo `--check` e falha se algum arquivo
 ## Pré-voo
 
 ```bash
-npm run doctor        # tokens, registry, TS estrito, mídia, testes de scripts, builds, sitemap, orçamentos e 320 px com Verdana
+npm run doctor        # tokens, registry, TS estrito, mídia, testes de scripts, builds, sitemap, orçamentos e 320 px com a fonte da marca e a fonte larga
 npm run test:e2e      # Playwright + axe-core em todas as rotas
 npm run test:scripts  # node:test das CLIs (media:ingest, export-registry)
 ```
@@ -33,7 +33,7 @@ Use `npm run doctor -- --skip-browser` quando não houver Chromium disponível, 
 ## Contratos que não podem regredir
 
 - 0 violações do axe-core, foco visível, navegação completa por teclado e contraste WCAG AA.
-- `scrollWidth` igual a 320 px em todas as rotas, inclusive com a fonte fallback Verdana.
+- `scrollWidth` igual a 320 px em todas as rotas e o h1 inteiro (sem palavra quebrada fora de um `&shy;`), com a fonte da marca e com a fonte larga `Cafeina Wide Fallback`. Ela fica em `tests/fixtures/fonts/` e substitui a Verdana, que o Linux da CI troca por outra família.
 - `prefers-reduced-motion`: estado final imediato e alternativa estática no Creative Lab.
 - Conteúdo legível com `javaScriptEnabled: false`.
 - Orçamentos de `scripts/check-budgets.mjs`, listados na seção Números do `SPEC.md`.

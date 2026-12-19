@@ -146,6 +146,18 @@
   width: 5.5rem;
 }
 
+/* 320 px com fonte larga (#114): células mais justas para a tabela caber no painel. Se ainda não
+   couber, ela rola dentro do .cm-table-wrap em vez de alargar a página. */
+@media (max-width: 25rem) {
+  .cm-items .cm-table :is(th, td) {
+    padding-inline: var(--cd-space-4);
+  }
+
+  .cm-items .cm-table tbody th label {
+    gap: var(--cd-space-4);
+  }
+}
+
 .cm-items td:nth-child(2) {
   color: var(--cd-color-text-muted-on-dark);
 }

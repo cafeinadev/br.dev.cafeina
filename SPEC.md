@@ -50,7 +50,7 @@ Fazem parte do kit, mas cada uso precisa se justificar. Regras comuns a todas:
 Toda rota do sitemap e a landing passam, em toda mudança:
 
 - **Acessibilidade:** axe-core com zero violações WCAG AA, foco visível, navegação completa por teclado e contraste AA (tokens auditados por `tokens:export`).
-- **320 px:** `scrollWidth` igual a 320 px, inclusive com a fonte fallback Verdana.
+- **320 px:** `scrollWidth` igual a 320 px e o h1 inteiro, sem palavra quebrada fora de um `&shy;`, com a fonte da marca e com a fonte larga `Cafeina Wide Fallback` (recorte da DejaVu Sans em `tests/fixtures/fonts/`, com as larguras da Verdana). Título com palavra longa ganha um `&shy;` no ponto certo; `overflow-wrap: anywhere` não conta como solução.
 - **Sem JavaScript:** conteúdo legível e alternativas estáticas visíveis.
 - **Movimento reduzido:** estado final imediato, sem animação contínua.
 - **Capturas:** 390 px e 1440 px por rota no artefato `visual-references-2.9`, e regressão visual da primeira dobra contra `tests/visual/` (até 1% dos pixels, gerada na imagem Docker do Playwright).
