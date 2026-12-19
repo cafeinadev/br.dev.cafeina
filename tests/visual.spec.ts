@@ -49,6 +49,20 @@ async function settle(page: Page) {
       requestAnimationFrame(() => requestAnimationFrame(() => done())),
     );
   });
+  // O Spatial Design troca o GLSL pelo Three.js logo depois do load. Na CI (SwiftShader), a
+  // tentativa de WebGPU e a compilação dos shaders seguram o processo da GPU por segundos, e a
+  // captura não sai dentro do limite de 5 s do toHaveScreenshot. Esperar a troca acabar em
+  // todo palco visível (fora da tela ele fica em idle e não troca nada).
+  await page.waitForFunction(
+    () =>
+      Array.from(document.querySelectorAll<HTMLElement>('[data-three]')).every((stage) => {
+        const box = stage.getBoundingClientRect();
+        const visible = box.bottom > 0 && box.top < innerHeight && box.height > 0;
+        return !visible || ['ready', 'failed', 'off'].includes(stage.dataset.three ?? '');
+      }),
+    null,
+    { timeout: 30_000 },
+  );
 }
 
 test.describe('Regressão visual (#55)', () => {
