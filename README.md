@@ -69,8 +69,9 @@ A seção `#rive-mark` de `/lab/interaction/` mostra o símbolo da Cafeína Dev 
 
 A seção `#product-3d` de `/lab/spatial/` mostra a caneca Cafeína Dev, modelada no Blender a partir do `simbolo-amarelo.svg` oficial.
 
-- **Pipeline:** `scripts/blender/caneca.py` gera o modelo (corpo em torno, alça, café e emblema do SVG curvado sobre a parede), exporta glTF e renderiza o pôster no Cycles. `npm run model:build` roda o Blender (`blender` no PATH, `BLENDER=/caminho/blender` ou `BLENDER_PYTHON=python3` com o módulo `bpy` do PyPI), comprime com `gltfpack -cc` (meshopt) e grava `apps/lab/media/caneca.glb` e `caneca-poster.webp`. O build não precisa do Blender: os arquivos gerados são versionados.
+- **Pipeline:** `scripts/blender/caneca.py` gera o modelo (corpo em torno com anel de apoio e borda arredondada, alça em D com seção oval, café com menisco e emblema do SVG chanfrado e curvado sobre a parede), exporta glTF e renderiza o pôster no Cycles. `npm run model:build` roda o Blender (`blender` no PATH, `BLENDER=/caminho/blender` ou `BLENDER_PYTHON=python3` com o módulo `bpy` do PyPI), comprime com `gltfpack -cc` (meshopt) e grava `apps/lab/media/caneca.glb` e `caneca-poster.webp`. O build não precisa do Blender: os arquivos gerados são versionados.
 - **Exceção à regra de zero dependências:** `three` é dependência de produção, mas só existe no chunk `three-runtime`, compartilhado pelas cenas 3D (#71, #73, #74) e baixado sob demanda. O `budgets:check` proíbe `product-3d` no JS inicial de qualquer rota, limita esse chunk a `960 kB` raw / `260 kB` gzip e cada `.glb` a `120 KiB` (o `doctor` também audita o peso do modelo). A landing nunca carrega Three.js.
+- **Palco:** a caneca projeta sombra num chão invisível (`ShadowNodeMaterial`) sobre o gradiente do palco, e o pôster sai com alfa sobre o mesmo gradiente.
 - **Renderer:** `WebGPURenderer` com o backend WebGPU quando há adaptador. Antes de mostrar a cena, uma prova de vida desenha e lê um quadro; se falhar, a mesma cena reabre em WebGL2 num canvas novo, com o motivo no status. Sem GPU, sem JavaScript, antes do clique ou com falha de rede, fica o pôster.
 - **Controles:** arrastar orbita, pinça e roda (com o palco em foco) dão zoom; no teclado, setas giram, `+`/`-` aproximam, `1`–`3` trocam o acabamento e `0` reinicia. O estado é anunciado num `role="status"`. O giro automático não liga com `prefers-reduced-motion` e pausa fora da viewport ou com a aba oculta.
 
@@ -94,11 +95,12 @@ A seção `#before-after` de `/lab/spatial/` (#72) completa a vitrine interativa
 
 ### Estúdio 3D navegável (Three.js)
 
-A seção `#studio-3d` de `/lab/spatial/` é um estúdio virtual com seis objetos sobre pedestais, cada um ligado a um projeto do portfólio (Jairo Rocha Imóveis, RU da UFPE, Mega Equipamentos, Luz de estúdio, Commerce Studio e a caneca).
+A seção `#studio-3d` de `/lab/spatial/` é um estúdio virtual com seis objetos sobre plintos hexagonais, cada um ligado a um projeto do portfólio (Jairo Rocha Imóveis, RU da UFPE, Mega Equipamentos, Luz de estúdio, Commerce Studio e a caneca).
 
-- **Modelo:** `scripts/blender/estudio.py` monta o estúdio (ciclorama, pedestais e objetos `obj-<id>`, com a caneca importada do `caneca.py`) e renderiza o pôster. `npm run model:build` gera `estudio.glb` com `gltfpack -cc -kn` (mantém os nós nomeados) e `estudio-poster.webp`.
+- **Modelo:** `scripts/blender/estudio.py` monta o estúdio (ciclorama com curva entre chão e parede, plintos, filetes `anel-<id>` e objetos `obj-<id>` com a origem no centro da base e a mesma escala, com a caneca importada do `caneca.py`) e renderiza o pôster. `npm run model:build` gera `estudio.glb` com `gltfpack -cc -kn` (mantém os nós nomeados) e `estudio-poster.webp`.
 - **Acessível por construção:** sobre cada objeto fica um `<button>` HTML posicionado pela projeção da câmera. `Tab` percorre os objetos na ordem da cena com foco visível desenhado sobre o objeto e o nome anunciado; setas pulam entre objetos, `Enter` ou clique/toque abre o projeto num `<dialog>` e `Esc` volta ao enquadramento. Arrastar gira a câmera dentro de limites.
 - **Lista equivalente:** a lista HTML dos projetos fica sempre visível, com ou sem JavaScript.
+- O destaque acende o filete amarelo do plinto sem tingir o objeto, e a luz principal projeta sombra (PCF suave) dos objetos nos plintos e no chão.
 - A cena só desenha quando a câmera ou o destaque mudam (sem laço contínuo) e, com `prefers-reduced-motion`, a câmera pula direto para o objeto em vez de deslizar.
 
 ### Fundo SDF reativo (WGSL + GLSL)
