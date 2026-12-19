@@ -95,8 +95,9 @@ allOk =
     execNode('node', ['scripts/og-export.mjs', '--check']);
     execNode('node', ['scripts/web-vitals-report.mjs', '--check']);
     execNode('node', ['scripts/spec-export.mjs', '--check']);
+    execNode('node', ['scripts/engineering-routes.mjs', '--check']);
     execNode('node', ['scripts/rive/marca.mjs', '--check']);
-    return 'sync:design + tokens:export + registry:export + og:export + vitals:report + spec:export + rive OK';
+    return 'sync:design + tokens:export + registry:export + og:export + vitals:report + spec:export + routes:engineering + rive OK';
   }) && allOk;
 
 allOk =

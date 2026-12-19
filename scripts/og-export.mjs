@@ -2,6 +2,7 @@
 // (buildBrandSvg) e mantém as metatags OG/Twitter e o JSON-LD de cada página.
 // Uso: npm run og:export            → renderiza public/brand/og/*.jpg e reescreve os blocos
 //      npm run og:export -- --check → só confere blocos e imagens (sem navegador)
+//      npm run og:export -- --route /lab/<slug>/ → só o bloco e a imagem dessa rota (lab:new)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -297,12 +298,20 @@ async function main() {
     console.log(`✓ ${pages.length} páginas com metatags OG, JSON-LD e imagem 1200 × 630.`);
     return;
   }
-  for (const page of pages) {
+  // Com --route, a lista inteira continua definindo o modelo de cada capa; só uma é gravada.
+  const index = process.argv.indexOf('--route');
+  const only = index === -1 ? null : process.argv[index + 1];
+  const selected = only ? pages.filter((page) => page.route === only) : pages;
+  if (only && selected.length === 0) {
+    console.error(`✗ ${only} não está no routes.json.`);
+    process.exit(1);
+  }
+  for (const page of selected) {
     const file = resolve(ROOT, page.file);
     writeFileSync(file, applyBlock(readFileSync(file, 'utf8'), page));
   }
-  await renderImages(pages);
-  console.log(`✓ ${pages.length} imagens OG e blocos de metatags atualizados.`);
+  await renderImages(selected);
+  console.log(`✓ ${selected.length} imagem(ns) OG e bloco(s) de metatags atualizados.`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

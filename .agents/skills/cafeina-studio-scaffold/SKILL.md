@@ -10,10 +10,17 @@ Siga o `AGENTS.md` e o `DESIGN.md`. Use apenas HTML semântico, CSS com os token
 ## 1. Gerar a rota
 
 ```bash
+npm run lab:new -- <slug> --title "Nome do Estúdio" --specialty "Pilar X · Especialidade" --dry-run
 npm run lab:new -- <slug> --title "Nome do Estúdio" --specialty "Pilar X · Especialidade"
 ```
 
+Rode primeiro com `--dry-run` para ver o plano sem gravar nada. Um slug inválido, reservado (`media`, `partials`, `assets`, `brand`) ou já usado é recusado sem alterar nenhum arquivo.
+
 O scaffolder cria `apps/lab/<slug>/` (`index.html`, `<slug>.css`, `<slug>.ts`) e registra a rota em `routes.json` (85 kB de HTML + CSS, 5 kB de JS inicial e Web Vitals no padrão), de onde saem o sitemap, os orçamentos e a matriz de testes. Sem `--no-test`, ele também acrescenta um teste base em `tests/design-system.spec.ts`.
+
+Depois de gravar, o comando atualiza os derivados na ordem certa: `registry:export`, `spec:export`, metatags e capa OG só da rota nova (`og:export -- --route /lab/<slug>/`), as listas de rotas do Engineering (`routes:engineering`) e uma linha sem medição (—) na tabela de Web Vitals (`vitals:report -- --add-pending`). Se um passo falhar, ele lista os comandos que faltam.
+
+Ao final ele imprime a curadoria que continua com você. Depois de escrever o conteúdo real, rode de novo `npm run registry:export` e `npm run og:export -- --route /lab/<slug>/`. Revise a capa OG. Gere as baselines com `npm run visual:update` (Docker) e revise as PNGs. Meça os Web Vitals com o E2E e `npm run vitals:report -- --write`.
 
 ## 2. Construir as seções
 
@@ -30,7 +37,7 @@ O scaffolder cria `apps/lab/<slug>/` (`index.html`, `<slug>.css`, `<slug>.ts`) e
 - **Hub** (`apps/lab/index.html`): crie um card `studio-card` com `data-vt="<slug>"` no título e a regra `[data-vt='<slug>'] { view-transition-name: vt-<slug>; }` em `src/shared/experience.css`. O teste exige nomes únicos.
 - **Navegação por especialidade** (`apps/lab/partials/lab-specialty-nav.html`): o teste da #16 exige exatamente 5 grupos. Adicione o link num grupo existente.
 - **Command Palette** (`apps/lab/command-palette.ts`): crie uma entrada em `ROUTES` e uma por experimento em `EXPERIMENTS`.
-- **Engineering** (`apps/design-system/engineering/index.html`): cite a rota nas listas de orçamentos e de rotas isoladas.
+- **Engineering**: as listas de orçamentos e de rotas isoladas saem do `routes.json` (`npm run routes:engineering`). Não edite os blocos `routes:*` à mão.
 
 ## 4. Testar
 

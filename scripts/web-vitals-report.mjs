@@ -5,6 +5,8 @@
  *   node scripts/web-vitals-report.mjs           imprime a tabela das medições de test-results/web-vitals/
  *                                                 (e escreve no resumo do job quando há GITHUB_STEP_SUMMARY)
  *   node scripts/web-vitals-report.mjs --write   grava as medições na tabela do Engineering (#web-vitals)
+ *   node scripts/web-vitals-report.mjs --add-pending  acrescenta à tabela do Engineering as rotas ainda sem
+ *                                                 medição (—), sem mexer nas medidas (lab:new)
  *   node scripts/web-vitals-report.mjs --check   confere se a tabela do Engineering cobre as rotas e os
  *                                                 limites do routes.json
  */
@@ -87,6 +89,30 @@ export function renderTable(rows, defaults, date) {
   ].join('\n');
 }
 
+/**
+ * Acrescenta, na ordem dos orçamentos, uma linha sem medição (—) para cada rota que ainda não está
+ * na tabela. As linhas medidas e a legenda ficam como estão.
+ */
+export function addPendingRows(html, budgets, defaults) {
+  const start = html.indexOf(START);
+  const end = html.indexOf(END);
+  if (start < 0 || end < 0) throw new Error(`${ENGINEERING} sem os marcadores vitals:start/end.`);
+  let block = html.slice(start, end);
+  const added = [];
+  const rowOf = (budget) => block.match(new RegExp(`\\n[^\\n]*<code>${labelOf(budget)}</code>.*`));
+  budgets.forEach((budget, index) => {
+    if (rowOf(budget)) return;
+    const row = `              ${rowCells(budget, null, defaults)}`;
+    const previous = budgets.slice(0, index).reverse().map(rowOf).find(Boolean);
+    const at = previous
+      ? previous.index + previous[0].length
+      : block.indexOf('            </tbody>') - 1;
+    block = `${block.slice(0, at)}\n${row}${block.slice(at)}`;
+    added.push(labelOf(budget));
+  });
+  return { html: `${html.slice(0, start)}${block}${html.slice(end)}`, added };
+}
+
 function replaceBlock(html, block) {
   const start = html.indexOf(START);
   const end = html.indexOf(END);
@@ -113,6 +139,17 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       process.exit(1);
     }
     console.log(`✓ Tabela de Web Vitals do Engineering cobre ${budgets.length} rotas e limites.`);
+    process.exit(0);
+  }
+
+  if (process.argv.includes('--add-pending')) {
+    const result = addPendingRows(html, budgets, defaults);
+    writeFileSync(ENGINEERING, result.html);
+    console.log(
+      result.added.length
+        ? `✓ ${ENGINEERING}: linha sem medição para ${result.added.join(', ')}.`
+        : `✓ ${ENGINEERING}: todas as rotas já estão na tabela.`,
+    );
     process.exit(0);
   }
 

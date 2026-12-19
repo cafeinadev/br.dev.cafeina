@@ -42,7 +42,7 @@ O `routes.json` é a fonte única das rotas (#116). Cada aplicativo (`landing`, 
 
 - O Vite gera as entradas e os `sitemap.xml` a partir dele, e `budgets:check`, `doctor`, `registry:export`, `spec:export`, `og:export` e os testes leem os mesmos dados.
 - `npm run routes:check` compara o manifesto com as pastas de código, as páginas geradas e os sitemaps de cada `dist/<app>`, e aponta ausências, sobras e duplicatas. O `doctor` roda a mesma comparação, confere no preview que cada rota responde 200 com HTML e que uma rota removida não responde 200. Depois do deploy, o `domains:check` exige que cada rota do sitemap sirva o próprio HTML.
-- Para adicionar uma rota do Lab, use `npm run lab:new -- <slug>`, que registra a rota no manifesto com os limites padrão.
+- Para adicionar uma rota do Lab, use `npm run lab:new -- <slug>` (veja o plano antes com `--dry-run`). O comando registra a rota no manifesto com os limites padrão e atualiza registry, SPEC, metatags e capa OG da rota e as listas e a tabela de Web Vitals do Engineering. Slugs inválidos, reservados ou repetidos são recusados sem alterar nada. A curadoria fica impressa no fim: conteúdo real, revisão da capa, baselines visuais (`visual:update`) e medição dos Web Vitals. O `scripts/lab-new.test.mjs` cobre o ciclo inteiro numa cópia temporária do repositório.
 
 ### Depth Parallax 2.5D com luz
 

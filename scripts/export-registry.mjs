@@ -306,7 +306,7 @@ function readSkills(root) {
 const CLI = [
   {
     script: 'lab:new',
-    usage: 'npm run lab:new -- <slug> [--title] [--specialty]',
+    usage: 'npm run lab:new -- <slug> [--title] [--specialty] [--dry-run]',
     purpose: 'Cria uma rota MPA do Lab já registrada no Vite, orçamentos, sitemap e E2E.',
   },
   {
