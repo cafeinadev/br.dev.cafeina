@@ -135,228 +135,232 @@
 
           <fieldset class="cm-items" data-cm-preset="software">
             <legend>Escopo de software</legend>
-            <table class="cm-table">
-              <caption class="cm-sr">
-                Itens de escopo de software com preço de referência
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Item</th>
-                  <th scope="col">Referência</th>
-                  <th scope="col">Qtd.</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr data-cm-item="landing" data-price="4800" data-unit="once" data-days="10">
-                  <th scope="row">
-                    <label
-                      ><input type="checkbox" name="item" value="landing" checked /> Landing page de
-                      conversão</label
-                    >
-                  </th>
-                  <td>R$ 4.800 por página</td>
-                  <td>
-                    <input
-                      type="number"
-                      name="qty-landing"
-                      min="1"
-                      max="10"
-                      value="1"
-                      aria-label="Quantidade de landing pages"
-                    />
-                  </td>
-                </tr>
-                <tr data-cm-item="site" data-price="9600" data-unit="once" data-days="20">
-                  <th scope="row">
-                    <label
-                      ><input type="checkbox" name="item" value="site" /> Site institucional (até 6
-                      páginas)</label
-                    >
-                  </th>
-                  <td>R$ 9.600 por site</td>
-                  <td>
-                    <input
-                      type="number"
-                      name="qty-site"
-                      min="1"
-                      max="5"
-                      value="1"
-                      aria-label="Quantidade de sites institucionais"
-                    />
-                  </td>
-                </tr>
-                <tr data-cm-item="ds" data-price="6200" data-unit="once" data-days="12">
-                  <th scope="row">
-                    <label
-                      ><input type="checkbox" name="item" value="ds" /> Design System com tokens
-                      DTCG</label
-                    >
-                  </th>
-                  <td>R$ 6.200 por sistema</td>
-                  <td>
-                    <input
-                      type="number"
-                      name="qty-ds"
-                      min="1"
-                      max="3"
-                      value="1"
-                      aria-label="Quantidade de design systems"
-                    />
-                  </td>
-                </tr>
-                <tr data-cm-item="imaging" data-price="2400" data-unit="once" data-days="4">
-                  <th scope="row">
-                    <label
-                      ><input type="checkbox" name="item" value="imaging" checked /> Fotografia de
-                      produto com IA</label
-                    >
-                  </th>
-                  <td>R$ 2.400 por pacote de 12 imagens</td>
-                  <td>
-                    <input
-                      type="number"
-                      name="qty-imaging"
-                      min="1"
-                      max="10"
-                      value="1"
-                      aria-label="Quantidade de pacotes de fotografia"
-                    />
-                  </td>
-                </tr>
-                <tr data-cm-item="crm" data-price="1800" data-unit="once" data-days="3">
-                  <th scope="row">
-                    <label
-                      ><input type="checkbox" name="item" value="crm" /> Integração WhatsApp e
-                      CRM</label
-                    >
-                  </th>
-                  <td>R$ 1.800 por integração</td>
-                  <td>
-                    <input
-                      type="number"
-                      name="qty-crm"
-                      min="1"
-                      max="5"
-                      value="1"
-                      aria-label="Quantidade de integrações"
-                    />
-                  </td>
-                </tr>
-                <tr data-cm-item="care" data-price="690" data-unit="month" data-days="0">
-                  <th scope="row">
-                    <label
-                      ><input type="checkbox" name="item" value="care" /> Manutenção e
-                      evolução</label
-                    >
-                  </th>
-                  <td>R$ 690 por mês</td>
-                  <td>
-                    <input
-                      type="number"
-                      name="qty-care"
-                      min="1"
-                      max="3"
-                      value="1"
-                      aria-label="Quantidade de planos de manutenção"
-                    />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cm-table-wrap" tabindex="0" role="region" aria-label="Itens de escopo de software">
+              <table class="cm-table">
+                <caption class="cm-sr">
+                  Itens de escopo de software com preço de referência
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">Referência</th>
+                    <th scope="col">Qtd.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-cm-item="landing" data-price="4800" data-unit="once" data-days="10">
+                    <th scope="row">
+                      <label
+                        ><input type="checkbox" name="item" value="landing" checked /> Landing page de
+                        conversão</label
+                      >
+                    </th>
+                    <td>R$ 4.800 por página</td>
+                    <td>
+                      <input
+                        type="number"
+                        name="qty-landing"
+                        min="1"
+                        max="10"
+                        value="1"
+                        aria-label="Quantidade de landing pages"
+                      />
+                    </td>
+                  </tr>
+                  <tr data-cm-item="site" data-price="9600" data-unit="once" data-days="20">
+                    <th scope="row">
+                      <label
+                        ><input type="checkbox" name="item" value="site" /> Site institucional (até 6
+                        páginas)</label
+                      >
+                    </th>
+                    <td>R$ 9.600 por site</td>
+                    <td>
+                      <input
+                        type="number"
+                        name="qty-site"
+                        min="1"
+                        max="5"
+                        value="1"
+                        aria-label="Quantidade de sites institucionais"
+                      />
+                    </td>
+                  </tr>
+                  <tr data-cm-item="ds" data-price="6200" data-unit="once" data-days="12">
+                    <th scope="row">
+                      <label
+                        ><input type="checkbox" name="item" value="ds" /> Design System com tokens
+                        DTCG</label
+                      >
+                    </th>
+                    <td>R$ 6.200 por sistema</td>
+                    <td>
+                      <input
+                        type="number"
+                        name="qty-ds"
+                        min="1"
+                        max="3"
+                        value="1"
+                        aria-label="Quantidade de design systems"
+                      />
+                    </td>
+                  </tr>
+                  <tr data-cm-item="imaging" data-price="2400" data-unit="once" data-days="4">
+                    <th scope="row">
+                      <label
+                        ><input type="checkbox" name="item" value="imaging" checked /> Fotografia de
+                        produto com IA</label
+                      >
+                    </th>
+                    <td>R$ 2.400 por pacote de 12 imagens</td>
+                    <td>
+                      <input
+                        type="number"
+                        name="qty-imaging"
+                        min="1"
+                        max="10"
+                        value="1"
+                        aria-label="Quantidade de pacotes de fotografia"
+                      />
+                    </td>
+                  </tr>
+                  <tr data-cm-item="crm" data-price="1800" data-unit="once" data-days="3">
+                    <th scope="row">
+                      <label
+                        ><input type="checkbox" name="item" value="crm" /> Integração WhatsApp e
+                        CRM</label
+                      >
+                    </th>
+                    <td>R$ 1.800 por integração</td>
+                    <td>
+                      <input
+                        type="number"
+                        name="qty-crm"
+                        min="1"
+                        max="5"
+                        value="1"
+                        aria-label="Quantidade de integrações"
+                      />
+                    </td>
+                  </tr>
+                  <tr data-cm-item="care" data-price="690" data-unit="month" data-days="0">
+                    <th scope="row">
+                      <label
+                        ><input type="checkbox" name="item" value="care" /> Manutenção e
+                        evolução</label
+                      >
+                    </th>
+                    <td>R$ 690 por mês</td>
+                    <td>
+                      <input
+                        type="number"
+                        name="qty-care"
+                        min="1"
+                        max="3"
+                        value="1"
+                        aria-label="Quantidade de planos de manutenção"
+                      />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </fieldset>
 
           <fieldset class="cm-items" data-cm-preset="industrial">
             <legend>Locação industrial</legend>
-            <table class="cm-table">
-              <caption class="cm-sr">
-                Itens de locação industrial com preço de referência
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Item</th>
-                  <th scope="col">Referência</th>
-                  <th scope="col">Qtd.</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr data-cm-item="office" data-price="1450" data-unit="month" data-days="5">
-                  <th scope="row">
-                    <label
-                      ><input type="checkbox" name="item" value="office" checked /> Módulo
-                      escritório com WC (Bravo)</label
-                    >
-                  </th>
-                  <td>R$ 1.450 por mês</td>
-                  <td>
-                    <input
-                      type="number"
-                      name="qty-office"
-                      min="1"
-                      max="20"
-                      value="2"
-                      aria-label="Quantidade de módulos escritório"
-                    />
-                  </td>
-                </tr>
-                <tr data-cm-item="lodging" data-price="1250" data-unit="month" data-days="5">
-                  <th scope="row">
-                    <label
-                      ><input type="checkbox" name="item" value="lodging" /> Módulo alojamento
-                      (Bravo)</label
-                    >
-                  </th>
-                  <td>R$ 1.250 por mês</td>
-                  <td>
-                    <input
-                      type="number"
-                      name="qty-lodging"
-                      min="1"
-                      max="20"
-                      value="1"
-                      aria-label="Quantidade de módulos alojamento"
-                    />
-                  </td>
-                </tr>
-                <tr data-cm-item="generator" data-price="890" data-unit="month" data-days="2">
-                  <th scope="row">
-                    <label
-                      ><input type="checkbox" name="item" value="generator" checked /> Gerador 5 kVA
-                      (Mega)</label
-                    >
-                  </th>
-                  <td>R$ 890 por mês</td>
-                  <td>
-                    <input
-                      type="number"
-                      name="qty-generator"
-                      min="1"
-                      max="20"
-                      value="1"
-                      aria-label="Quantidade de geradores"
-                    />
-                  </td>
-                </tr>
-                <tr data-cm-item="freight" data-price="1200" data-unit="once" data-days="0">
-                  <th scope="row">
-                    <label
-                      ><input type="checkbox" name="item" value="freight" checked /> Frete, içamento
-                      e montagem</label
-                    >
-                  </th>
-                  <td>R$ 1.200 por unidade</td>
-                  <td>
-                    <input
-                      type="number"
-                      name="qty-freight"
-                      min="1"
-                      max="40"
-                      value="3"
-                      aria-label="Quantidade de fretes"
-                    />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="cm-table-wrap" tabindex="0" role="region" aria-label="Itens de locação industrial">
+              <table class="cm-table">
+                <caption class="cm-sr">
+                  Itens de locação industrial com preço de referência
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">Referência</th>
+                    <th scope="col">Qtd.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-cm-item="office" data-price="1450" data-unit="month" data-days="5">
+                    <th scope="row">
+                      <label
+                        ><input type="checkbox" name="item" value="office" checked /> Módulo
+                        escritório com WC (Bravo)</label
+                      >
+                    </th>
+                    <td>R$ 1.450 por mês</td>
+                    <td>
+                      <input
+                        type="number"
+                        name="qty-office"
+                        min="1"
+                        max="20"
+                        value="2"
+                        aria-label="Quantidade de módulos escritório"
+                      />
+                    </td>
+                  </tr>
+                  <tr data-cm-item="lodging" data-price="1250" data-unit="month" data-days="5">
+                    <th scope="row">
+                      <label
+                        ><input type="checkbox" name="item" value="lodging" /> Módulo alojamento
+                        (Bravo)</label
+                      >
+                    </th>
+                    <td>R$ 1.250 por mês</td>
+                    <td>
+                      <input
+                        type="number"
+                        name="qty-lodging"
+                        min="1"
+                        max="20"
+                        value="1"
+                        aria-label="Quantidade de módulos alojamento"
+                      />
+                    </td>
+                  </tr>
+                  <tr data-cm-item="generator" data-price="890" data-unit="month" data-days="2">
+                    <th scope="row">
+                      <label
+                        ><input type="checkbox" name="item" value="generator" checked /> Gerador 5 kVA
+                        (Mega)</label
+                      >
+                    </th>
+                    <td>R$ 890 por mês</td>
+                    <td>
+                      <input
+                        type="number"
+                        name="qty-generator"
+                        min="1"
+                        max="20"
+                        value="1"
+                        aria-label="Quantidade de geradores"
+                      />
+                    </td>
+                  </tr>
+                  <tr data-cm-item="freight" data-price="1200" data-unit="once" data-days="0">
+                    <th scope="row">
+                      <label
+                        ><input type="checkbox" name="item" value="freight" checked /> Frete, içamento
+                        e montagem</label
+                      >
+                    </th>
+                    <td>R$ 1.200 por unidade</td>
+                    <td>
+                      <input
+                        type="number"
+                        name="qty-freight"
+                        min="1"
+                        max="40"
+                        value="3"
+                        aria-label="Quantidade de fretes"
+                      />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </fieldset>
 
           <div class="cm-row">
