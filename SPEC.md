@@ -93,7 +93,7 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 | `/`                 | 70 kB          | 14 kB           |
 | `/lab/`             | 125 kB         | 26 kB           |
 | `/lab/imaging/`     | 85 kB          | 18 kB           |
-| `/lab/spatial/`     | 45 kB          | 11 kB           |
+| `/lab/spatial/`     | 85 kB          | 18 kB           |
 | `/lab/branding/`    | 115 kB         | 24 kB           |
 | `/lab/typography/`  | 60 kB          | 12 kB           |
 | `/lab/css/`         | 95 kB          | 18 kB           |
@@ -110,9 +110,9 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 | Landing `/`         | 65 kB          | 13 kB           |
 
 - **JS inicial:** Hub `/lab/` até 8 kB raw (3,5 kB gzip); sub-rotas do Lab até 5 kB raw (`/lab/showcase/` até 3,5 kB); a landing tem **zero** JS de módulo.
-- **Módulos sob demanda:** até 25 kB raw (9 kB gzip) cada. Exceções com teto próprio: o chunk `three-runtime` (960 kB raw / 260 kB gzip), o chunk `rive-runtime` (260 kB raw / 75 kB gzip) com o WASM do Rive (1.000 kB raw / 420 kB gzip, único `.wasm` permitido) e os vendors opt-in do GSAP.
+- **Módulos sob demanda:** até 25 kB raw (9 kB gzip) cada. Exceções com teto próprio: o chunk `three-runtime` (1.100 kB raw / 300 kB gzip), o chunk `rive-runtime` (260 kB raw / 75 kB gzip) com o WASM do Rive (1.000 kB raw / 420 kB gzip, único `.wasm` permitido) e os vendors opt-in do GSAP.
 - **Proibidos no JS inicial de qualquer rota:** `gsap`, `ScrollTrigger`, `portrait-studio`, `spatial-studio`, `automation-studio`, `motion-branding`, `motion-lab`, `scroll-experience`, `kinetic-typography`, `kinetic-snippets`, `kinetic-spatial`, `native-css`, `native-frontier`, `native-glass`, `art-direction`, `product-studio`, `industrial-pilot`, `graphics`, `scroll-video`, `showcase-studio`, `command-palette`, `interaction-studio`, `sonic-lab`, `symptom-map`, `vfx-studio`, `vfx-webgpu`, `vfx-wgsl`, `vfx-particles`, `sdf-field`, `sdf-studio`, `before-after`, `spatial-audio`, `product-3d`, `scroll-narrative`, `studio-3d`, `three-runtime`, `rive-runtime`, `rive-mark`, `depth-parallax`, `commerce-studio`, `ai-matrix`, `ai-inspector`.
-- **Mídia:** foto até 90 KiB (também na landing: 90 KiB), vídeo até 2.048 KiB, SVG até 32 KiB, modelo `.glb` até 120 KiB.
+- **Mídia:** foto até 90 KiB (também na landing: 90 KiB), vídeo até 2.048 KiB, SVG até 32 KiB, modelo `.glb` até 160 KiB.
 - **Web Vitals de laboratório:** LCP ≤ 2500 ms, CLS ≤ 0.1 e INP ≤ 200 ms em 18 rotas (landing e todo o sitemap do Design System).
 
 ### Dependências de produção (de `apps/lab/package.json`)

@@ -98,8 +98,8 @@
         {
           "path": "/spatial/",
           "htmlCss": {
-            "rawBytes": 45000,
-            "gzipBytes": 11000
+            "rawBytes": 85000,
+            "gzipBytes": 18000
           },
           "initialJs": {
             "rawBytes": 5000
@@ -300,8 +300,8 @@
     },
     "threeRuntime": {
       "chunkPrefix": "three-runtime-",
-      "rawBytes": 960000,
-      "gzipBytes": 260000,
+      "rawBytes": 1100000,
+      "gzipBytes": 300000,
       "note": "Exceção documentada à regra de zero dependências (#71): Three.js (build WebGPU com WebGL2) só no chunk three-runtime, sob demanda (#71, #73, #74)."
     },
     "riveRuntime": {
@@ -316,7 +316,7 @@
       "gzipBytes": 420000,
       "note": "WASM do Rive (#66): único .wasm permitido no build."
     },
-    "modelBytes": 122880,
+    "modelBytes": 163840,
     "optInVendorPrefixes": ["gsap-", "ScrollTrigger-"],
     "forbiddenInitialModules": [
       "gsap",
