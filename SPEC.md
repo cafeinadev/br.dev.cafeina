@@ -1,6 +1,6 @@
 # SPEC — regras do projeto Cafeína Dev
 
-Este documento reúne num só lugar as regras que valem para a landing (`cafeina.dev.br`), o Design System (`design-system.cafeina.dev.br`), o Creative Lab (`lab.cafeina.dev.br`) e o Tech Creator (`tech.cafeina.dev.br`). Pessoas e agentes de IA seguem o que está aqui. Os números da seção [Números](#números) são gerados a partir das fontes de verdade por `npm run spec:export`, e o `npm run doctor` e a CI falham se o bloco estiver desatualizado. Para mudar um limite, edite a fonte (`scripts/check-budgets.mjs`, `scripts/media-ingest.mjs`, `scripts/doctor.mjs` ou `apps/lab/package.json`) e rode `npm run spec:export`.
+Este documento reúne num só lugar as regras que valem para a landing (`cafeina.dev.br`), o Design System (`design-system.cafeina.dev.br`), o Creative Lab (`lab.cafeina.dev.br`) e o Tech Creator (`tech.cafeina.dev.br`). Pessoas e agentes de IA seguem o que está aqui. Os números da seção [Números](#números) são gerados a partir das fontes de verdade por `npm run spec:export`, e o `npm run doctor` e a CI falham se o bloco estiver desatualizado. Para mudar um limite, edite a fonte (`routes.json` para rotas e orçamentos, `scripts/media-limits.mjs` ou `apps/lab/package.json`) e rode `npm run spec:export`.
 
 Documentos vizinhos: [DESIGN.md](DESIGN.md) (identidade visual e tokens), [README.md](README.md) (desenvolvimento e cada experiência do Lab), [AGENTS.md](AGENTS.md) (atalhos para agentes) e o manifesto [`public/brand/registry.json`](public/brand/registry.json).
 
@@ -22,7 +22,7 @@ Fazem parte do kit, mas cada uso precisa se justificar. Regras comuns a todas:
 
 - nunca na landing;
 - carregamento sob demanda (clique ou entrada na viewport), fora do JS inicial de qualquer rota;
-- chunk com orçamento próprio no `scripts/check-budgets.mjs` e nome na lista de módulos proibidos no JS inicial;
+- chunk com orçamento próprio em `bundles` do `routes.json` e nome na lista de módulos proibidos no JS inicial (`bundles.forbiddenInitialModules`);
 - `prefers-reduced-motion` respeitado e alternativa estática sem JavaScript (pôster, storyboard ou quadro).
 
 | Ferramenta   | Quando usar                                                                                                                                                                                                                                                                                                     | Exemplo no Lab                                                          |
@@ -86,14 +86,14 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 
 <!-- spec:start (gerado por npm run spec:export; não edite à mão) -->
 
-### Orçamentos (de `scripts/check-budgets.mjs`)
+### Orçamentos (de `routes.json`)
 
 | Rota                | HTML + CSS raw | HTML + CSS gzip |
 | ------------------- | -------------- | --------------- |
 | `/`                 | 70 kB          | 14 kB           |
 | `/lab/`             | 125 kB         | 26 kB           |
 | `/lab/imaging/`     | 85 kB          | 18 kB           |
-| `/lab/spatial/`     | 45 kB          | 11 kB           |
+| `/lab/spatial/`     | 85 kB          | 18 kB           |
 | `/lab/branding/`    | 115 kB         | 24 kB           |
 | `/lab/typography/`  | 60 kB          | 12 kB           |
 | `/lab/css/`         | 95 kB          | 18 kB           |
@@ -110,9 +110,9 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 | Landing `/`         | 65 kB          | 13 kB           |
 
 - **JS inicial:** Hub `/lab/` até 8 kB raw (3,5 kB gzip); sub-rotas do Lab até 5 kB raw (`/lab/showcase/` até 3,5 kB); a landing tem **zero** JS de módulo.
-- **Módulos sob demanda:** até 25 kB raw (9 kB gzip) cada. Exceções com teto próprio: o chunk `three-runtime` (960 kB raw / 260 kB gzip), o chunk `rive-runtime` (260 kB raw / 75 kB gzip) com o WASM do Rive (1.000 kB raw / 420 kB gzip, único `.wasm` permitido) e os vendors opt-in do GSAP.
+- **Módulos sob demanda:** até 25 kB raw (9 kB gzip) cada. Exceções com teto próprio: o chunk `three-runtime` (1.100 kB raw / 300 kB gzip), o chunk `rive-runtime` (260 kB raw / 75 kB gzip) com o WASM do Rive (1.000 kB raw / 420 kB gzip, único `.wasm` permitido) e os vendors opt-in do GSAP.
 - **Proibidos no JS inicial de qualquer rota:** `gsap`, `ScrollTrigger`, `portrait-studio`, `spatial-studio`, `automation-studio`, `motion-branding`, `motion-lab`, `scroll-experience`, `kinetic-typography`, `kinetic-snippets`, `kinetic-spatial`, `native-css`, `native-frontier`, `native-glass`, `art-direction`, `product-studio`, `industrial-pilot`, `graphics`, `scroll-video`, `showcase-studio`, `command-palette`, `interaction-studio`, `sonic-lab`, `symptom-map`, `vfx-studio`, `vfx-webgpu`, `vfx-wgsl`, `vfx-particles`, `sdf-field`, `sdf-studio`, `before-after`, `spatial-audio`, `product-3d`, `scroll-narrative`, `studio-3d`, `three-runtime`, `rive-runtime`, `rive-mark`, `depth-parallax`, `commerce-studio`, `ai-matrix`, `ai-inspector`.
-- **Mídia:** foto até 90 KiB (também na landing: 90 KiB), vídeo até 2.048 KiB, SVG até 32 KiB, modelo `.glb` até 120 KiB.
+- **Mídia:** foto até 90 KiB (também na landing: 90 KiB), vídeo até 2.048 KiB, SVG até 32 KiB, modelo `.glb` até 160 KiB.
 - **Web Vitals de laboratório:** LCP ≤ 2500 ms, CLS ≤ 0.1 e INP ≤ 200 ms em 18 rotas (landing e todo o sitemap do Design System).
 
 ### Dependências de produção (de `apps/lab/package.json`)

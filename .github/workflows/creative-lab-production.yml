@@ -12,7 +12,8 @@ on:
       - '.node-version'
       - '.github/workflows/creative-lab-production.yml'
       - 'vite.config.js'
-      - 'scripts/site-pages.mjs'
+      - 'routes.json'
+      - 'scripts/routes.mjs'
       - 'scripts/media-limits.mjs'
   pull_request:
     branches: [main]
@@ -25,7 +26,8 @@ on:
       - '.node-version'
       - '.github/workflows/creative-lab-production.yml'
       - 'vite.config.js'
-      - 'scripts/site-pages.mjs'
+      - 'routes.json'
+      - 'scripts/routes.mjs'
       - 'scripts/media-limits.mjs'
   workflow_dispatch:
 

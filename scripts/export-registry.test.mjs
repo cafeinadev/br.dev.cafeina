@@ -3,18 +3,19 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { buildRegistry, readEntries, render } from './export-registry.mjs';
 import { readSchema, REGISTRY_SCHEMA_VERSION, validate } from './registry-schema.mjs';
+import { loadRoutes } from './routes.mjs';
 
 const registry = buildRegistry();
 
 test('lists every MPA entry with a budget and at least one section', () => {
   const entries = readEntries(process.cwd());
   assert.equal(registry.routes.length, entries.length);
-  const sitemap = readFileSync('apps/design-system/sitemap.xml', 'utf8');
+  const urls = loadRoutes().integration.map((route) => `${registry.site}${route.integrationPath}`);
   for (const route of registry.routes) {
     assert.ok(route.budget, `sem orçamento: ${route.path}`);
     assert.ok(route.sections.length > 0, `sem seções: ${route.path}`);
     assert.ok(route.title && route.description, `sem título ou descrição: ${route.path}`);
-    assert.ok(sitemap.includes(`<loc>${route.url}</loc>`), `fora do sitemap: ${route.url}`);
+    assert.ok(urls.includes(route.url), `fora do routes.json: ${route.url}`);
   }
 });
 

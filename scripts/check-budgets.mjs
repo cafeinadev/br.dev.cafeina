@@ -3,128 +3,19 @@ import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 import { MAX_PHOTO_BYTES, PHOTO_LIMIT } from './media-limits.mjs';
+import { loadRoutes } from './routes.mjs';
 
 const DIST_ROOT = resolve('dist/integration');
 const ASSETS_DIR = resolve(DIST_ROOT, 'assets');
 
-const MAX_INITIAL_LAB_RAW = 8_000;
-const MAX_INITIAL_LAB_GZIP = 3_500;
-const MAX_SUBROUTE_JS_RAW = 5_000;
-const MAX_LAZY_MODULE_RAW = 25_000;
-const MAX_LAZY_MODULE_GZIP = 9_000;
-// Exceção documentada à regra de zero dependências (#71): o Three.js (build WebGPU, com o
-// backend WebGL2 embutido) vive só no chunk three-runtime, compartilhado pelas cenas 3D e baixado sob demanda
-// (#71, #73, #74). Nunca na landing nem no JS inicial de rota.
-const THREE_CHUNK_PREFIX = 'three-runtime-';
-const MAX_THREE_CHUNK_RAW = 960_000;
-const MAX_THREE_CHUNK_GZIP = 260_000;
-// Exceção documentada (#66): o runtime do Rive (@rive-app/canvas-lite) vive só no chunk
-// rive-runtime e no WASM dele, baixados quando a seção #rive-mark do /lab/interaction/ se aproxima.
-// Nunca na landing nem no JS inicial de rota.
-const RIVE_CHUNK_PREFIX = 'rive-runtime-';
-const MAX_RIVE_CHUNK_RAW = 260_000;
-const MAX_RIVE_CHUNK_GZIP = 75_000;
-const MAX_RIVE_WASM_RAW = 1_000_000;
-const MAX_RIVE_WASM_GZIP = 420_000;
-// Modelos glTF/GLB comprimidos com meshopt (npm run model:build).
-const MAX_MODEL_BYTES = 120 * 1024;
-
-// HTML + CSS por rota (Vite embute o CSS no HTML). Limites calibrados para a arquitetura multi-rota (2.8 / #26).
-const ROUTE_BUDGETS = [
-  { page: 'index.html', route: '/', maxRaw: 70_000, maxGzip: 14_000 },
-  { page: 'lab/index.html', route: '/lab/', maxRaw: 125_000, maxGzip: 26_000 },
-  { page: 'lab/imaging/index.html', route: '/lab/imaging/', maxRaw: 85_000, maxGzip: 18_000 },
-  { page: 'lab/spatial/index.html', route: '/lab/spatial/', maxRaw: 45_000, maxGzip: 11_000 },
-  { page: 'lab/branding/index.html', route: '/lab/branding/', maxRaw: 115_000, maxGzip: 24_000 },
-  { page: 'lab/typography/index.html', route: '/lab/typography/', maxRaw: 60_000, maxGzip: 12_000 },
-  { page: 'lab/css/index.html', route: '/lab/css/', maxRaw: 95_000, maxGzip: 18_000 },
-  { page: 'lab/automation/index.html', route: '/lab/automation/', maxRaw: 60_000, maxGzip: 13_000 },
-  { page: 'lab/showcase/index.html', route: '/lab/showcase/', maxRaw: 85_000, maxGzip: 18_000 },
-  {
-    page: 'lab/interaction/index.html',
-    route: '/lab/interaction/',
-    maxRaw: 85_000,
-    maxGzip: 18_000,
-  },
-  { page: 'lab/vfx/index.html', route: '/lab/vfx/', maxRaw: 85_000, maxGzip: 18_000 },
-  { page: 'lab/commerce/index.html', route: '/lab/commerce/', maxRaw: 85_000, maxGzip: 18_000 },
-  { page: 'lab/ai-studio/index.html', route: '/lab/ai-studio/', maxRaw: 85_000, maxGzip: 18_000 },
-  // +2 kB / +0,5 kB no 2.9 (#52): metatags OG/Twitter e JSON-LD gerados por og:export.
-  // +4 kB / +1 kB no 2.9 (#53): tabela de Web Vitals por rota e preload das fontes.
-  { page: 'lab/film/index.html', route: '/lab/film/', maxRaw: 85_000, maxGzip: 18_000 },
-  { page: 'lab/native/index.html', route: '/lab/native/', maxRaw: 85_000, maxGzip: 18_000 },
-  { page: 'lab/cinema/index.html', route: '/lab/cinema/', maxRaw: 85_000, maxGzip: 18_000 },
-  { page: 'engineering/index.html', route: '/engineering/', maxRaw: 48_000, maxGzip: 11_500 },
-];
-
-// Web Vitals de laboratório por rota (2.9 / #53), medidos por tests/web-vitals.spec.ts com
-// PerformanceObserver. Nenhuma rota pode passar do padrão "bom" do Core Web Vitals.
-const WEB_VITALS_DEFAULT = { lcpMs: 2_500, cls: 0.1, inpMs: 200 };
-const WEB_VITALS_BUDGETS = [
-  { app: 'landing', route: '/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/lab/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/lab/imaging/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/lab/spatial/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/lab/branding/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/lab/typography/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/lab/css/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/lab/native/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/lab/automation/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/lab/showcase/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/lab/interaction/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/lab/vfx/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/lab/commerce/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/lab/ai-studio/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/lab/film/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/lab/cinema/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-  { app: 'design-system', route: '/engineering/', lcpMs: 2_500, cls: 0.1, inpMs: 200 },
-];
-
-const FORBIDDEN_INITIAL_MODULES = [
-  'gsap',
-  'ScrollTrigger',
-  'portrait-studio',
-  'spatial-studio',
-  'automation-studio',
-  'motion-branding',
-  'motion-lab',
-  'scroll-experience',
-  'kinetic-typography',
-  'kinetic-snippets',
-  'kinetic-spatial',
-  'native-css',
-  'native-frontier',
-  'native-glass',
-  'art-direction',
-  'product-studio',
-  'industrial-pilot',
-  'graphics',
-  'scroll-video',
-  'showcase-studio',
-  'command-palette',
-  'interaction-studio',
-  'sonic-lab',
-  'symptom-map',
-  'vfx-studio',
-  'vfx-webgpu',
-  'vfx-wgsl',
-  'vfx-particles',
-  'sdf-field',
-  'sdf-studio',
-  'before-after',
-  'spatial-audio',
-  'product-3d',
-  'scroll-narrative',
-  'studio-3d',
-  'three-runtime',
-  'rive-runtime',
-  'rive-mark',
-  'depth-parallax',
-  'commerce-studio',
-  'ai-matrix',
-  'ai-inspector',
-];
+// Limites por rota e dos chunks sob demanda vêm do manifesto routes.json (#116).
+const manifest = loadRoutes();
+const { lazyModule, threeRuntime, riveRuntime, riveWasm, modelBytes, optInVendorPrefixes } =
+  manifest.bundles;
+const FORBIDDEN_INITIAL_MODULES = manifest.bundles.forbiddenInitialModules;
+const labHub = manifest.integration.find(
+  (route) => route.app === 'creative-lab' && route.path === '/',
+);
 
 function formatKb(bytes) {
   return `${(bytes / 1024).toFixed(2)} KiB (${(bytes / 1000).toFixed(2)} kB)`;
@@ -177,13 +68,13 @@ function measurePageInitial(pagePath) {
   };
 }
 
-const labMetrics = measurePageInitial('lab/index.html');
+const labMetrics = measurePageInitial(labHub.integrationEntry);
 const typoMetrics = measurePageInitial('lab/typography/index.html');
 const initialLabRefs = labMetrics.jsHrefs;
 
 if (initialLabRefs.length === 0) {
   console.error(
-    'Nenhuma referência inicial de JS encontrada em dist/integration/lab/index.html.',
+    `Nenhuma referência inicial de JS encontrada em dist/integration/${labHub.integrationEntry}.`,
   );
   process.exit(1);
 }
@@ -192,28 +83,23 @@ for (const href of initialLabRefs) {
   const forbiddenMatch = FORBIDDEN_INITIAL_MODULES.find((name) => href.includes(name));
   if (forbiddenMatch) {
     console.error(
-      `Orçamento violado: módulo opcional "${forbiddenMatch}" foi carregado na entrada inicial de /lab/ (${href}).`,
+      `Orçamento violado: módulo opcional "${forbiddenMatch}" foi carregado na entrada inicial de ${labHub.integrationPath} (${href}).`,
     );
     process.exit(1);
   }
 }
 
-if (labMetrics.jsRaw > MAX_INITIAL_LAB_RAW || labMetrics.jsGzip > MAX_INITIAL_LAB_GZIP) {
-  console.error(
-    `Orçamento inicial de JS do /lab/ excedido: ${formatKb(labMetrics.jsRaw)} raw / ${formatKb(labMetrics.jsGzip)} gzip (limite ${MAX_INITIAL_LAB_RAW} B raw / ${MAX_INITIAL_LAB_GZIP} B gzip).`,
-  );
-  process.exit(1);
-}
-
 const routeLines = [];
-for (const { page, route, maxRaw, maxGzip } of ROUTE_BUDGETS) {
+for (const route of manifest.integration) {
+  const page = route.integrationEntry;
   const metrics = measurePageInitial(page);
   const raw = metrics.htmlRaw + metrics.cssRaw;
   const gzip = metrics.htmlGzip + metrics.cssGzip;
+  const { rawBytes: maxRaw, gzipBytes: maxGzip } = route.htmlCss;
 
   if (raw > maxRaw || gzip > maxGzip) {
     console.error(
-      `Orçamento de HTML + CSS excedido em ${route}: ${formatKb(raw)} raw / ${formatKb(gzip)} gzip (limite ${maxRaw} B raw / ${maxGzip} B gzip).`,
+      `Orçamento de HTML + CSS excedido em ${route.integrationPath}: ${formatKb(raw)} raw / ${formatKb(gzip)} gzip (limite ${maxRaw} B raw / ${maxGzip} B gzip).`,
     );
     process.exit(1);
   }
@@ -228,16 +114,16 @@ for (const { page, route, maxRaw, maxGzip } of ROUTE_BUDGETS) {
     }
   }
 
-  const maxSubrouteJs = page === 'lab/showcase/index.html' ? 3_500 : MAX_SUBROUTE_JS_RAW;
-  if (page.startsWith('lab/') && page !== 'lab/index.html' && metrics.jsRaw > maxSubrouteJs) {
+  const js = route.initialJs;
+  if (js && (metrics.jsRaw > js.rawBytes || metrics.jsGzip > (js.gzipBytes ?? Infinity))) {
     console.error(
-      `Orçamento de JS inicial excedido em ${route}: ${formatKb(metrics.jsRaw)} raw (limite ${maxSubrouteJs} B raw).`,
+      `Orçamento de JS inicial excedido em ${route.integrationPath}: ${formatKb(metrics.jsRaw)} raw / ${formatKb(metrics.jsGzip)} gzip (limite ${js.rawBytes} B raw${js.gzipBytes === undefined ? '' : ` / ${js.gzipBytes} B gzip`}).`,
     );
     process.exit(1);
   }
 
   routeLines.push(
-    `  - ${route}: ${formatKb(raw)} raw (${Math.round((raw / maxRaw) * 100)}% do limite) | ${formatKb(gzip)} gzip (${Math.round((gzip / maxGzip) * 100)}%) | initJS ${formatKb(metrics.jsRaw)}`,
+    `  - ${route.integrationPath}: ${formatKb(raw)} raw (${Math.round((raw / maxRaw) * 100)}% do limite) | ${formatKb(gzip)} gzip (${Math.round((gzip / maxGzip) * 100)}%) | initJS ${formatKb(metrics.jsRaw)}`,
   );
 }
 
@@ -254,17 +140,17 @@ for (const file of jsFiles) {
   const rawBytes = statSync(fullPath).size;
   const gzipBytes = gzipSync(readFileSync(fullPath)).length;
 
-  const isOptInVendor = file.startsWith('gsap-') || file.startsWith('ScrollTrigger-');
-  const isThreeChunk = file.startsWith(THREE_CHUNK_PREFIX);
-  const isRiveChunk = file.startsWith(RIVE_CHUNK_PREFIX);
+  const isOptInVendor = optInVendorPrefixes.some((prefix) => file.startsWith(prefix));
+  const isThreeChunk = file.startsWith(threeRuntime.chunkPrefix);
+  const isRiveChunk = file.startsWith(riveRuntime.chunkPrefix);
   reportLines.push(
-    `  - ${file}: ${formatKb(rawBytes)} raw | ${formatKb(gzipBytes)} gzip${isOptInVendor ? ' [opt-in vendor]' : ''}${isThreeChunk ? ` [Three.js sob demanda, ${Math.round((gzipBytes / MAX_THREE_CHUNK_GZIP) * 100)}% do limite]` : ''}${isRiveChunk ? ` [Rive sob demanda, ${Math.round((gzipBytes / MAX_RIVE_CHUNK_GZIP) * 100)}% do limite]` : ''}`,
+    `  - ${file}: ${formatKb(rawBytes)} raw | ${formatKb(gzipBytes)} gzip${isOptInVendor ? ' [opt-in vendor]' : ''}${isThreeChunk ? ` [Three.js sob demanda, ${Math.round((gzipBytes / threeRuntime.gzipBytes) * 100)}% do limite]` : ''}${isRiveChunk ? ` [Rive sob demanda, ${Math.round((gzipBytes / riveRuntime.gzipBytes) * 100)}% do limite]` : ''}`,
   );
 
   if (isRiveChunk) {
-    if (rawBytes > MAX_RIVE_CHUNK_RAW || gzipBytes > MAX_RIVE_CHUNK_GZIP) {
+    if (rawBytes > riveRuntime.rawBytes || gzipBytes > riveRuntime.gzipBytes) {
       console.error(
-        `Orçamento do chunk Rive excedido em ${file}: ${rawBytes} B raw / ${gzipBytes} B gzip (limite ${MAX_RIVE_CHUNK_RAW} B / ${MAX_RIVE_CHUNK_GZIP} B).`,
+        `Orçamento do chunk Rive excedido em ${file}: ${rawBytes} B raw / ${gzipBytes} B gzip (limite ${riveRuntime.rawBytes} B / ${riveRuntime.gzipBytes} B).`,
       );
       process.exit(1);
     }
@@ -272,18 +158,18 @@ for (const file of jsFiles) {
   }
 
   if (isThreeChunk) {
-    if (rawBytes > MAX_THREE_CHUNK_RAW || gzipBytes > MAX_THREE_CHUNK_GZIP) {
+    if (rawBytes > threeRuntime.rawBytes || gzipBytes > threeRuntime.gzipBytes) {
       console.error(
-        `Orçamento do chunk Three.js excedido em ${file}: ${rawBytes} B raw / ${gzipBytes} B gzip (limite ${MAX_THREE_CHUNK_RAW} B / ${MAX_THREE_CHUNK_GZIP} B).`,
+        `Orçamento do chunk Three.js excedido em ${file}: ${rawBytes} B raw / ${gzipBytes} B gzip (limite ${threeRuntime.rawBytes} B / ${threeRuntime.gzipBytes} B).`,
       );
       process.exit(1);
     }
     continue;
   }
 
-  if (!isOptInVendor && (rawBytes > MAX_LAZY_MODULE_RAW || gzipBytes > MAX_LAZY_MODULE_GZIP)) {
+  if (!isOptInVendor && (rawBytes > lazyModule.rawBytes || gzipBytes > lazyModule.gzipBytes)) {
     console.error(
-      `Orçamento de módulo excedido em ${file}: ${rawBytes} B raw / ${gzipBytes} B gzip (limite ${MAX_LAZY_MODULE_RAW} B / ${MAX_LAZY_MODULE_GZIP} B).`,
+      `Orçamento de módulo excedido em ${file}: ${rawBytes} B raw / ${gzipBytes} B gzip (limite ${lazyModule.rawBytes} B / ${lazyModule.gzipBytes} B).`,
     );
     process.exit(1);
   }
@@ -293,12 +179,12 @@ for (const file of jsFiles) {
 const modelLines = [];
 for (const file of readdirSync(ASSETS_DIR).filter((name) => name.endsWith('.glb'))) {
   const bytes = statSync(join(ASSETS_DIR, file)).size;
-  if (bytes > MAX_MODEL_BYTES) {
-    console.error(`Modelo 3D acima do teto em ${file}: ${bytes} B (limite ${MAX_MODEL_BYTES} B).`);
+  if (bytes > modelBytes) {
+    console.error(`Modelo 3D acima do teto em ${file}: ${bytes} B (limite ${modelBytes} B).`);
     process.exit(1);
   }
   modelLines.push(
-    `  - ${file}: ${formatKb(bytes)} (${Math.round((bytes / MAX_MODEL_BYTES) * 100)}% do teto de modelo)`,
+    `  - ${file}: ${formatKb(bytes)} (${Math.round((bytes / modelBytes) * 100)}% do teto de modelo)`,
   );
 }
 if (modelLines.length) reportLines.push('Modelos glTF (meshopt):', ...modelLines);
@@ -307,24 +193,30 @@ if (modelLines.length) reportLines.push('Modelos glTF (meshopt):', ...modelLines
 for (const file of readdirSync(ASSETS_DIR).filter((name) => name.endsWith('.wasm'))) {
   const buf = readFileSync(join(ASSETS_DIR, file));
   const gzipBytes = gzipSync(buf).length;
-  if (!file.startsWith('rive-')) {
+  if (!file.startsWith(riveWasm.filePrefix)) {
     console.error(`WASM fora da exceção do Rive: ${file}.`);
     process.exit(1);
   }
-  if (buf.length > MAX_RIVE_WASM_RAW || gzipBytes > MAX_RIVE_WASM_GZIP) {
+  if (buf.length > riveWasm.rawBytes || gzipBytes > riveWasm.gzipBytes) {
     console.error(
-      `WASM do Rive acima do teto em ${file}: ${buf.length} B raw / ${gzipBytes} B gzip (limite ${MAX_RIVE_WASM_RAW} B / ${MAX_RIVE_WASM_GZIP} B).`,
+      `WASM do Rive acima do teto em ${file}: ${buf.length} B raw / ${gzipBytes} B gzip (limite ${riveWasm.rawBytes} B / ${riveWasm.gzipBytes} B).`,
     );
     process.exit(1);
   }
   reportLines.push(
-    `WASM do Rive: ${file}: ${formatKb(buf.length)} raw | ${formatKb(gzipBytes)} gzip (${Math.round((gzipBytes / MAX_RIVE_WASM_GZIP) * 100)}% do teto)`,
+    `WASM do Rive: ${file}: ${formatKb(buf.length)} raw | ${formatKb(gzipBytes)} gzip (${Math.round((gzipBytes / riveWasm.gzipBytes) * 100)}% do teto)`,
   );
 }
 
 // Landing (#50): HTML + CSS sem JavaScript de módulo e imagens dentro do teto de mídia.
 const LANDING_ROOT = resolve('dist/landing');
-const LANDING_BUDGET = { maxRaw: 65_000, maxGzip: 13_000, maxImageBytes: MAX_PHOTO_BYTES };
+const landingRoute = manifest.apps.landing.routes.find((route) => route.path === '/');
+const LANDING_BUDGET = {
+  maxRaw: landingRoute.htmlCss.rawBytes,
+  maxGzip: landingRoute.htmlCss.gzipBytes,
+  maxJsRaw: landingRoute.initialJs?.rawBytes ?? 0,
+  maxImageBytes: MAX_PHOTO_BYTES,
+};
 
 if (!existsSync(resolve(LANDING_ROOT, 'index.html'))) {
   console.error('dist/landing/index.html não encontrado: rode npm run build antes dos orçamentos.');
@@ -340,7 +232,7 @@ const landingRaw = landingHtml.length + landingCssBufs.reduce((sum, buf) => sum 
 const landingGzip =
   gzipSync(landingHtml).length + landingCssBufs.reduce((sum, buf) => sum + gzipSync(buf).length, 0);
 
-if (landingJs.length > 0) {
+if (LANDING_BUDGET.maxJsRaw === 0 && landingJs.length > 0) {
   console.error(`A landing deve funcionar sem JavaScript de módulo: ${landingJs.join(', ')}.`);
   process.exit(1);
 }
@@ -379,35 +271,17 @@ reportLines.push(
   `Landing (/): ${formatKb(landingRaw)} raw (${Math.round((landingRaw / LANDING_BUDGET.maxRaw) * 100)}% do limite) | ${formatKb(landingGzip)} gzip (${Math.round((landingGzip / LANDING_BUDGET.maxGzip) * 100)}%) | JS 0 B | ${landingImages.size} imagens, ${formatKb(landingImageBytes)} (cada uma ≤ ${PHOTO_LIMIT})`,
 );
 
-// Web Vitals (#53): toda rota dos sitemaps tem limite, e nenhum limite passa do padrão "bom".
-const sitemapRoutes = (file, origin) =>
-  Array.from(readFileSync(resolve(file), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g), (m) =>
-    m[1].replace(origin, ''),
-  );
-const vitalsExpected = [
-  ...sitemapRoutes('apps/landing/sitemap.xml', 'https://cafeina.dev.br').map((r) => `landing ${r}`),
-  ...sitemapRoutes('apps/design-system/sitemap.xml', 'https://design-system.cafeina.dev.br').map(
-    (r) => `design-system ${r}`,
-  ),
-];
-const vitalsDeclared = WEB_VITALS_BUDGETS.map(({ app, route }) => `${app} ${route}`);
-const vitalsMissing = vitalsExpected.filter((key) => !vitalsDeclared.includes(key));
-if (vitalsMissing.length) {
-  console.error(`Rotas sem orçamento de Web Vitals: ${vitalsMissing.join(', ')}.`);
-  process.exit(1);
-}
-for (const b of WEB_VITALS_BUDGETS) {
-  if (
-    b.lcpMs > WEB_VITALS_DEFAULT.lcpMs ||
-    b.cls > WEB_VITALS_DEFAULT.cls ||
-    b.inpMs > WEB_VITALS_DEFAULT.inpMs
-  ) {
-    console.error(`Orçamento de Web Vitals de ${b.app} ${b.route} acima do padrão "bom".`);
-    process.exit(1);
-  }
-}
+// Web Vitals (#53): o routes.json só carrega se toda rota tiver os três limites, nenhum acima do
+// padrão "bom" (webVitalsCeiling).
+const ceiling = manifest.webVitalsCeiling;
 reportLines.push(
-  `Web Vitals de laboratório: ${WEB_VITALS_BUDGETS.length} rotas com limites (padrão LCP ≤ ${WEB_VITALS_DEFAULT.lcpMs} ms, CLS ≤ ${WEB_VITALS_DEFAULT.cls}, INP ≤ ${WEB_VITALS_DEFAULT.inpMs} ms), medidos em tests/web-vitals.spec.ts`,
+  `Web Vitals de laboratório: ${manifest.routes.length} rotas com limites (${Object.values(
+    manifest.apps,
+  )
+    .map((app) => `${app.id} ${app.routes.length}`)
+    .join(
+      ', ',
+    )}; padrão LCP ≤ ${ceiling.lcpMs} ms, CLS ≤ ${ceiling.cls}, INP ≤ ${ceiling.inpMs} ms), medidos em tests/web-vitals.spec.ts`,
 );
 
 console.log('✓ Orçamentos 2.9 aprovados (HTML, CSS, JS e Web Vitals):');

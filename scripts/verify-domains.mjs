@@ -1,6 +1,7 @@
 // Confere os dois domínios depois do deploy na Cloudflare Pages (#113), contra o pacote aprovado
 // em dist/: a página inicial cita os assets deste build e serve os mesmos bytes, o robots.txt e
-// o sitemap.xml (XML, não HTML) são os do próprio domínio, e os redirecionamentos respondem 301
+// o sitemap.xml (XML, não HTML) são os do próprio domínio, cada rota do sitemap responde 200 com
+// HTML (#116), e os redirecionamentos respondem 301
 // com o Location certo, sem seguir o redirecionamento.
 //
 //   node scripts/verify-domains.mjs [--dist dist] [--attempts 6] [--delay 10000] [--timeout 10000]
@@ -106,6 +107,17 @@ export async function checkSite(site, { timeout = 10_000 } = {}) {
     } catch (error) {
       fail('/sitemap.xml', 'XML de sitemap válido', error.message);
     }
+  }
+
+  // Toda rota do sitemap aprovado responde 200 com o HTML dela mesma (og:url da rota), sem
+  // redirecionar: a página inicial servida no lugar de uma rota ausente não passa (#116).
+  for (const url of site.sitemap) {
+    const path = url.slice(site.origin.length);
+    if (path === '/' || !url.startsWith(site.origin + '/')) continue;
+    const page = await request(site.base + path, timeout);
+    if (page.status !== 200 || !isHtml(page)) fail(path, '200 com HTML', describe(page));
+    else if (!page.body.toString('utf8').includes(`property="og:url" content="${url}"`))
+      fail(path, `HTML da rota (og:url ${url})`, 'HTML de outra página');
   }
 
   for (const { from, to } of site.redirects) {

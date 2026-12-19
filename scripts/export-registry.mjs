@@ -7,13 +7,14 @@ import { pathToFileURL } from 'node:url';
 import { MAX_PHOTO_BYTES, MAX_VIDEO_BYTES } from './media-ingest.mjs';
 import { readSchema, REGISTRY_SCHEMA_VERSION, SCHEMA_PATH, validate } from './registry-schema.mjs';
 
-import {
-  DESIGN_SYSTEM_ORIGIN as SITE,
-  designSystemEntries as readEntries,
-  designSystemSource,
-} from './site-pages.mjs';
+import { loadRoutes } from './routes.mjs';
 
-export { readEntries };
+const SITE = loadRoutes().apps['design-system'].origin;
+
+/** Páginas da montagem de integração (Design System + Creative Lab em /lab/), do routes.json. */
+export function readEntries(root) {
+  return loadRoutes(root).integration.map((route) => route.integrationEntry);
+}
 
 const read = (root, path) => readFileSync(resolve(root, path), 'utf8');
 
@@ -28,56 +29,54 @@ const decode = (text) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** Limites por rota e globais de scripts/check-budgets.mjs. */
+/** Limites por rota e globais, do manifesto routes.json (#116). */
 export function readBudgets(root) {
-  const source = read(root, 'scripts/check-budgets.mjs');
-  const constant = (name) =>
-    Number(source.match(new RegExp(`${name} = ([\\d_]+)`))?.[1].replaceAll('_', ''));
-  const routes = Object.fromEntries(
-    Array.from(
-      source.matchAll(
-        /\{\s*page: '([^']+)',\s*route: '([^']+)',\s*maxRaw: ([\d_]+),\s*maxGzip: ([\d_]+),?\s*\}/g,
-      ),
-      ([, page, route, raw, gzip]) => [
-        page,
-        {
-          route,
-          htmlCssRawBytes: Number(raw.replaceAll('_', '')),
-          htmlCssGzipBytes: Number(gzip.replaceAll('_', '')),
-        },
-      ],
-    ),
-  );
-  const vitals = (body) => {
-    const field = (name) =>
-      Number(body.match(new RegExp(`${name}: ([\\d_.]+)`))?.[1].replaceAll('_', ''));
-    return { lcpMs: field('lcpMs'), cls: field('cls'), inpMs: field('inpMs') };
-  };
-  const webVitals = Array.from(
-    source.matchAll(/\{ app: '([\w-]+)', route: '([^']+)', (lcpMs[^}]+)\}/g),
-    ([, app, route, body]) => ({ app, route, ...vitals(body) }),
-  );
-  const forbidden = source.match(/FORBIDDEN_INITIAL_MODULES = \[([\s\S]*?)\];/)?.[1] ?? '';
+  const manifest = loadRoutes(root);
+  const lab = manifest.apps['creative-lab'].routes;
+  const hub = lab.find((route) => route.path === '/').initialJs;
+  const subroutes = lab.filter((route) => route.path !== '/' && route.initialJs);
+  const { lazyModule, forbiddenInitialModules } = manifest.bundles;
+  // Rotas da integração rotuladas como design-system: é a montagem servida na porta 4300.
+  const label = (route) => (route.integrationPath === null ? route.app : 'design-system');
   return {
-    routes,
+    routes: Object.fromEntries(
+      manifest.integration.map((route) => [
+        route.integrationEntry,
+        {
+          route: route.integrationPath,
+          htmlCssRawBytes: route.htmlCss.rawBytes,
+          htmlCssGzipBytes: route.htmlCss.gzipBytes,
+        },
+      ]),
+    ),
     webVitals: {
-      default: vitals(source.match(/WEB_VITALS_DEFAULT = \{([^}]+)\}/)?.[1] ?? ''),
-      routes: webVitals,
+      default: manifest.webVitalsCeiling,
+      routes: [
+        ...manifest.routes.filter((route) => route.integrationPath === null),
+        ...manifest.integration,
+      ].map((route) => ({
+        app: label(route),
+        route: route.integrationPath ?? route.path,
+        ...route.webVitals,
+      })),
     },
     js: {
-      initialHubRawBytes: constant('MAX_INITIAL_LAB_RAW'),
-      initialHubGzipBytes: constant('MAX_INITIAL_LAB_GZIP'),
-      initialSubrouteRawBytes: constant('MAX_SUBROUTE_JS_RAW'),
-      lazyModuleRawBytes: constant('MAX_LAZY_MODULE_RAW'),
-      lazyModuleGzipBytes: constant('MAX_LAZY_MODULE_GZIP'),
-      forbiddenInitialModules: Array.from(forbidden.matchAll(/'([^']+)'/g), (m) => m[1]),
+      initialHubRawBytes: hub.rawBytes,
+      initialHubGzipBytes: hub.gzipBytes,
+      initialSubrouteRawBytes: Math.max(...subroutes.map((route) => route.initialJs.rawBytes)),
+      lazyModuleRawBytes: lazyModule.rawBytes,
+      lazyModuleGzipBytes: lazyModule.gzipBytes,
+      forbiddenInitialModules: [...forbiddenInitialModules],
     },
   };
 }
 
 /** Título, descrição, URL canônica e seções de uma página HTML. */
 export function readPage(root, entry) {
-  const source = `apps/${designSystemSource(entry)}`;
+  const source = loadRoutes(root).integration.find(
+    (route) => route.integrationEntry === entry,
+  )?.file;
+  if (!source) throw new Error(`Página fora do routes.json: ${entry}`);
   const html = read(root, source);
   const meta = (name) =>
     decode(html.match(new RegExp(`name="${name}"\\s+content="([^"]*)"`))?.[1] ?? '');

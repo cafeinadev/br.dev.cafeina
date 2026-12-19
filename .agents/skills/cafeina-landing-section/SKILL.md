@@ -40,7 +40,7 @@ A landing (`apps/landing/index.html` + `apps/landing/landing.css`) é HTML semâ
 
 ## 4. Orçamentos e SEO
 
-- `scripts/check-budgets.mjs` limita a landing a `65 kB` de HTML + CSS (`13 kB` gzip), JS de módulo zero e imagens de até `90 KiB`. Mire em no máximo 80% do limite (#54).
+- O `routes.json` (rota `landing /`, conferida pelo `budgets:check`) limita a landing a `65 kB` de HTML + CSS (`13 kB` gzip), JS de módulo zero e imagens de até `90 KiB`. Mire em no máximo 80% do limite (#54).
 - Web Vitals da landing: LCP ≤ 2,5 s, CLS ≤ 0,1 e INP ≤ 200 ms (`tests/web-vitals.spec.ts`).
 - Se a seção for um case, inclua-o no JSON-LD da página. Se o título ou a descrição da página mudarem, rode `npm run og:export`.
 

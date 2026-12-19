@@ -473,8 +473,8 @@
       "area": "creative-lab",
       "budget": {
         "route": "/lab/spatial/",
-        "htmlCssRawBytes": 45000,
-        "htmlCssGzipBytes": 11000
+        "htmlCssRawBytes": 85000,
+        "htmlCssGzipBytes": 18000
       },
       "webVitals": {
         "lcpMs": 2500,

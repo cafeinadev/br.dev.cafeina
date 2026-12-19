@@ -1,10 +1,6 @@
-import { globSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import {
-  designSystemEntries,
-  designSystemSource,
-  DESIGN_SYSTEM_ORIGIN,
-} from './scripts/site-pages.mjs';
+import { loadRoutes, sitemapXml } from './scripts/routes.mjs';
 import { PHOTO_LIMIT, VIDEO_LIMIT } from './scripts/media-limits.mjs';
 import { defineConfig } from 'vite';
 
@@ -15,16 +11,20 @@ const root = import.meta.dirname;
 const isLanding = app === 'landing';
 const isLab = app === 'creative-lab';
 const isDesign = app === 'design-system';
-const labOrigin = 'https://lab.cafeina.dev.br';
-const appRoot = resolve(root, isLanding ? 'apps/landing' : isLab ? 'apps/lab' : 'apps');
-// A matriz histórica usa uma montagem conjunta, nunca publicada.
-const entries = isLanding
-  ? ['index.html']
-  : isLab
-    ? globSync(['index.html', '*/index.html'], { cwd: appRoot }).sort()
-    : designSystemEntries(root).filter((entry) => !isDesign || !entry.startsWith('lab/'));
+// Rotas e origens vêm do manifesto (#116).
+const manifest = loadRoutes(root);
+const labOrigin = manifest.apps['creative-lab'].origin;
+const DESIGN_SYSTEM_ORIGIN = manifest.apps['design-system'].origin;
+const site = manifest.apps[app] ?? null;
+const appRoot = resolve(root, isLanding || isLab ? site.source : 'apps');
+// A matriz histórica usa uma montagem conjunta, nunca publicada: o Lab entra sob /lab/.
 const pages = new Map(
-  entries.map((entry) => [entry, isLanding || isLab ? entry : designSystemSource(entry)]),
+  isLanding || isLab
+    ? site.routes.map((route) => [route.entry, route.entry])
+    : (isDesign ? site.routes : manifest.integration).map((route) => [
+        route.integrationEntry,
+        route.file.slice('apps/'.length),
+      ]),
 );
 
 function publicLinks(html) {
@@ -56,7 +56,7 @@ function publicLinks(html) {
 }
 
 function siteMetadata() {
-  const origin = isLab ? labOrigin : DESIGN_SYSTEM_ORIGIN;
+  const { origin } = site;
   return {
     name: 'cafeina-site-metadata',
     transformIndexHtml: {
@@ -74,17 +74,7 @@ function siteMetadata() {
       },
     },
     generateBundle() {
-      const urls = entries.map(
-        (entry) =>
-          '  <url><loc>' + origin + '/' + entry.replace(/index\.html$/, '') + '</loc></url>',
-      );
-      const source = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-        ...urls,
-        '</urlset>',
-        '',
-      ].join('\n');
+      const source = sitemapXml(site.routes.map((route) => route.url));
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source });
       if (isDesign)
         this.emitFile({
@@ -221,7 +211,7 @@ export default defineConfig({
     !isLanding && htmlPartialsPlugin(resolve(root, 'apps/lab/partials')),
     htmlIndentationPlugin(),
     !isLanding && !isLab && sitePagePaths(),
-    (isDesign || isLab) && siteMetadata(),
+    app !== 'integration' && siteMetadata(),
   ],
   build: {
     outDir: resolve(root, 'dist', app),

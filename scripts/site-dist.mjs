@@ -10,10 +10,13 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { loadRoutes } from './routes.mjs';
 
-export const LANDING_ORIGIN = 'https://cafeina.dev.br';
-export const DESIGN_SYSTEM_ORIGIN = 'https://design-system.cafeina.dev.br';
-export const LAB_ORIGIN = 'https://lab.cafeina.dev.br';
+// Origens do manifesto de rotas (#116).
+const { apps } = loadRoutes(resolve(import.meta.dirname, '..'));
+export const LANDING_ORIGIN = apps.landing.origin;
+export const DESIGN_SYSTEM_ORIGIN = apps['design-system'].origin;
+export const LAB_ORIGIN = apps['creative-lab'].origin;
 
 export const SITES = [
   {

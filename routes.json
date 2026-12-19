@@ -1,0 +1,366 @@
+{
+  "note": "Fonte única de rotas e orçamentos (#116). Consumida por Vite, doctor, budgets:check, sitemaps, registry:export, spec:export, og:export e testes. Limites em bytes (HTML + CSS com o CSS embutido pelo Vite; JS inicial = módulos e modulepreload da página) e Web Vitals de laboratório. Na montagem de integração, as rotas de cada app ficam sob integrationPath.",
+  "webVitalsCeiling": {
+    "lcpMs": 2500,
+    "cls": 0.1,
+    "inpMs": 200
+  },
+  "apps": {
+    "landing": {
+      "origin": "https://cafeina.dev.br",
+      "source": "apps/landing",
+      "routes": [
+        {
+          "path": "/",
+          "htmlCss": {
+            "rawBytes": 65000,
+            "gzipBytes": 13000
+          },
+          "initialJs": {
+            "rawBytes": 0
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          },
+          "note": "Zero JS de módulo (#50); cada imagem cabe no teto de foto de scripts/media-limits.mjs."
+        }
+      ]
+    },
+    "design-system": {
+      "origin": "https://design-system.cafeina.dev.br",
+      "source": "apps/design-system",
+      "integrationPath": "/",
+      "routes": [
+        {
+          "path": "/",
+          "htmlCss": {
+            "rawBytes": 70000,
+            "gzipBytes": 14000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        },
+        {
+          "path": "/engineering/",
+          "htmlCss": {
+            "rawBytes": 48000,
+            "gzipBytes": 11500
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        }
+      ]
+    },
+    "creative-lab": {
+      "origin": "https://lab.cafeina.dev.br",
+      "source": "apps/lab",
+      "integrationPath": "/lab/",
+      "routes": [
+        {
+          "path": "/",
+          "htmlCss": {
+            "rawBytes": 125000,
+            "gzipBytes": 26000
+          },
+          "initialJs": {
+            "rawBytes": 8000,
+            "gzipBytes": 3500
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        },
+        {
+          "path": "/imaging/",
+          "htmlCss": {
+            "rawBytes": 85000,
+            "gzipBytes": 18000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        },
+        {
+          "path": "/spatial/",
+          "htmlCss": {
+            "rawBytes": 85000,
+            "gzipBytes": 18000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        },
+        {
+          "path": "/branding/",
+          "htmlCss": {
+            "rawBytes": 115000,
+            "gzipBytes": 24000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        },
+        {
+          "path": "/typography/",
+          "htmlCss": {
+            "rawBytes": 60000,
+            "gzipBytes": 12000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        },
+        {
+          "path": "/css/",
+          "htmlCss": {
+            "rawBytes": 95000,
+            "gzipBytes": 18000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        },
+        {
+          "path": "/automation/",
+          "htmlCss": {
+            "rawBytes": 60000,
+            "gzipBytes": 13000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        },
+        {
+          "path": "/showcase/",
+          "htmlCss": {
+            "rawBytes": 85000,
+            "gzipBytes": 18000
+          },
+          "initialJs": {
+            "rawBytes": 3500
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        },
+        {
+          "path": "/interaction/",
+          "htmlCss": {
+            "rawBytes": 85000,
+            "gzipBytes": 18000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        },
+        {
+          "path": "/vfx/",
+          "htmlCss": {
+            "rawBytes": 85000,
+            "gzipBytes": 18000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        },
+        {
+          "path": "/commerce/",
+          "htmlCss": {
+            "rawBytes": 85000,
+            "gzipBytes": 18000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        },
+        {
+          "path": "/ai-studio/",
+          "htmlCss": {
+            "rawBytes": 85000,
+            "gzipBytes": 18000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        },
+        {
+          "path": "/film/",
+          "htmlCss": {
+            "rawBytes": 85000,
+            "gzipBytes": 18000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        },
+        {
+          "path": "/native/",
+          "htmlCss": {
+            "rawBytes": 85000,
+            "gzipBytes": 18000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        },
+        {
+          "path": "/cinema/",
+          "htmlCss": {
+            "rawBytes": 85000,
+            "gzipBytes": 18000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
+        }
+      ]
+    }
+  },
+  "bundles": {
+    "lazyModule": {
+      "rawBytes": 25000,
+      "gzipBytes": 9000
+    },
+    "threeRuntime": {
+      "chunkPrefix": "three-runtime-",
+      "rawBytes": 1100000,
+      "gzipBytes": 300000,
+      "note": "Exceção documentada à regra de zero dependências (#71): Three.js (build WebGPU com WebGL2) só no chunk three-runtime, sob demanda (#71, #73, #74)."
+    },
+    "riveRuntime": {
+      "chunkPrefix": "rive-runtime-",
+      "rawBytes": 260000,
+      "gzipBytes": 75000,
+      "note": "Exceção documentada (#66): @rive-app/canvas-lite só no chunk rive-runtime, baixado quando #rive-mark se aproxima."
+    },
+    "riveWasm": {
+      "filePrefix": "rive-",
+      "rawBytes": 1000000,
+      "gzipBytes": 420000,
+      "note": "WASM do Rive (#66): único .wasm permitido no build."
+    },
+    "modelBytes": 163840,
+    "optInVendorPrefixes": ["gsap-", "ScrollTrigger-"],
+    "forbiddenInitialModules": [
+      "gsap",
+      "ScrollTrigger",
+      "portrait-studio",
+      "spatial-studio",
+      "automation-studio",
+      "motion-branding",
+      "motion-lab",
+      "scroll-experience",
+      "kinetic-typography",
+      "kinetic-snippets",
+      "kinetic-spatial",
+      "native-css",
+      "native-frontier",
+      "native-glass",
+      "art-direction",
+      "product-studio",
+      "industrial-pilot",
+      "graphics",
+      "scroll-video",
+      "showcase-studio",
+      "command-palette",
+      "interaction-studio",
+      "sonic-lab",
+      "symptom-map",
+      "vfx-studio",
+      "vfx-webgpu",
+      "vfx-wgsl",
+      "vfx-particles",
+      "sdf-field",
+      "sdf-studio",
+      "before-after",
+      "spatial-audio",
+      "product-3d",
+      "scroll-narrative",
+      "studio-3d",
+      "three-runtime",
+      "rive-runtime",
+      "rive-mark",
+      "depth-parallax",
+      "commerce-studio",
+      "ai-matrix",
+      "ai-inspector"
+    ]
+  }
+}

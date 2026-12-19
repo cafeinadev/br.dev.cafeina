@@ -16,6 +16,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'vite.config.js'
+      - 'routes.json'
       - '.github/workflows/site-production.yml'
   pull_request:
     branches: [main]

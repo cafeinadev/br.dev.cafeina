@@ -6,13 +6,13 @@ As regras do projeto (orçamentos, dependências e suas exceções, ferramentas 
 
 ## Monorepo
 
-| Projeto | Papel | Código | Rota pública |
-| --- | --- | --- | --- |
-| Landing page | Site da Cafeína Dev | [apps/landing](apps/landing) | [cafeina.dev.br](https://cafeina.dev.br) |
-| Design System | Como nos apresentamos | [apps/design-system](apps/design-system) | [design-system.cafeina.dev.br](https://design-system.cafeina.dev.br) |
-| Creative Lab | Como experimentamos | [apps/lab](apps/lab) | [lab.cafeina.dev.br/](https://lab.cafeina.dev.br/) |
-| Tech Creator | Como compartilhamos conhecimento | [apps/tech-creator](apps/tech-creator) | [tech.cafeina.dev.br](https://tech.cafeina.dev.br) |
-| Cafeína HUB | Projeto futuro | [apps/hub](apps/hub) | |
+| Projeto       | Papel                            | Código                                   | Rota pública                                                         |
+| ------------- | -------------------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
+| Landing page  | Site da Cafeína Dev              | [apps/landing](apps/landing)             | [cafeina.dev.br](https://cafeina.dev.br)                             |
+| Design System | Como nos apresentamos            | [apps/design-system](apps/design-system) | [design-system.cafeina.dev.br](https://design-system.cafeina.dev.br) |
+| Creative Lab  | Como experimentamos              | [apps/lab](apps/lab)                     | [lab.cafeina.dev.br/](https://lab.cafeina.dev.br/)                   |
+| Tech Creator  | Como compartilhamos conhecimento | [apps/tech-creator](apps/tech-creator)   | [tech.cafeina.dev.br](https://tech.cafeina.dev.br)                   |
+| Cafeína HUB   | Projeto futuro                   | [apps/hub](apps/hub)                     |                                                                      |
 
 Os quatro projetos Vite usam npm workspaces. O HUB mantém seu projeto Angular, lockfile e automação próprios. Os tokens e estilos compartilhados ficam em `src/shared/` e os assets públicos da marca em `public/brand/`.
 
@@ -20,13 +20,13 @@ Os quatro projetos Vite usam npm workspaces. O HUB mantém seu projeto Angular, 
 
 Instale as dependências dos sites com `npm ci` na raiz.
 
-| Projeto | Desenvolvimento | Build |
-| --- | --- | --- |
-| Landing page | `npm run dev` (porta 4200) | `npm run build` → `dist/landing` |
+| Projeto       | Desenvolvimento                          | Build                                                |
+| ------------- | ---------------------------------------- | ---------------------------------------------------- |
+| Landing page  | `npm run dev` (porta 4200)               | `npm run build` → `dist/landing`                     |
 | Design System | `npm run dev:design-system` (porta 4300) | `npm run build:design-system` → `dist/design-system` |
-| Creative Lab | `npm run dev:creative-lab` (porta 4500) | `npm run build:creative-lab` → `dist/creative-lab` |
-| Tech Creator | `npm run dev:tech-creator` (porta 4400) | `npm run build:tech-creator` → `dist/tech-creator` |
-| Cafeína HUB | [Instruções do HUB](apps/hub/README.md) | |
+| Creative Lab  | `npm run dev:creative-lab` (porta 4500)  | `npm run build:creative-lab` → `dist/creative-lab`   |
+| Tech Creator  | `npm run dev:tech-creator` (porta 4400)  | `npm run build:tech-creator` → `dist/tech-creator`   |
+| Cafeína HUB   | [Instruções do HUB](apps/hub/README.md)  |                                                      |
 
 O Creative Lab abre em `/` e tem rotas próprias, como `/film/` e `/imaging/`. O Design System preserva `/engineering/` e redireciona as antigas URLs `/lab/*` para o subdomínio do Lab. Depois do build, use `npm run preview:creative-lab` (4501) ou `npm run preview:tech-creator` (4401).
 
@@ -34,7 +34,15 @@ Para a matriz de regressão, `npm run doctor` prepara também `dist/integration`
 
 O [Tech Creator](apps/tech-creator/README.md) reúne pesquisa, produção e distribuição editorial. Cada card tem seu próprio arquivo. Use `npm run export:tech-creator` para gerar os PNGs, a legenda e os textos alternativos em `dist/editorial/`.
 
-Ao editar os tokens compartilhados, execute `npm run sync:design` e `npm run tokens:export` para atualizar o `DESIGN.md` e `public/brand/tokens.json`. O manifesto para agentes de IA em `public/brand/registry.json` e a referência `public/llms-full.txt` são gerados por `npm run registry:export` a partir de tokens, rotas, seções, componentes nativos, tratamentos tipográficos, shaders e orçamentos; o build falha se estiverem desatualizados ou se o manifesto não seguir o JSON Schema publicado em `public/brand/registry.schema.json` (versão do formato no campo `schemaVersion`). As skills locais para agentes (Claude Code e Antigravity) ficam em `.agents/skills/`. Para criar uma nova rota do Lab use `npm run lab:new -- <slug>`. Para publicar imagens e vídeos gerados com IA, coloque os arquivos brutos em `inputs/` (fora do Git) e rode `npm run media:ingest`: a CLI usa `ffmpeg` (ou `cwebp`) para gerar WebP em `528w`, `960w` e `1344w`, pôsteres e MP4 leves em `public/brand/ingest/`, valida os tetos de `90 KiB` por foto e `2 MiB` por vídeo, informa as dimensões reais e imprime o snippet `srcset` pronto para colar. O pré-voo completo para agentes e CI roda com `npm run doctor` (tokens, TypeScript estrito, auditoria de peso de mídia, builds, orçamentos em `npm run budgets:check` e verificação `scrollWidth === 320` com o h1 inteiro, na fonte da marca e na fonte larga `Cafeina Wide Fallback`); a suíte completa de acessibilidade e interações roda com `npm run test:e2e` (Playwright + `axe-core`) e inclui a matriz de lançamento 2.9 e a suíte da landing (`tests/landing.spec.ts`, servida em `127.0.0.1:4201`: axe, 320 px com a fonte da marca e a fonte larga, sem JavaScript, movimento reduzido e capturas `landing-390`/`landing-1440`; o `budgets:check` também limita o HTML + CSS da landing, exige zero JS de módulo e imagens de até `90 KiB`). Os Web Vitals de laboratório (LCP, CLS e INP) são medidos com `PerformanceObserver` em `tests/web-vitals.spec.ts`, na landing e em toda rota do sitemap, contra limites por rota em `scripts/check-budgets.mjs` (padrão LCP ≤ 2,5 s, CLS ≤ 0,1 e INP ≤ 200 ms); `npm run vitals:report` imprime o relatório (também no resumo do job da CI) e, com `-- --write`, atualiza a tabela de `/engineering/#web-vitals`. O VFX Bench de `/lab/vfx/` roda os quatro shaders em WGSL (WebGPU, renderer em chunk sob demanda) e em GLSL (WebGL2), com fallback para quadro estático; o projeto Playwright `chromium-webgpu` usa WebGPU em software (SwiftShader) para compilar o WGSL no Tint e validar o renderer de produção fora da tela (mesmo caminho do export PNG), e `scripts/vfx-wgsl.test.mjs` faz a verificação estática sem GPU. A matriz 2.9 valida todas as rotas do sitemap com zero violações, overflow zero em `320 px` com a fonte da marca e a fonte larga, modo sem JavaScript, movimento reduzido e capturas `390 px`/`1440 px` publicadas no artefato `visual-references-2.9`.
+Ao editar os tokens compartilhados, execute `npm run sync:design` e `npm run tokens:export` para atualizar o `DESIGN.md` e `public/brand/tokens.json`. O manifesto para agentes de IA em `public/brand/registry.json` e a referência `public/llms-full.txt` são gerados por `npm run registry:export` a partir de tokens, rotas, seções, componentes nativos, tratamentos tipográficos, shaders e orçamentos; o build falha se estiverem desatualizados ou se o manifesto não seguir o JSON Schema publicado em `public/brand/registry.schema.json` (versão do formato no campo `schemaVersion`). As skills locais para agentes (Claude Code e Antigravity) ficam em `.agents/skills/`. Para criar uma nova rota do Lab use `npm run lab:new -- <slug>`. Para publicar imagens e vídeos gerados com IA, coloque os arquivos brutos em `inputs/` (fora do Git) e rode `npm run media:ingest`: a CLI usa `ffmpeg` (ou `cwebp`) para gerar WebP em `528w`, `960w` e `1344w`, pôsteres e MP4 leves em `public/brand/ingest/`, valida os tetos de `90 KiB` por foto e `2 MiB` por vídeo, informa as dimensões reais e imprime o snippet `srcset` pronto para colar. O pré-voo completo para agentes e CI roda com `npm run doctor` (tokens, TypeScript estrito, auditoria de peso de mídia, builds, orçamentos em `npm run budgets:check` e verificação `scrollWidth === 320` com o h1 inteiro, na fonte da marca e na fonte larga `Cafeina Wide Fallback`); a suíte completa de acessibilidade e interações roda com `npm run test:e2e` (Playwright + `axe-core`) e inclui a matriz de lançamento 2.9 e a suíte da landing (`tests/landing.spec.ts`, servida em `127.0.0.1:4201`: axe, 320 px com a fonte da marca e a fonte larga, sem JavaScript, movimento reduzido e capturas `landing-390`/`landing-1440`; o `budgets:check` também limita o HTML + CSS da landing, exige zero JS de módulo e imagens de até `90 KiB`). Os Web Vitals de laboratório (LCP, CLS e INP) são medidos com `PerformanceObserver` em `tests/web-vitals.spec.ts`, na landing e em toda rota do `routes.json`, contra os limites de cada rota nesse manifesto (padrão LCP ≤ 2,5 s, CLS ≤ 0,1 e INP ≤ 200 ms); `npm run vitals:report` imprime o relatório (também no resumo do job da CI) e, com `-- --write`, atualiza a tabela de `/engineering/#web-vitals`. O VFX Bench de `/lab/vfx/` roda os quatro shaders em WGSL (WebGPU, renderer em chunk sob demanda) e em GLSL (WebGL2), com fallback para quadro estático; o projeto Playwright `chromium-webgpu` usa WebGPU em software (SwiftShader) para compilar o WGSL no Tint e validar o renderer de produção fora da tela (mesmo caminho do export PNG), e `scripts/vfx-wgsl.test.mjs` faz a verificação estática sem GPU. A matriz 2.9 valida todas as rotas do sitemap com zero violações, overflow zero em `320 px` com a fonte da marca e a fonte larga, modo sem JavaScript, movimento reduzido e capturas `390 px`/`1440 px` publicadas no artefato `visual-references-2.9`.
+
+### Rotas e orçamentos (`routes.json`)
+
+O `routes.json` é a fonte única das rotas (#116). Cada aplicativo (`landing`, `design-system` e `creative-lab`) declara a origem, a pasta de código e as rotas, e cada rota traz os limites de HTML + CSS, de JS inicial e de Web Vitals. A chave é aplicativo e caminho, então a raiz da landing e a do Design System são rotas diferentes. Na montagem de integração (`dist/integration`), o Lab entra sob `integrationPath` (`/lab/`). Os chunks sob demanda e a lista de módulos proibidos no JS inicial ficam em `bundles`.
+
+- O Vite gera as entradas e os `sitemap.xml` a partir dele, e `budgets:check`, `doctor`, `registry:export`, `spec:export`, `og:export` e os testes leem os mesmos dados.
+- `npm run routes:check` compara o manifesto com as pastas de código, as páginas geradas e os sitemaps de cada `dist/<app>`, e aponta ausências, sobras e duplicatas. O `doctor` roda a mesma comparação, confere no preview que cada rota responde 200 com HTML e que uma rota removida não responde 200. Depois do deploy, o `domains:check` exige que cada rota do sitemap sirva o próprio HTML.
+- Para adicionar uma rota do Lab, use `npm run lab:new -- <slug>`, que registra a rota no manifesto com os limites padrão.
 
 ### Depth Parallax 2.5D com luz
 
@@ -58,7 +66,7 @@ A seção `#rive-mark` de `/lab/interaction/` mostra o símbolo da Cafeína Dev 
 
 ### Regressão visual
 
-`tests/visual.spec.ts` compara a primeira dobra da landing e de cada rota do sitemap, em `390 px` e `1440 px`, com movimento reduzido e `document.fonts.ready`, contra as baselines versionadas em `tests/visual/`. Vídeo, canvas e iframes ficam mascarados. O limiar é explícito: até 1% dos pixels pode variar (`maxDiffPixelRatio: 0.01`), com tolerância de cor `0,2`. Como fontes e antialias mudam entre sistemas, as baselines são geradas na imagem Docker oficial do Playwright (`mcr.microsoft.com/playwright:v<versão>-noble`), a mesma usada pelo job `Visual diff` da CI. Esse projeto só roda com `PW_VISUAL=1`, então `npm run test:e2e` não o inclui.
+`tests/visual.spec.ts` compara a primeira dobra da landing e de cada rota do `routes.json`, em `390 px` e `1440 px`, com movimento reduzido e `document.fonts.ready`, contra as baselines versionadas em `tests/visual/`. Vídeo, canvas e iframes ficam mascarados. O limiar é explícito: até 1% dos pixels pode variar (`maxDiffPixelRatio: 0.01`), com tolerância de cor `0,2`. Como fontes e antialias mudam entre sistemas, as baselines são geradas na imagem Docker oficial do Playwright (`mcr.microsoft.com/playwright:v<versão>-noble`), a mesma usada pelo job `Visual diff` da CI. Esse projeto só roda com `PW_VISUAL=1`, então `npm run test:e2e` não o inclui.
 
 - `npm run visual:check` compara no Docker.
 - `npm run visual:update` regenera as baselines no Docker. Revise as PNGs alteradas antes do commit.
@@ -70,7 +78,7 @@ A seção `#rive-mark` de `/lab/interaction/` mostra o símbolo da Cafeína Dev 
 A seção `#product-3d` de `/lab/spatial/` mostra a caneca Cafeína Dev, modelada no Blender a partir do `simbolo-amarelo.svg` oficial.
 
 - **Pipeline:** `scripts/blender/caneca.py` gera o modelo (corpo em torno com anel de apoio e borda arredondada, alça em D com seção oval, café com menisco e emblema do SVG chanfrado e curvado sobre a parede), exporta glTF e renderiza o pôster no Cycles. `npm run model:build` roda o Blender (`blender` no PATH, `BLENDER=/caminho/blender` ou `BLENDER_PYTHON=python3` com o módulo `bpy` do PyPI), comprime com `gltfpack -cc` (meshopt) e grava `apps/lab/media/caneca.glb` e `caneca-poster.webp`. O build não precisa do Blender: os arquivos gerados são versionados.
-- **Exceção à regra de zero dependências:** `three` é dependência de produção, mas só existe no chunk `three-runtime`, compartilhado pelas cenas 3D (#71, #73, #74) e baixado sob demanda. O `budgets:check` proíbe `product-3d` no JS inicial de qualquer rota, limita esse chunk a `960 kB` raw / `260 kB` gzip e cada `.glb` a `120 KiB` (o `doctor` também audita o peso do modelo). A landing nunca carrega Three.js.
+- **Exceção à regra de zero dependências:** `three` é dependência de produção, mas só existe no chunk `three-runtime`, compartilhado pelas cenas 3D (#71, #73, #74) e baixado sob demanda. O `budgets:check` proíbe `product-3d` no JS inicial de qualquer rota, limita esse chunk a `1,1 MB` raw / `300 kB` gzip e cada `.glb` a `160 KiB` (tetos em `bundles` do `routes.json`; o `doctor` também audita o peso do modelo). A landing nunca carrega Three.js.
 - **Palco:** a caneca projeta sombra num chão invisível (`ShadowNodeMaterial`) sobre o gradiente do palco, e o pôster sai com alfa sobre o mesmo gradiente.
 - **Renderer:** `WebGPURenderer` com o backend WebGPU quando há adaptador. Antes de mostrar a cena, uma prova de vida desenha e lê um quadro; se falhar, a mesma cena reabre em WebGL2 num canvas novo, com o motivo no status. Sem GPU, sem JavaScript, antes do clique ou com falha de rede, fica o pôster.
 - **Controles:** arrastar orbita, pinça e roda (com o palco em foco) dão zoom; no teclado, setas giram, `+`/`-` aproximam, `1`–`3` trocam o acabamento e `0` reinicia. O estado é anunciado num `role="status"`. O giro automático não liga com `prefers-reduced-motion` e pausa fora da viewport ou com a aba oculta.
@@ -143,10 +151,10 @@ O workflow `.github/workflows/site-production.yml` tem três jobs. O `verify` ro
 
 ### Deploys independentes
 
-| Aplicação | Workflow | Worker de arquivos estáticos |
-| --- | --- | --- |
-| Creative Lab | [creative-lab-production.yml](.github/workflows/creative-lab-production.yml) | `cafeina-creative-lab` |
-| Tech Creator | [tech-creator-production.yml](.github/workflows/tech-creator-production.yml) | `cafeina-tech-creator` |
+| Aplicação    | Workflow                                                                     | Worker de arquivos estáticos |
+| ------------ | ---------------------------------------------------------------------------- | ---------------------------- |
+| Creative Lab | [creative-lab-production.yml](.github/workflows/creative-lab-production.yml) | `cafeina-creative-lab`       |
+| Tech Creator | [tech-creator-production.yml](.github/workflows/tech-creator-production.yml) | `cafeina-tech-creator`       |
 
 Alterações específicas em `apps/lab/` ou `apps/tech-creator/` publicam apenas a aplicação afetada ao entrar na `main`. Mudanças compartilhadas podem acionar mais de um fluxo. Cada workflow testa o próprio build, simula o deploy e publica o artefato verificado. Para republicar uma aplicação, execute seu workflow na `main` pelo GitHub Actions. PRs fazem apenas verificação.
 

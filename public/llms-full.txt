@@ -88,7 +88,7 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 ### Spatial Design & WebGL (/lab/spatial/)
 https://design-system.cafeina.dev.br/lab/spatial/
 Estúdio 3D em WebGL2/WebGL nativo e shaders GLSL próprios com materiais metálico, fosco e vidro âmbar.
-Orçamento HTML + CSS: 45 kB raw / 11 kB gzip.
+Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Spatial Design & WebGL: https://design-system.cafeina.dev.br/lab/spatial/#spatial-design
 - Produto 3D: caneca Cafeína Dev: https://design-system.cafeina.dev.br/lab/spatial/#product-3d

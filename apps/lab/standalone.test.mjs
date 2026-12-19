@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFileSync, globSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import { preview } from 'vite';
+import { loadRoutes } from '../../scripts/routes.mjs';
 
 test('Lab independente serve todos os estúdios e links na raiz', async (t) => {
   const dist = resolve(import.meta.dirname, '../../dist/creative-lab');
@@ -29,8 +30,8 @@ test('Lab independente serve todos os estúdios e links na raiz', async (t) => {
     if (r.status() >= 400) errors.push(r.url());
   });
   const sitemap = readFileSync(resolve(dist, 'sitemap.xml'), 'utf8');
-  const routes = globSync(['index.html', '*/index.html'], { cwd: import.meta.dirname }).map(
-    (file) => '/' + file.replace('index.html', ''),
+  const routes = loadRoutes(resolve(import.meta.dirname, '../..')).apps['creative-lab'].routes.map(
+    (route) => route.path,
   );
   assert.ok(routes.includes('/'));
   for (const route of routes) {

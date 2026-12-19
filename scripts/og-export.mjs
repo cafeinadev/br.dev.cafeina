@@ -5,12 +5,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { designSystemEntries, designSystemSource } from './site-pages.mjs';
+import { loadRoutes } from './routes.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OG_DIR = resolve(ROOT, 'public/brand/og');
-const DS_ORIGIN = 'https://design-system.cafeina.dev.br';
-const LANDING_ORIGIN = 'https://cafeina.dev.br';
+const ROUTES = loadRoutes(ROOT);
+const DS_ORIGIN = ROUTES.apps['design-system'].origin;
+const LANDING_ORIGIN = ROUTES.apps.landing.origin;
 const WIDTH = 1200;
 const HEIGHT = 630;
 const BLOCK_START = '<!-- og:start (gerado por npm run og:export) -->';
@@ -47,7 +48,7 @@ function readMeta(html, file) {
   return { title: decodeEntities(title.trim()), description: decodeEntities(description.trim()) };
 }
 
-/** Rotas do sitemap do DS + a landing, na ordem em que as imagens são geradas. */
+/** A landing e as rotas da integração (routes.json), na ordem em que as imagens são geradas. */
 export function collectPages() {
   const pages = [
     {
@@ -58,15 +59,15 @@ export function collectPages() {
       url: `${LANDING_ORIGIN}/`,
       origin: LANDING_ORIGIN,
     },
-    ...designSystemEntries(ROOT).map((entry) => {
-      const route = `/${entry.replace(/index\.html$/, '')}`;
+    ...ROUTES.integration.map((page) => {
+      const route = page.integrationPath;
       const slug =
         route === '/' ? 'design-system' : route.replace(/^\/|\/$/g, '').replace(/\//g, '-');
       return {
         site: 'design-system',
         route,
         slug,
-        file: `apps/${designSystemSource(entry)}`,
+        file: page.file,
         url: `${DS_ORIGIN}${route}`,
         origin: DS_ORIGIN,
       };
