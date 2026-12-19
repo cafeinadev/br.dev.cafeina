@@ -1,18 +1,15 @@
 """
-Canecas de sublimação Cafeína Dev, opções de modelo do Produto 3D (/lab/spatial/).
+Caneca cônica (latte) Cafeína Dev: segunda opção de modelo do Produto 3D (/lab/spatial/).
 
 Uso (Blender 4.2+ ou o módulo bpy do PyPI):
-  blender -b -P scripts/blender/caneca_conica.py -- <saida.glb> [conica|xicara]
-  python scripts/blender/caneca_conica.py <saida.glb> [conica|xicara]
+  blender -b -P scripts/blender/caneca_conica.py -- <saida.glb>
+  python scripts/blender/caneca_conica.py <saida.glb>
 
-- conica: a caneca latte das fotos de referência, alta e cônica, com alça em C.
-- xicara: a xícara do mockup do Design System (Mockups > Caneca), baixa e larga, com alça
-  quadrada de cantos arredondados.
-
-As duas têm corpo esmaltado, interior e alça na cor do acabamento e a assinatura vertical
+Segue as canecas de sublimação das fotos de referência e do mockup do Design System: corpo
+cônico branco, interior e alça na cor do acabamento e a assinatura vertical
 (public/brand/logos/vertical-principal.png) impressa como textura sobre a parede, sem relevo.
 Materiais com nome fixo para o visualizador trocar acabamentos: exterior, cor e estampa.
-As versões monocromática e para fundo escuro saem da mesma textura, pintadas no navegador.
+A estampa monocromática sai da mesma textura, pintada no navegador.
 """
 import math
 import os
@@ -29,19 +26,14 @@ import web_prep  # noqa: E402
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 argv = sys.argv[sys.argv.index('--') + 1 :] if '--' in sys.argv else sys.argv[1:]
 OUT_GLB = os.path.abspath(argv[0]) if argv else os.path.join(ROOT, 'inputs', 'caneca-conica.glb')
-MODEL = argv[1] if len(argv) > 1 else 'conica'
 
-# Medidas na escala da caneca clássica (0,95 de altura): o visualizador usa um só enquadramento.
-MODELS = {
-    # Cone das fotos: a boca é ~1,3× a base.
-    'conica': dict(H=0.95, R_BOT=0.315, R_TOP=0.42, WALL=0.026, FLOOR=0.07, LOGO_W=0.56,
-                   LOGO_Z=0.5, HANDLE=0.038),
-    # Xícara do mockup: boca ~1,7× a altura, parede um pouco aberta.
-    'xicara': dict(H=0.6, R_BOT=0.4, R_TOP=0.5, WALL=0.028, FLOOR=0.06, LOGO_W=0.66,
-                   LOGO_Z=0.28, HANDLE=0.036),
-}
-globals().update(MODELS[MODEL])
+H = 0.95  # mesma altura da caneca clássica: o visualizador usa o mesmo enquadramento
+R_BOT, R_TOP = 0.315, 0.42  # cone das fotos: a boca é ~1,3× a base
+WALL = 0.026
+FLOOR = 0.07
 SEG = 128
+LOGO_W = 0.56  # largura da assinatura ao longo da parede
+LOGO_Z = 0.5  # centro da assinatura
 TEXTURE_W = 1024
 
 
@@ -124,7 +116,7 @@ for i in range(len(profile) - 1):
         face = bm.faces.new(unique)
         face.material_index = profile[i + 1][2] if profile[i][2] != profile[i + 1][2] else profile[i][2]
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-mesh = bpy.data.meshes.new(MODEL)
+mesh = bpy.data.meshes.new('conica')
 bm.to_mesh(mesh)
 bm.free()
 body = bpy.data.objects.new('Conica', mesh)
@@ -135,42 +127,26 @@ bpy.context.view_layer.objects.active = body
 body.select_set(True)
 bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
 
+# Alça em C, mais aberta em cima, como a das fotos; seção redonda e pontas dentro da parede.
 handle_curve = bpy.data.curves.new('alca', 'CURVE')
 handle_curve.dimensions = '3D'
 handle_curve.resolution_u = 10
-handle_curve.bevel_depth = HANDLE
+handle_curve.bevel_depth = 0.038
 handle_curve.bevel_resolution = 4
 handle_curve.use_fill_caps = True
-if MODEL == 'xicara':
-    # Alça quadrada do mockup: barra de cima rente à boca, lado de fora reto e barra de baixo
-    # até um terço da altura, com cantos arredondados; pontas dentro da parede.
-    Z_TOP, Z_BOT, OUT, CORNER = 0.47, 0.17, 0.235, 0.07
-    x_out = wall_radius(Z_TOP) + OUT
-    path = [(wall_radius(Z_TOP) - 0.014, Z_TOP), (x_out - CORNER, Z_TOP)]
-    path += arc(x_out - CORNER, Z_TOP - CORNER, CORNER, math.pi / 2, 0, 6)
-    path.append((x_out, Z_BOT + CORNER))
-    path += arc(x_out - CORNER, Z_BOT + CORNER, CORNER, 0, -math.pi / 2, 6)
-    path.append((wall_radius(Z_BOT) - 0.014, Z_BOT))
-    spline = handle_curve.splines.new('POLY')
-    spline.points.add(len(path) - 1)
-    for point, (x, z) in zip(spline.points, path):
-        point.co = (x, 0.0, z, 1.0)
-    spline.use_smooth = True
-else:
-    # Alça em C, mais aberta em cima, como a das fotos.
-    pts = [
-        (wall_radius(0.79) - 0.012, 0.79),
-        (wall_radius(0.80) + 0.1, 0.835),
-        (wall_radius(0.68) + 0.215, 0.69),
-        (wall_radius(0.45) + 0.18, 0.42),
-        (wall_radius(0.30) + 0.07, 0.275),
-        (wall_radius(0.25) - 0.012, 0.25),
-    ]
-    spline = handle_curve.splines.new('BEZIER')
-    spline.bezier_points.add(len(pts) - 1)
-    for bp, (x, z) in zip(spline.bezier_points, pts):
-        bp.co = (x, 0.0, z)
-        bp.handle_left_type = bp.handle_right_type = 'AUTO'
+spline = handle_curve.splines.new('BEZIER')
+pts = [
+    (wall_radius(0.79) - 0.012, 0.79),
+    (wall_radius(0.80) + 0.1, 0.835),
+    (wall_radius(0.68) + 0.215, 0.69),
+    (wall_radius(0.45) + 0.18, 0.42),
+    (wall_radius(0.30) + 0.07, 0.275),
+    (wall_radius(0.25) - 0.012, 0.25),
+]
+spline.bezier_points.add(len(pts) - 1)
+for bp, (x, z) in zip(spline.bezier_points, pts):
+    bp.co = (x, 0.0, z)
+    bp.handle_left_type = bp.handle_right_type = 'AUTO'
 handle = bpy.data.objects.new('Alca', handle_curve)
 scene.collection.objects.link(handle)
 bpy.ops.object.select_all(action='DESELECT')
@@ -270,7 +246,7 @@ for obj in (body, handle, decal):
 bpy.context.view_layer.objects.active = body
 bpy.ops.object.join()
 caneca = bpy.context.active_object
-caneca.name = f'Caneca-{MODEL}'
+caneca.name = 'CanecaConica'
 bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS')
 caneca.location = (0, 0, 0)
 

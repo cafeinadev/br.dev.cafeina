@@ -1640,12 +1640,7 @@ test.describe('Produto 3D: Blender + Three.js (/lab/spatial/) (#71)', () => {
     await expect(stage).toHaveAttribute('data-finish', 'conica-preta-mono', { timeout: 30_000 });
     expect(conicaRequested()).toBe(true);
     await expect(page.locator('#p3d-status')).toContainText('acabamento Cônica preta, logo preto');
-    // A xícara do mockup, preta, com a assinatura para fundo escuro.
     await page.locator('#p3d-canvas').focus();
-    await page.keyboard.press('9');
-    await expect(stage).toHaveAttribute('data-finish', 'xicara-preta', { timeout: 30_000 });
-    expect(requested.some((url) => /caneca-xicara-.*\.glb/.test(url))).toBe(true);
-    await expect(page.locator('#p3d-status')).toContainText('acabamento Xícara preta');
     await page.keyboard.press('1');
     await expect(stage).toHaveAttribute('data-finish', 'grafite');
     await page.locator('#p3d-reset').click();
