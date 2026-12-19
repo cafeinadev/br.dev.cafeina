@@ -9,7 +9,7 @@
  */
 import shotsFile from './scroll-narrative-shots.json';
 import { webGpuUnavailableReason } from './gpu-support';
-import type { FinishId, ProductScene } from './product-3d-scene';
+import type { ClassicFinishId as FinishId, ProductScene } from './product-3d-scene';
 
 interface Shot {
   id: string;

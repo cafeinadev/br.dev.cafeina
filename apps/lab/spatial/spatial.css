@@ -96,6 +96,20 @@
   gap: var(--cd-space-8);
 }
 
+.p3d-finish fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8) var(--cd-space-16);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.p3d-finish fieldset legend {
+  font-weight: var(--cd-font-weight-semibold);
+}
+
 .p3d-finish:disabled {
   opacity: 0.55;
 }

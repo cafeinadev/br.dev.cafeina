@@ -7,14 +7,29 @@ import { webGpuUnavailableReason } from './gpu-support';
 import type { FinishId, ProductScene, ProductView } from './product-3d-scene';
 
 const MODEL_URL = new URL('./media/caneca.glb', import.meta.url).href;
+// A cônica só é baixada quando um acabamento dela é escolhido.
+const CONICA_URL = new URL('./media/caneca-conica.glb', import.meta.url).href;
 // Mesmo enquadramento do pôster (scripts/blender/caneca.py, POSTER_FRAMING).
 const FRAMING = 2.5;
 const FINISH_LABEL: Record<FinishId, string> = {
   grafite: 'Grafite',
   amarelo: 'Esmalte amarelo',
   branco: 'Cerâmica branca',
+  'conica-amarela': 'Cônica amarela',
+  'conica-amarela-mono': 'Cônica amarela, logo preto',
+  'conica-preta': 'Cônica preta',
+  'conica-preta-mono': 'Cônica preta, logo preto',
 };
-const FINISH_KEYS: Record<string, FinishId> = { '1': 'grafite', '2': 'amarelo', '3': 'branco' };
+const FINISH_KEYS: Record<string, FinishId> = {
+  '1': 'grafite',
+  '2': 'amarelo',
+  '3': 'branco',
+  '4': 'conica-amarela',
+  '5': 'conica-amarela-mono',
+  '6': 'conica-preta',
+  '7': 'conica-preta-mono',
+};
+const OPTIONS = { framing: FRAMING, conicaUrl: CONICA_URL };
 const ROTATE_STEP = 15;
 const TILT_STEP = 8;
 const ZOOM_STEP = 1.15;
@@ -81,13 +96,38 @@ export function mountProduct3d(section: HTMLElement): void {
     sync();
   };
 
-  const setFinish = (id: FinishId) => {
+  let finishRequest = 0;
+  const setFinish = async (id: FinishId) => {
     finish = id;
     for (const input of finishSet.querySelectorAll<HTMLInputElement>('input')) {
       input.checked = input.value === id;
     }
+    if (!scene) {
+      stage.dataset.finish = id;
+      return;
+    }
+    const request = ++finishRequest;
+    const loading = id.startsWith('conica') && !stage.dataset.conica;
+    if (loading) {
+      stage.setAttribute('aria-busy', 'true');
+      setStatus('Carregando a caneca cônica…');
+    }
+    try {
+      await scene.setFinish(id);
+      if (id.startsWith('conica')) stage.dataset.conica = '';
+    } catch (error) {
+      if (request === finishRequest) {
+        setStatus(
+          `A caneca cônica não abriu: ${error instanceof Error ? error.message : 'falha de rede'}.`,
+        );
+      }
+      return;
+    } finally {
+      if (loading) stage.removeAttribute('aria-busy');
+    }
+    // Só o último pedido marca o palco (duas escolhas rápidas não se atropelam).
+    if (request !== finishRequest) return;
     stage.dataset.finish = id;
-    scene?.setFinish(id);
     announce();
   };
 
@@ -114,7 +154,7 @@ export function mountProduct3d(section: HTMLElement): void {
       const { createProductScene } = await import('./product-3d-scene');
       canvas.hidden = false;
       try {
-        scene = await createProductScene(canvas, MODEL_URL, reason !== '', { framing: FRAMING });
+        scene = await createProductScene(canvas, MODEL_URL, reason !== '', OPTIONS);
       } catch (error) {
         if (reason) throw error;
         // O canvas já tem contexto webgpu: um canvas novo recebe o WebGL2.
@@ -123,7 +163,7 @@ export function mountProduct3d(section: HTMLElement): void {
         canvas.replaceWith(fresh);
         canvas = fresh;
         bindCanvas(canvas);
-        scene = await createProductScene(canvas, MODEL_URL, true, { framing: FRAMING });
+        scene = await createProductScene(canvas, MODEL_URL, true, OPTIONS);
       }
     } catch (error) {
       scene = null;
@@ -139,7 +179,9 @@ export function mountProduct3d(section: HTMLElement): void {
     finishSet.disabled = false;
     spinBtn.disabled = false;
     resetBtn.disabled = false;
-    scene.setFinish(finish);
+    // Sem anúncio: o status abaixo diz que a cena abriu.
+    await scene.setFinish(finish).catch(() => undefined);
+    stage.dataset.finish = finish;
     setSpin(!reduced.matches);
     const via =
       scene.backend === 'WebGPU'
@@ -156,7 +198,7 @@ export function mountProduct3d(section: HTMLElement): void {
 
   finishSet.addEventListener('change', (event) => {
     const input = event.target as HTMLInputElement;
-    if (input.name === 'p3d-finish') setFinish(input.value as FinishId);
+    if (input.name === 'p3d-finish') void setFinish(input.value as FinishId);
   });
   spinBtn.addEventListener('click', () => setSpin(!spin));
   resetBtn.addEventListener('click', () => {
@@ -171,7 +213,7 @@ export function mountProduct3d(section: HTMLElement): void {
       if (!scene) return;
       const view = scene.view();
       const finishKey = FINISH_KEYS[event.key];
-      if (finishKey) setFinish(finishKey);
+      if (finishKey) void setFinish(finishKey);
       else if (event.key === 'ArrowLeft') nudge({ azimuth: view.azimuth - ROTATE_STEP });
       else if (event.key === 'ArrowRight') nudge({ azimuth: view.azimuth + ROTATE_STEP });
       else if (event.key === 'ArrowUp') nudge({ elevation: view.elevation + TILT_STEP });
