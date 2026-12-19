@@ -19,6 +19,9 @@ import sys
 
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import web_prep  # noqa: E402
+
 argv = sys.argv[sys.argv.index('--') + 1 :] if '--' in sys.argv else sys.argv[1:]
 CANECA, OUT_GLB, OUT_POSTER = (os.path.abspath(a) for a in argv[:3])
 
@@ -372,6 +375,11 @@ for obj in list(scene.objects):
         select_only(obj)
         for mod in list(obj.modifiers):
             bpy.ops.object.modifier_apply(modifier=mod.name)
+
+# Web: some com as faces que ninguém vê (base dos plintos, peças dentro de peças).
+meshes = [o for o in scene.objects if o.type == 'MESH']
+CULLED = web_prep.cull_hidden(meshes, keep=('chao', 'ciclorama'))
+print(f'Web: {CULLED} faces escondidas removidas')
 
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.export_scene.gltf(
