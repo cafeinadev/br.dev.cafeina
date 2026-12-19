@@ -7,6 +7,8 @@ import { webGpuUnavailableReason } from './gpu-support';
 import type { FinishId, ProductScene, ProductView } from './product-3d-scene';
 
 const MODEL_URL = new URL('./media/caneca.glb', import.meta.url).href;
+// Mesmo enquadramento do pôster (scripts/blender/caneca.py, POSTER_FRAMING).
+const FRAMING = 2.5;
 const FINISH_LABEL: Record<FinishId, string> = {
   grafite: 'Grafite',
   amarelo: 'Esmalte amarelo',
@@ -112,7 +114,7 @@ export function mountProduct3d(section: HTMLElement): void {
       const { createProductScene } = await import('./product-3d-scene');
       canvas.hidden = false;
       try {
-        scene = await createProductScene(canvas, MODEL_URL, reason !== '');
+        scene = await createProductScene(canvas, MODEL_URL, reason !== '', { framing: FRAMING });
       } catch (error) {
         if (reason) throw error;
         // O canvas já tem contexto webgpu: um canvas novo recebe o WebGL2.
@@ -121,7 +123,7 @@ export function mountProduct3d(section: HTMLElement): void {
         canvas.replaceWith(fresh);
         canvas = fresh;
         bindCanvas(canvas);
-        scene = await createProductScene(canvas, MODEL_URL, true);
+        scene = await createProductScene(canvas, MODEL_URL, true, { framing: FRAMING });
       }
     } catch (error) {
       scene = null;

@@ -11,13 +11,18 @@ import {
   type Mesh,
   type MeshStandardMaterial,
   type Object3D,
+  PCFSoftShadowMap,
   PerspectiveCamera,
   Scene,
   Vector3,
 } from 'three/webgpu';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { type Backend, createRenderer, proveWebGpu, studioEnvironment } from './three-runtime';
+import {
+  type Backend,
+  createRenderer,
+  loadGltf,
+  proveWebGpu,
+  studioEnvironment,
+} from './three-runtime';
 
 export interface StudioView {
   azimuth: number;
@@ -39,6 +44,11 @@ export interface StudioScene {
   setView(next: Partial<StudioView>): void;
   /** Leva a câmera até o objeto (ou de volta ao conjunto, com null) e o destaca. */
   focus(id: string | null): void;
+  /**
+   * Câmera entra no objeto antes de abrir o case; resolve quando chega (na hora, com
+   * movimento reduzido). Depois, focus(id) devolve o enquadramento do objeto.
+   */
+  enter(id: string): Promise<void>;
   highlight(id: string | null): void;
   reset(): void;
   resize(): void;
@@ -46,14 +56,17 @@ export interface StudioScene {
 }
 
 // Mesmo enquadramento inicial do pôster renderizado no Blender (estudio.py).
-const HOME_TARGET = new Vector3(0, 0.42, -0.45);
-export const INITIAL_STUDIO_VIEW: StudioView = { azimuth: 0, elevation: 18.4, distance: 5 };
+const HOME_TARGET = new Vector3(0, 0.4, -0.45);
+export const INITIAL_STUDIO_VIEW: StudioView = { azimuth: 0, elevation: 18.4, distance: 4.2 };
 export const STUDIO_LIMITS = {
   azimuth: [-35, 35],
   elevation: [8, 40],
   distance: [2.2, 6],
 } as const;
 const HIGHLIGHT = new Color('#fdda0d');
+/** Brilho do filete do plinto: apagado, aceso no destaque. */
+const RING_OFF = 0;
+const RING_ON = 2.4;
 
 const clamp = (value: number, [min, max]: readonly [number, number]) =>
   Math.min(max, Math.max(min, value));
@@ -66,42 +79,65 @@ export async function createStudioScene(
   options: { instant: boolean; onFrame(boxes: Map<string, ScreenBox>): void },
 ): Promise<StudioScene> {
   const { renderer, backend } = await createRenderer(canvas, forceWebGL);
+  // A sombra assenta os objetos nos plintos e os plintos no chão. A cena só desenha quando a
+  // câmera ou o destaque mudam, então o mapa de sombra não pesa num laço contínuo.
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFSoftShadowMap;
   const scene = new Scene();
   const pmrem = studioEnvironment(renderer, scene, 0.45);
-  const key = new DirectionalLight(new Color('#fff4e0'), 2);
-  key.position.set(-2.2, 3, 2.4);
-  const rim = new DirectionalLight(new Color('#fdda0d'), 1.2);
-  rim.position.set(2.6, 2.4, -2.4);
-  scene.add(key, rim);
+  // Mesmas direções das luzes do pôster (estudio.py), em Y para cima.
+  const key = new DirectionalLight(new Color('#fff4e0'), 2.2);
+  key.position.set(-2.2, 3.2, 2.4);
+  key.target.position.set(0, 0.3, -0.6);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.radius = 4;
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
+  Object.assign(key.shadow.camera, {
+    left: -2.6,
+    right: 2.6,
+    top: 2.6,
+    bottom: -2.6,
+    near: 0.5,
+    far: 9,
+  });
+  key.shadow.camera.updateProjectionMatrix();
+  const rim = new DirectionalLight(new Color('#fff1cc'), 1);
+  rim.position.set(2.6, 2.4, -2.6);
+  const fill = new DirectionalLight(new Color('#dfe6ff'), 0.4);
+  fill.position.set(2.4, 1, 2.8);
+  scene.add(key, key.target, rim, fill);
 
-  const loader = new GLTFLoader();
-  loader.setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(modelUrl);
+  const gltf = await loadGltf(modelUrl);
   scene.add(gltf.scene);
   gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((child) => {
+    const mesh = child as Mesh;
+    if (!mesh.isMesh) return;
+    // Chão e ciclorama só recebem; plintos e objetos também projetam.
+    mesh.receiveShadow = true;
+    mesh.castShadow = !/^(chao|ciclorama)/.test(mesh.name);
+  });
 
-  // Materiais próprios por objeto, para o destaque não vazar para os vizinhos.
-  const original = new Map<MeshStandardMaterial, { color: Color; intensity: number }>();
-  const objects = new Map<
-    string,
-    { node: Object3D; box: Box3; materials: MeshStandardMaterial[] }
-  >();
+  // O destaque acende o filete do plinto (material próprio por anel) e deixa o material do
+  // objeto intacto: o amarelo não lava a cor nem o brilho de quem está em foco.
+  const objects = new Map<string, { node: Object3D; box: Box3; ring: MeshStandardMaterial[] }>();
   for (const id of ids) {
     const node = gltf.scene.getObjectByName(`obj-${id}`);
     if (!node) throw new Error(`o modelo não tem o objeto obj-${id}`);
-    const materials: MeshStandardMaterial[] = [];
-    node.traverse((child) => {
+    // Filete amarelo do plinto: material próprio, apagado até o destaque.
+    const ring: MeshStandardMaterial[] = [];
+    gltf.scene.getObjectByName(`anel-${id}`)?.traverse((child) => {
       const mesh = child as Mesh;
       if (!mesh.isMesh) return;
-      const own = ([mesh.material].flat() as MeshStandardMaterial[]).map((m) => {
-        const clone = m.clone();
-        materials.push(clone);
-        original.set(clone, { color: clone.emissive.clone(), intensity: clone.emissiveIntensity });
-        return clone;
-      });
-      mesh.material = own.length === 1 ? own[0]! : own;
+      const clone = (mesh.material as MeshStandardMaterial).clone();
+      clone.emissive.copy(HIGHLIGHT);
+      clone.emissiveIntensity = RING_OFF;
+      mesh.material = clone;
+      ring.push(clone);
     });
-    objects.set(id, { node, box: new Box3().setFromObject(node), materials });
+    objects.set(id, { node, box: new Box3().setFromObject(node), ring });
   }
 
   const camera = new PerspectiveCamera(32, 16 / 9, 0.05, 40);
@@ -155,6 +191,29 @@ export async function createStudioScene(
     return boxes;
   };
 
+  // Giro de apresentação: ao receber foco, o objeto dá uma volta no plinto (4 s) e para.
+  // Termina sozinho em menos de 5 s (WCAG 2.2.2) e não acontece com movimento reduzido.
+  const SPIN_MS = 4000;
+  let spin: { node: Object3D; from: number; start: number } | null = null;
+  const startSpin = (id: string | null) => {
+    if (spin) spin.node.rotation.y = spin.from;
+    spin = null;
+    const entry = id ? objects.get(id) : null;
+    if (!entry || options.instant) return;
+    spin = { node: entry.node, from: entry.node.rotation.y, start: performance.now() };
+  };
+  const stepSpin = () => {
+    if (!spin) return false;
+    const t = Math.min(1, (performance.now() - spin.start) / SPIN_MS);
+    const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+    spin.node.rotation.y = spin.from + eased * Math.PI * 2;
+    if (t < 1) return true;
+    spin.node.rotation.y = spin.from;
+    spin = null;
+    return false;
+  };
+  let arrived: (() => void) | null = null;
+
   const draw = () => {
     place();
     renderer.render(scene, camera);
@@ -168,27 +227,27 @@ export async function createStudioScene(
     view.azimuth += (goal.view.azimuth - view.azimuth) * ease;
     view.elevation += (goal.view.elevation - view.elevation) * ease;
     view.distance += (goal.view.distance - view.distance) * ease;
+    const spinning = stepSpin();
     draw();
     const moving =
       target.distanceTo(goal.target) > 1e-3 ||
       Math.abs(goal.view.azimuth - view.azimuth) > 0.05 ||
       Math.abs(goal.view.elevation - view.elevation) > 0.05 ||
       Math.abs(goal.view.distance - view.distance) > 1e-3;
-    if (moving) raf = requestAnimationFrame(settle);
+    if (!moving && arrived) {
+      arrived();
+      arrived = null;
+    }
+    if (moving || spinning) raf = requestAnimationFrame(settle);
   };
   const schedule = () => {
     raf ||= requestAnimationFrame(settle);
   };
 
   const paint = () => {
-    for (const [id, { materials }] of objects) {
+    for (const [id, { ring }] of objects) {
       const on = id === highlighted || id === focused;
-      for (const material of materials) {
-        const base = original.get(material)!;
-        if (on) material.emissive.copy(HIGHLIGHT);
-        else material.emissive.copy(base.color);
-        material.emissiveIntensity = on ? 0.28 : base.intensity;
-      }
+      for (const material of ring) material.emissiveIntensity = on ? RING_ON : RING_OFF;
     }
   };
 
@@ -220,6 +279,7 @@ export async function createStudioScene(
       schedule();
     },
     focus(id) {
+      if (id !== focused) startSpin(id);
       focused = id;
       const entry = id ? objects.get(id) : null;
       if (entry) {
@@ -234,12 +294,30 @@ export async function createStudioScene(
       paint();
       schedule();
     },
+    enter(id) {
+      const entry = objects.get(id);
+      if (!entry) return Promise.resolve();
+      startSpin(null);
+      focused = id;
+      entry.box.getCenter(goal.target);
+      const az = Math.atan2(goal.target.x, 4) * (180 / Math.PI);
+      // Mais perto que o limite do arrasto: é a câmera entrando no case.
+      goal.view = { azimuth: clamp(az, STUDIO_LIMITS.azimuth), elevation: 10, distance: 1.5 };
+      paint();
+      arrived?.();
+      const done = new Promise<void>((resolve) => {
+        arrived = resolve;
+      });
+      schedule();
+      return done;
+    },
     highlight(id) {
       highlighted = id;
       paint();
       schedule();
     },
     reset() {
+      startSpin(null);
       focused = null;
       highlighted = null;
       goal.target.copy(HOME_TARGET);
@@ -253,6 +331,7 @@ export async function createStudioScene(
     },
     dispose() {
       cancelAnimationFrame(raf);
+      arrived?.();
       pmrem.dispose();
       renderer.dispose();
     },

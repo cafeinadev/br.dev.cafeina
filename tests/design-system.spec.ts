@@ -1603,8 +1603,9 @@ test.describe('Produto 3D: Blender + Three.js (/lab/spatial/) (#71)', () => {
     await page.locator('#product-3d').scrollIntoViewIfNeeded();
     const load = page.locator('#p3d-load');
     await expect(load).toBeVisible();
-    // Nada de Three.js nem do modelo antes do clique.
-    expect(requested.filter((url) => /product-3d-scene|three-runtime|\.glb/.test(url))).toEqual([]);
+    // Nada da cena da caneca nem do modelo antes do clique. O three-runtime pode já ter vindo
+    // com o Spatial Design (motor Three.js padrão, baixado quando aquela seção aparece).
+    expect(requested.filter((url) => /product-3d-scene|\.glb/.test(url))).toEqual([]);
     expect((await new AxeBuilder({ page }).include('#product-3d').analyze()).violations).toEqual(
       [],
     );
@@ -1725,9 +1726,9 @@ test.describe('Estúdio 3D navegável (/lab/spatial/) (#74)', () => {
     await page.goto('/lab/spatial/');
     await page.locator('#studio-3d').scrollIntoViewIfNeeded();
     await expect(page.locator('#st-load')).toBeVisible();
-    expect(
-      requested.filter((url) => /studio-3d-scene|three-runtime|estudio-.*\.glb/.test(url)),
-    ).toEqual([]);
+    // A cena e o modelo do estúdio só depois do clique; o three-runtime pode já ter vindo com
+    // o Spatial Design, que usa o Three.js como motor padrão.
+    expect(requested.filter((url) => /studio-3d-scene|estudio-.*\.glb/.test(url))).toEqual([]);
     expect((await new AxeBuilder({ page }).include('#studio-3d').analyze()).violations).toEqual([]);
 
     await page.locator('#st-load').click();

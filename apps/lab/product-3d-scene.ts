@@ -12,14 +12,16 @@ import {
   DirectionalLight,
   HemisphereLight,
   type Mesh,
+  Mesh as MeshObject,
   type MeshStandardMaterial,
+  PCFSoftShadowMap,
   PerspectiveCamera,
+  PlaneGeometry,
   Scene,
+  ShadowNodeMaterial,
   Vector3,
 } from 'three/webgpu';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { createRenderer, proveWebGpu, studioEnvironment } from './three-runtime';
+import { createRenderer, loadGltf, proveWebGpu, studioEnvironment } from './three-runtime';
 
 export type FinishId = 'grafite' | 'amarelo' | 'branco';
 
@@ -63,24 +65,40 @@ const FINISHES: Record<FinishId, { body: string; roughness: number; emblem: stri
 const clamp = (value: number, [min, max]: readonly [number, number]) =>
   Math.min(max, Math.max(min, value));
 
+export interface ProductSceneOptions {
+  /** Distância da câmera em múltiplos do maior lado do modelo; menor enquadra mais perto. */
+  framing?: number;
+}
+
 export async function createProductScene(
   canvas: HTMLCanvasElement,
   modelUrl: string,
   forceWebGL: boolean,
+  options: ProductSceneOptions = {},
 ): Promise<ProductScene> {
   const { renderer, backend } = await createRenderer(canvas, forceWebGL);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFSoftShadowMap;
   const scene = new Scene();
-  const pmrem = studioEnvironment(renderer, scene, 0.55);
+  const ENV_INTENSITY = 0.6;
+  const pmrem = studioEnvironment(renderer, scene, ENV_INTENSITY);
 
-  const key = new DirectionalLight(new Color('#fff4e0'), 2.2);
-  key.position.set(-2, 2.4, 2.2);
-  const rim = new DirectionalLight(new Color('#fdda0d'), 1.4);
-  rim.position.set(2.2, 1.4, -1.6);
-  scene.add(key, rim, new HemisphereLight(0xffffff, 0x1a1b18, 0.35));
+  // Luz principal alta e à esquerda (faz a sombra no chão), recorte quente por trás para
+  // separar a silhueta do fundo e um preenchimento frio e fraco do lado da alça.
+  const key = new DirectionalLight(new Color('#fff4e0'), 2.4);
+  key.position.set(-1.6, 3, 1.8);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.radius = 6;
+  key.shadow.bias = -0.0005;
+  key.shadow.normalBias = 0.01;
+  const rim = new DirectionalLight(new Color('#ffe7a3'), 1.6);
+  rim.position.set(2, 1.6, -2);
+  const fill = new DirectionalLight(new Color('#dfe6ff'), 0.45);
+  fill.position.set(2.4, 0.6, 1.6);
+  scene.add(key, key.target, rim, fill, new HemisphereLight(0xffffff, 0x1a1b18, 0.3));
 
-  const loader = new GLTFLoader();
-  loader.setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(modelUrl);
+  const gltf = await loadGltf(modelUrl);
   const model = gltf.scene;
   const box = new Box3().setFromObject(model);
   const center = box.getCenter(new Vector3());
@@ -88,17 +106,35 @@ export async function createProductScene(
   model.position.sub(center);
   scene.add(model);
 
+  // Chão invisível que só recebe a sombra: a caneca pousa no palco em vez de flutuar.
+  const ground = new MeshObject(new PlaneGeometry(1, 1), new ShadowNodeMaterial());
+  (ground.material as ShadowNodeMaterial).opacity = 0.55;
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -size.y / 2;
+  ground.scale.setScalar(Math.max(size.x, size.z) * 6);
+  ground.receiveShadow = true;
+  scene.add(ground);
+  const reach = Math.max(size.x, size.y, size.z);
+  key.shadow.camera.left = key.shadow.camera.bottom = -reach;
+  key.shadow.camera.right = key.shadow.camera.top = reach;
+  key.shadow.camera.near = 0.1;
+  key.shadow.camera.far = 8;
+  key.shadow.camera.updateProjectionMatrix();
+
   const materials = new Map<string, MeshStandardMaterial>();
+  const meshes: Mesh[] = [];
   model.traverse((node) => {
     const mesh = node as Mesh;
     if (!mesh.isMesh) return;
+    mesh.castShadow = true;
+    meshes.push(mesh);
     for (const material of [mesh.material].flat() as MeshStandardMaterial[]) {
       materials.set(material.name, material);
     }
   });
 
   const camera = new PerspectiveCamera(32, 16 / 9, 0.05, 20);
-  const baseDistance = Math.max(size.x, size.y, size.z) * 2.6;
+  const baseDistance = Math.max(size.x, size.y, size.z) * (options.framing ?? 2.6);
   const view: ProductView = { ...INITIAL_VIEW, azimuth: (INITIAL_VIEW.azimuth + 360) % 360 };
   let spin = false;
   let running = false;
@@ -158,6 +194,7 @@ export async function createProductScene(
   const setFinish = (id: FinishId) => blendFinish(id, id, 1);
   const KEY_INTENSITY = key.intensity;
   const RIM_INTENSITY = rim.intensity;
+  const FILL_INTENSITY = fill.intensity;
   // Várias mudanças no mesmo quadro (rolagem, teclado) viram um único desenho.
   let pending = 0;
   const redraw = () => {
@@ -196,10 +233,15 @@ export async function createProductScene(
     setLighting(keyScale, rimScale) {
       key.intensity = KEY_INTENSITY * keyScale;
       rim.intensity = RIM_INTENSITY * rimScale;
+      fill.intensity = FILL_INTENSITY * keyScale;
+      // O ambiente acompanha a luz principal: na penumbra, só o recorte desenha a borda.
+      scene.environmentIntensity = ENV_INTENSITY * (0.2 + 0.8 * Math.min(1, keyScale));
       redraw();
     },
     setWireframe(on) {
       for (const material of materials.values()) material.wireframe = on;
+      // A malha não projeta a sombra do sólido.
+      for (const mesh of meshes) mesh.castShadow = !on;
       redraw();
     },
     setSpin(on) {
@@ -214,6 +256,8 @@ export async function createProductScene(
       setRunning(false);
       cancelAnimationFrame(pending);
       pmrem.dispose();
+      ground.geometry.dispose();
+      (ground.material as ShadowNodeMaterial).dispose();
       renderer.dispose();
     },
   };
