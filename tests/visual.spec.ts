@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { loadRoutes } from '../scripts/routes.mjs';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -11,11 +11,8 @@ import { expect, test, type Page } from '@playwright/test';
 const DS_ORIGIN = 'http://127.0.0.1:4300';
 const LANDING_ORIGIN = 'http://127.0.0.1:4201';
 
-const dsRoutes = [
-  ...readFileSync('apps/design-system/sitemap.xml', 'utf8').matchAll(
-    /<loc>https:\/\/design-system\.cafeina\.dev\.br(\/[^<]*)<\/loc>/g,
-  ),
-].map((match) => match[1]);
+// Rotas da montagem de integração (DS + Lab em /lab/), do routes.json (#116).
+const dsRoutes = loadRoutes().integration.map((route) => route.integrationPath as string);
 
 const targets = [
   { name: 'landing', url: `${LANDING_ORIGIN}/` },

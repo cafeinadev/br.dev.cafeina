@@ -36,7 +36,7 @@ Use `npm run doctor -- --skip-browser` quando não houver Chromium disponível, 
 - `scrollWidth` igual a 320 px em todas as rotas e o h1 inteiro (sem palavra quebrada fora de um `&shy;`), com a fonte da marca e com a fonte larga `Cafeina Wide Fallback`. Ela fica em `tests/fixtures/fonts/` e substitui a Verdana, que o Linux da CI troca por outra família.
 - `prefers-reduced-motion`: estado final imediato e alternativa estática no Creative Lab.
 - Conteúdo legível com `javaScriptEnabled: false`.
-- Orçamentos de `scripts/check-budgets.mjs`, listados na seção Números do `SPEC.md`.
+- Orçamentos do `routes.json`, listados na seção Números do `SPEC.md`.
 - Zero dependências novas de produção, fora as exceções do kit com critério do `SPEC.md`.
 
 ## Publicação

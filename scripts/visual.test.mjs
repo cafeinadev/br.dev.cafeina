@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
+import { loadRoutes } from './routes.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const { version } = JSON.parse(
@@ -17,14 +18,14 @@ test('o job "Visual diff" usa a imagem do Playwright instalado (#55)', () => {
   );
 });
 
-test('há baseline em 390 e 1440 px para a landing e cada rota do sitemap (#55)', () => {
-  const sitemap = readFileSync(resolve(root, 'apps/design-system/sitemap.xml'), 'utf8');
+test('há baseline em 390 e 1440 px para a landing e cada rota do routes.json (#55, #116)', () => {
   const names = [
     'landing',
     'estate-estar',
     'estate-escritorio',
-    ...[...sitemap.matchAll(/<loc>https:\/\/design-system\.cafeina\.dev\.br(\/[^<]*)<\/loc>/g)].map(
-      ([, route]) => route.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'foundations',
+    ...loadRoutes(root).integration.map(
+      ({ integrationPath }) =>
+        integrationPath.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'foundations',
     ),
   ];
   const baselines = new Set(readdirSync(resolve(root, 'tests/visual')));
@@ -32,5 +33,5 @@ test('há baseline em 390 e 1440 px para a landing e cada rota do sitemap (#55)'
   const missing = expected.filter((file) => !baselines.has(file));
   assert.deepEqual(missing, [], 'Rode npm run visual:update para gerar as baselines que faltam.');
   const stale = [...baselines].filter((file) => !expected.includes(file));
-  assert.deepEqual(stale, [], 'Remova as baselines de rotas que saíram do sitemap.');
+  assert.deepEqual(stale, [], 'Remova as baselines de rotas que saíram do routes.json.');
 });

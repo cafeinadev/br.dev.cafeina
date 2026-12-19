@@ -3,12 +3,19 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { get as httpGet } from 'node:http';
 import { basename, dirname, join, resolve } from 'node:path';
 
-import { MAX_PHOTO_BYTES, MAX_VIDEO_BYTES, PHOTO_LIMIT, VIDEO_LIMIT } from './media-limits.mjs';
+import {
+  MAX_PHOTO_BYTES,
+  MAX_SVG_BYTES,
+  MAX_VIDEO_BYTES,
+  PHOTO_LIMIT,
+  VIDEO_LIMIT,
+} from './media-limits.mjs';
+import { auditRoutes, checkServed, loadRoutes } from './routes.mjs';
 import { verifyManifest } from './media-ingest.mjs';
 const skipBrowser = process.argv.includes('--skip-browser');
 
-const MAX_SVG_BYTES = 32 * 1024;
-const MAX_GLB_BYTES = 120 * 1024; // modelos glTF com meshopt (#71)
+// Modelos glTF com meshopt (#71): o mesmo teto do budgets:check, do routes.json.
+const MAX_GLB_BYTES = loadRoutes().bundles.modelBytes;
 
 function runStep(label, fn) {
   const start = performance.now();
@@ -110,9 +117,9 @@ allOk =
       } else if (file.endsWith('.mp4') && size > MAX_VIDEO_BYTES) {
         violations.push(`${file}: ${(size / (1024 * 1024)).toFixed(2)} MiB (> ${VIDEO_LIMIT})`);
       } else if (file.endsWith('.svg') && size > MAX_SVG_BYTES) {
-        violations.push(`${file}: ${Math.round(size / 1024)} KiB (> 32 KiB)`);
+        violations.push(`${file}: ${Math.round(size / 1024)} KiB (> ${MAX_SVG_BYTES / 1024} KiB)`);
       } else if (file.endsWith('.glb') && size > MAX_GLB_BYTES) {
-        violations.push(`${file}: ${Math.round(size / 1024)} KiB (> 120 KiB)`);
+        violations.push(`${file}: ${Math.round(size / 1024)} KiB (> ${MAX_GLB_BYTES / 1024} KiB)`);
       }
     }
     if (violations.length > 0) throw new Error(violations.join('; '));
@@ -143,26 +150,22 @@ allOk =
 
 let discoveredRoutes = ['/'];
 allOk =
-  runStep('Landing & DS builds, pacote de deploy, sitemap parity e budgets', () => {
+  runStep('Landing & DS builds, pacote de deploy, rotas do manifesto e budgets', () => {
     // Mesma rotina da CI: builds da landing e do DS e verificação do pacote de deploy (#112).
     execNode('npm', ['run', 'build:site']);
     execNode('npm', ['run', 'build:integration']);
+    // routes.json contra as pastas de código, as páginas geradas e os sitemaps (#116).
+    const { manifest, errors, summary } = auditRoutes(process.cwd(), {
+      builds: ['landing', 'design-system', 'integration'],
+    });
+    if (errors.length > 0)
+      throw new Error(`Rotas divergentes de routes.json:\n  ${errors.join('\n  ')}`);
     const budgetOut = execFileSync('node', ['scripts/check-budgets.mjs'], {
       encoding: 'utf8',
     });
-    const budgetsSrc = readFileSync(resolve('scripts/check-budgets.mjs'), 'utf8');
-    discoveredRoutes = [
-      ...new Set(Array.from(budgetsSrc.matchAll(/route:\s*'([^']+)'/g), (m) => m[1])),
-    ];
-    const sitemap = readFileSync(resolve('apps/design-system/sitemap.xml'), 'utf8');
-    const missing = discoveredRoutes.filter(
-      (r) => !sitemap.includes(`https://design-system.cafeina.dev.br${r}<`),
-    );
-    if (missing.length > 0) {
-      throw new Error(`Rotas ausentes em sitemap.xml: ${missing.join(', ')}`);
-    }
+    discoveredRoutes = manifest.integration.map((route) => route.integrationPath);
     const summaryLine = budgetOut.split('\n')[0] ?? 'budgets OK';
-    return `${discoveredRoutes.length} rotas no sitemap · ${summaryLine}`;
+    return `rotas por app: ${summary.join(', ')} · ${summaryLine}`;
   }) && allOk;
 
 if (!skipBrowser) {
@@ -184,6 +187,12 @@ if (!skipBrowser) {
       let browser;
       try {
         await waitForHttp('http://127.0.0.1:4399/');
+        // URLs servidas (#116): toda rota responde 200 com HTML e uma rota removida não responde 200.
+        const served = await checkServed('http://127.0.0.1:4399', discoveredRoutes);
+        if (served.length > 0)
+          throw new Error(served.map((p) => `${p.url}: ${p.received}`).join('; '));
+        if ((await checkServed('http://127.0.0.1:4399', ['/rota-removida/'])).length === 0)
+          throw new Error('O preview respondeu 200 para uma rota fora do routes.json.');
         browser = await chromium.launch();
         const page = await browser.newPage({ viewport: { width: 320, height: 568 } });
         const { applyWideFallback, measureOverflow } =

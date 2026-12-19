@@ -1,0 +1,194 @@
+// Manifesto de rotas e orçamentos (#116). Os testes de auditoria montam um repositório mínimo numa
+// pasta temporária, então não dependem de um build anterior.
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { after, test } from 'node:test';
+import {
+  auditRoutes,
+  checkServed,
+  compareRoutes,
+  loadRoutes,
+  normalizeManifest,
+  sitemapXml,
+  validateManifest,
+} from './routes.mjs';
+
+const root = resolve(import.meta.dirname, '..');
+const real = JSON.parse(readFileSync(resolve(root, 'routes.json'), 'utf8'));
+const temp = mkdtempSync(join(tmpdir(), 'routes-'));
+after(() => rmSync(temp, { recursive: true, force: true }));
+const clone = () => structuredClone(real);
+
+test('o routes.json do repositório é válido e cada site tem a própria raiz', () => {
+  assert.deepEqual(validateManifest(real), []);
+  const manifest = loadRoutes(root);
+  for (const app of Object.values(manifest.apps))
+    assert.ok(
+      app.routes.some((route) => route.path === '/'),
+      `${app.id} sem raiz`,
+    );
+  // As duas raízes `/` são rotas diferentes, com chaves e limites próprios.
+  const roots = manifest.routes.filter((route) => route.path === '/');
+  assert.deepEqual(
+    roots.map((route) => route.key),
+    ['landing /', 'design-system /', 'creative-lab /'],
+  );
+  assert.notDeepEqual(roots[0].htmlCss, roots[1].htmlCss);
+  assert.equal(roots[0].integrationPath, null);
+  assert.equal(roots[1].integrationPath, '/');
+  assert.equal(roots[2].integrationPath, '/lab/');
+});
+
+test('toda rota sai do manifesto com limites completos de página e de Web Vitals', () => {
+  const manifest = loadRoutes(root);
+  for (const route of manifest.routes) {
+    assert.ok(route.htmlCss.rawBytes > 0 && route.htmlCss.gzipBytes > 0, route.key);
+    for (const name of ['lcpMs', 'cls', 'inpMs'])
+      assert.ok(route.webVitals[name] <= manifest.webVitalsCeiling[name], `${route.key} ${name}`);
+  }
+  assert.equal(manifest.apps.landing.routes[0].initialJs.rawBytes, 0, 'landing sem JS');
+});
+
+test('recusa rota duplicada, rota sem raiz, limite ausente e Web Vitals acima do padrão', () => {
+  const duplicated = clone();
+  duplicated.apps['creative-lab'].routes.push(clone().apps['creative-lab'].routes[2]);
+  assert.match(validateManifest(duplicated).join('\n'), /creative-lab \/spatial\/: rota duplicada/);
+
+  const rootless = clone();
+  rootless.apps['design-system'].routes.shift();
+  assert.match(validateManifest(rootless).join('\n'), /apps\.design-system: falta a rota raiz/);
+
+  const incomplete = clone();
+  incomplete.apps['creative-lab'].routes[1].webVitals = null;
+  delete incomplete.apps['creative-lab'].routes[2].htmlCss.gzipBytes;
+  const errors = validateManifest(incomplete).join('\n');
+  assert.match(errors, /creative-lab \/imaging\/: webVitals precisa de lcpMs, cls e inpMs/);
+  assert.match(errors, /creative-lab \/spatial\/: htmlCss precisa de rawBytes e gzipBytes/);
+
+  const slow = clone();
+  slow.apps.landing.routes[0].webVitals.lcpMs = 4_000;
+  assert.match(validateManifest(slow).join('\n'), /landing \/: webVitals acima do padrão/);
+
+  assert.throws(() => normalizeManifest(duplicated), /routes\.json inválido/);
+});
+
+test('recusa duas rotas que ocupariam o mesmo caminho na montagem de integração', () => {
+  const clash = clone();
+  clash.apps['design-system'].routes.push({
+    ...clone().apps['design-system'].routes[1],
+    path: '/lab/vfx/',
+  });
+  assert.match(
+    validateManifest(clash).join('\n'),
+    /creative-lab \/vfx\/: \/lab\/vfx\/ já é design-system \/lab\/vfx\//,
+  );
+});
+
+test('a comparação aponta rota removida, sobra e duplicata', () => {
+  assert.deepEqual(compareRoutes(['/', '/a/', '/b/'], ['/', '/b/', '/b/', '/c/']), {
+    missing: ['/a/'],
+    extra: ['/c/'],
+    duplicates: ['/b/'],
+  });
+  assert.deepEqual(compareRoutes(['/', '/a/'], ['/a/', '/']), {
+    missing: [],
+    extra: [],
+    duplicates: [],
+  });
+});
+
+test('as pastas de código do repositório batem com o routes.json', () => {
+  const { errors, summary, manifest } = auditRoutes(root, { builds: [] });
+  assert.deepEqual(errors, []);
+  // Sem fixar totais: o resumo conta o que o manifesto declara.
+  assert.deepEqual(
+    summary,
+    Object.values(manifest.apps).map((app) => `${app.id} ${app.routes.length}`),
+  );
+});
+
+function write(base, path, content = '<!doctype html>') {
+  mkdirSync(dirname(join(base, path)), { recursive: true });
+  writeFileSync(join(base, path), content);
+}
+
+/** Repositório mínimo: manifesto, código e dist de cada app, mais a montagem de integração. */
+function fixture(name) {
+  const base = join(temp, name);
+  const manifest = clone();
+  manifest.apps = {
+    landing: { ...real.apps.landing },
+    'design-system': {
+      ...real.apps['design-system'],
+      routes: real.apps['design-system'].routes.slice(0, 2),
+    },
+  };
+  write(base, 'routes.json', JSON.stringify(manifest));
+  const { apps, integration } = normalizeManifest(manifest);
+  for (const app of Object.values(apps)) {
+    for (const route of app.routes) {
+      write(base, route.file);
+      write(base, `dist/${app.id}/${route.entry}`);
+    }
+    write(base, `dist/${app.id}/sitemap.xml`, sitemapXml(app.routes.map((route) => route.url)));
+  }
+  for (const route of integration) write(base, `dist/integration/${route.integrationEntry}`);
+  return base;
+}
+
+test('a auditoria aprova um build igual ao manifesto', () => {
+  const { errors } = auditRoutes(fixture('ok'));
+  assert.deepEqual(errors, []);
+});
+
+test('a auditoria aponta página ausente, página a mais e URL duplicada no sitemap', () => {
+  const base = fixture('quebrado');
+  rmSync(join(base, 'dist/design-system/engineering'), { recursive: true });
+  write(base, 'dist/integration/rascunho/index.html');
+  write(base, 'apps/design-system/rascunho/index.html');
+  write(
+    base,
+    'dist/landing/sitemap.xml',
+    sitemapXml(['https://cafeina.dev.br/', 'https://cafeina.dev.br/']),
+  );
+  const { errors } = auditRoutes(base);
+  assert.deepEqual(errors, [
+    'dist/landing/sitemap.xml: duplicadas /',
+    'apps/design-system/: sobram /rascunho/',
+    'dist/design-system/: faltam /engineering/',
+    'dist/integration/: sobram /rascunho/',
+  ]);
+});
+
+test('a auditoria ignora o dist de um app fora de `builds`', () => {
+  const base = fixture('parcial');
+  rmSync(join(base, 'dist/design-system/engineering'), { recursive: true });
+  assert.deepEqual(auditRoutes(base, { builds: ['landing', 'integration'] }).errors, []);
+});
+
+test('as URLs servidas precisam responder 200 com HTML, sem redirecionar', async () => {
+  const responses = {
+    '/': [200, 'text/html; charset=utf-8'],
+    '/removida/': [404, 'text/html'],
+    '/movida/': [301, null, '/nova/'],
+    '/texto/': [200, 'text/plain'],
+  };
+  const fetchImpl = async (url) => {
+    const [status, type, location] = responses[new URL(url).pathname];
+    const headers = new Headers();
+    if (type) headers.set('content-type', type);
+    if (location) headers.set('location', location);
+    return { status, headers };
+  };
+  const problems = await checkServed('http://site', Object.keys(responses), { fetchImpl });
+  assert.deepEqual(
+    problems.map((p) => `${p.url} | ${p.received}`),
+    [
+      'http://site/removida/ | 404 text/html',
+      'http://site/movida/ | 301 → /nova/',
+      'http://site/texto/ | 200 text/plain',
+    ],
+  );
+});

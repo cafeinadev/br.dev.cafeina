@@ -65,6 +65,11 @@ function fixture(name) {
   write(root, 'design-system/assets/index-bbb.js', 'console.log(1)');
   write(
     root,
+    'design-system/engineering/index.html',
+    '<!doctype html><meta property="og:url" content="https://design-system.cafeina.dev.br/engineering/" />',
+  );
+  write(
+    root,
     'design-system/sitemap.xml',
     sitemapXml([
       'https://design-system.cafeina.dev.br/',
@@ -99,7 +104,7 @@ test('o pacote completo passa e o inventário lista bytes e SHA-256 de cada arqu
   const root = fixture('ok');
   assert.deepEqual(checkDist(root), []);
   const files = inventory(root);
-  assert.equal(files.length, 10);
+  assert.equal(files.length, 11);
   assert.ok(files.every((file) => /^[0-9a-f]{64}$/.test(file.sha256) && file.bytes > 0));
   assert.equal(run(['--dist', root]).code, 0);
 });
@@ -311,4 +316,19 @@ test('sem resposta, a verificação falha dentro do tempo limite e informa a URL
   const errors = await verifyDomains(sites, { ...quiet, attempts: 1 });
   assert.ok(errors.length > 0);
   assert.match(errors[0].received, /^sem resposta/);
+});
+
+test('cada rota do sitemap precisa servir o próprio HTML, não a página inicial (#116)', async () => {
+  const root = fixture('pages-rota-ausente');
+  // O sitemap aprovado lista /engineering/, mas o domínio não tem a página: a Pages devolve a
+  // página inicial com 200, e isso não pode passar.
+  rmSync(join(root, 'design-system/engineering'), { recursive: true });
+  const sites = await sitesFor(root);
+  const errors = await verifyDomains(sites, quiet);
+  assert.deepEqual(
+    errors.map((e) => `${new URL(e.url).pathname} | ${e.expected} | ${e.received}`),
+    [
+      '/engineering/ | HTML da rota (og:url https://design-system.cafeina.dev.br/engineering/) | HTML de outra página',
+    ],
+  );
 });

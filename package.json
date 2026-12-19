@@ -12,6 +12,7 @@
     "build:site": "npm run build && npm run build --workspace @cafeina/design-system && node scripts/site-dist.mjs",
     "domains:check": "node scripts/verify-domains.mjs",
     "budgets:check": "node scripts/check-budgets.mjs",
+    "routes:check": "node scripts/routes.mjs",
     "doctor": "node scripts/doctor.mjs",
     "lab:new": "node scripts/lab-new.mjs",
     "media:ingest": "node scripts/media-ingest.mjs",

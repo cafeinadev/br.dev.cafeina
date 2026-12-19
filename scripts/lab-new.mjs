@@ -1,5 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { format, resolveConfig } from 'prettier';
+import { MANIFEST, validateManifest } from './routes.mjs';
 
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((arg) => arg.startsWith('--')));
@@ -143,34 +145,29 @@ observeSections({
 });
 `;
 
-const budgetsPath = resolve('scripts/check-budgets.mjs');
-const budgetsSource = readFileSync(budgetsPath, 'utf8');
-// A linha de /engineering/ muda quando o orçamento é recalibrado: localize-a pelo prefixo.
-const budgetsMarker = budgetsSource
-  .split('\n')
-  .find((line) => line.startsWith("  { page: 'engineering/index.html', route: '/engineering/',"));
-if (!budgetsMarker) {
-  console.error(
-    'Marcador engineering em ROUTE_BUDGETS não encontrado em scripts/check-budgets.mjs.',
-  );
+// Registro no manifesto (#116): limites padrão das sub-rotas do Lab, com Web Vitals completos.
+const manifestPath = resolve(MANIFEST);
+const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+const labRoutes = manifest.apps['creative-lab'].routes;
+if (labRoutes.some((route) => route.path === `/${slug}/`)) {
+  console.error(`Erro: /${slug}/ já está em ${MANIFEST}.`);
   process.exit(1);
 }
-const updatedBudgets = budgetsSource.replace(
-  budgetsMarker,
-  `  { page: 'lab/${slug}/index.html', route: '/lab/${slug}/', maxRaw: 85_000, maxGzip: 18_000 },\n${budgetsMarker}`,
-);
-
-const sitemapPath = resolve('apps/design-system/sitemap.xml');
-const sitemapSource = readFileSync(sitemapPath, 'utf8');
-const sitemapMarker = '  <url>\n    <loc>https://design-system.cafeina.dev.br/engineering/</loc>';
-if (!sitemapSource.includes(sitemapMarker)) {
-  console.error('Marcador /engineering/ não encontrado em apps/design-system/sitemap.xml.');
+labRoutes.push({
+  path: `/${slug}/`,
+  htmlCss: { rawBytes: 85_000, gzipBytes: 18_000 },
+  initialJs: { rawBytes: 5_000 },
+  webVitals: { ...manifest.webVitalsCeiling },
+});
+const manifestErrors = validateManifest(manifest);
+if (manifestErrors.length) {
+  console.error(`Erro: o registro deixaria ${MANIFEST} inválido: ${manifestErrors.join('; ')}`);
   process.exit(1);
 }
-const updatedSitemap = sitemapSource.replace(
-  sitemapMarker,
-  `  <url>\n    <loc>https://design-system.cafeina.dev.br/lab/${slug}/</loc>\n  </url>\n${sitemapMarker}`,
-);
+const updatedManifest = await format(JSON.stringify(manifest, null, 2), {
+  ...(await resolveConfig(manifestPath)),
+  filepath: manifestPath,
+});
 
 const testPath = resolve('tests/design-system.spec.ts');
 const testAddition = `
@@ -192,9 +189,7 @@ if (dryRun) {
   console.log(`  - apps/lab/${slug}/index.html`);
   console.log(`  - apps/lab/${slug}/${slug}.css`);
   console.log(`  - apps/lab/${slug}/${slug}.ts`);
-  console.log(
-    '  - registro em scripts/check-budgets.mjs e apps/design-system/sitemap.xml',
-  );
+  console.log(`  - registro em ${MANIFEST} (sitemaps, orçamentos e Web Vitals)`);
   if (!skipTest) console.log('  - bloco E2E + axe-core adicionado em tests/design-system.spec.ts');
   process.exit(0);
 }
@@ -203,8 +198,7 @@ mkdirSync(dirPath, { recursive: true });
 writeFileSync(resolve(dirPath, 'index.html'), htmlContent);
 writeFileSync(resolve(dirPath, `${slug}.css`), cssContent);
 writeFileSync(resolve(dirPath, `${slug}.ts`), tsContent);
-writeFileSync(budgetsPath, updatedBudgets);
-writeFileSync(sitemapPath, updatedSitemap);
+writeFileSync(manifestPath, updatedManifest);
 if (!skipTest) {
   const existingTests = readFileSync(testPath, 'utf8');
   writeFileSync(testPath, `${existingTests.trimEnd()}\n${testAddition}`);

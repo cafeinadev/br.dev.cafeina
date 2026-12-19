@@ -1,6 +1,6 @@
 # SPEC — regras do projeto Cafeína Dev
 
-Este documento reúne num só lugar as regras que valem para a landing (`cafeina.dev.br`), o Design System (`design-system.cafeina.dev.br`), o Creative Lab (`lab.cafeina.dev.br`) e o Tech Creator (`tech.cafeina.dev.br`). Pessoas e agentes de IA seguem o que está aqui. Os números da seção [Números](#números) são gerados a partir das fontes de verdade por `npm run spec:export`, e o `npm run doctor` e a CI falham se o bloco estiver desatualizado. Para mudar um limite, edite a fonte (`scripts/check-budgets.mjs`, `scripts/media-ingest.mjs`, `scripts/doctor.mjs` ou `apps/lab/package.json`) e rode `npm run spec:export`.
+Este documento reúne num só lugar as regras que valem para a landing (`cafeina.dev.br`), o Design System (`design-system.cafeina.dev.br`), o Creative Lab (`lab.cafeina.dev.br`) e o Tech Creator (`tech.cafeina.dev.br`). Pessoas e agentes de IA seguem o que está aqui. Os números da seção [Números](#números) são gerados a partir das fontes de verdade por `npm run spec:export`, e o `npm run doctor` e a CI falham se o bloco estiver desatualizado. Para mudar um limite, edite a fonte (`routes.json` para rotas e orçamentos, `scripts/media-limits.mjs` ou `apps/lab/package.json`) e rode `npm run spec:export`.
 
 Documentos vizinhos: [DESIGN.md](DESIGN.md) (identidade visual e tokens), [README.md](README.md) (desenvolvimento e cada experiência do Lab), [AGENTS.md](AGENTS.md) (atalhos para agentes) e o manifesto [`public/brand/registry.json`](public/brand/registry.json).
 
@@ -22,7 +22,7 @@ Fazem parte do kit, mas cada uso precisa se justificar. Regras comuns a todas:
 
 - nunca na landing;
 - carregamento sob demanda (clique ou entrada na viewport), fora do JS inicial de qualquer rota;
-- chunk com orçamento próprio no `scripts/check-budgets.mjs` e nome na lista de módulos proibidos no JS inicial;
+- chunk com orçamento próprio em `bundles` do `routes.json` e nome na lista de módulos proibidos no JS inicial (`bundles.forbiddenInitialModules`);
 - `prefers-reduced-motion` respeitado e alternativa estática sem JavaScript (pôster, storyboard ou quadro).
 
 | Ferramenta   | Quando usar                                                                                                                                                                                                                                                                                                     | Exemplo no Lab                                                          |
@@ -86,7 +86,7 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 
 <!-- spec:start (gerado por npm run spec:export; não edite à mão) -->
 
-### Orçamentos (de `scripts/check-budgets.mjs`)
+### Orçamentos (de `routes.json`)
 
 | Rota                | HTML + CSS raw | HTML + CSS gzip |
 | ------------------- | -------------- | --------------- |

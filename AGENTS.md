@@ -9,5 +9,6 @@
 - Mantenha a navegação por teclado, o foco visível e o contraste WCAG AA. Verifique a acessibilidade com axe quando alterar a interface.
 - Respeite `prefers-reduced-motion` e ofereça alternativas estáticas nas experiências do Creative Lab.
 - Execute `npm run build` e `npm run build:design-system` ao alterar código compartilhado.
+- Rotas, limites por rota e orçamentos dos chunks ficam em `routes.json`. Não liste rotas em outro lugar: Vite, sitemaps, orçamentos, registry e testes leem desse manifesto.
 - Execute `npm run registry:export` ao criar ou alterar rotas, seções, tokens, tratamentos tipográficos, shaders ou orçamentos, para atualizar `public/brand/registry.json` e `public/llms-full.txt`.
 - Use as skills locais em `.agents/skills/` (também visíveis em `.claude/skills/`): `cafeina-studio-scaffold` para novas rotas do Lab, `cafeina-landing-section` para seções da landing, `cafeina-ai-media-ingest` para publicar mídia gerada com IA e `cafeina-quality-gate` antes de commit ou deploy.

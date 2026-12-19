@@ -6,7 +6,7 @@
  *                                                 (e escreve no resumo do job quando há GITHUB_STEP_SUMMARY)
  *   node scripts/web-vitals-report.mjs --write   grava as medições na tabela do Engineering (#web-vitals)
  *   node scripts/web-vitals-report.mjs --check   confere se a tabela do Engineering cobre as rotas e os
- *                                                 limites de scripts/check-budgets.mjs
+ *                                                 limites do routes.json
  */
 import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

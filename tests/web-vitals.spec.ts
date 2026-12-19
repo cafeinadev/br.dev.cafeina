@@ -1,10 +1,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { readBudgets } from '../scripts/export-registry.mjs';
+import { loadRoutes } from '../scripts/routes.mjs';
 
 /**
  * Web Vitals de laboratório (2.9 / #53): LCP, CLS e INP medidos com PerformanceObserver,
- * sem dependências, em toda rota dos sitemaps. Os limites vêm de scripts/check-budgets.mjs e
+ * sem dependências, em toda rota do routes.json. Os limites vêm desse manifesto (#116) e
  * cada medição vai para test-results/web-vitals/ (relatório em npm run vitals:report).
  */
 
@@ -77,8 +78,10 @@ async function nextRenderingUpdate(page: Page) {
 }
 
 test.describe('Web Vitals de laboratório (#53)', () => {
-  test('toda rota dos sitemaps tem orçamento', () => {
-    expect(budgets).toHaveLength(18);
+  test('cada rota do routes.json tem orçamento, uma única vez', () => {
+    const keys = budgets.map(({ app, route }) => `${app} ${route}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys).toHaveLength(loadRoutes().routes.length);
   });
 
   for (const budget of budgets) {

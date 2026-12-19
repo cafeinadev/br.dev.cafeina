@@ -256,9 +256,9 @@
         <h2 id="vitals-title">Web Vitals de laboratório por rota (2.9)</h2>
         <p>
           <code>tests/web-vitals.spec.ts</code> mede LCP, CLS e INP com
-          <code>PerformanceObserver</code>, sem dependências, na landing e em toda rota do sitemap:
+          <code>PerformanceObserver</code>, sem dependências, na landing e em toda rota do <code>routes.json</code>:
           carrega a página, interage com clique e teclado e rola até o fim para que as seções sob
-          demanda contem no CLS. Os limites ficam em <code>scripts/check-budgets.mjs</code> (padrão
+          demanda contem no CLS. Os limites ficam no <code>routes.json</code> (padrão
           LCP ≤ 2,5 s, CLS ≤ 0,1 e INP ≤ 200 ms), seguem para o <code>registry.json</code> e o
           relatório de cada execução aparece no resumo do job de verificação da CI.
         </p>

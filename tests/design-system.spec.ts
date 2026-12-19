@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, statSync } from 'node:fs';
+import { htmlRoutes, loadRoutes } from '../scripts/routes.mjs';
 import { applyWideFallback, measureOverflow } from './fixtures/fonts/wide-fallback.mjs';
 
 async function scrollLazyLabSections(page: Page) {
@@ -2495,15 +2496,15 @@ test.describe('AI Studio (/lab/ai-studio/) (#34)', () => {
 });
 
 test.describe('Release 2.9 · matriz multi-rota (#38, #59)', () => {
-  const sitemap = readFileSync('apps/design-system/sitemap.xml', 'utf8');
-  const routes = [
-    ...sitemap.matchAll(/<loc>https:\/\/design-system\.cafeina\.dev\.br(\/[^<]*)<\/loc>/g),
-  ].map((match) => match[1]);
+  // Rotas da montagem de integração, do routes.json (#116): DS na raiz e Lab em /lab/.
+  const manifest = loadRoutes();
+  const routes = manifest.integration.map((route) => route.integrationPath as string);
   const slugOf = (route: string) =>
     route.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'foundations';
 
-  test('o sitemap lista as 17 rotas do Design System 2.9', () => {
-    expect(routes).toHaveLength(17);
+  test('a matriz cobre cada página gerada em dist/integration, uma única vez', () => {
+    expect(new Set(routes).size).toBe(routes.length);
+    expect([...routes].sort()).toEqual(htmlRoutes('dist/integration'));
     expect(routes).toContain('/lab/cinema/');
   });
 

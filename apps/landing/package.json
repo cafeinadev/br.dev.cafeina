@@ -4,6 +4,6 @@
   "private": true,
   "scripts": {
     "dev": "APP=landing vite --config ../../vite.config.js --port 4200",
-    "build": "APP=landing vite build --config ../../vite.config.js && cp _redirects sitemap.xml ../../dist/landing/"
+    "build": "APP=landing vite build --config ../../vite.config.js && cp _redirects ../../dist/landing/"
   }
 }
