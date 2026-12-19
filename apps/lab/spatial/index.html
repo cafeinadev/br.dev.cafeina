@@ -227,7 +227,8 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
           <p>
             Um produto real da marca, modelado no Blender a partir do símbolo oficial em SVG e
             exportado em glTF comprimido. Gire, aproxime e troque o acabamento em tempo real. A
-            cônica, de sublimação, traz a assinatura impressa e só é baixada quando escolhida.
+            cônica e a xícara do mockup, de sublimação, trazem a assinatura impressa e só são
+            baixadas quando escolhidas.
           </p>
           <dl class="experiment__notes">
             <dt>Pipeline</dt>
@@ -245,7 +246,7 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
             <dt>Mouse, toque e teclado</dt>
             <dd>
               Arraste para orbitar, role ou faça pinça para o zoom. No palco, setas giram,
-              <kbd>+</kbd> e <kbd>-</kbd> aproximam, <kbd>1</kbd> a <kbd>7</kbd> trocam a caneca e
+              <kbd>+</kbd> e <kbd>-</kbd> aproximam, <kbd>1</kbd> a <kbd>9</kbd> trocam a caneca e
               o acabamento e <kbd>0</kbd> volta ao enquadramento inicial.
             </dd>
           </dl>
@@ -266,7 +267,7 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
               height="720"
               tabindex="0"
               role="img"
-              aria-label="Caneca Cafeína Dev em 3D. Setas giram, mais e menos aproximam, 1 a 7 trocam a caneca e o acabamento e 0 reinicia."
+              aria-label="Caneca Cafeína Dev em 3D. Setas giram, mais e menos aproximam, 1 a 9 trocam a caneca e o acabamento e 0 reinicia."
               hidden
             ></canvas>
           </div>
@@ -300,6 +301,14 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
                   ><input type="radio" name="p3d-finish" value="conica-preta-mono" /> Preta, logo
                   preto</label
                 >
+              </fieldset>
+              <fieldset>
+                <legend>Xícara</legend>
+                <label
+                  ><input type="radio" name="p3d-finish" value="xicara-branca" /> Branca e
+                  amarela</label
+                >
+                <label><input type="radio" name="p3d-finish" value="xicara-preta" /> Preta</label>
               </fieldset>
             </fieldset>
             <button type="button" class="spatial-btn" id="p3d-spin" aria-pressed="false" disabled>

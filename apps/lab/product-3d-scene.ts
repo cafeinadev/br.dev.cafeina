@@ -28,11 +28,16 @@ import { createRenderer, loadGltf, proveWebGpu, studioEnvironment } from './thre
 
 /** Caneca clássica (caneca.py): a da narrativa e do Estúdio. */
 export type ClassicFinishId = 'grafite' | 'amarelo' | 'branco';
-/** Caneca cônica de sublimação (caneca_conica.py): cor do interior e da alça e logo. */
-export type ConicaFinishId =
-  'conica-amarela' | 'conica-amarela-mono' | 'conica-preta' | 'conica-preta-mono';
-export type FinishId = ClassicFinishId | ConicaFinishId;
-export type ModelId = 'classica' | 'conica';
+/** Canecas de sublimação (caneca_conica.py): cônica das fotos e xícara do mockup do DS. */
+export type SublimationFinishId =
+  | 'conica-amarela'
+  | 'conica-amarela-mono'
+  | 'conica-preta'
+  | 'conica-preta-mono'
+  | 'xicara-branca'
+  | 'xicara-preta';
+export type FinishId = ClassicFinishId | SublimationFinishId;
+export type SublimationModelId = 'conica' | 'xicara';
 
 export interface ProductView {
   /** Graus em torno do eixo vertical; 0 = emblema de frente. */
@@ -71,15 +76,66 @@ const FINISHES: Record<ClassicFinishId, { body: string; roughness: number; emble
   amarelo: { body: '#fdda0d', roughness: 0.34, emblem: '#333530' },
   branco: { body: '#efece4', roughness: 0.5, emblem: '#fdda0d' },
 };
-// Interior e alça esmaltados; a estampa é a assinatura colorida ou toda em preto.
-const CONICA: Record<ConicaFinishId, { color: string; mono: boolean }> = {
-  'conica-amarela': { color: '#fdda0d', mono: false },
-  'conica-amarela-mono': { color: '#fdda0d', mono: true },
-  'conica-preta': { color: '#1f201e', mono: false },
-  'conica-preta-mono': { color: '#1f201e', mono: true },
+type StampMode = 'color' | 'mono' | 'light';
+const WHITE = '#f6f5f1';
+const INK = '#1f201e';
+const YELLOW = '#fdda0d';
+// Corpo, interior e alça esmaltados. A estampa é a assinatura colorida, toda em preto ou, sobre
+// cerâmica preta, com "cafeína" em branco (como no mockup).
+const SUBLIMATION: Record<
+  SublimationFinishId,
+  { model: SublimationModelId; exterior: string; color: string; stamp: StampMode }
+> = {
+  'conica-amarela': { model: 'conica', exterior: WHITE, color: YELLOW, stamp: 'color' },
+  'conica-amarela-mono': { model: 'conica', exterior: WHITE, color: YELLOW, stamp: 'mono' },
+  'conica-preta': { model: 'conica', exterior: WHITE, color: INK, stamp: 'color' },
+  'conica-preta-mono': { model: 'conica', exterior: WHITE, color: INK, stamp: 'mono' },
+  'xicara-branca': { model: 'xicara', exterior: WHITE, color: YELLOW, stamp: 'color' },
+  'xicara-preta': { model: 'xicara', exterior: INK, color: INK, stamp: 'light' },
 };
-const MONO_INK = '#1f201e';
-const isConica = (id: FinishId): id is ConicaFinishId => id in CONICA;
+const isSublimation = (id: FinishId): id is SublimationFinishId => id in SUBLIMATION;
+
+/** Cópia da estampa com as cores trocadas, mesma amostragem (inclusive o KHR_texture_transform). */
+const recolor = (map: Texture, mode: Exclude<StampMode, 'color'>): Texture => {
+  const image = map.image as CanvasImageSource & { width: number; height: number };
+  const canvas2d = document.createElement('canvas');
+  canvas2d.width = image.width;
+  canvas2d.height = image.height;
+  const ctx = canvas2d.getContext('2d', { willReadFrequently: mode === 'light' });
+  if (!ctx) return map;
+  ctx.drawImage(image, 0, 0);
+  if (mode === 'mono') {
+    // Toda a tinta em preto.
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = INK;
+    ctx.fillRect(0, 0, canvas2d.width, canvas2d.height);
+  } else {
+    // Para fundo escuro: o grafite das letras vira branco, o amarelo fica.
+    const pixels = ctx.getImageData(0, 0, canvas2d.width, canvas2d.height);
+    const data = pixels.data;
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i]!;
+      const g = data[i + 1]!;
+      const b = data[i + 2]!;
+      if (Math.max(r, g, b) - Math.min(r, g, b) < 60 && r < 200) {
+        data[i] = 246;
+        data[i + 1] = 245;
+        data[i + 2] = 241;
+      }
+    }
+    ctx.putImageData(pixels, 0, 0);
+  }
+  const texture = new CanvasTexture(canvas2d);
+  texture.flipY = map.flipY;
+  texture.colorSpace = map.colorSpace;
+  texture.anisotropy = map.anisotropy;
+  texture.channel = map.channel;
+  texture.offset.copy(map.offset);
+  texture.repeat.copy(map.repeat);
+  texture.rotation = map.rotation;
+  texture.center.copy(map.center);
+  return texture;
+};
 
 const clamp = (value: number, [min, max]: readonly [number, number]) =>
   Math.min(max, Math.max(min, value));
@@ -87,8 +143,8 @@ const clamp = (value: number, [min, max]: readonly [number, number]) =>
 export interface ProductSceneOptions {
   /** Distância da câmera em múltiplos do maior lado do modelo; menor enquadra mais perto. */
   framing?: number;
-  /** URL do glTF da caneca cônica; sem ele, só os acabamentos da clássica. */
-  conicaUrl?: string;
+  /** URLs dos glTF das canecas de sublimação; sem elas, só os acabamentos da clássica. */
+  models?: Partial<Record<SublimationModelId, string>>;
 }
 
 interface Variant {
@@ -96,6 +152,8 @@ interface Variant {
   size: Vector3;
   materials: Map<string, MeshStandardMaterial>;
   meshes: Mesh[];
+  /** Estampas por modo, criadas na primeira vez que o modo aparece. */
+  stamps: Map<StampMode, Texture>;
 }
 
 export async function createProductScene(
@@ -141,14 +199,16 @@ export async function createProductScene(
       meshes.push(mesh);
       for (const material of own) materials.set(material.name, material);
     });
-    return { root, size: box.getSize(new Vector3()), materials, meshes };
+    const stamps = new Map<StampMode, Texture>();
+    const map = materials.get('estampa')?.map;
+    if (map) stamps.set('color', map);
+    return { root, size: box.getSize(new Vector3()), materials, meshes, stamps };
   };
 
   const classic = prepare((await loadGltf(modelUrl)).scene);
   const size = classic.size;
   let active = classic;
-  let conica: Promise<Variant> | null = null;
-  let monoStamp: Texture | null = null;
+  const variants = new Map<SublimationModelId, Promise<Variant>>();
 
   // Chão invisível que só recebe a sombra: a caneca pousa no palco em vez de flutuar.
   const ground = new MeshObject(new PlaneGeometry(1, 1), new ShadowNodeMaterial());
@@ -178,36 +238,8 @@ export async function createProductScene(
   let wireframe = false;
   show(classic);
 
-  // Assinatura monocromática: a mesma textura com a tinta preta no lugar das cores.
-  const monoFrom = (map: Texture): Texture => {
-    if (monoStamp) return monoStamp;
-    const image = map.image as CanvasImageSource & { width: number; height: number };
-    const canvas2d = document.createElement('canvas');
-    canvas2d.width = image.width;
-    canvas2d.height = image.height;
-    const ctx = canvas2d.getContext('2d');
-    if (!ctx) return map;
-    ctx.drawImage(image, 0, 0);
-    ctx.globalCompositeOperation = 'source-in';
-    ctx.fillStyle = MONO_INK;
-    ctx.fillRect(0, 0, canvas2d.width, canvas2d.height);
-    const texture = new CanvasTexture(canvas2d);
-    // Mesma amostragem da original, inclusive o KHR_texture_transform da quantização.
-    texture.flipY = map.flipY;
-    texture.colorSpace = map.colorSpace;
-    texture.anisotropy = map.anisotropy;
-    texture.channel = map.channel;
-    texture.offset.copy(map.offset);
-    texture.repeat.copy(map.repeat);
-    texture.rotation = map.rotation;
-    texture.center.copy(map.center);
-    monoStamp = texture;
-    return texture;
-  };
-
   const camera = new PerspectiveCamera(32, 16 / 9, 0.05, 20);
   const baseDistance = Math.max(size.x, size.y, size.z) * (options.framing ?? 2.6);
-  let colorStamp: Texture | null = null;
   const view: ProductView = { ...INITIAL_VIEW, azimuth: (INITIAL_VIEW.azimuth + 360) % 360 };
   let spin = false;
   let running = false;
@@ -266,19 +298,32 @@ export async function createProductScene(
     emblem?.color.lerpColors(colorA.set(a.emblem), colorB.set(b.emblem), t);
   };
   const setFinish = async (id: FinishId) => {
-    if (!isConica(id)) {
+    if (!isSublimation(id)) {
       blendFinish(id, id, 1);
       return;
     }
-    if (!options.conicaUrl) throw new Error('modelo da caneca cônica ausente');
-    conica ??= loadGltf(options.conicaUrl).then((gltf) => prepare(gltf.scene));
-    const variant = await conica;
-    const finish = CONICA[id];
+    const finish = SUBLIMATION[id];
+    const url = options.models?.[finish.model];
+    if (!url) throw new Error(`modelo ${finish.model} ausente`);
+    let pending = variants.get(finish.model);
+    if (!pending) {
+      pending = loadGltf(url).then((gltf) => prepare(gltf.scene));
+      // Uma falha de rede não fica guardada: a próxima escolha tenta de novo.
+      pending.catch(() => variants.delete(finish.model));
+      variants.set(finish.model, pending);
+    }
+    const variant = await pending;
+    variant.materials.get('exterior')?.color.set(finish.exterior);
     variant.materials.get('cor')?.color.set(finish.color);
     const stamp = variant.materials.get('estampa');
-    if (stamp?.map) {
-      colorStamp ??= stamp.map;
-      stamp.map = finish.mono ? monoFrom(colorStamp) : colorStamp;
+    const original = variant.stamps.get('color');
+    if (stamp && original) {
+      let map = variant.stamps.get(finish.stamp);
+      if (!map && finish.stamp !== 'color') {
+        map = recolor(original, finish.stamp);
+        variant.stamps.set(finish.stamp, map);
+      }
+      stamp.map = map ?? original;
       stamp.needsUpdate = true;
     }
     if (active !== variant) show(variant);
@@ -347,7 +392,13 @@ export async function createProductScene(
       setRunning(false);
       cancelAnimationFrame(pending);
       pmrem.dispose();
-      monoStamp?.dispose();
+      void Promise.allSettled([...variants.values()]).then((all) => {
+        for (const result of all) {
+          if (result.status !== 'fulfilled') continue;
+          for (const [mode, texture] of result.value.stamps)
+            if (mode !== 'color') texture.dispose();
+        }
+      });
       ground.geometry.dispose();
       (ground.material as ShadowNodeMaterial).dispose();
       renderer.dispose();

@@ -7,8 +7,12 @@ import { webGpuUnavailableReason } from './gpu-support';
 import type { FinishId, ProductScene, ProductView } from './product-3d-scene';
 
 const MODEL_URL = new URL('./media/caneca.glb', import.meta.url).href;
-// A cônica só é baixada quando um acabamento dela é escolhido.
-const CONICA_URL = new URL('./media/caneca-conica.glb', import.meta.url).href;
+// As canecas de sublimação só são baixadas quando um acabamento delas é escolhido.
+const MODELS = {
+  conica: new URL('./media/caneca-conica.glb', import.meta.url).href,
+  xicara: new URL('./media/caneca-xicara.glb', import.meta.url).href,
+};
+const MODEL_NAME = { conica: 'a caneca cônica', xicara: 'a xícara' } as const;
 // Mesmo enquadramento do pôster (scripts/blender/caneca.py, POSTER_FRAMING).
 const FRAMING = 2.5;
 const FINISH_LABEL: Record<FinishId, string> = {
@@ -19,6 +23,8 @@ const FINISH_LABEL: Record<FinishId, string> = {
   'conica-amarela-mono': 'Cônica amarela, logo preto',
   'conica-preta': 'Cônica preta',
   'conica-preta-mono': 'Cônica preta, logo preto',
+  'xicara-branca': 'Xícara branca e amarela',
+  'xicara-preta': 'Xícara preta',
 };
 const FINISH_KEYS: Record<string, FinishId> = {
   '1': 'grafite',
@@ -28,8 +34,10 @@ const FINISH_KEYS: Record<string, FinishId> = {
   '5': 'conica-amarela-mono',
   '6': 'conica-preta',
   '7': 'conica-preta-mono',
+  '8': 'xicara-branca',
+  '9': 'xicara-preta',
 };
-const OPTIONS = { framing: FRAMING, conicaUrl: CONICA_URL };
+const OPTIONS = { framing: FRAMING, models: MODELS };
 const ROTATE_STEP = 15;
 const TILT_STEP = 8;
 const ZOOM_STEP = 1.15;
@@ -107,19 +115,20 @@ export function mountProduct3d(section: HTMLElement): void {
       return;
     }
     const request = ++finishRequest;
-    const loading = id.startsWith('conica') && !stage.dataset.conica;
+    const model = (Object.keys(MODELS) as (keyof typeof MODELS)[]).find((m) => id.startsWith(m));
+    const loaded = new Set((stage.dataset.models ?? '').split(' '));
+    const loading = model !== undefined && !loaded.has(model);
     if (loading) {
       stage.setAttribute('aria-busy', 'true');
-      setStatus('Carregando a caneca cônica…');
+      setStatus(`Carregando ${MODEL_NAME[model]}…`);
     }
     try {
       await scene.setFinish(id);
-      if (id.startsWith('conica')) stage.dataset.conica = '';
+      if (loading) stage.dataset.models = [...loaded, model].join(' ').trim();
     } catch (error) {
-      if (request === finishRequest) {
-        setStatus(
-          `A caneca cônica não abriu: ${error instanceof Error ? error.message : 'falha de rede'}.`,
-        );
+      if (request === finishRequest && model) {
+        const why = error instanceof Error ? error.message : 'falha de rede';
+        setStatus(`Não deu para abrir ${MODEL_NAME[model]}: ${why}.`);
       }
       return;
     } finally {
