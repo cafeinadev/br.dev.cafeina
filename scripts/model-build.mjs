@@ -61,7 +61,7 @@ try {
   const glb = join(OUT_DIR, 'caneca.glb');
   run(resolve('node_modules/.bin/gltfpack'), ['-i', rawGlb, '-o', glb, '-cc']);
 
-  const toWebp = (png, webp) => {
+  const toWebp = (png, webp, alpha = false) => {
     let bytes = Infinity;
     for (const quality of [82, 74, 66, 58, 50]) {
       run('ffmpeg', [
@@ -72,6 +72,7 @@ try {
         png,
         '-c:v',
         'libwebp',
+        ...(alpha ? ['-pix_fmt', 'yuva420p'] : []),
         '-quality',
         String(quality),
         webp,
@@ -84,7 +85,8 @@ try {
     }
     return bytes;
   };
-  const size = toWebp(posterPng, join(OUT_DIR, 'caneca-poster.webp'));
+  // O pôster da caneca tem fundo transparente: o gradiente do palco (#p3d-stage) fica atrás.
+  const size = toWebp(posterPng, join(OUT_DIR, 'caneca-poster.webp'), true);
   toWebp(studioPng, join(OUT_DIR, 'estudio-poster.webp'));
   const frames = readdirSync(storyboard).filter((file) => file.endsWith('.png'));
   for (const frame of frames) {
