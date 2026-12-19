@@ -41,4 +41,4 @@ Use `npm run doctor -- --skip-browser` quando não houver Chromium disponível, 
 
 ## Publicação
 
-O `Verify` e o `Visual diff` rodam em todo PR e precisam ficar verdes. O `Deploy` fica skipped em PR e, no push para `main`, publica na Cloudflare Pages o build verificado. Veja a seção CI, merge e publicação do `SPEC.md`.
+O `Verify` e o `Visual diff` rodam em todo PR e precisam ficar verdes. O `Deploy` fica skipped em PR e, no push para `main`, compara o artefato com o inventário do Verify, publica na Cloudflare Pages o build verificado e confere os dois domínios (`npm run domains:check`). Veja a seção CI, merge e publicação do `SPEC.md`.

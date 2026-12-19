@@ -79,7 +79,7 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 1. Todo trabalho acontece numa branch, com pull request em rascunho.
 2. O job **Verify** (doctor, orçamentos e E2E com axe) e o **Visual diff** rodam em todo PR e precisam ficar verdes.
 3. O merge é squash e acontece só com a aprovação explícita do Thiago.
-4. Os workflows publicam artefatos verificados da `main`. Landing e Design System usam Cloudflare Pages. Creative Lab e Tech Creator têm workflows independentes com Workers Static Assets. A montagem de integração em `dist/integration` serve apenas para testes.
+4. Os workflows publicam artefatos verificados da `main`. Landing e Design System usam Cloudflare Pages: `npm run build:site` gera os dois pacotes e `scripts/site-dist.mjs` exige `index.html`, `sitemap.xml` em XML, `robots.txt` com o sitemap do próprio domínio e os `_redirects`. O Verify grava o inventário (bytes e SHA-256) do pacote, o Deploy recusa um artefato que difira dele e, depois de publicar, `npm run domains:check` confere nos dois domínios a versão publicada, o robots, os sitemaps e os 301. Creative Lab e Tech Creator têm workflows independentes com Workers Static Assets. A montagem de integração em `dist/integration` serve apenas para testes.
 5. Antes de cada commit, rode `npm run doctor`. Use a skill `cafeina-quality-gate` como checklist.
 
 ## Números
