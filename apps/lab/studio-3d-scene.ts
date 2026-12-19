@@ -16,9 +16,13 @@ import {
   Scene,
   Vector3,
 } from 'three/webgpu';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { type Backend, createRenderer, proveWebGpu, studioEnvironment } from './three-runtime';
+import {
+  type Backend,
+  createRenderer,
+  loadGltf,
+  proveWebGpu,
+  studioEnvironment,
+} from './three-runtime';
 
 export interface StudioView {
   azimuth: number;
@@ -40,6 +44,11 @@ export interface StudioScene {
   setView(next: Partial<StudioView>): void;
   /** Leva a câmera até o objeto (ou de volta ao conjunto, com null) e o destaca. */
   focus(id: string | null): void;
+  /**
+   * Câmera entra no objeto antes de abrir o case; resolve quando chega (na hora, com
+   * movimento reduzido). Depois, focus(id) devolve o enquadramento do objeto.
+   */
+  enter(id: string): Promise<void>;
   highlight(id: string | null): void;
   reset(): void;
   resize(): void;
@@ -100,9 +109,7 @@ export async function createStudioScene(
   fill.position.set(2.4, 1, 2.8);
   scene.add(key, key.target, rim, fill);
 
-  const loader = new GLTFLoader();
-  loader.setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(modelUrl);
+  const gltf = await loadGltf(modelUrl);
   scene.add(gltf.scene);
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((child) => {
@@ -184,6 +191,29 @@ export async function createStudioScene(
     return boxes;
   };
 
+  // Giro de apresentação: ao receber foco, o objeto dá uma volta no plinto (4 s) e para.
+  // Termina sozinho em menos de 5 s (WCAG 2.2.2) e não acontece com movimento reduzido.
+  const SPIN_MS = 4000;
+  let spin: { node: Object3D; from: number; start: number } | null = null;
+  const startSpin = (id: string | null) => {
+    if (spin) spin.node.rotation.y = spin.from;
+    spin = null;
+    const entry = id ? objects.get(id) : null;
+    if (!entry || options.instant) return;
+    spin = { node: entry.node, from: entry.node.rotation.y, start: performance.now() };
+  };
+  const stepSpin = () => {
+    if (!spin) return false;
+    const t = Math.min(1, (performance.now() - spin.start) / SPIN_MS);
+    const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+    spin.node.rotation.y = spin.from + eased * Math.PI * 2;
+    if (t < 1) return true;
+    spin.node.rotation.y = spin.from;
+    spin = null;
+    return false;
+  };
+  let arrived: (() => void) | null = null;
+
   const draw = () => {
     place();
     renderer.render(scene, camera);
@@ -197,13 +227,18 @@ export async function createStudioScene(
     view.azimuth += (goal.view.azimuth - view.azimuth) * ease;
     view.elevation += (goal.view.elevation - view.elevation) * ease;
     view.distance += (goal.view.distance - view.distance) * ease;
+    const spinning = stepSpin();
     draw();
     const moving =
       target.distanceTo(goal.target) > 1e-3 ||
       Math.abs(goal.view.azimuth - view.azimuth) > 0.05 ||
       Math.abs(goal.view.elevation - view.elevation) > 0.05 ||
       Math.abs(goal.view.distance - view.distance) > 1e-3;
-    if (moving) raf = requestAnimationFrame(settle);
+    if (!moving && arrived) {
+      arrived();
+      arrived = null;
+    }
+    if (moving || spinning) raf = requestAnimationFrame(settle);
   };
   const schedule = () => {
     raf ||= requestAnimationFrame(settle);
@@ -244,6 +279,7 @@ export async function createStudioScene(
       schedule();
     },
     focus(id) {
+      if (id !== focused) startSpin(id);
       focused = id;
       const entry = id ? objects.get(id) : null;
       if (entry) {
@@ -258,12 +294,30 @@ export async function createStudioScene(
       paint();
       schedule();
     },
+    enter(id) {
+      const entry = objects.get(id);
+      if (!entry) return Promise.resolve();
+      startSpin(null);
+      focused = id;
+      entry.box.getCenter(goal.target);
+      const az = Math.atan2(goal.target.x, 4) * (180 / Math.PI);
+      // Mais perto que o limite do arrasto: é a câmera entrando no case.
+      goal.view = { azimuth: clamp(az, STUDIO_LIMITS.azimuth), elevation: 10, distance: 1.5 };
+      paint();
+      arrived?.();
+      const done = new Promise<void>((resolve) => {
+        arrived = resolve;
+      });
+      schedule();
+      return done;
+    },
     highlight(id) {
       highlighted = id;
       paint();
       schedule();
     },
     reset() {
+      startSpin(null);
       focused = null;
       highlighted = null;
       goal.target.copy(HOME_TARGET);
@@ -277,6 +331,7 @@ export async function createStudioScene(
     },
     dispose() {
       cancelAnimationFrame(raf);
+      arrived?.();
       pmrem.dispose();
       renderer.dispose();
     },

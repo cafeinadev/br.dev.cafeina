@@ -6,8 +6,10 @@ import {
   type SpatialShadingId,
   type SpatialWebGLRenderer,
 } from './webgl-studio';
+import type { SpatialThreeRenderer } from './spatial-three';
+import { webGpuUnavailableReason } from './gpu-support';
 
-type EngineMode = 'webgl' | 'canvas2d';
+type EngineMode = 'three' | 'webgl' | 'canvas2d';
 type Point3 = [number, number, number];
 
 interface Face2D {
@@ -264,6 +266,7 @@ export function mountSpatial(section: HTMLElement) {
   const stage = section.querySelector<HTMLElement>('.spatial-stage');
   const fallback = section.querySelector<HTMLElement>('.experiment__fallback');
   const glCanvas = section.querySelector<HTMLCanvasElement>('#spatial-webgl-canvas');
+  let threeCanvas = section.querySelector<HTMLCanvasElement>('#spatial-three-canvas');
   const canvas2d = section.querySelector<HTMLCanvasElement>('#spatial-canvas');
   const sceneSelect = section.querySelector<HTMLSelectElement>('#spatial-scene');
   const engineSelect = section.querySelector<HTMLSelectElement>('#spatial-engine');
@@ -298,14 +301,25 @@ export function mountSpatial(section: HTMLElement) {
   const renderer: SpatialWebGLRenderer | null = createWebGLRenderer(glCanvas);
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  let engine: EngineMode = renderer ? 'webgl' : 'canvas2d';
+  // Motor escolhido. O padrão é o Three.js (PBR e sombras), baixado quando a seção aparece;
+  // até ele chegar, ou se falhar, o GLSL puro desenha (e o Canvas 2D sem WebGL).
+  let engine: EngineMode = renderer ? 'three' : 'canvas2d';
   if (!renderer) {
-    const glOption = engineSelect.querySelector<HTMLOptionElement>('option[value="webgl"]');
-    if (glOption) glOption.disabled = true;
-    engineSelect.value = 'canvas2d';
-  } else {
-    engineSelect.value = 'webgl';
+    for (const value of ['three', 'webgl']) {
+      const option = engineSelect.querySelector<HTMLOptionElement>(`option[value="${value}"]`);
+      if (option) option.disabled = true;
+    }
   }
+  engineSelect.value = engine;
+  let three: SpatialThreeRenderer | null = null;
+  let threeState: 'idle' | 'loading' | 'ready' | 'failed' = threeCanvas ? 'idle' : 'failed';
+  let threeNote = '';
+  const glReady = () => renderer !== null && !renderer.isContextLost();
+  const activeEngine = (): EngineMode => {
+    if (engine === 'three' && three) return 'three';
+    if (engine !== 'canvas2d' && glReady()) return 'webgl';
+    return 'canvas2d';
+  };
 
   let orbiting = false;
   let inViewport = true;
@@ -332,26 +346,37 @@ export function mountSpatial(section: HTMLElement) {
     const width = Math.max(STAGE_WIDTH, Math.round(stage.clientWidth * dpr));
     const height = Math.max(STAGE_HEIGHT, Math.round(stage.clientHeight * dpr));
     renderer?.resize(width, height);
+    if (threeCanvas) {
+      threeCanvas.width = width;
+      threeCanvas.height = height;
+    }
+    three?.resize(width, height);
   };
 
   const syncActiveCanvas = () => {
-    const useWebGL = engine === 'webgl' && renderer !== null && !renderer.isContextLost();
-    if (!useWebGL && engine === 'webgl') {
+    if (engine === 'webgl' && !glReady()) {
       engine = 'canvas2d';
       engineSelect.value = 'canvas2d';
     }
+    const active = activeEngine();
 
     if (fallback) fallback.hidden = true;
-    glCanvas.hidden = !useWebGL;
-    canvas2d.hidden = useWebGL;
+    glCanvas.hidden = active !== 'webgl';
+    canvas2d.hidden = active !== 'canvas2d';
+    if (threeCanvas) threeCanvas.hidden = active !== 'three';
     stage.dataset.interactive = '';
+    stage.dataset.engine = active;
 
     if (statusEl) {
-      const apiLabel = useWebGL
-        ? renderer?.mode === 'webgl2'
-          ? 'WebGL2 + GLSL'
-          : 'WebGL + GLSL'
-        : 'Canvas 2D (fallback)';
+      const glLabel = renderer?.mode === 'webgl2' ? 'WebGL2 + GLSL' : 'WebGL + GLSL';
+      const apiLabel =
+        active === 'three'
+          ? `Three.js PBR em ${three?.backend ?? 'WebGL2'}${threeNote}`
+          : active === 'webgl'
+            ? engine === 'three' && threeState === 'loading'
+              ? `${glLabel} (carregando o Three.js)`
+              : glLabel
+            : 'Canvas 2D (fallback)';
       const sceneLabel = sceneSelect.value === 'lamp' ? 'Luz de estúdio' : 'Escultura de anéis';
       const motionNote = reducedMotionQuery.matches
         ? ' Movimento reduzido ativo.'
@@ -389,18 +414,25 @@ export function mountSpatial(section: HTMLElement) {
     );
 
     syncActiveCanvas();
+    const params = {
+      scene,
+      yawDeg,
+      pitchDeg,
+      focal,
+      lightX: lightPercent / 85,
+      material,
+      lighting,
+      shading,
+    };
+    const active = activeEngine();
 
-    if (engine === 'webgl' && renderer && !renderer.isContextLost()) {
-      renderer.render({
-        scene,
-        yawDeg,
-        pitchDeg,
-        focal,
-        lightX: lightPercent / 85,
-        material,
-        lighting,
-        shading,
-      });
+    if (active === 'three' && three) {
+      three.render(params);
+      return;
+    }
+
+    if (active === 'webgl' && renderer) {
+      renderer.render(params);
       return;
     }
 
@@ -478,10 +510,50 @@ export function mountSpatial(section: HTMLElement) {
   });
   resizeObserver.observe(stage);
 
+  const loadThree = async () => {
+    if (threeState !== 'idle' || !threeCanvas) return;
+    threeState = 'loading';
+    renderFrame();
+    try {
+      const reason = (await webGpuUnavailableReason()) ?? '';
+      const { createSpatialThree } = await import('./spatial-three');
+      try {
+        three = await createSpatialThree(threeCanvas, reason !== '');
+        threeNote = reason ? ` (WebGPU indisponível: ${reason})` : '';
+      } catch (error) {
+        if (reason) throw error;
+        // O canvas já tem contexto webgpu: um canvas novo recebe o WebGL2.
+        const fresh = threeCanvas.cloneNode() as HTMLCanvasElement;
+        threeCanvas.replaceWith(fresh);
+        threeCanvas = fresh;
+        three = await createSpatialThree(threeCanvas, true);
+        threeNote = ` (WebGPU recusado: ${error instanceof Error ? error.message : 'erro'})`;
+      }
+      threeState = 'ready';
+      syncCanvasResolution();
+    } catch (error) {
+      three = null;
+      threeState = 'failed';
+      const option = engineSelect.querySelector<HTMLOptionElement>('option[value="three"]');
+      if (option) option.disabled = true;
+      if (engine === 'three') {
+        engine = glReady() ? 'webgl' : 'canvas2d';
+        engineSelect.value = engine;
+      }
+      renderFrame();
+      if (statusEl) {
+        statusEl.textContent = `Three.js indisponível (${error instanceof Error ? error.message : 'erro'}); seguindo em ${engine === 'webgl' ? 'WebGL + GLSL' : 'Canvas 2D'}.`;
+      }
+      return;
+    }
+    renderFrame();
+  };
+
   const visibilityObserver = new IntersectionObserver(
     (entries) => {
       const visible = entries.some((entry) => entry.isIntersecting);
       inViewport = visible;
+      if (visible && engine === 'three') void loadThree();
       if (visible && orbiting && !reducedMotionQuery.matches && !rafId) {
         lastFrameTime = 0;
         rafId = requestAnimationFrame(stepOrbit);
@@ -501,26 +573,46 @@ export function mountSpatial(section: HTMLElement) {
 
   sceneSelect.addEventListener('change', onControlChange);
   engineSelect.addEventListener('change', () => {
-    engine = engineSelect.value === 'webgl' && renderer ? 'webgl' : 'canvas2d';
+    const value = engineSelect.value as EngineMode;
+    engine = value === 'canvas2d' || !renderer ? 'canvas2d' : value;
+    if (engine === 'three') void loadThree();
     renderFrame();
   });
   materialSelect.addEventListener('change', renderFrame);
   lightingSelect?.addEventListener('change', renderFrame);
   shadingSelect?.addEventListener('change', renderFrame);
 
-  exportBtn?.addEventListener('click', () => {
+  exportBtn?.addEventListener('click', async () => {
     renderFrame();
-    const activeCanvas =
-      engine === 'webgl' && renderer && !renderer.isContextLost() ? glCanvas : canvas2d;
     const scene = sceneSelect.value === 'lamp' ? 'lamp' : 'rings';
-    const lighting = lightingSelect?.value || 'amber';
-    const shading = shadingSelect?.value || 'shaded';
+    const lighting = (lightingSelect?.value || 'amber') as SpatialLightingId;
+    const shading = (shadingSelect?.value || 'shaded') as SpatialShadingId;
+    let frame: { url: string; width: number; height: number };
+    if (activeEngine() === 'three' && three) {
+      frame = await three.exportPng({
+        scene,
+        yawDeg: angleInput.valueAsNumber,
+        pitchDeg: pitchInput.valueAsNumber,
+        focal: lensInput.valueAsNumber,
+        lightX: lightInput.valueAsNumber / 85,
+        material: (materialSelect.value || 'metal') as SpatialMaterialId,
+        lighting,
+        shading,
+      });
+    } else {
+      const activeCanvas = activeEngine() === 'webgl' ? glCanvas : canvas2d;
+      frame = {
+        url: activeCanvas.toDataURL('image/png'),
+        width: activeCanvas.width,
+        height: activeCanvas.height,
+      };
+    }
     const a = document.createElement('a');
-    a.href = activeCanvas.toDataURL('image/png');
+    a.href = frame.url;
     a.download = `cafeina-spatial-${scene}-${lighting}-${shading}.png`;
     a.click();
     if (statusEl) {
-      statusEl.textContent = `Frame PNG capturado (${activeCanvas.width}×${activeCanvas.height}) · ${lighting} / ${shading}.`;
+      statusEl.textContent = `Frame PNG capturado (${frame.width}×${frame.height}) · ${lighting} / ${shading}.`;
     }
   });
 
@@ -588,8 +680,10 @@ export function mountSpatial(section: HTMLElement) {
   stage.addEventListener('pointercancel', endDrag);
 
   glCanvas.addEventListener('webglcontextlost', () => {
-    engine = 'canvas2d';
-    engineSelect.value = 'canvas2d';
+    if (engine === 'webgl') {
+      engine = 'canvas2d';
+      engineSelect.value = 'canvas2d';
+    }
     renderFrame();
   });
 

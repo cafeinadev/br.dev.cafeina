@@ -105,15 +105,17 @@
               Arraste sobre o palco com mouse ou toque via <code>Pointer Events</code> ou ajuste
               rotação, inclinação e distância focal pelo teclado.
             </dd>
-            <dt>Shaders e materiais</dt>
+            <dt>Materiais físicos e sombra</dt>
             <dd>
-              Shaders GLSL nativos calculam luz difusa, brilho especular Blinn-Phong e borda Fresnel
-              nos modos metálico, fosco e vidro âmbar translúcido.
+              O motor padrão é o Three.js com materiais PBR, reflexo de um estúdio pré-filtrado e
+              sombra suave no palco, em WebGPU quando há adaptador e WebGL2 quando não há. Ele chega
+              num chunk próprio quando a seção aparece.
             </dd>
-            <dt>Motor e fallback</dt>
+            <dt>Comparativo e fallback</dt>
             <dd>
-              Renderizado em <code>WebGL2 / WebGL</code> sem bibliotecas externas, com comparativo
-              direto para <code>Canvas 2D</code> e imagem estática quando necessário.
+              O mesmo par de cenas roda em <code>WebGL2 / WebGL</code> com shaders GLSL escritos à
+              mão (luz difusa, Blinn-Phong e Fresnel) e em <code>Canvas 2D</code>, para comparar os
+              motores. Sem JavaScript, fica a imagem estática.
             </dd>
           </dl>
           <details>
@@ -140,6 +142,13 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
               alt=""
             />
             <canvas
+              id="spatial-three-canvas"
+              width="640"
+              height="360"
+              aria-hidden="true"
+              hidden
+            ></canvas>
+            <canvas
               id="spatial-webgl-canvas"
               width="640"
               height="360"
@@ -159,6 +168,7 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
             <label
               >Motor
               <select id="spatial-engine">
+                <option value="three">Three.js + PBR</option>
                 <option value="webgl">WebGL + GLSL</option>
                 <option value="canvas2d">Canvas 2D</option>
               </select>
@@ -206,8 +216,8 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
             <button type="button" id="spatial-export-png">Exportar frame PNG</button>
           </div>
           <p class="experiment__note" id="spatial-status" role="status" aria-live="polite">
-            Arraste o palco para orbitar ou ajuste os controles. Renderização em WebGL com fallback
-            para Canvas 2D.
+            Arraste o palco para orbitar ou ajuste os controles. Renderização em Three.js com
+            fallback para WebGL e Canvas 2D.
           </p>
         </div>
       </section>

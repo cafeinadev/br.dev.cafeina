@@ -1,6 +1,6 @@
 # Cafeína Dev
 
-A landing e o Design System são sites estáticos construídos com Vite. O Design System (versão 2.9) usa TypeScript em modo estrito. O filme Luz de estúdio carrega GSAP e ScrollTrigger ao ativar a exploração pela rolagem, o Produto 3D de `/lab/spatial/` carrega Three.js só depois do clique, e o símbolo em Rive de `/lab/interaction/` baixa o runtime só quando a seção se aproxima da tela.
+A landing e o Design System são sites estáticos construídos com Vite. O Design System (versão 2.9) usa TypeScript em modo estrito. O filme Luz de estúdio carrega GSAP e ScrollTrigger ao ativar a exploração pela rolagem, o Spatial Design de `/lab/spatial/` baixa o Three.js quando a seção aparece (com o GLSL puro desenhando até ele chegar), o Produto 3D só carrega a cena e o modelo depois do clique, e o símbolo em Rive de `/lab/interaction/` baixa o runtime só quando a seção se aproxima da tela.
 
 As regras do projeto (orçamentos, dependências e suas exceções, ferramentas permitidas com critério, matriz de qualidade, CI e merge) estão em [SPEC.md](SPEC.md), com os números gerados por `npm run spec:export`.
 

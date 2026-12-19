@@ -93,6 +93,24 @@ export function mountStudio3d(section: HTMLElement): void {
   };
   dialog.querySelector('[data-st-close]')?.addEventListener('click', () => dialog.close());
 
+  // A câmera entra no objeto e só então o case abre; ao fechar, volta ao enquadramento dele.
+  let entering = false;
+  let current: Project | null = null;
+  const enterProject = async (project: Project) => {
+    if (entering) return;
+    entering = true;
+    current = project;
+    try {
+      await scene?.enter(project.id);
+    } finally {
+      entering = false;
+    }
+    openProject(project);
+  };
+  dialog.addEventListener('close', () => {
+    if (current) scene?.focus(current.id);
+  });
+
   // Posiciona cada botão sobre o retângulo projetado do objeto (frações do palco).
   const onFrame = (frame: Map<string, ScreenBox>) => {
     for (const project of projects) {
@@ -132,7 +150,7 @@ export function mountStudio3d(section: HTMLElement): void {
       });
       button.addEventListener('pointerenter', () => scene?.highlight(project.id));
       button.addEventListener('pointerleave', () => scene?.highlight(null));
-      button.addEventListener('click', () => openProject(project));
+      button.addEventListener('click', () => void enterProject(project));
       button.addEventListener('keydown', (event) => {
         const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
         if (step) {

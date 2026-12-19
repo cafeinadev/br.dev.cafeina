@@ -95,7 +95,8 @@
 .narrative[data-mode='film'] .narrative__track {
   display: grid;
   gap: var(--cd-space-32);
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  /* O palco é a cena: fica com ~70% da trilha e o texto numa coluna estreita ao lado. */
+  grid-template-columns: minmax(0, 7fr) minmax(17rem, 3fr);
   align-items: start;
 }
 
