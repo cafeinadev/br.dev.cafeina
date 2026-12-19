@@ -111,7 +111,10 @@ export async function checkSite(site, { timeout = 10_000 } = {}) {
   for (const { from, to } of site.redirects) {
     const response = await request(site.base + from, timeout);
     const location = response.status ? response.headers.get('location') : null;
-    if (response.status !== 301 || location !== to)
+    // A Pages devolve `Location: /` quando o destino é o próprio domínio: o navegador resolve o
+    // caminho relativo contra a URL pedida, então comparamos o endereço resolvido no domínio real.
+    const target = location === null ? null : new URL(location, site.origin + from).href;
+    if (response.status !== 301 || target !== to)
       fail(
         from,
         `301 Location: ${to}`,

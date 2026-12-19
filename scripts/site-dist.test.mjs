@@ -196,7 +196,14 @@ async function pagesServer(dir, mode = 'ok') {
     const path = new URL(req.url, 'http://x').pathname;
     const redirect = mode === 'sem-redirect' ? null : resolveRedirect(rules, path);
     if (redirect) {
-      res.writeHead(redirect.status, { location: redirect.location }).end();
+      // Como a Cloudflare Pages: destino no próprio domínio vira caminho relativo.
+      const origin = new URL(redirect.location).origin;
+      const location =
+        mode === 'redirect-relativo' &&
+        SITES.some((site) => site.origin === origin && path.startsWith('/design-system'))
+          ? new URL(redirect.location).pathname
+          : redirect.location;
+      res.writeHead(redirect.status, { location }).end();
       return;
     }
     const types = {
@@ -237,6 +244,26 @@ const quiet = { attempts: 2, delay: 10, timeout: 2_000, log: () => {} };
 test('a verificação dos domínios aprova o build publicado (#113)', async () => {
   const sites = await sitesFor(fixture('pages-ok'));
   assert.deepEqual(await verifyDomains(sites, quiet), []);
+});
+
+test('aceita o Location relativo que a Pages usa para o próprio domínio (#113)', async () => {
+  const sites = await sitesFor(fixture('pages-relativo'), { landing: 'redirect-relativo' });
+  assert.deepEqual(await verifyDomains(sites, quiet), []);
+});
+
+test('recusa Location relativo que aponta para outro caminho (#113)', async () => {
+  const root = fixture('pages-relativo-errado');
+  write(
+    root,
+    'landing/_redirects',
+    '/design-system https://cafeina.dev.br/blog/ 301\n/design-system/* https://cafeina.dev.br/blog/ 301\n',
+  );
+  const sites = await sitesFor(root, { landing: 'redirect-relativo' });
+  const errors = await verifyDomains(sites, quiet);
+  assert.deepEqual(
+    errors.map((e) => e.received),
+    ['301 Location: /blog/', '301 Location: /blog/'],
+  );
 });
 
 test('a verificação dos domínios recusa HTML com 200 no sitemap e redirect que não acontece (#113)', async () => {
