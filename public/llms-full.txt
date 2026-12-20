@@ -34,7 +34,7 @@ Criação de sites e landing pages com direção de arte, tipografia cinética e
 
 # Design System 2.9 — referência completa para agentes
 
-Manifesto JSON: https://design-system.cafeina.dev.br/brand/registry.json (schema 1.0.0: https://design-system.cafeina.dev.br/brand/registry.schema.json) · Tokens DTCG: https://design-system.cafeina.dev.br/brand/tokens.json
+Manifesto JSON: https://design-system.cafeina.dev.br/brand/registry.json (schema 2.0.0: https://design-system.cafeina.dev.br/brand/registry.schema.json) · Tokens DTCG: https://design-system.cafeina.dev.br/brand/tokens.json
 
 ## Rotas
 

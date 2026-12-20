@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 /** Versão do formato do registry. Suba o major ao remover ou renomear campos. */
-export const REGISTRY_SCHEMA_VERSION = '1.0.0';
+export const REGISTRY_SCHEMA_VERSION = '2.0.0';
 export const SCHEMA_PATH = 'public/brand/registry.schema.json';
 
 const typeOf = (value) => {

@@ -362,8 +362,9 @@ export function buildRegistry(root = process.cwd()) {
   const budgets = readBudgets(root);
   const entries = readEntries(root);
   const pages = entries.map((entry) => readPage(root, entry));
-  const { $description, $extensions, version, source, ...tokenGroups } = tokens;
-  const contrastAudit = $extensions?.['cafeina.contrast'] ?? [];
+  const { $description, $extensions, ...tokenGroups } = tokens;
+  const { version, source, format } = $extensions['br.dev.cafeina.meta'];
+  const contrastAudit = $extensions['br.dev.cafeina.contrast'] ?? [];
 
   const routes = pages.map(({ html, ...page }, index) => ({
     ...page,
@@ -390,7 +391,7 @@ export function buildRegistry(root = process.cwd()) {
     site: SITE,
     generatedBy: 'scripts/export-registry.mjs',
     tokens: {
-      format: 'W3C DTCG',
+      format,
       source,
       url: `${SITE}/brand/tokens.json`,
       contrastAudit,

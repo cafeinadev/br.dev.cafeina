@@ -29,7 +29,7 @@
     "schemaVersion": {
       "type": "string",
       "minLength": 1,
-      "pattern": "^1\\.\\d+\\.\\d+$",
+      "pattern": "^2\\.\\d+\\.\\d+$",
       "description": "Versão do formato deste manifesto (semver)."
     },
     "name": {
@@ -54,7 +54,7 @@
       "type": "object",
       "properties": {
         "format": {
-          "const": "W3C DTCG"
+          "const": "DTCG 2025.10"
         },
         "source": {
           "type": "string",
@@ -100,6 +100,12 @@
           "type": "object",
           "additionalProperties": {
             "type": "object",
+            "properties": {
+              "$extensions": {
+                "type": "object",
+                "description": "Valores CSS sem tipo DTCG equivalente (ex.: easing linear()), em br.dev.cafeina.css."
+              }
+            },
             "additionalProperties": {
               "$ref": "#/$defs/token"
             }
@@ -454,16 +460,24 @@
       "type": "object",
       "properties": {
         "$value": {
-          "type": ["string", "number"]
+          "type": ["string", "number", "object", "array"]
         },
         "$type": {
           "type": "string",
-          "minLength": 1
+          "enum": [
+            "color",
+            "dimension",
+            "duration",
+            "cubicBezier",
+            "fontFamily",
+            "fontWeight",
+            "number"
+          ]
         }
       },
-      "required": ["$value"],
+      "required": ["$value", "$type"],
       "additionalProperties": true,
-      "description": "Token W3C DTCG; $type pode faltar quando não há tipo DTCG próprio (ex.: easing linear())."
+      "description": "Token DTCG 2025.10 com $type explícito; o formato de $value segue o tipo (ex.: duration { value, unit }, cubicBezier [4 números], color { colorSpace, components, hex, alpha })."
     },
     "route": {
       "type": "object",
