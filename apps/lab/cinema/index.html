@@ -12,6 +12,21 @@
     <link rel="canonical" href="https://design-system.cafeina.dev.br/lab/cinema/" />
     <title>Reflexos · Cinema Studio | Cafeína Dev Design System</title>
     <link rel="icon" href="/favicon.ico" sizes="any" />
+    <!-- Fontes do título e da navegação pré-carregadas para evitar CLS (#53). -->
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-SemiBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-UltraBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <style>
       @import '../../../src/shared/experience.css';
       @import './cinema.css';
@@ -95,6 +110,7 @@
               src="../media/cinema-frames/fechado-528.webp"
               alt="Grades fechadas sob a marquise apagada"
               loading="lazy"
+              decoding="async"
               width="528"
               height="222"
             />
@@ -105,6 +121,7 @@
               src="../media/cinema-frames/reflexo-528.webp"
               alt="Na água, o letreiro aparece de cabeça para baixo, aceso"
               loading="lazy"
+              decoding="async"
               width="528"
               height="222"
             />
@@ -115,6 +132,7 @@
               src="../media/cinema-frames/luz-528.webp"
               alt="As lâmpadas acesas sobre as grades ainda fechadas"
               loading="lazy"
+              decoding="async"
               width="528"
               height="222"
             />
@@ -125,6 +143,32 @@
           No Google Flow, usamos o Nano Banana 3 para compor o reflexo e o Veo 3.1 Lite para animar
           a mão. Uma simulação em C++ controla as ondas que atravessam o letreiro. Sintetizamos
           o som dos pingos e do projetor em JavaScript.
+        </p>
+        <details>
+          <summary>Ficha técnica e pipeline</summary>
+          <dl class="experiment__notes">
+            <dt>Montagem (204 quadros · 24 fps)</dt>
+            <dd>
+              Quadros 0–35: carro fora de quadro varre a rua molhada. Quadros 36–161: fachada acesa
+              na poça, com toque no quadro 94. Quadros 162–203: lâmpadas da marquise acendem do
+              centro para as laterais com as grades fechadas.
+            </dd>
+            <dt>Física da água (C++)</dt>
+            <dd>
+              Expansão radial de Fourier-Bessel para ondas de gravidade e tensão superficial em
+              lâmina d’água de 10 mm, combinada ao gesto orgânico animado pelo Veo 3.1 Lite.
+            </dd>
+            <dt>Trilha sonora (JavaScript · 48 kHz)</dt>
+            <dd>
+              Áudio estéreo sintetizado sem samples: ruído filtrado com efeito Doppler para pneus
+              molhados, gotas com bolha ressonante, harmônicos em Ré (nota grave D2 no toque) e
+              projetor ganhando rotação.
+            </dd>
+          </dl>
+        </details>
+        <p>
+          Para filmes de produto e narrativa 3D guiada por rolagem, explore também
+          <a href="/lab/film/#cinematography-studio" lang="en">Film &amp; Cinematography</a>.
         </p>
       </section>
     </main>
