@@ -2559,7 +2559,8 @@ test.describe('Release 2.9 · matriz multi-rota (#38, #59)', () => {
       }
       const ogImage = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
       expect(ogImage, `${route} sem og:image`).toMatch(
-        /^https:\/\/design-system\.cafeina\.dev\.br\/brand\/og\/[a-z-]+\.jpg$/,
+        // Nome com o hash do conteúdo (#123).
+        /^https:\/\/design-system\.cafeina\.dev\.br\/brand\/og\/[a-z-]+\.[0-9a-f]{10}\.jpg$/,
       );
       expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
       expect(html).toContain('<meta property="og:image:width" content="1200" />');
