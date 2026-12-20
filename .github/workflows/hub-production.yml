@@ -6,8 +6,8 @@ on:
     paths:
       - 'apps/hub/**'
       - '.github/workflows/hub-production.yml'
-  # Sem filtro de caminhos: o "HUB verify" é check obrigatório da main (#115) e precisa
-  # concluir em todo PR. Quando o PR não toca o HUB, o job termina verde sem instalar nada.
+  # Sem filtro de caminhos: o "HUB verify" precisa ficar verde para o merge (SPEC, #115) e
+  # conclui em todo PR. Quando o PR não toca o HUB, o job termina verde sem instalar nada.
   pull_request:
     branches: [main]
   workflow_dispatch:

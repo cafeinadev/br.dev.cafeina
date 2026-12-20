@@ -78,25 +78,10 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 
 1. Todo trabalho acontece numa branch, com pull request em rascunho.
 2. Os jobs **Verify (doctor, budgets & E2E)**, **Visual diff (390/1440 px)** e **HUB verify (npm ci, test & build)** rodam em todo PR, sem filtro de caminhos, e precisam ficar verdes. Quando o PR não toca `apps/hub/`, o HUB verify conclui verde sem instalar nada. Nenhum job de PR recebe credenciais: só os deploys, restritos ao push na `main`, usam o ambiente `hub-production`.
-3. O merge é squash e acontece só com a decisão explícita do Thiago, que é quem clica em merge. A regra não exige aprovação, porque o mantenedor não pode aprovar o próprio PR.
-4. A regra da `main` está versionada em [`.github/rulesets/main.json`](.github/rulesets/main.json): PR obrigatório, os três checks acima, só squash, sem push direto, force-push, exclusão nem bypass. `scripts/ci-workflows.test.mjs` (no doctor) confere que os checks existem com esses nomes, rodam em todo PR e que nenhum deploy roda em PR. Para aplicar ou atualizar a regra, e para revertê-la:
-
-   ```sh
-   # criar (primeira vez)
-   gh api -X POST repos/cafeinadev/br.dev.cafeina/rulesets --input .github/rulesets/main.json
-   # atualizar ou conferir a configuração efetiva
-   gh api repos/cafeinadev/br.dev.cafeina/rulesets
-   gh api -X PUT repos/cafeinadev/br.dev.cafeina/rulesets/<id> --input .github/rulesets/main.json
-   # desligar sem apagar (emergência) ou remover
-   gh api -X PUT repos/cafeinadev/br.dev.cafeina/rulesets/<id> -f enforcement=disabled
-   gh api -X DELETE repos/cafeinadev/br.dev.cafeina/rulesets/<id>
-   ```
-
-   Ao renomear um desses jobs, atualize o JSON e a regra no mesmo PR, senão o check exigido fica pendente para sempre.
-
-5. Os workflows publicam artefatos verificados da `main`. Landing e Design System usam Cloudflare Pages: `npm run build:site` gera os dois pacotes e `scripts/site-dist.mjs` exige `index.html`, `sitemap.xml` em XML, `robots.txt` com o sitemap do próprio domínio e os `_redirects`. O Verify grava o inventário (bytes e SHA-256) do pacote, o Deploy recusa um artefato que difira dele e, depois de publicar, `npm run domains:check` confere nos dois domínios a versão publicada, o robots, os sitemaps e os 301. Creative Lab e Tech Creator têm workflows independentes com Workers Static Assets. A montagem de integração em `dist/integration` serve apenas para testes.
-6. Os deploys usam o Wrangler fixado no `package-lock.json` (`npx --no-install wrangler`), nunca uma versão resolvida na hora do job.
-7. Antes de cada commit, rode `npm run doctor`. Use a skill `cafeina-quality-gate` como checklist.
+3. O merge é squash e acontece só com a decisão explícita do Thiago, que é quem clica em merge. `scripts/ci-workflows.test.mjs` (no doctor) confere que os três checks existem com esses nomes, rodam em todo PR e que nenhum deploy roda em PR.
+4. Os workflows publicam artefatos verificados da `main`. Landing e Design System usam Cloudflare Pages: `npm run build:site` gera os dois pacotes e `scripts/site-dist.mjs` exige `index.html`, `sitemap.xml` em XML, `robots.txt` com o sitemap do próprio domínio e os `_redirects`. O Verify grava o inventário (bytes e SHA-256) do pacote, o Deploy recusa um artefato que difira dele e, depois de publicar, `npm run domains:check` confere nos dois domínios a versão publicada, o robots, os sitemaps e os 301. Creative Lab e Tech Creator têm workflows independentes com Workers Static Assets. A montagem de integração em `dist/integration` serve apenas para testes.
+5. Os deploys usam o Wrangler fixado no `package-lock.json` (`npx --no-install wrangler`), nunca uma versão resolvida na hora do job.
+6. Antes de cada commit, rode `npm run doctor`. Use a skill `cafeina-quality-gate` como checklist.
 
 ## Números
 

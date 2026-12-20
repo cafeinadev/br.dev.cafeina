@@ -22,7 +22,7 @@ on:
       - 'DESIGN.md'
       - '.agents/skills/**'
       - '.github/workflows/site-production.yml'
-  # Sem filtro de caminhos: Verify e Visual diff são checks obrigatórios da main (#115)
+  # Sem filtro de caminhos: Verify e Visual diff precisam ficar verdes para o merge (SPEC, #115)
   # e precisam concluir em todo PR, inclusive nos que só mexem no HUB ou na documentação.
   pull_request:
     branches: [main]

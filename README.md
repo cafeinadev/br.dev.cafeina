@@ -164,10 +164,6 @@ Os domínios ficam no `wrangler.jsonc` de cada aplicação. O ambiente GitHub `h
 
 O workflow do HUB (`hub-production.yml`) roda `npm ci`, testes e build em todo PR, sem credenciais, e só publica no push para a `main`, a partir do build verificado. Quando o PR não altera `apps/hub/`, o job conclui verde sem instalar nada. Todos os deploys usam o Wrangler fixado no `package-lock.json`.
 
-### Regra da `main`
-
-A `main` só recebe PR com squash, e os checks **Verify**, **Visual diff** e **HUB verify** precisam passar. A regra fica versionada em `.github/rulesets/main.json` e a [SPEC](SPEC.md#ci-merge-e-publicação) traz os comandos para aplicar, conferir e reverter.
-
 ## Real Estate Studio
 
 Em `/lab/imaging/#real-estate-studio`, **Uma sala, dois usos** compara um ambiente fictício vazio com duas propostas de decoração por IA. O [guia do piloto](creative/real-estate/README.md) descreve os grafos do ComfyUI, as máscaras, a verificação de pixels e a preparação das imagens responsivas. O site e os testes de referência funcionam sem o ComfyUI.

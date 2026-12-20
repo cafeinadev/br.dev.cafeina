@@ -1,5 +1,5 @@
-// Regras de merge da main (#115): a regra versionada em .github/rulesets/main.json só funciona
-// se os checks obrigatórios existirem, rodarem em todo PR e nunca publicarem a partir de um PR.
+// Critérios de merge da SPEC (#115): os checks que precisam ficar verdes existem, rodam em todo PR
+// e nenhum PR publica.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -8,7 +8,6 @@ import { resolve } from 'node:path';
 const ROOT = resolve(import.meta.dirname, '..');
 const WORKFLOWS = resolve(ROOT, '.github/workflows');
 const read = (path) => readFileSync(resolve(ROOT, path), 'utf8');
-const ruleset = JSON.parse(read('.github/rulesets/main.json'));
 const workflows = Object.fromEntries(
   readdirSync(WORKFLOWS)
     .filter((f) => f.endsWith('.yml'))
@@ -48,9 +47,11 @@ function jobs(source) {
   return result;
 }
 
-const required = ruleset.rules
-  .find((r) => r.type === 'required_status_checks')
-  .parameters.required_status_checks.map((c) => c.context);
+const required = [
+  'Verify (doctor, budgets & E2E)',
+  'Visual diff (390/1440 px)',
+  'HUB verify (npm ci, test & build)',
+];
 
 function owner(context) {
   const found = [];
@@ -60,23 +61,6 @@ function owner(context) {
   }
   return found;
 }
-
-test('a regra da main exige PR, squash e sem autoaprovação nem bypass', () => {
-  assert.equal(ruleset.enforcement, 'active');
-  assert.deepEqual(ruleset.conditions.ref_name.include, ['~DEFAULT_BRANCH']);
-  assert.deepEqual(ruleset.bypass_actors, []);
-  const pr = ruleset.rules.find((r) => r.type === 'pull_request').parameters;
-  assert.deepEqual(pr.allowed_merge_methods, ['squash']);
-  assert.equal(pr.required_approving_review_count, 0, 'o mantenedor não pode aprovar o próprio PR');
-  for (const type of ['deletion', 'non_fast_forward'])
-    assert.ok(
-      ruleset.rules.some((r) => r.type === type),
-      type,
-    );
-  assert.ok(required.some((c) => c.startsWith('Verify')));
-  assert.ok(required.some((c) => c.startsWith('Visual diff')));
-  assert.ok(required.some((c) => c.startsWith('HUB verify')));
-});
 
 test('cada check obrigatório é um job único que roda em todo PR, sem filtro de caminhos', () => {
   for (const context of required) {
