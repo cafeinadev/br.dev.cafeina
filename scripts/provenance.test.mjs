@@ -1,12 +1,6 @@
 import assert from 'node:assert/strict';
-import {
-  copyFileSync,
-  cpSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -48,10 +42,7 @@ test('parseRequirements exige versão fixa e hash SHA-256 em cada dependência',
     ].join('\n'),
   );
   assert.deepEqual(pins, { torch: '2.16.0' });
-  assert.throws(
-    () => parseRequirements('torch==2.16.0'),
-    /sem hash SHA-256/,
-  );
+  assert.throws(() => parseRequirements('torch==2.16.0'), /sem hash SHA-256/);
   assert.throws(
     () => parseRequirements(`torch>=2.16 --hash=sha256:${'a'.repeat(64)}`),
     /sem versão fixa/,
@@ -78,7 +69,10 @@ test('assertNoSecrets recusa credenciais, chaves sensíveis e caminhos absolutos
     assertNoSecrets({ model: { repo: 'org/nome', revision: 'a'.repeat(40) } }),
   );
   assert.throws(() => assertNoSecrets({ note: `hf_${'x'.repeat(30)}` }), /credencial/);
-  assert.throws(() => assertNoSecrets({ note: 'sk-abcdefghijklmnopqrstuvwxyz012345' }), /credencial/);
+  assert.throws(
+    () => assertNoSecrets({ note: 'sk-abcdefghijklmnopqrstuvwxyz012345' }),
+    /credencial/,
+  );
   assert.throws(() => assertNoSecrets({ apiKey: 'vazio' }), /Chave sensível/);
   assert.throws(() => assertNoSecrets({ accessToken: 'vazio' }), /Chave sensível/);
   assert.throws(() => assertNoSecrets({ note: '/Users/thiago/modelo.onnx' }), /Caminho absoluto/);
@@ -246,4 +240,25 @@ test('lock fixa Python 3.13, Blender, FFmpeg, gltfpack e tolerâncias', () => {
   assert.equal(lock.tools.gltfpack.version, '1.3.0');
   assert.ok(lock.tolerance.webp.changedPixelRatioMax <= 0.01);
   assert.ok(lock.tolerance.glb.boundsAbsMax <= 0.001);
+});
+
+test('model-build --manifest-only refaz o manifesto sem Blender e sem mudar o conteúdo', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'provenance-model-'));
+  try {
+    const manifest = readJson(MODEL_MANIFEST);
+    for (const output of manifest.outputs) {
+      copyFileSync(join(ROOT, 'apps', 'lab', 'media', output.file), join(dir, output.file));
+    }
+    copyFileSync(MODEL_MANIFEST, join(dir, 'model-manifest.json'));
+    execFileSync(process.execPath, ['scripts/model-build.mjs', '--manifest-only', '--out', dir], {
+      cwd: ROOT,
+      env: { ...process.env, BLENDER: '/blender-ausente' },
+      stdio: 'pipe',
+    });
+    const rewritten = readJson(join(dir, 'model-manifest.json'));
+    const strip = ({ generatedAt, ...rest }) => rest;
+    assert.deepEqual(strip(rewritten), strip(manifest));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

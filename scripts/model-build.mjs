@@ -2,6 +2,7 @@
 // Uso: npm run model:build            (usa `blender` do PATH ou BLENDER=/caminho/blender)
 //      BLENDER_PYTHON=python3 npm run model:build   (módulo bpy do PyPI, sem interface)
 //      node scripts/model-build.mjs --out <pasta>   (reprodução em ambiente limpo)
+//      node scripts/model-build.mjs --manifest-only (só reescreve o manifesto, sem Blender)
 // Gera caneca.glb, caneca-conica.glb e copo-termico.glb (comprimidos com gltfpack -cc, EXT_meshopt_compression), o pôster
 // caneca-poster.webp e os quadros narrativa-<cena>.webp do storyboard da narrativa de
 // rolagem (#73), todos renderizados no Cycles a partir do próprio modelo.
@@ -20,13 +21,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { loadRoutes } from './routes.mjs';
-import {
-  describeGlb,
-  loadLock,
-  parseWebpSize,
-  sha256Buffer,
-  sha256File,
-} from './provenance.mjs';
+import { describeGlb, loadLock, parseWebpSize, sha256Buffer, sha256File } from './provenance.mjs';
 
 export const MAX_MODEL_BYTES = loadRoutes().bundles.modelBytes;
 export const MAX_POSTER_BYTES = 90 * 1024;
@@ -47,6 +42,12 @@ const CONICA_SCRIPT = resolve('scripts/blender/caneca_conica.py');
 const TERMICO_SCRIPT = resolve('scripts/blender/copo_termico.py');
 const GLTFPACK = resolve('node_modules/.bin/gltfpack');
 const LOCK = loadLock();
+const MANIFEST_PATH = join(OUT_DIR, 'model-manifest.json');
+// --manifest-only reescreve o manifesto a partir das saídas que já existem, mantendo as versões
+// das ferramentas e os parâmetros da última geração. Serve para mudanças que não alteram as
+// saídas (um comentário neste script, por exemplo). Se uma entrada ou um gerador mudou de
+// verdade, rode o pipeline inteiro: este modo não regenera nada.
+const MANIFEST_ONLY = process.argv.includes('--manifest-only');
 
 // Modelos locais: os geradores Blender são a fonte versionada do produto 3D (revisão = SHA-256).
 const MODELS = [
@@ -95,12 +96,13 @@ const INPUTS = [
   };
 });
 
-// Saídas que dependem só do export/compressão determinísticos vs. as que podem variar por
-// thread/decimate/compressão: o hash exato é conferido onde vale; o resto usa a tolerância
-// geométrica/visual do lock. A reprodução em ambiente limpo confirma esses rótulos (#120).
+// O hash exato é conferido onde a saída se repete byte a byte. O estúdio importa a caneca bruta
+// e passa por mais etapas (import, web_prep, gltfpack -kn): a ordem dos dados no GLB e o ruído do
+// pôster podem mudar entre execuções, mas a geometria não (mesmos nós, materiais, contagens e
+// extensões, caixa dentro de 1 mm). Por isso ele usa a tolerância geométrica/visual do lock (#120).
 const TOLERANCE_OUTPUTS = new Set(['estudio.glb', 'estudio-poster.webp']);
 
-const work = mkdtempSync(join(tmpdir(), 'cafeina-model-'));
+const work = MANIFEST_ONLY ? '' : mkdtempSync(join(tmpdir(), 'cafeina-model-'));
 const rawGlb = join(work, 'caneca.glb');
 const posterPng = join(work, 'caneca-poster.png');
 const storyboard = join(work, 'storyboard');
@@ -132,133 +134,160 @@ function ffmpegVersion() {
   return match[1];
 }
 
-const tools = {
-  blender: blenderVersion(),
-  gltfpack: JSON.parse(
-    readFileSync(resolve('node_modules/gltfpack/package.json'), 'utf8'),
-  ).version,
-  ffmpeg: ffmpegVersion(),
-  node: process.version,
-  platform: `${process.platform}-${process.arch}`,
-};
+const tools = MANIFEST_ONLY
+  ? null
+  : {
+      blender: blenderVersion(),
+      gltfpack: JSON.parse(readFileSync(resolve('node_modules/gltfpack/package.json'), 'utf8'))
+        .version,
+      ffmpeg: ffmpegVersion(),
+      node: process.version,
+      platform: `${process.platform}-${process.arch}`,
+    };
 
-try {
-  if (process.env.BLENDER_PYTHON) {
-    run(process.env.BLENDER_PYTHON, [SCRIPT, rawGlb, posterPng, '--storyboard', storyboard]);
-  } else {
-    run(process.env.BLENDER || 'blender', [
-      '-b',
-      '-P',
-      SCRIPT,
-      '--',
-      rawGlb,
-      posterPng,
-      '--storyboard',
-      storyboard,
-    ]);
-  }
-
-  // Estúdio virtual (#74): importa a caneca bruta e monta os pedestais com os projetos.
-  if (process.env.BLENDER_PYTHON) {
-    run(process.env.BLENDER_PYTHON, [STUDIO_SCRIPT, rawGlb, rawStudio, studioPng]);
-  } else {
-    run(process.env.BLENDER || 'blender', [
-      '-b',
-      '-P',
-      STUDIO_SCRIPT,
-      '--',
-      rawGlb,
-      rawStudio,
-      studioPng,
-    ]);
-  }
-
-  // Caneca cônica de sublimação e copo térmico: outras opções do Produto 3D, com a estampa
-  // e a gravação em WebP.
-  for (const [script, out] of [
-    [CONICA_SCRIPT, rawConica],
-    [TERMICO_SCRIPT, rawTermico],
-  ]) {
+if (MANIFEST_ONLY) {
+  rewriteManifest();
+} else
+  try {
     if (process.env.BLENDER_PYTHON) {
-      run(process.env.BLENDER_PYTHON, [script, out]);
+      run(process.env.BLENDER_PYTHON, [SCRIPT, rawGlb, posterPng, '--storyboard', storyboard]);
     } else {
-      run(process.env.BLENDER || 'blender', ['-b', '-P', script, '--', out]);
-    }
-  }
-
-  mkdirSync(OUT_DIR, { recursive: true });
-  // -kn mantém os nós obj-<id> que o visualizador do estúdio procura.
-  const gltfOutputs = [
-    { file: 'caneca.glb', raw: rawGlb, options: ['-cc'], role: 'caneca de cerâmica' },
-    {
-      file: 'estudio.glb',
-      raw: rawStudio,
-      options: ['-cc', '-kn'],
-      role: 'estúdio 3D navegável',
-    },
-    { file: 'caneca-conica.glb', raw: rawConica, options: ['-cc'], role: 'caneca cônica' },
-    { file: 'copo-termico.glb', raw: rawTermico, options: ['-cc'], role: 'copo térmico' },
-  ];
-  for (const item of gltfOutputs) {
-    item.path = join(OUT_DIR, item.file);
-    run(GLTFPACK, ['-i', item.raw, '-o', item.path, ...item.options]);
-  }
-  const glb = gltfOutputs[0].path;
-  const studioGlb = gltfOutputs[1].path;
-  const conicaGlb = gltfOutputs[2].path;
-  const termicoGlb = gltfOutputs[3].path;
-
-  const webpOutputs = [];
-  const toWebp = (png, file, { alpha = false, role, qualityOrder = [82, 74, 66, 58, 50] } = {}) => {
-    const webp = join(OUT_DIR, file);
-    let bytes = Infinity;
-    let quality = qualityOrder.at(-1);
-    for (const attempt of qualityOrder) {
-      run('ffmpeg', [
-        '-v',
-        'error',
-        '-y',
-        '-i',
-        png,
-        '-c:v',
-        'libwebp',
-        ...(alpha ? ['-pix_fmt', 'yuva420p'] : []),
-        '-quality',
-        String(attempt),
-        webp,
+      run(process.env.BLENDER || 'blender', [
+        '-b',
+        '-P',
+        SCRIPT,
+        '--',
+        rawGlb,
+        posterPng,
+        '--storyboard',
+        storyboard,
       ]);
-      bytes = statSync(webp).size;
-      quality = attempt;
-      if (bytes <= MAX_POSTER_BYTES) break;
     }
-    if (bytes > MAX_POSTER_BYTES) {
-      throw new Error(`${webp} com ${bytes} B passa do teto de ${MAX_POSTER_BYTES} B.`);
+
+    // Estúdio virtual (#74): importa a caneca bruta e monta os pedestais com os projetos.
+    if (process.env.BLENDER_PYTHON) {
+      run(process.env.BLENDER_PYTHON, [STUDIO_SCRIPT, rawGlb, rawStudio, studioPng]);
+    } else {
+      run(process.env.BLENDER || 'blender', [
+        '-b',
+        '-P',
+        STUDIO_SCRIPT,
+        '--',
+        rawGlb,
+        rawStudio,
+        studioPng,
+      ]);
     }
-    webpOutputs.push({ file, path: webp, role, quality, alpha });
-    return bytes;
-  };
-  // O pôster da caneca tem fundo transparente: o gradiente do palco (#p3d-stage) fica atrás.
-  const size = toWebp(posterPng, 'caneca-poster.webp', {
-    alpha: true,
-    role: 'pôster da caneca',
-  });
-  toWebp(studioPng, 'estudio-poster.webp', { role: 'pôster do estúdio' });
-  const frames = readdirSync(storyboard)
-    .filter((file) => file.endsWith('.png'))
-    .sort();
-  for (const frame of frames) {
-    const id = frame.replace(/\.png$/, '');
-    toWebp(join(storyboard, frame), `${id}.webp`, { role: `quadro do storyboard (${id})` });
+
+    // Caneca cônica de sublimação e copo térmico: outras opções do Produto 3D, com a estampa
+    // e a gravação em WebP.
+    for (const [script, out] of [
+      [CONICA_SCRIPT, rawConica],
+      [TERMICO_SCRIPT, rawTermico],
+    ]) {
+      if (process.env.BLENDER_PYTHON) {
+        run(process.env.BLENDER_PYTHON, [script, out]);
+      } else {
+        run(process.env.BLENDER || 'blender', ['-b', '-P', script, '--', out]);
+      }
+    }
+
+    mkdirSync(OUT_DIR, { recursive: true });
+    // -kn mantém os nós obj-<id> que o visualizador do estúdio procura.
+    const gltfOutputs = [
+      { file: 'caneca.glb', raw: rawGlb, options: ['-cc'], role: 'caneca de cerâmica' },
+      {
+        file: 'estudio.glb',
+        raw: rawStudio,
+        options: ['-cc', '-kn'],
+        role: 'estúdio 3D navegável',
+      },
+      { file: 'caneca-conica.glb', raw: rawConica, options: ['-cc'], role: 'caneca cônica' },
+      { file: 'copo-termico.glb', raw: rawTermico, options: ['-cc'], role: 'copo térmico' },
+    ];
+    for (const item of gltfOutputs) {
+      item.path = join(OUT_DIR, item.file);
+      run(GLTFPACK, ['-i', item.raw, '-o', item.path, ...item.options]);
+    }
+    const glb = gltfOutputs[0].path;
+    const studioGlb = gltfOutputs[1].path;
+    const conicaGlb = gltfOutputs[2].path;
+    const termicoGlb = gltfOutputs[3].path;
+
+    const webpOutputs = [];
+    const toWebp = (
+      png,
+      file,
+      { alpha = false, role, qualityOrder = [82, 74, 66, 58, 50] } = {},
+    ) => {
+      const webp = join(OUT_DIR, file);
+      let bytes = Infinity;
+      let quality = qualityOrder.at(-1);
+      for (const attempt of qualityOrder) {
+        run('ffmpeg', [
+          '-v',
+          'error',
+          '-y',
+          '-i',
+          png,
+          '-c:v',
+          'libwebp',
+          ...(alpha ? ['-pix_fmt', 'yuva420p'] : []),
+          '-quality',
+          String(attempt),
+          webp,
+        ]);
+        bytes = statSync(webp).size;
+        quality = attempt;
+        if (bytes <= MAX_POSTER_BYTES) break;
+      }
+      if (bytes > MAX_POSTER_BYTES) {
+        throw new Error(`${webp} com ${bytes} B passa do teto de ${MAX_POSTER_BYTES} B.`);
+      }
+      webpOutputs.push({ file, path: webp, role, quality, alpha });
+      return bytes;
+    };
+    // O pôster da caneca tem fundo transparente: o gradiente do palco (#p3d-stage) fica atrás.
+    const size = toWebp(posterPng, 'caneca-poster.webp', {
+      alpha: true,
+      role: 'pôster da caneca',
+    });
+    toWebp(studioPng, 'estudio-poster.webp', { role: 'pôster do estúdio' });
+    const frames = readdirSync(storyboard)
+      .filter((file) => file.endsWith('.png'))
+      .sort();
+    for (const frame of frames) {
+      const id = frame.replace(/\.png$/, '');
+      toWebp(join(storyboard, frame), `${id}.webp`, { role: `quadro do storyboard (${id})` });
+    }
+
+    const glbSize = statSync(glb).size;
+    for (const item of gltfOutputs) {
+      const bytes = statSync(item.path).size;
+      if (bytes > MAX_MODEL_BYTES) {
+        throw new Error(`${item.path} com ${bytes} B passa do teto de ${MAX_MODEL_BYTES} B.`);
+      }
+    }
+
+    buildManifest(tools, gltfOutputs, webpOutputs);
+
+    console.log(
+      `✓ caneca.glb ${(glbSize / 1024).toFixed(1)} KiB · caneca-poster.webp ${(size / 1024).toFixed(1)} KiB · estudio.glb ${(statSync(studioGlb).size / 1024).toFixed(1)} KiB · caneca-conica.glb ${(statSync(conicaGlb).size / 1024).toFixed(1)} KiB · copo-termico.glb ${(statSync(termicoGlb).size / 1024).toFixed(1)} KiB · ${frames.length} quadros de storyboard · manifesto ${join(OUT_DIR, 'model-manifest.json')}`,
+    );
+  } finally {
+    rmSync(work, { recursive: true, force: true });
   }
 
-  const glbSize = statSync(glb).size;
-  for (const item of gltfOutputs) {
-    const bytes = statSync(item.path).size;
-    if (bytes > MAX_MODEL_BYTES) {
-      throw new Error(`${item.path} com ${bytes} B passa do teto de ${MAX_MODEL_BYTES} B.`);
-    }
-  }
+function readJsonShots(path) {
+  return JSON.parse(readFileSync(join(ROOT, path), 'utf8')).shots.map((shot) => shot.id);
+}
 
+function writeManifest(path, manifest) {
+  writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`);
+}
+
+/** Monta e grava model-manifest.json a partir das saídas em OUT_DIR. */
+function buildManifest(tools, gltfOutputs, webpOutputs) {
   const outputs = [];
   for (const item of gltfOutputs) {
     const buffer = readFileSync(item.path);
@@ -348,19 +377,33 @@ try {
     outputs,
   };
   mkdirSync(OUT_DIR, { recursive: true });
-  writeManifest(join(OUT_DIR, 'model-manifest.json'), manifest);
-
-  console.log(
-    `✓ caneca.glb ${(glbSize / 1024).toFixed(1)} KiB · caneca-poster.webp ${(size / 1024).toFixed(1)} KiB · estudio.glb ${(statSync(studioGlb).size / 1024).toFixed(1)} KiB · caneca-conica.glb ${(statSync(conicaGlb).size / 1024).toFixed(1)} KiB · copo-termico.glb ${(statSync(termicoGlb).size / 1024).toFixed(1)} KiB · ${frames.length} quadros de storyboard · manifesto ${join(OUT_DIR, 'model-manifest.json')}`,
-  );
-} finally {
-  rmSync(work, { recursive: true, force: true });
+  writeManifest(MANIFEST_PATH, manifest);
 }
 
-function readJsonShots(path) {
-  return JSON.parse(readFileSync(join(ROOT, path), 'utf8')).shots.map((shot) => shot.id);
-}
-
-function writeManifest(path, manifest) {
-  writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`);
+/** --manifest-only: refaz hashes, entradas e geradores sem rodar Blender, gltfpack nem FFmpeg. */
+function rewriteManifest() {
+  let previous;
+  try {
+    previous = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+  } catch {
+    throw new Error(
+      `--manifest-only precisa de um ${MANIFEST_PATH} anterior (versões e parâmetros).`,
+    );
+  }
+  const byKind = (kind) => previous.outputs.filter((output) => output.kind === kind);
+  const gltfOutputs = byKind('glb').map((output) => ({
+    file: output.file,
+    path: join(OUT_DIR, output.file),
+    role: output.role,
+    options: output.parameters.gltfpack,
+  }));
+  const webpOutputs = byKind('webp').map((output) => ({
+    file: output.file,
+    path: join(OUT_DIR, output.file),
+    role: output.role,
+    quality: output.parameters.quality,
+    alpha: output.parameters.alpha,
+  }));
+  buildManifest(previous.tools, gltfOutputs, webpOutputs);
+  console.log(`✓ manifesto reescrito sem regenerar as saídas: ${MANIFEST_PATH}`);
 }

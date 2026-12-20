@@ -73,8 +73,8 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 | Tabela de Web Vitals em `/engineering/`                      | `npm run vitals:report -- --write`                                                                               |
 | Bloco de números deste `SPEC.md`                             | `npm run spec:export`                                                                                            |
 | Baselines visuais em `tests/visual/`                         | `npm run visual:update` (no Docker)                                                                              |
-| Modelos `.glb`, pôsteres, storyboard e `model-manifest.json` | `npm run model:build` (Blender)                                                                                  |
-| `apps/lab/media/depth/manifest.json`                         | `scripts/depth/depth_layers.py --manifest-only`                                                                  |
+| Modelos `.glb`, pôsteres, storyboard e `model-manifest.json` | `npm run model:build` (Blender), ou `node scripts/model-build.mjs --manifest-only` sem mudar as saídas           |
+| `apps/lab/media/depth/manifest.json`                         | `scripts/depth/depth_layers.py --manifest-only` (sem mudar as saídas)                                            |
 | `scripts/depth/requirements.txt`                             | `uv pip compile --python 3.13 --generate-hashes scripts/depth/requirements.in -o scripts/depth/requirements.txt` |
 
 ## CI, merge e publicação

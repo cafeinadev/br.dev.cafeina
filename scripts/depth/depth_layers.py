@@ -37,10 +37,19 @@ import os
 import platform
 import sys
 
-import cv2
-import numpy as np
-import onnxruntime as ort
 from PIL import Image
+
+# OpenCV, NumPy e ONNX Runtime só são exigidos num run real: sem eles, --manifest-only ainda
+# funciona em qualquer máquina com Python e Pillow (main() recusa o resto).
+try:
+    import cv2
+    import numpy as np
+    import onnxruntime as ort
+except ImportError as error:  # pragma: no cover - depende do ambiente
+    cv2 = np = ort = None
+    RUNTIME_ERROR = error
+else:
+    RUNTIME_ERROR = None
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 MEDIA = os.path.join(ROOT, 'apps', 'lab', 'media')
@@ -72,8 +81,8 @@ SEED = 0
 MARIGOLD_RESOLUTION = 768
 MARIGOLD_STEPS = 4
 MARIGOLD_ENSEMBLE = 1
-MEAN = np.array([0.485, 0.456, 0.406], np.float32)
-STD = np.array([0.229, 0.224, 0.225], np.float32)
+MEAN = np.array([0.485, 0.456, 0.406], np.float32) if np is not None else None
+STD = np.array([0.229, 0.224, 0.225], np.float32) if np is not None else None
 # Parâmetros fixos de cada saída WebP, registrados no manifesto.
 WEBP_OUTPUTS = (
     ('bg', {'quality': 82, 'method': 6}),
@@ -410,6 +419,12 @@ def write_manifest(path, args, lock, sources, photo_ids, existing=None):
             if item.get('photo') not in photo_ids
         )
     outputs.sort(key=lambda item: item['file'])
+    # --manifest-only não roda o pipeline: Python, plataforma e threads continuam os da última
+    # geração, e só hashes, entradas e scripts são refeitos (útil num ajuste que não muda a saída).
+    previous_tools = (existing or {}).get('tools', {}) if args.manifest_only else {}
+    threads = args.threads
+    if args.manifest_only and existing:
+        threads = existing.get('parameters', {}).get('threads', threads)
     manifest = {
         'schemaVersion': 1,
         'pipeline': {
@@ -421,8 +436,8 @@ def write_manifest(path, args, lock, sources, photo_ids, existing=None):
         .isoformat(timespec='seconds')
         .replace('+00:00', 'Z'),
         'tools': {
-            'python': platform.python_version(),
-            'platform': platform.platform(),
+            'python': previous_tools.get('python', platform.python_version()),
+            'platform': previous_tools.get('platform', platform.platform()),
             'packages': pinned_packages(verify_installed=not args.manifest_only),
             'requirements': {
                 'file': 'scripts/depth/requirements.txt',
@@ -443,7 +458,7 @@ def write_manifest(path, args, lock, sources, photo_ids, existing=None):
         },
         'models': sources['models'],
         'inputs': inputs_manifest(sources),
-        'parameters': parameters_manifest(args.threads, photo_ids, existing),
+        'parameters': parameters_manifest(threads, photo_ids, existing),
         'outputs': outputs,
     }
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -485,6 +500,11 @@ def main():
         return
 
     os.makedirs(args.out, exist_ok=True)
+    if RUNTIME_ERROR is not None:
+        raise SystemExit(
+            f'{RUNTIME_ERROR}. Instale o ambiente fixado: '
+            'pip install --require-hashes -r scripts/depth/requirements.txt.'
+        )
     pinned_packages(verify_installed=True)
     checked = verify_models(args.models, sources, photo_ids)
     print(f'Modelos ONNX conferidos: {checked}', flush=True)

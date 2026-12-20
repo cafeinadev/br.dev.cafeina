@@ -104,15 +104,35 @@ function mat4FromTrs(node) {
   const [tx, ty, tz] = node.translation ?? [0, 0, 0];
   const [x, y, z, w] = node.rotation ?? [0, 0, 0, 1];
   const [sx, sy, sz] = node.scale ?? [1, 1, 1];
-  const x2 = x + x, y2 = y + y, z2 = z + z;
-  const xx = x * x2, xy = x * y2, xz = x * z2;
-  const yy = y * y2, yz = y * z2, zz = z * z2;
-  const wx = w * x2, wy = w * y2, wz = w * z2;
+  const x2 = x + x,
+    y2 = y + y,
+    z2 = z + z;
+  const xx = x * x2,
+    xy = x * y2,
+    xz = x * z2;
+  const yy = y * y2,
+    yz = y * z2,
+    zz = z * z2;
+  const wx = w * x2,
+    wy = w * y2,
+    wz = w * z2;
   return [
-    (1 - (yy + zz)) * sx, (xy + wz) * sx, (xz - wy) * sx, 0,
-    (xy - wz) * sy, (1 - (xx + zz)) * sy, (yz + wx) * sy, 0,
-    (xz + wy) * sz, (yz - wx) * sz, (1 - (xx + yy)) * sz, 0,
-    tx, ty, tz, 1,
+    (1 - (yy + zz)) * sx,
+    (xy + wz) * sx,
+    (xz - wy) * sx,
+    0,
+    (xy - wz) * sy,
+    (1 - (xx + zz)) * sy,
+    (yz + wx) * sy,
+    0,
+    (xz + wy) * sz,
+    (yz - wx) * sz,
+    (1 - (xx + yy)) * sz,
+    0,
+    tx,
+    ty,
+    tz,
+    1,
   ];
 }
 
@@ -147,9 +167,10 @@ export function describeGlb(buffer) {
       const position = accessors[primitive.attributes?.POSITION ?? -1];
       if (position) {
         vertices += position.count;
-        const count = primitive.indices !== undefined
-          ? accessors[primitive.indices]?.count ?? 0
-          : position.count;
+        const count =
+          primitive.indices !== undefined
+            ? (accessors[primitive.indices]?.count ?? 0)
+            : position.count;
         triangles += Math.floor(count / 3);
       }
     }
@@ -205,9 +226,13 @@ export function describeGlb(buffer) {
 
 export function decodeWebpFfmpeg(file) {
   try {
-    return execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], {
-      maxBuffer: 512 * 1024 * 1024,
-    });
+    return execFileSync(
+      'ffmpeg',
+      ['-v', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'],
+      {
+        maxBuffer: 512 * 1024 * 1024,
+      },
+    );
   } catch (error) {
     throw new Error(
       `Não foi possível decodificar ${file} com ffmpeg (instale ffmpeg com libwebp): ${error.message}`,
@@ -218,7 +243,10 @@ export function decodeWebpFfmpeg(file) {
 /** Compara dois buffers RGBA de mesmas dimensões contra a tolerância visual do lock. */
 export function compareRgba(expected, actual, tolerance) {
   if (expected.length !== actual.length) {
-    return { ok: false, error: `tamanhos diferentes: ${expected.length} vs ${actual.length} bytes` };
+    return {
+      ok: false,
+      error: `tamanhos diferentes: ${expected.length} vs ${actual.length} bytes`,
+    };
   }
   const total = expected.length;
   const histogram = new Uint32Array(256);
@@ -286,7 +314,9 @@ export function compareGlbDescriptors(actual, expected, tolerance) {
       const delta = Math.abs(actual.bounds[side][axis] - expected.bounds[side][axis]);
       maxBoundsDelta = Math.max(maxBoundsDelta, delta);
       if (delta > allowed) {
-        errors.push(`bounds.${side}[${axis}] diverge ${delta.toFixed(6)} (limite ${allowed.toFixed(6)})`);
+        errors.push(
+          `bounds.${side}[${axis}] diverge ${delta.toFixed(6)} (limite ${allowed.toFixed(6)})`,
+        );
       }
     }
   }
@@ -366,19 +396,30 @@ function verifyModels(manifest, lock, root) {
   assert(Array.isArray(manifest.models) && manifest.models.length > 0, 'manifesto sem modelos');
   for (const model of manifest.models) {
     assert(model.id && model.role, 'modelo sem id ou papel');
-    assert(typeof model.license === 'string' && model.license.length > 0, `licença ausente em ${model.id}`);
+    assert(
+      typeof model.license === 'string' && model.license.length > 0,
+      `licença ausente em ${model.id}`,
+    );
     if (model.repo !== undefined) {
       // Modelo externo (Hugging Face): revisão do repositório e arquivos com SHA-256.
       assert(/^[\w.-]+\/[\w.-]+$/.test(model.repo), `repo inválido: ${model.repo}`);
       assert(/^[0-9a-f]{40}$/.test(model.revision), `revisão inválida em ${model.id}`);
-      assert(Array.isArray(model.files) && model.files.length > 0, `arquivos ausentes em ${model.id}`);
+      assert(
+        Array.isArray(model.files) && model.files.length > 0,
+        `arquivos ausentes em ${model.id}`,
+      );
       for (const file of model.files) {
         checkRelativePath(file.path, `caminho de modelo (${model.id})`);
         assert(/^[0-9a-f]{64}$/.test(file.sha256), `sha256 inválido em ${model.id}/${file.path}`);
-        assert(Number.isInteger(file.bytes) && file.bytes > 0, `bytes inválidos em ${model.id}/${file.path}`);
+        assert(
+          Number.isInteger(file.bytes) && file.bytes > 0,
+          `bytes inválidos em ${model.id}/${file.path}`,
+        );
         if (file.localPath !== undefined) {
           checkRelativePath(file.localPath, `localPath (${model.id})`);
-          const ext = file.localPath.endsWith('.onnx_data') ? '.onnx_data' : extname(file.localPath);
+          const ext = file.localPath.endsWith('.onnx_data')
+            ? '.onnx_data'
+            : extname(file.localPath);
           assert(lock.weightExtensions.includes(ext), `extensão de peso não declarada: ${ext}`);
         }
       }
@@ -397,8 +438,14 @@ function verifyModels(manifest, lock, root) {
 
 function verifyDepth(manifest, lock, root) {
   const expected = lock.tools.depth;
-  assert(manifest.tools.python === expected.python, `Python ${manifest.tools.python} difere do lock (${expected.python})`);
-  assert(manifest.tools.platform === expected.platform, `Plataforma ${manifest.tools.platform} difere do lock`);
+  assert(
+    manifest.tools.python === expected.python,
+    `Python ${manifest.tools.python} difere do lock (${expected.python})`,
+  );
+  assert(
+    manifest.tools.platform === expected.platform,
+    `Plataforma ${manifest.tools.platform} difere do lock`,
+  );
   assert(manifest.tools.requirements.file === expected.requirements, 'requirements fora do lock');
   assert(manifest.tools.sources.file === expected.sources, 'sources fora do lock');
   const requirementsPath = join(root, expected.requirements);
@@ -436,19 +483,46 @@ function verifyDepth(manifest, lock, root) {
     photos.flatMap((photo) => layerFiles.map((name) => `${photo}-${name}.webp`)),
   );
   const actualFiles = new Set(manifest.outputs.map((output) => output.file));
-  assert(same([...actualFiles].sort(), [...expectedOutputs].sort()), 'Saídas de profundidade não batem com as fotos do manifesto');
+  assert(
+    same([...actualFiles].sort(), [...expectedOutputs].sort()),
+    'Saídas de profundidade não batem com as fotos do manifesto',
+  );
   for (const photo of photos) {
     const entry = manifest.parameters.photos[photo];
-    assert(manifest.inputs.some((input) => input.path === entry.source), `Entrada da foto ${photo} fora do manifesto`);
+    assert(
+      manifest.inputs.some((input) => input.path === entry.source),
+      `Entrada da foto ${photo} fora do manifesto`,
+    );
     assert(Array.isArray(entry.box) && entry.box.length === 4, `Caixa inválida para ${photo}`);
   }
 }
 
 function verifyModelBuild(manifest, lock, root) {
-  assert(manifest.tools.blender === lock.tools.blender.version, `Blender ${manifest.tools.blender} difere do lock`);
-  assert(manifest.tools.gltfpack === lock.tools.gltfpack.version, `gltfpack ${manifest.tools.gltfpack} difere do lock`);
-  assert(manifest.tools.ffmpeg === lock.tools.ffmpeg.version, `FFmpeg ${manifest.tools.ffmpeg} difere do lock`);
-  assert(typeof manifest.tools.node === 'string' && manifest.tools.node.length > 0, 'versão do Node ausente');
+  assert(
+    manifest.tools.blender === lock.tools.blender.version,
+    `Blender ${manifest.tools.blender} difere do lock`,
+  );
+  assert(
+    manifest.tools.gltfpack === lock.tools.gltfpack.version,
+    `gltfpack ${manifest.tools.gltfpack} difere do lock`,
+  );
+  // Um bump do gltfpack no npm muda a compressão dos .glb: o instalado precisa bater com o lock.
+  const installedGltfpack = join(root, 'node_modules', 'gltfpack', 'package.json');
+  if (existsSync(installedGltfpack)) {
+    const installed = readJson(installedGltfpack).version;
+    assert(
+      installed === lock.tools.gltfpack.version,
+      `gltfpack instalado (${installed}) difere do lock (${lock.tools.gltfpack.version}); rode npm run model:build e atualize o lock`,
+    );
+  }
+  assert(
+    manifest.tools.ffmpeg === lock.tools.ffmpeg.version,
+    `FFmpeg ${manifest.tools.ffmpeg} difere do lock`,
+  );
+  assert(
+    typeof manifest.tools.node === 'string' && manifest.tools.node.length > 0,
+    'versão do Node ausente',
+  );
   assert(manifest.parameters?.seed === 0, 'semente do Cycles precisa ser 0');
   assert(manifest.parameters?.cycles?.seed === 0, 'semente do Cycles ausente nos parâmetros');
   for (const required of [
@@ -484,7 +558,10 @@ function verifyOutputs(manifest, manifestPath, root, lock) {
   const names = new Set();
   for (const output of manifest.outputs) {
     checkRelativePath(output.file, 'arquivo de saída');
-    assert(basename(output.file) === output.file, `Saída precisa ficar na raiz do manifesto: ${output.file}`);
+    assert(
+      basename(output.file) === output.file,
+      `Saída precisa ficar na raiz do manifesto: ${output.file}`,
+    );
     assert(!names.has(output.file), `Saída duplicada: ${output.file}`);
     names.add(output.file);
     assert(
@@ -494,18 +571,27 @@ function verifyOutputs(manifest, manifestPath, root, lock) {
     const file = join(baseDir, output.file);
     assert(existsSync(file), `Saída ausente: ${output.file}`);
     const buffer = readFileSync(file);
-    assert(buffer.length === output.bytes, `Bytes divergentes em ${output.file}: ${buffer.length} vs ${output.bytes}`);
+    assert(
+      buffer.length === output.bytes,
+      `Bytes divergentes em ${output.file}: ${buffer.length} vs ${output.bytes}`,
+    );
     assert(sha256File(file) === output.sha256, `SHA-256 divergente em ${output.file}`);
     if (output.kind === 'glb') {
       const geometry = describeGlb(buffer);
       assert(same(geometry, output.geometry), `Geometria divergente em ${output.file}`);
     } else {
       const size = parseWebpSize(buffer);
-      assert(size.width === output.width && size.height === output.height, `Dimensões divergentes em ${output.file}`);
+      assert(
+        size.width === output.width && size.height === output.height,
+        `Dimensões divergentes em ${output.file}`,
+      );
     }
   }
   const pipeline = manifest.pipeline.name;
-  const dir = pipeline === 'depth-layers' ? join(root, 'apps', 'lab', 'media', 'depth') : join(root, 'apps', 'lab', 'media');
+  const dir =
+    pipeline === 'depth-layers'
+      ? join(root, 'apps', 'lab', 'media', 'depth')
+      : join(root, 'apps', 'lab', 'media');
   const files = readdirSync(dir);
   if (pipeline === 'depth-layers') {
     for (const file of files) {
@@ -529,7 +615,10 @@ function verifyInputs(manifest, root) {
   assert(Array.isArray(manifest.inputs) && manifest.inputs.length > 0, 'manifesto sem entradas');
   for (const input of manifest.inputs) {
     checkRelativePath(input.path, 'entrada');
-    assert(typeof input.license === 'string' && input.license.length > 0, `Licença ausente em ${input.path}`);
+    assert(
+      typeof input.license === 'string' && input.license.length > 0,
+      `Licença ausente em ${input.path}`,
+    );
     const file = join(root, input.path);
     assert(existsSync(file), `Entrada ausente: ${input.path}`);
     assert(statSync(file).size === input.bytes, `Bytes divergentes na entrada ${input.path}`);
@@ -566,7 +655,10 @@ export function verifyTrackedFiles(root, lock) {
 }
 
 /** Valida um manifesto inteiro; devolve um resumo. */
-export function verifyManifest(manifestPath, { root = ROOT, lock = loadLock(), checkGit = true } = {}) {
+export function verifyManifest(
+  manifestPath,
+  { root = ROOT, lock = loadLock(), checkGit = true } = {},
+) {
   const manifest = readJson(manifestPath);
   assert(manifest.schemaVersion === 1, `schemaVersion inválido em ${manifestPath}`);
   assert(
@@ -576,14 +668,25 @@ export function verifyManifest(manifestPath, { root = ROOT, lock = loadLock(), c
   assert(typeof manifest.generatedAt === 'string', 'generatedAt ausente');
   assertNoSecrets(manifest);
   const expectedScript =
-    manifest.pipeline.name === 'depth-layers' ? 'scripts/depth/depth_layers.py' : 'scripts/model-build.mjs';
-  assert(manifest.pipeline.script === expectedScript, `script do pipeline diverge: ${manifest.pipeline.script}`);
+    manifest.pipeline.name === 'depth-layers'
+      ? 'scripts/depth/depth_layers.py'
+      : 'scripts/model-build.mjs';
+  assert(
+    manifest.pipeline.script === expectedScript,
+    `script do pipeline diverge: ${manifest.pipeline.script}`,
+  );
   assert(
     sha256File(join(root, expectedScript)) === manifest.pipeline.sha256,
-    `${expectedScript} mudou depois do manifesto; regenere-o`,
+    `${expectedScript} mudou depois do manifesto; regenere-o (ou, se a mudança não altera as saídas, rode o script com --manifest-only)`,
   );
-  assert(same(manifest.determinism?.tolerance, lock.tolerance), 'tolerância do manifesto difere do lock');
-  assert(manifest.determinism?.toleranceSource === 'scripts/pipelines.lock.json', 'toleranceSource inválido');
+  assert(
+    same(manifest.determinism?.tolerance, lock.tolerance),
+    'tolerância do manifesto difere do lock',
+  );
+  assert(
+    manifest.determinism?.toleranceSource === 'scripts/pipelines.lock.json',
+    'toleranceSource inválido',
+  );
   assert(
     same(
       manifest.determinism?.exactHashOutputs,
@@ -611,7 +714,11 @@ export function verifyManifest(manifestPath, { root = ROOT, lock = loadLock(), c
 // --- comparação de uma reprodução em ambiente limpo ---
 
 /** Compara as saídas de uma pasta com um manifesto; usa hash exato ou a tolerância declarada. */
-export function compareManifest(manifestPath, outputDir, { photo, decodeWebp = decodeWebpFfmpeg, lock = loadLock() } = {}) {
+export function compareManifest(
+  manifestPath,
+  outputDir,
+  { photo, decodeWebp = decodeWebpFfmpeg, lock = loadLock() } = {},
+) {
   const manifest = readJson(manifestPath);
   const baseDir = dirname(manifestPath);
   let outputs = manifest.outputs;
@@ -632,11 +739,19 @@ export function compareManifest(manifestPath, outputDir, { photo, decodeWebp = d
       continue;
     }
     if (expected.determinism !== 'tolerance') {
-      results.push({ file: expected.file, status: 'fail', reason: 'hash divergente (determinismo exige hash igual)' });
+      results.push({
+        file: expected.file,
+        status: 'fail',
+        reason: 'hash divergente (determinismo exige hash igual)',
+      });
       continue;
     }
     if (expected.kind === 'glb') {
-      const comparison = compareGlbDescriptors(describeGlb(actualBuffer), expected.geometry, lock.tolerance.glb);
+      const comparison = compareGlbDescriptors(
+        describeGlb(actualBuffer),
+        expected.geometry,
+        lock.tolerance.glb,
+      );
       results.push(
         comparison.ok
           ? {
@@ -658,10 +773,19 @@ export function compareManifest(manifestPath, outputDir, { photo, decodeWebp = d
       });
       continue;
     }
-    const comparison = compareRgba(decodeWebp(expectedFile), decodeWebp(actualFile), lock.tolerance.webp);
+    const comparison = compareRgba(
+      decodeWebp(expectedFile),
+      decodeWebp(actualFile),
+      lock.tolerance.webp,
+    );
     results.push(
       comparison.ok
-        ? { file: expected.file, status: 'tolerance', actualSha256: actualHash, metrics: comparison }
+        ? {
+            file: expected.file,
+            status: 'tolerance',
+            actualSha256: actualHash,
+            metrics: comparison,
+          }
         : {
             file: expected.file,
             status: 'fail',
@@ -699,7 +823,9 @@ function runCompare(args) {
   }
   const [manifestPath, outputDir] = positional;
   if (!manifestPath || !outputDir) {
-    console.error('Uso: node scripts/provenance.mjs compare <manifest.json> <pasta> [--photo id] [--json]');
+    console.error(
+      'Uso: node scripts/provenance.mjs compare <manifest.json> <pasta> [--photo id] [--json]',
+    );
     process.exit(2);
   }
   const report = compareManifest(resolve(manifestPath), resolve(outputDir), { photo });

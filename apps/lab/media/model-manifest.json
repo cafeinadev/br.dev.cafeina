@@ -3,9 +3,9 @@
   "pipeline": {
     "name": "model-build",
     "script": "scripts/model-build.mjs",
-    "sha256": "f4de50cf79bfdb0ddc2a477012185ea7c5361368272eaf1d8e1e03134a4c5345"
+    "sha256": "41db5b5042fdbfe25a3d7025398d2d27a8d31b0c04a2dbc37201488a8cf03eac"
   },
-  "generatedAt": "2026-12-20T05:16:39Z",
+  "generatedAt": "2026-12-20T07:49:37Z",
   "tools": {
     "blender": "5.3.1",
     "gltfpack": "1.3.0",
