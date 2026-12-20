@@ -188,11 +188,13 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     expect(
       graph.filter((node) => node['@type'] === 'CreativeWork').map((node) => node.name),
     ).toEqual(['Commerce Studio', 'AI Studio', 'Luz de estúdio']);
-    expect(html).toContain(
-      '<meta property="og:image" content="https://cafeina.dev.br/brand/og/landing.jpg" />',
-    );
+    // A capa tem o hash do conteúdo no nome (#123), registrado em public/brand/og/manifest.json.
+    const cover = html.match(
+      /<meta property="og:image" content="https:\/\/cafeina\.dev\.br\/brand\/og\/(landing\.[0-9a-f]{10}\.jpg)" \/>/,
+    )?.[1];
+    expect(cover).toBeTruthy();
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
-    const image = await request.get(`${LANDING}brand/og/landing.jpg`);
+    const image = await request.get(`${LANDING}brand/og/${cover}`);
     expect(image.status()).toBe(200);
     expect(image.headers()['content-type']).toContain('image/jpeg');
   });

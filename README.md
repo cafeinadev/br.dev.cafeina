@@ -64,6 +64,18 @@ O `routes.json` é a fonte única das rotas (#116). Cada aplicativo (`landing`, 
 - `npm run routes:check` compara o manifesto com as pastas de código, as páginas geradas e os sitemaps de cada `dist/<app>`, e aponta ausências, sobras e duplicatas. O `doctor` roda a mesma comparação, confere no preview que cada rota responde 200 com HTML e que uma rota removida não responde 200. Depois do deploy, o `domains:check` exige que cada rota do sitemap sirva o próprio HTML.
 - Para adicionar uma rota do Lab, use `npm run lab:new -- <slug>` (veja o plano antes com `--dry-run`). O comando registra a rota no manifesto com os limites padrão e atualiza registry, SPEC, metatags e capa OG da rota e as listas e a tabela de Web Vitals do Engineering. Slugs inválidos, reservados ou repetidos são recusados sem alterar nada. A curadoria fica impressa no fim: conteúdo real, revisão da capa, baselines visuais (`visual:update`) e medição dos Web Vitals. O `scripts/lab-new.test.mjs` cobre o ciclo inteiro numa cópia temporária do repositório.
 
+### Auditoria do build e capas OG (`site:audit`)
+
+`npm run site:audit` (também no `doctor`, depois dos builds) lê `dist/landing`, `dist/design-system` e `dist/creative-lab` (ou o Lab em `dist/integration/lab/`, se o build próprio não existir) e resolve cada referência como o servidor resolveria (#123): links e âncoras, `src`, `srcset`, pôsteres, metatags e JSON-LD, `url()` dos CSS, chunks e modelos que o JS carrega sob demanda e os destinos dos `_redirects`. Nada é apagado.
+
+- **Erro local** (sai com código 1, com a rota de origem): arquivo ou página ausente, âncora inexistente, link que passa por redirecionamento (aponte para o destino final), cache imutável em arquivo sem hash no nome e capa OG cujo nome não traz o hash do conteúdo.
+- **Externo:** os links para outros domínios ficam listados no relatório. Com `-- --external` eles são consultados: 404/410 é quebra, e rede, timeout, 429 e 5xx são indisponibilidade transitória (aviso, não falha).
+- **Órfãos:** arquivos que nenhuma página, CSS, JS ou declaração cita em nenhum site. São só listados para revisão.
+- `site-audit.json` guarda as exceções, os órfãos aceitos, os recursos dinâmicos que o código monta em tempo de execução e os caminhos diretos obrigatórios (a landing liga direto para `/film/` do Lab, sem parar no Hub). Toda entrada precisa de `reason`, e a exceção que não casa com nada aparece como obsoleta.
+- O relatório por rota fica em `dist/site-audit.json` e no artefato `site-audit` da CI.
+
+As capas OG levam o hash do conteúdo no nome (`public/brand/og/<slug>.<hash>.jpg`). O `og:export` renderiza numa pasta temporária e só troca o lote (imagens, `public/brand/og/manifest.json`, `apps/lab/og-covers.json`, metatags e citações das capas no HTML) depois de todas passarem; se algo falhar, o lote anterior fica. O manifesto guarda, por página, o hash da entrada (estado da peça e código e tokens do renderizador) e o SHA-256 da imagem, então o `--check` recusa capa desatualizada, dois JPEGs trocados mesmo com as mesmas dimensões e sobras de lotes anteriores. O modelo de cada capa sai do slug, então uma rota nova não muda as outras. Em `public/_headers`, só `/assets/*` e `/brand/og/*` (nomes com hash) têm cache imutável; o resto de `/brand/` vale um dia e é revalidado. Depois do deploy, o `domains:check` confere que a capa da página inicial serve os bytes do build com cache imutável e que o `tokens.json` não é imutável.
+
 ### Depth Parallax 2.5D com luz
 
 A seção `#depth-parallax` de `/lab/vfx/` reacende uma foto com uma luz que segue o ponteiro e move um pouco a câmera em volta do objeto, sem esticar pixels. `scripts/depth/depth_layers.py` prepara cada foto offline:
