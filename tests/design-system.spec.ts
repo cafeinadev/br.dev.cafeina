@@ -4,6 +4,12 @@ import { mkdirSync, readFileSync, statSync } from 'node:fs';
 import { htmlRoutes, loadRoutes } from '../scripts/routes.mjs';
 import { applyWideFallback, measureOverflow } from './fixtures/fonts/wide-fallback.mjs';
 
+// As seções do /lab/spatial/ montam por IntersectionObserver, na mesma thread que o Spatial
+// Design usa para abrir o Three.js no topo da página. Na CI (SwiftShader, dois workers) essa
+// abertura segura a thread por vários segundos, então a montagem do Estúdio 3D pode passar dos
+// 5 s padrão do expect sem nada errado no código.
+const SPATIAL_MOUNT_TIMEOUT = 20_000;
+
 async function scrollLazyLabSections(page: Page) {
   const sectionIds = ['#movimento', '#creative-coding', '#scroll-experiences', '#css-nativo'];
 
@@ -1745,7 +1751,7 @@ test.describe('Estúdio 3D navegável (/lab/spatial/) (#74)', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/lab/spatial/');
     await page.locator('#studio-3d').scrollIntoViewIfNeeded();
-    await expect(page.locator('#st-load')).toBeVisible();
+    await expect(page.locator('#st-load')).toBeVisible({ timeout: SPATIAL_MOUNT_TIMEOUT });
     // A cena e o modelo do estúdio só depois do clique; o three-runtime pode já ter vindo com
     // o Spatial Design, que usa o Three.js como motor padrão.
     expect(requested.filter((url) => /studio-3d-scene|estudio-.*\.glb/.test(url))).toEqual([]);
@@ -1789,9 +1795,18 @@ test.describe('Estúdio 3D navegável (/lab/spatial/) (#74)', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(hotspots.nth(2)).toBeFocused();
+    // Esc no objeto volta ao enquadramento do estúdio; com a câmera na Mega, a caneca fica
+    // fora do palco (o palco corta com overflow: clip, sem rolar por dentro). O evento close
+    // do dialog chega numa tarefa depois de ele sumir e reenquadra a Mega: espere por ele antes
+    // do Esc, senão o reenquadramento atropela o reset.
+    await nextRenderingUpdate(page);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#st-status')).toHaveText('Enquadramento do estúdio.');
 
-    // Clique (mouse/toque) num objeto também abre o projeto.
+    // Clique (mouse/toque) num objeto também abre o projeto. O foco do clique não mexe na
+    // câmera, então o botão fica parado entre o pointerdown e o pointerup.
     await hotspots.nth(5).click();
+    await expect(dialog).toBeVisible();
     await expect(page.locator('#st-dialog-title')).toHaveText('Caneca Cafeína Dev');
     await page.locator('[data-st-close]').click();
 
@@ -1969,7 +1984,9 @@ test.describe('GLSL Shader & VFX Bench (/lab/vfx/) (#32, #33)', () => {
     await page.goto('/lab/spatial/');
     await page.locator('#studio-3d').scrollIntoViewIfNeeded();
     const studio = page.locator('#studio-3d .audio-control');
-    await expect(studio).toHaveAttribute('data-audio', 'waiting');
+    await expect(studio).toHaveAttribute('data-audio', 'waiting', {
+      timeout: SPATIAL_MOUNT_TIMEOUT,
+    });
     await expect(studio.locator('.audio-control__toggle')).toHaveAttribute('aria-pressed', 'true');
     await expect(studio.locator('.audio-control__volume')).toHaveValue('30');
     await page.locator('#st-projects').click({ position: { x: 4, y: 4 } });
