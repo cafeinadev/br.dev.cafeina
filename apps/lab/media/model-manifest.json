@@ -1,0 +1,514 @@
+{
+  "schemaVersion": 1,
+  "pipeline": {
+    "name": "model-build",
+    "script": "scripts/model-build.mjs",
+    "sha256": "41db5b5042fdbfe25a3d7025398d2d27a8d31b0c04a2dbc37201488a8cf03eac"
+  },
+  "generatedAt": "2026-12-20T07:49:37Z",
+  "tools": {
+    "blender": "5.3.1",
+    "gltfpack": "1.3.0",
+    "ffmpeg": "9.0.2",
+    "node": "v26.15.0",
+    "platform": "darwin-arm64"
+  },
+  "determinism": {
+    "policy": "hash SHA-256 exato quando o output marca determinism=hash; os demais usam a tolerância geométrica/visual do lock",
+    "exactHashOutputs": [
+      "caneca-conica.glb",
+      "caneca-poster.webp",
+      "caneca.glb",
+      "copo-termico.glb",
+      "narrativa-luz.webp",
+      "narrativa-material.webp",
+      "narrativa-modelagem.webp",
+      "narrativa-produto.webp",
+      "narrativa-simbolo.webp"
+    ],
+    "tolerance": {
+      "webp": {
+        "meanAbsMax": 1,
+        "p99AbsMax": 8,
+        "changedPixelThreshold": 16,
+        "changedPixelRatioMax": 0.01
+      },
+      "glb": {
+        "boundsAbsMax": 0.001,
+        "boundsRelativeMax": 0.001
+      }
+    },
+    "toleranceSource": "scripts/pipelines.lock.json"
+  },
+  "models": [
+    {
+      "id": "caneca",
+      "role": "gerador 3D e pôster da caneca",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/caneca.py",
+      "revision": "658cc636d0df0b453eb5e3639d65d2af3199d59a45caa14d1f3c929b81caeb25",
+      "sha256": "658cc636d0df0b453eb5e3639d65d2af3199d59a45caa14d1f3c929b81caeb25",
+      "bytes": 17208
+    },
+    {
+      "id": "estudio",
+      "role": "estúdio 3D navegável",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/estudio.py",
+      "revision": "c157e2b69e1e76e01b4632e1847ba856d63f365da8ebb90acbe46a26a306a5c9",
+      "sha256": "c157e2b69e1e76e01b4632e1847ba856d63f365da8ebb90acbe46a26a306a5c9",
+      "bytes": 19406
+    },
+    {
+      "id": "caneca-conica",
+      "role": "caneca cônica de sublimação",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/caneca_conica.py",
+      "revision": "f86b6824369ce6304b9e05729e1d8d17bdf5547776b99478481f44b048b55d65",
+      "sha256": "f86b6824369ce6304b9e05729e1d8d17bdf5547776b99478481f44b048b55d65",
+      "bytes": 10271
+    },
+    {
+      "id": "copo-termico",
+      "role": "copo térmico",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/copo_termico.py",
+      "revision": "e0b6833e91c16c6c68fec25336da1258846453c26403c213f669b7548bfd61e0",
+      "sha256": "e0b6833e91c16c6c68fec25336da1258846453c26403c213f669b7548bfd61e0",
+      "bytes": 14439
+    },
+    {
+      "id": "web-prep",
+      "role": "recorte de faces ocultas",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/web_prep.py",
+      "revision": "46f9e074f7461b4770a77dc39faa76991fcf36d2c7bb2686671bb886d3dbe55b",
+      "sha256": "46f9e074f7461b4770a77dc39faa76991fcf36d2c7bb2686671bb886d3dbe55b",
+      "bytes": 3542
+    }
+  ],
+  "inputs": [
+    {
+      "path": "public/brand/logos/simbolo-amarelo.svg",
+      "license": "projeto Cafeína Dev (marca)",
+      "note": "emblema extrudado na caneca e no estúdio",
+      "bytes": 1817,
+      "sha256": "cfe974789f33020dab661463280f4d900552b2a78c91f0dbb8ba3487212d1bef"
+    },
+    {
+      "path": "public/brand/logos/vertical-principal.png",
+      "license": "projeto Cafeína Dev (marca)",
+      "note": "estampa da caneca cônica e gravação do copo térmico",
+      "bytes": 47261,
+      "sha256": "06a6ec0f3c967f626bdb23ee58ce8b483ead115b468d6d33285c0453f4a9fcc6"
+    },
+    {
+      "path": "apps/lab/scroll-narrative-shots.json",
+      "license": "projeto Cafeína Dev (roteiro da narrativa)",
+      "note": "câmera, luz, acabamento e enquadramento dos quadros",
+      "bytes": 1203,
+      "sha256": "82f3a6e7fd00982ba5ff260aa744ae9e57960cd3936aec5d54f86c6bedf40dd2"
+    }
+  ],
+  "parameters": {
+    "seed": 0,
+    "cycles": {
+      "device": "CPU",
+      "seed": 0,
+      "useAnimatedSeed": false,
+      "useDenoising": true,
+      "canecaPosterSamples": 48,
+      "studioPosterSamples": 64,
+      "storyboardSamples": 48,
+      "canecaPosterResolution": [
+        1280,
+        720
+      ],
+      "studioPosterResolution": [
+        1280,
+        720
+      ],
+      "storyboardResolution": [
+        960,
+        540
+      ],
+      "viewTransform": "Khronos PBR Neutral"
+    },
+    "gltf": {
+      "exportFormat": "GLB",
+      "exportYUp": true,
+      "exportApply": true,
+      "exportTexcoords": false,
+      "exportAnimations": false,
+      "gltfpackOptions": {
+        "default": [
+          "-cc"
+        ],
+        "estudio": [
+          "-cc",
+          "-kn"
+        ]
+      }
+    },
+    "webp": {
+      "codec": "libwebp",
+      "qualities": [
+        82,
+        74,
+        66,
+        58,
+        50
+      ],
+      "maxPosterBytes": 92160,
+      "alphaPixelFormat": "yuva420p"
+    },
+    "storyboardShots": [
+      "simbolo",
+      "modelagem",
+      "material",
+      "luz",
+      "produto"
+    ]
+  },
+  "outputs": [
+    {
+      "file": "caneca-conica.glb",
+      "kind": "glb",
+      "role": "caneca cônica",
+      "bytes": 73492,
+      "sha256": "5f88cf63a918c9fb77e245830bef4b8bebe169869bf65796b49094a0270c0967",
+      "determinism": "hash",
+      "parameters": {
+        "gltfpack": [
+          "-cc"
+        ]
+      },
+      "geometry": {
+        "nodeCount": 1,
+        "nodeNames": [
+          ""
+        ],
+        "materials": [
+          "exterior",
+          "cor",
+          "estampa"
+        ],
+        "meshCount": 1,
+        "primitiveCount": 3,
+        "vertices": 6676,
+        "triangles": 12672,
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "EXT_texture_webp",
+          "KHR_materials_clearcoat",
+          "KHR_mesh_quantization",
+          "KHR_texture_transform"
+        ],
+        "bounds": {
+          "min": [
+            -0.534096,
+            -0.475,
+            -0.418563
+          ],
+          "max": [
+            0.534096,
+            0.474982,
+            0.418556
+          ]
+        }
+      }
+    },
+    {
+      "file": "caneca-poster.webp",
+      "kind": "webp",
+      "role": "pôster da caneca",
+      "width": 1280,
+      "height": 720,
+      "bytes": 57700,
+      "sha256": "475c478b1b466882d2ad65d42d1d4c7668e4d962ea4c846fbc80d7cf377554dc",
+      "determinism": "hash",
+      "parameters": {
+        "codec": "libwebp",
+        "quality": 82,
+        "alpha": true
+      }
+    },
+    {
+      "file": "caneca.glb",
+      "kind": "glb",
+      "role": "caneca de cerâmica",
+      "bytes": 68936,
+      "sha256": "ce48ad3c59dc32f209d7440e6bd53904320ccd0783afe5aeec39063440293d4a",
+      "determinism": "hash",
+      "parameters": {
+        "gltfpack": [
+          "-cc"
+        ]
+      },
+      "geometry": {
+        "nodeCount": 1,
+        "nodeNames": [
+          ""
+        ],
+        "materials": [
+          "corpo",
+          "emblema",
+          "cafe"
+        ],
+        "meshCount": 1,
+        "primitiveCount": 3,
+        "vertices": 10428,
+        "triangles": 19285,
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_clearcoat",
+          "KHR_mesh_quantization"
+        ],
+        "bounds": {
+          "min": [
+            -0.563745,
+            -0.48275,
+            -0.433876
+          ],
+          "max": [
+            0.563745,
+            0.482736,
+            0.433884
+          ]
+        }
+      }
+    },
+    {
+      "file": "copo-termico.glb",
+      "kind": "glb",
+      "role": "copo térmico",
+      "bytes": 85076,
+      "sha256": "626ff73d4b68ce01395170f94a2798d14f3c514f7ffb493eea8b3a1bce60e300",
+      "determinism": "hash",
+      "parameters": {
+        "gltfpack": [
+          "-cc"
+        ]
+      },
+      "geometry": {
+        "nodeCount": 1,
+        "nodeNames": [
+          ""
+        ],
+        "materials": [
+          "pintura",
+          "tampa",
+          "gravacao"
+        ],
+        "meshCount": 1,
+        "primitiveCount": 3,
+        "vertices": 10476,
+        "triangles": 19556,
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "EXT_texture_webp",
+          "KHR_materials_clearcoat",
+          "KHR_mesh_quantization",
+          "KHR_texture_transform"
+        ],
+        "bounds": {
+          "min": [
+            -0.451695,
+            -1.080426,
+            -0.313826
+          ],
+          "max": [
+            0.451661,
+            1.080426,
+            0.313867
+          ]
+        }
+      }
+    },
+    {
+      "file": "estudio-poster.webp",
+      "kind": "webp",
+      "role": "pôster do estúdio",
+      "width": 1280,
+      "height": 720,
+      "bytes": 20720,
+      "sha256": "bb0b66335403e1a3a0cecc6d336cacee9d9025811fd3778455431a6aa943df4a",
+      "determinism": "tolerance",
+      "parameters": {
+        "codec": "libwebp",
+        "quality": 82,
+        "alpha": false
+      }
+    },
+    {
+      "file": "estudio.glb",
+      "kind": "glb",
+      "role": "estúdio 3D navegável",
+      "bytes": 104884,
+      "sha256": "ff304ab9fe971dc3f9854087fe988a70ab8644532c8099a40246197c715b3f85",
+      "determinism": "tolerance",
+      "parameters": {
+        "gltfpack": [
+          "-cc",
+          "-kn"
+        ]
+      },
+      "geometry": {
+        "nodeCount": 40,
+        "nodeNames": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "anel-bandeja",
+          "anel-caneca",
+          "anel-casa",
+          "anel-engrenagem",
+          "anel-luz",
+          "anel-sacola",
+          "chao",
+          "ciclorama",
+          "obj-bandeja",
+          "obj-caneca",
+          "obj-casa",
+          "obj-engrenagem",
+          "obj-luz",
+          "obj-sacola",
+          "plinto-bandeja",
+          "plinto-caneca",
+          "plinto-casa",
+          "plinto-engrenagem",
+          "plinto-luz",
+          "plinto-sacola"
+        ],
+        "materials": [
+          "anel",
+          "chao",
+          "fundo",
+          "amarelo",
+          "branco",
+          "grafite",
+          "corpo",
+          "emblema",
+          "cafe",
+          "metal",
+          "lampada",
+          "plinto"
+        ],
+        "meshCount": 15,
+        "primitiveCount": 27,
+        "vertices": 16612,
+        "triangles": 16836,
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_mesh_quantization"
+        ],
+        "bounds": {
+          "min": [
+            -5.6,
+            -0.00224,
+            -6
+          ],
+          "max": [
+            5.6,
+            3.199908,
+            5.2
+          ]
+        }
+      }
+    },
+    {
+      "file": "narrativa-luz.webp",
+      "kind": "webp",
+      "role": "quadro do storyboard (narrativa-luz)",
+      "width": 960,
+      "height": 540,
+      "bytes": 4700,
+      "sha256": "bba9a2d59430740da1c70693e993d64957c2e66bf537f96bbeeb5daa26a7eefc",
+      "determinism": "hash",
+      "parameters": {
+        "codec": "libwebp",
+        "quality": 82,
+        "alpha": false
+      }
+    },
+    {
+      "file": "narrativa-material.webp",
+      "kind": "webp",
+      "role": "quadro do storyboard (narrativa-material)",
+      "width": 960,
+      "height": 540,
+      "bytes": 8898,
+      "sha256": "3b7ce6ca7f7a604639847c68bab2335d00d0ba0ada3fae67ce7157010ac59bb3",
+      "determinism": "hash",
+      "parameters": {
+        "codec": "libwebp",
+        "quality": 82,
+        "alpha": false
+      }
+    },
+    {
+      "file": "narrativa-modelagem.webp",
+      "kind": "webp",
+      "role": "quadro do storyboard (narrativa-modelagem)",
+      "width": 960,
+      "height": 540,
+      "bytes": 29794,
+      "sha256": "08e930e655dfa4749c138dd02ccd2bc826439920d8c5ae9e2d5404d6b46c3244",
+      "determinism": "hash",
+      "parameters": {
+        "codec": "libwebp",
+        "quality": 82,
+        "alpha": false
+      }
+    },
+    {
+      "file": "narrativa-produto.webp",
+      "kind": "webp",
+      "role": "quadro do storyboard (narrativa-produto)",
+      "width": 960,
+      "height": 540,
+      "bytes": 7236,
+      "sha256": "456b0040a63f06bbc11470320e3f81fb14a2e8f56eee135d23ed45849fc4c730",
+      "determinism": "hash",
+      "parameters": {
+        "codec": "libwebp",
+        "quality": 82,
+        "alpha": false
+      }
+    },
+    {
+      "file": "narrativa-simbolo.webp",
+      "kind": "webp",
+      "role": "quadro do storyboard (narrativa-simbolo)",
+      "width": 960,
+      "height": 540,
+      "bytes": 12620,
+      "sha256": "488bb4a7ef51d43eeecfb2aba64bf7acf81c180d44a2417a9f6b99f780f8d2f3",
+      "determinism": "hash",
+      "parameters": {
+        "codec": "libwebp",
+        "quality": 82,
+        "alpha": false
+      }
+    }
+  ]
+}

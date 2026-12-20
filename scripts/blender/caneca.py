@@ -358,6 +358,8 @@ if OUT_POSTER:
     scene.render.engine = 'CYCLES'
     scene.cycles.device = 'CPU'
     scene.cycles.samples = 48
+    scene.cycles.seed = 0  # semente fixa registrada no manifesto de procedência (#120)
+    scene.cycles.use_animated_seed = False
     scene.cycles.use_denoising = True
     scene.render.resolution_x = 1280
     scene.render.resolution_y = 720

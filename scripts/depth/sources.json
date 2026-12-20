@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "note": "Metadados dos modelos e das fotos de entrada do pipeline de profundidade (#120). Os pesos ficam fora do repositório; fetch_models.py baixa e confere os arquivos ONNX pela revisão e pelo SHA-256 registrados aqui.",
+  "models": [
+    {
+      "id": "depth-anything-v2-small",
+      "role": "profundidade",
+      "repo": "onnx-community/depth-anything-v2-small",
+      "revision": "4472b7362082ad9968fee890ca0f1e5aca36b93d",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "onnx/model.onnx",
+          "localPath": "depth_small.onnx",
+          "sha256": "afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c",
+          "bytes": 99060839
+        }
+      ]
+    },
+    {
+      "id": "sam2.1-hiera-large",
+      "role": "mascara do objeto",
+      "repo": "onnx-community/sam2.1-hiera-large-ONNX",
+      "revision": "f77aa0cb60f91ab60413af243026a393424ab069",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "onnx/vision_encoder.onnx",
+          "localPath": "sam2/vision_encoder.onnx",
+          "sha256": "ad3a8161c6bd6d8beea811300c60e20d626035feaa3c19622ace27b22e25bec8",
+          "bytes": 1350487
+        },
+        {
+          "path": "onnx/vision_encoder.onnx_data",
+          "localPath": "sam2/vision_encoder.onnx_data",
+          "sha256": "88c501a65b6aaeac99b65a275f3f559727404283930d107d499fda8714ba7e5a",
+          "bytes": 888587456
+        },
+        {
+          "path": "onnx/prompt_encoder_mask_decoder.onnx",
+          "localPath": "sam2/prompt_encoder_mask_decoder.onnx",
+          "sha256": "a21b3b09f6e5f5838d630d92a150914ca58f8f58b603b8f53fc32b03da982203",
+          "bytes": 213114
+        },
+        {
+          "path": "onnx/prompt_encoder_mask_decoder.onnx_data",
+          "localPath": "sam2/prompt_encoder_mask_decoder.onnx_data",
+          "sha256": "bfdcd4f7ee04298a82fe1aaf1bd7b8edf544d36901e1a886f01892fb915bd63c",
+          "bytes": 20958208
+        }
+      ]
+    },
+    {
+      "id": "birefnet",
+      "role": "borda fina do recorte",
+      "repo": "onnx-community/BiRefNet-ONNX",
+      "revision": "534d3c82d3bb8b2f0867db6dfbc3a525b8e42f67",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "onnx/model.onnx",
+          "localPath": "birefnet/model.onnx",
+          "sha256": "58f621f00f5d756097615970a88a791584600dcf7c45b18a0a6267535a1ebd3c",
+          "bytes": 972666916
+        }
+      ]
+    },
+    {
+      "id": "birefnet-portrait",
+      "role": "borda fina do recorte de pessoas",
+      "repo": "onnx-community/BiRefNet-portrait-ONNX",
+      "revision": "dd7167f6a8b54ff7efc29a4c988938d79866464f",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "onnx/model.onnx",
+          "localPath": "birefnet-portrait/model.onnx",
+          "sha256": "1ba1c8ff5a7bbfadc8d8d13fb11d7be793f91f23d9d466549e37a854f6668f99",
+          "bytes": 972666916
+        }
+      ]
+    },
+    {
+      "id": "lama",
+      "role": "preenchimento do fundo",
+      "repo": "Carve/LaMa-ONNX",
+      "revision": "c3c0c9e468934d62e79c329e35d82dd09ff8c444",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "lama_fp32.onnx",
+          "localPath": "lama.onnx",
+          "sha256": "1faef5301d78db7dda502fe59966957ec4b79dd64e16f03ed96913c7a4eb68d6",
+          "bytes": 208044816
+        }
+      ]
+    },
+    {
+      "id": "marigold-normals",
+      "role": "normais de superficie",
+      "repo": "prs-eth/marigold-normals-v1-1",
+      "revision": "09cfdd258cb281fa006cf1afcd2284376d16687d",
+      "license": "OpenRAIL++",
+      "note": "Configuracoes e tokenizer ficam fixados pela revisao do repositorio; os pesos fp32 usados pelo diffusers tem SHA-256 registrado.",
+      "files": [
+        {
+          "path": "unet/diffusion_pytorch_model.safetensors",
+          "sha256": "b7416d655109a8eeec44799348681f7cebeb1e5328982f904519c6cf7f2bd33f",
+          "bytes": 3463772592
+        },
+        {
+          "path": "vae/diffusion_pytorch_model.safetensors",
+          "sha256": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815",
+          "bytes": 334643276
+        },
+        {
+          "path": "text_encoder/model.safetensors",
+          "sha256": "1e4aa519f64dc6386f88221a66c106a09fa027b47a20cc0e126687695f2a6669",
+          "bytes": 1361597016
+        }
+      ]
+    },
+    {
+      "id": "marigold-iid-lighting",
+      "role": "albedo e sombreamento",
+      "repo": "prs-eth/marigold-iid-lighting-v1-1",
+      "revision": "08c3930bb641abf786ba44ce92547507ebefbc16",
+      "license": "OpenRAIL++",
+      "note": "Configuracoes e tokenizer ficam fixados pela revisao do repositorio; os pesos fp32 usados pelo diffusers tem SHA-256 registrado.",
+      "files": [
+        {
+          "path": "unet/diffusion_pytorch_model.safetensors",
+          "sha256": "c753aab3eae26ccbfa2ce56f705cdba73df913e33efec29752f3a3c2ddb6e1cb",
+          "bytes": 3463956960
+        },
+        {
+          "path": "vae/diffusion_pytorch_model.safetensors",
+          "sha256": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815",
+          "bytes": 334643276
+        },
+        {
+          "path": "text_encoder/model.safetensors",
+          "sha256": "1e4aa519f64dc6386f88221a66c106a09fa027b47a20cc0e126687695f2a6669",
+          "bytes": 1361597016
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "path": "apps/lab/media/luz-de-estudio-poster.webp",
+      "license": "projeto Cafeína Dev (quadro do filme Luz de estúdio)",
+      "note": "publicado em apps/lab/media"
+    },
+    {
+      "path": "apps/lab/media/industrial/bravo-wide.webp",
+      "license": "projeto Cafeína Dev (case Bravo Equipamentos)",
+      "note": "publicado em apps/lab/media"
+    },
+    {
+      "path": "apps/lab/media/portraits/environmental.webp",
+      "license": "projeto Cafeína Dev (retrato gerado com IA)",
+      "note": "publicado em apps/lab/media"
+    }
+  ]
+}

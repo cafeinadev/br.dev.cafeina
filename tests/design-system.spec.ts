@@ -549,6 +549,9 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
       await page.locator(`[data-kt-effect="${eff}"]`).click();
       await expect(page.locator('#kt-code-deps')).toContainText('0 dependências');
       await expect(page.locator('#kt-code-tokens li').first()).toBeVisible();
+      await expect(page.locator('#kt-code-output')).toContainText(
+        'Teste &quot;Cafeína&quot; &amp;',
+      );
       const snippetCode = await page.locator('#kt-code-output').textContent();
       expect(snippetCode).toBeTruthy();
       expect(snippetCode).not.toContain('`crase` </script>');

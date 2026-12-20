@@ -1,0 +1,12 @@
+# Dependências diretas do pipeline de profundidade (#120), para Python 3.13 no macOS arm64.
+# O lock com hashes fica em requirements.txt; gere-o de novo com:
+#   uv pip compile --python 3.13 --generate-hashes scripts/depth/requirements.in \
+#     -o scripts/depth/requirements.txt
+# (onnxruntime ainda não publica wheels para Python 3.15; por isso o pipeline fixa o 3.13.)
+torch==2.16.0
+diffusers==0.43.0
+transformers==5.27.1
+onnxruntime==1.32.0
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
