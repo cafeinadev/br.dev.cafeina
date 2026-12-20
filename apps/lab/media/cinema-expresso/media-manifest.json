@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-12-20T04:58:02.619Z",
+  "publicBase": "/apps/lab/media/cinema-expresso",
+  "caps": {
+    "photoBytes": 92160,
+    "videoBytes": 2097152
+  },
+  "entries": [
+    {
+      "source": "Expresso-Noturno.mp4",
+      "kind": "video",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 9966722,
+      "inputHash": "1e89166b87e57f1890e793e611a32f0d07074f8bbdf6759d2343502af6c35cb8",
+      "ok": true,
+      "variants": [
+        {
+          "file": "expresso-noturno-poster-528.webp",
+          "width": 528,
+          "height": 938,
+          "key": "243f4aa63e3d3dfa4750778126b82883471d5c50698a899584b0355245fc9065",
+          "bytes": 74666,
+          "sha256": "200c4b92ab810eba71b2c482f1b561ac06cf3b3d56cfc00e7e87761ebc86820c",
+          "ok": true,
+          "quality": 82
+        }
+      ],
+      "video": {
+        "file": "expresso-noturno-1080.mp4",
+        "width": 1080,
+        "height": 1920,
+        "key": "3667bf861b6a996d310e22c7e92c3c47488125e1246924d8e3acf6bc3fd992a9",
+        "bytes": 1452057,
+        "sha256": "237c1a5447f129b5f89d04aededfca663af890a04c7c49ea2de7660d3282e3c2",
+        "ok": true,
+        "crf": 36
+      },
+      "snippet": "<!-- Ofereça um controle de pausa e respeite prefers-reduced-motion (AGENTS.md). -->\n<video\n  src=\"/apps/lab/media/cinema-expresso/expresso-noturno-1080.mp4\"\n  poster=\"/apps/lab/media/cinema-expresso/expresso-noturno-poster-528.webp\"\n  width=\"1080\"\n  height=\"1920\"\n  preload=\"none\"\n  muted\n  playsinline\n  controls\n></video>"
+    }
+  ]
+}

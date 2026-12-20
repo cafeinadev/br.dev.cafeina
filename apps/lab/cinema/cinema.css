@@ -64,8 +64,17 @@ header.cinema-heading {
   color: var(--cd-color-text-muted-on-dark);
 }
 
-#cinema figcaption.cinema-heading {
+#cinema figcaption.cinema-heading,
+.cinema--vertical figcaption.cinema-heading {
   min-height: 2.75rem;
+}
+
+.cinema--vertical figure {
+  max-inline-size: 26rem;
+}
+
+.cinema--vertical video {
+  aspect-ratio: 9 / 16;
 }
 
 .cinema button[hidden] {
