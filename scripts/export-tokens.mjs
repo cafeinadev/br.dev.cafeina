@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { DTCG_VERSION, FROM_CSS, validateTokens } from './dtcg.mjs';
 
 const tokensFile = new URL('../src/shared/tokens.css', import.meta.url);
 const outputFile = new URL('../public/brand/tokens.json', import.meta.url);
@@ -111,6 +112,8 @@ const contrastAudit = AUDIT_PAIRS.map(({ pair, fgToken, bgToken }) => {
   };
 });
 
+// Tipo DTCG de cada token pelo nome no CSS. Um valor sem equivalente no formato (curva linear())
+// sai em $extensions do grupo, como CSS explícito, em vez de virar token sem tipo (#119).
 function inferType(shortName, value) {
   if (shortName.startsWith('color-'))
     return { group: 'color', key: shortName.slice(6), type: 'color' };
@@ -118,8 +121,9 @@ function inferType(shortName, value) {
     return { group: 'typography', key: shortName, type: 'fontFamily' };
   if (shortName.startsWith('font-weight-'))
     return { group: 'typography', key: shortName, type: 'fontWeight' };
+  // DTCG não tem tipo de entrelinha: o multiplicador sem unidade é um number.
   if (shortName.startsWith('line-height-'))
-    return { group: 'typography', key: shortName, type: 'number', cast: Number };
+    return { group: 'typography', key: shortName, type: 'number' };
   if (shortName.startsWith('space-'))
     return { group: 'spacing', key: shortName.slice(6), type: 'dimension' };
   if (shortName.startsWith('radius-'))
@@ -128,18 +132,18 @@ function inferType(shortName, value) {
     return { group: 'stroke', key: shortName.slice(7), type: 'dimension' };
   if (shortName.startsWith('motion-duration-'))
     return { group: 'motion', key: shortName.slice(7), type: 'duration' };
-  // DTCG only types cubic-bezier easings; a CSS linear() curve is exported untyped, as raw CSS.
   if (shortName.startsWith('motion-easing-') && value.startsWith('linear('))
     return { group: 'motion', key: shortName.slice(7), type: null };
   if (shortName.startsWith('motion-easing-'))
     return { group: 'motion', key: shortName.slice(7), type: 'cubicBezier' };
   if (shortName.startsWith('motion-'))
-    return { group: 'motion', key: shortName.slice(7), type: 'number', cast: Number };
+    return { group: 'motion', key: shortName.slice(7), type: 'number' };
   if (value.startsWith('#') || value.startsWith('rgb'))
     return { group: 'color', key: shortName, type: 'color' };
   return null;
 }
 
+const CSS_EXTENSION = 'br.dev.cafeina.css';
 const groups = {
   color: {},
   typography: {},
@@ -154,35 +158,74 @@ for (const [fullName] of rawTokens) {
   const resolved = resolveToken(fullName);
   const info = inferType(shortName, resolved);
   if (!info) continue;
-  // Collapse whitespace so multi-line values (e.g. a formatted linear() curve) export on one line.
+  // Junta espaços para valores em várias linhas (ex.: a curva linear() formatada).
   const flat = resolved.replace(/\s+/g, ' ').replace(/\(\s/g, '(').replace(/\s\)/g, ')');
-  const finalValue = info.cast ? info.cast(flat) : flat;
-  groups[info.group][info.key] = info.type
-    ? { $value: finalValue, $type: info.type }
-    : { $value: finalValue, $description: 'CSS linear() easing; no DTCG type equivalent.' };
+  const group = groups[info.group];
+  if (info.type) {
+    group[info.key] = { $type: info.type, $value: FROM_CSS[info.type](flat) };
+  } else {
+    group.$extensions ??= { [CSS_EXTENSION]: {} };
+    group.$extensions[CSS_EXTENSION][info.key] = {
+      css: flat,
+      property: 'transition-timing-function',
+      reason:
+        'CSS linear() não tem tipo DTCG: cubicBezier não representa a mola com overshoot. Use o valor CSS como está.',
+    };
+  }
 }
 
 const payload = {
-  $description: 'Cafeína Dev Design System tokens in W3C DTCG format with WCAG 2.1 contrast audit.',
-  version: '2.9',
-  source: 'src/shared/tokens.css',
+  $description: `Tokens do Design System da Cafeína Dev no formato DTCG ${DTCG_VERSION}, com auditoria de contraste WCAG 2.1.`,
   ...groups,
   $extensions: {
-    'cafeina.contrast': contrastAudit,
+    'br.dev.cafeina.meta': {
+      version: '2.9',
+      format: `DTCG ${DTCG_VERSION}`,
+      source: 'src/shared/tokens.css',
+    },
+    'br.dev.cafeina.contrast': contrastAudit,
   },
 };
 
+const generatedErrors = validateTokens(payload);
+if (generatedErrors.length) {
+  throw new Error(
+    `O gerador produziu tokens fora do DTCG ${DTCG_VERSION}:\n- ${generatedErrors.join('\n- ')}`,
+  );
+}
+
 const serialized = JSON.stringify(payload, null, 2) + '\n';
-const existing = existsSync(outputFile) ? readFileSync(outputFile, 'utf8') : null;
 
 if (process.argv.includes('--check')) {
-  if (existing !== serialized) {
+  // --check --file <caminho> valida outro arquivo (usado nos testes).
+  const fileArg = process.argv.indexOf('--file');
+  const target =
+    fileArg > 0 ? new URL(process.argv[fileArg + 1], `file://${process.cwd()}/`) : outputFile;
+  const existing = existsSync(target) ? readFileSync(target, 'utf8') : null;
+  let problems = [];
+  if (existing === null) problems = ['arquivo ausente'];
+  else {
+    try {
+      problems = validateTokens(JSON.parse(existing));
+    } catch (error) {
+      problems = [`JSON inválido: ${error.message}`];
+    }
+  }
+  if (problems.length) {
+    console.error(
+      `${target.pathname} não segue o DTCG ${DTCG_VERSION}:\n- ${problems.join('\n- ')}`,
+    );
+    process.exitCode = 1;
+  } else if (existing !== serialized) {
     console.error(
       'public/brand/tokens.json está fora de sincronia. Execute npm run tokens:export.',
     );
     process.exitCode = 1;
   }
-} else if (existing !== serialized) {
-  mkdirSync(dirname(outputFile.pathname), { recursive: true });
-  writeFileSync(outputFile, serialized);
+} else {
+  const existing = existsSync(outputFile) ? readFileSync(outputFile, 'utf8') : null;
+  if (existing !== serialized) {
+    mkdirSync(dirname(outputFile.pathname), { recursive: true });
+    writeFileSync(outputFile, serialized);
+  }
 }

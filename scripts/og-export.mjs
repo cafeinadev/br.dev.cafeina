@@ -20,7 +20,8 @@ const BLOCK_END = '<!-- og:end -->';
 const TEMPLATES = ['editorial', 'spotlight', 'kinetic'];
 const THEMES = ['dark', 'deep', 'dark'];
 
-const version = JSON.parse(readFileSync(resolve(ROOT, 'public/brand/tokens.json'), 'utf8')).version;
+const version = JSON.parse(readFileSync(resolve(ROOT, 'public/brand/tokens.json'), 'utf8'))
+  .$extensions['br.dev.cafeina.meta'].version;
 
 function decodeEntities(text) {
   return text
