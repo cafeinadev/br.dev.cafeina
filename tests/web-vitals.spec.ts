@@ -1,12 +1,20 @@
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { readBudgets } from '../scripts/export-registry.mjs';
 import { loadRoutes } from '../scripts/routes.mjs';
 
 /**
- * Web Vitals de laboratório (2.9 / #53): LCP, CLS e INP medidos com PerformanceObserver,
- * sem dependências, em toda rota do routes.json. Os limites vêm desse manifesto (#116) e
- * cada medição vai para test-results/web-vitals/ (relatório em npm run vitals:report).
+ * Web Vitals de laboratório (2.9 / #53, #121): LCP, CLS e INP medidos com PerformanceObserver,
+ * sem dependências, em toda rota do routes.json. Os limites vêm desse manifesto (#116) e cada
+ * medição vai para test-results/web-vitals/ com SHA, aplicativo, rota, viewport e navegador
+ * (relatório e comparação com a main em npm run vitals:report).
+ *
+ * O INP distingue três casos (#121): `measured` (alguma interação passou do limiar de 16 ms do
+ * Event Timing e o valor é a maior delas), `below-threshold` (houve entrada observada, mas
+ * nenhuma interação chegou a 16 ms; o valor é o do first-input, que não tem limiar) e `no-input`
+ * (nenhuma entrada chegou à página, o valor fica null e o teste falha). Um 0 ms só aparece
+ * quando foi medido.
  */
 
 type Budget = {
@@ -22,12 +30,129 @@ const ORIGINS = {
   'design-system': 'http://127.0.0.1:4300',
 } as const;
 const REPORT_DIR = 'test-results/web-vitals';
+const VIEWPORT = { width: 1440, height: 900 } as const;
 const budgets = readBudgets(process.cwd()).webVitals.routes as Budget[];
+
+/** SHA medido: o da cabeça do PR (VITALS_SHA na CI), senão o do checkout. */
+function measuredSha(): string | null {
+  const fromEnv = process.env.VITALS_SHA || process.env.GITHUB_SHA;
+  if (fromEnv) return fromEnv;
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  } catch {
+    return null;
+  }
+}
+const SHA = measuredSha();
+
+type Vitals = {
+  lcp: number;
+  cls: number;
+  inp: number;
+  interactions: number;
+  inputs: number;
+  firstInput: number | null;
+  events: { name: string; start: number; duration: number; target: string }[];
+  dispatched: { type: string; time: number; target: string; hit: boolean }[];
+};
+
+type InpStatus = 'measured' | 'below-threshold' | 'no-input';
+
+/**
+ * Ações representativas (#121): além do clique no título, uma rota pode declarar uma ação
+ * real cujo efeito é conferido e cuja latência é registrada à parte.
+ */
+type Action = {
+  label: string;
+  /** Seletor do elemento que deve receber a entrada. */
+  target: string;
+  run: (page: Page) => Promise<void>;
+  verify: (page: Page) => Promise<void>;
+};
+
+const ACTIONS: Record<string, Action> = {
+  'design-system /lab/film/': {
+    label: 'índice da narrativa → cena Material',
+    target: '.narrative__index a[href="#cena-material"]',
+    run: async (page) => {
+      // Mede o clique, não a montagem: a cena 3D compila os shaders (SwiftShader, na CI) numa
+      // tarefa longa logo que a seção aparece, e o clique esperaria por ela.
+      await expect(page.locator('#nv-status')).not.toContainText('Carregando', {
+        timeout: 20_000,
+      });
+      // Clique com a página parada, como faz quem usa o índice: durante a rolagem o scrub redesenha
+      // a cena a cada quadro, e no WebGL em software (SwiftShader) cada quadro leva ~170 ms.
+      const link = page.locator('.narrative__index a[href="#cena-material"]');
+      await link.scrollIntoViewIfNeeded();
+      await waitForScrollToSettle(page);
+      await link.click();
+    },
+    verify: async (page) => {
+      await expect(page).toHaveURL(/#cena-material$/);
+      await expect(page.locator('#cena-material')).toBeInViewport();
+    },
+  },
+  'design-system /lab/spatial/': {
+    label: 'vitrine antes/depois ← seta',
+    target: '#before-after .ba__range',
+    run: async (page) => {
+      const range = page.locator('#before-after .ba__range').first();
+      await range.scrollIntoViewIfNeeded();
+      await expect(range).toBeVisible();
+      await range.focus();
+      await page.keyboard.press('ArrowLeft');
+    },
+    verify: async (page) => {
+      const range = page.locator('#before-after .ba__range').first();
+      await expect(range).toHaveAttribute('aria-valuetext', /^49% antes, 51% depois$/);
+    },
+  },
+};
 
 /** Coletores instalados antes de qualquer script da página. */
 function installObservers() {
-  const vitals = { lcp: 0, cls: 0, inp: 0, interactions: 0 };
-  (window as unknown as { __vitals: typeof vitals }).__vitals = vitals;
+  const describe = (node: EventTarget | null) => {
+    if (!(node instanceof Element)) return '';
+    const id = node.id ? `#${node.id}` : '';
+    const cls = node.classList.length ? `.${[...node.classList].join('.')}` : '';
+    return `${node.localName}${id}${cls}`;
+  };
+  const vitals = {
+    lcp: 0,
+    cls: 0,
+    inp: 0,
+    interactions: 0,
+    inputs: 0,
+    firstInput: null as number | null,
+    events: [] as { name: string; start: number; duration: number; target: string }[],
+    dispatched: [] as { type: string; time: number; target: string; hit: boolean }[],
+  };
+  const scope = window as unknown as { __vitals: typeof vitals; __actionTarget?: Element };
+  scope.__vitals = vitals;
+
+  // Entradas que chegaram à página (mesmo as rápidas demais para o Event Timing): sem elas,
+  // "nenhuma interação" e "0 ms" seriam indistinguíveis.
+  for (const type of ['pointerdown', 'keydown'])
+    addEventListener(
+      type,
+      (event) => {
+        if (!event.isTrusted) return;
+        vitals.inputs += 1;
+        vitals.dispatched.push({
+          type,
+          time: event.timeStamp,
+          target: describe(event.target),
+          hit: Boolean(scope.__actionTarget?.contains(event.target as Node)),
+        });
+      },
+      { capture: true },
+    );
+
+  // first-input não tem limiar de duração: mede a primeira interação mesmo abaixo de 16 ms.
+  new PerformanceObserver((list) => {
+    const first = list.getEntries()[0] as PerformanceEventTiming | undefined;
+    if (first && vitals.firstInput === null) vitals.firstInput = first.duration;
+  }).observe({ type: 'first-input', buffered: true });
 
   new PerformanceObserver((list) => {
     const last = list.getEntries().at(-1);
@@ -58,8 +183,16 @@ function installObservers() {
   // INP: maior duração por interação (menos de 50 interações, então sem descartar outliers).
   const byInteraction = new Map<number, number>();
   new PerformanceObserver((list) => {
-    for (const entry of list.getEntries() as (PerformanceEntry & { interactionId: number })[]) {
+    for (const entry of list.getEntries() as (PerformanceEventTiming & {
+      interactionId: number;
+    })[]) {
       if (!entry.interactionId) continue;
+      vitals.events.push({
+        name: entry.name,
+        start: entry.startTime,
+        duration: entry.duration,
+        target: describe(entry.target),
+      });
       byInteraction.set(
         entry.interactionId,
         Math.max(byInteraction.get(entry.interactionId) ?? 0, entry.duration),
@@ -70,6 +203,71 @@ function installObservers() {
   }).observe({ type: 'event', buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
 }
 
+const readVitals = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __vitals: Vitals }).__vitals);
+
+function inpOf(vitals: Pick<Vitals, 'interactions' | 'inp' | 'inputs' | 'firstInput'>): {
+  status: InpStatus;
+  ms: number | null;
+} {
+  if (vitals.interactions > 0) return { status: 'measured', ms: Math.round(vitals.inp) };
+  if (vitals.inputs > 0)
+    return { status: 'below-threshold', ms: Math.round(vitals.firstInput ?? 0) };
+  return { status: 'no-input', ms: null };
+}
+
+/** Roda a ação, confere o efeito e mede só as entradas e eventos que ela gerou. */
+async function measureAction(page: Page, action: Action) {
+  await page
+    .locator(action.target)
+    .first()
+    .evaluate((node) => {
+      (window as unknown as { __actionTarget?: Element }).__actionTarget = node;
+    });
+  const since = await page.evaluate(() => performance.now());
+  await action.run(page);
+  await nextRenderingUpdate(page);
+  await action.verify(page);
+  await page.waitForTimeout(100);
+  const vitals = await readVitals(page);
+  const dispatched = vitals.dispatched.filter((item) => item.time >= since);
+  const events = vitals.events.filter((item) => item.start >= since);
+  const hitTarget = dispatched.some((item) => item.hit);
+  const status: InpStatus = events.length
+    ? 'measured'
+    : dispatched.length
+      ? 'below-threshold'
+      : 'no-input';
+  return {
+    label: action.label,
+    target: action.target,
+    status,
+    ms: events.length ? Math.round(Math.max(...events.map((e) => e.duration))) : null,
+    inputs: dispatched.length,
+    hitTarget,
+  };
+}
+
+/** Espera a rolagem (suave ou com scrub) ficar 10 quadros seguidos no mesmo lugar. */
+async function waitForScrollToSettle(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        let last = scrollY;
+        let still = 0;
+        const tick = () => {
+          still = scrollY === last ? still + 1 : 0;
+          last = scrollY;
+          if (still >= 10) done();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  // O scrub do GSAP (0,6 s) ainda alcança a posição depois que a rolagem para.
+  await page.waitForTimeout(800);
+}
+
 async function nextRenderingUpdate(page: Page) {
   await page.evaluate(
     () =>
@@ -78,6 +276,11 @@ async function nextRenderingUpdate(page: Page) {
 }
 
 test.describe('Web Vitals de laboratório (#53)', () => {
+  test('as ações representativas apontam para rotas do routes.json (#121)', () => {
+    const keys = new Set(budgets.map(({ app, route }) => `${app} ${route}`));
+    expect(Object.keys(ACTIONS).filter((key) => !keys.has(key))).toEqual([]);
+  });
+
   test('cada rota do routes.json tem orçamento, uma única vez', () => {
     const keys = budgets.map(({ app, route }) => `${app} ${route}`);
     expect(new Set(keys).size).toBe(keys.length);
@@ -90,7 +293,7 @@ test.describe('Web Vitals de laboratório (#53)', () => {
       browser,
     }) => {
       test.setTimeout(60_000);
-      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const context = await browser.newContext({ viewport: VIEWPORT });
       const page = await context.newPage();
       await page.addInitScript(installObservers);
       await page.goto(`${ORIGINS[budget.app]}${budget.route}`, { waitUntil: 'load' });
@@ -113,36 +316,50 @@ test.describe('Web Vitals de laboratório (#53)', () => {
       await page.waitForTimeout(300);
       await nextRenderingUpdate(page);
 
-      const vitals = await page.evaluate(
-        () =>
-          (
-            window as unknown as {
-              __vitals: { lcp: number; cls: number; inp: number; interactions: number };
-            }
-          ).__vitals,
-      );
+      // Ação representativa da rota (#121), depois da rolagem: a página já montou tudo.
+      const action = ACTIONS[label] ? await measureAction(page, ACTIONS[label]) : null;
+
+      const vitals = await readVitals(page);
       await context.close();
 
+      const inp = inpOf(vitals);
       const result = {
+        kind: 'lab',
+        sha: SHA,
         app: budget.app,
         route: budget.route,
+        viewport: `${VIEWPORT.width}x${VIEWPORT.height}`,
+        browser: `${browser.browserType().name()} ${browser.version()}`,
         lcpMs: Math.round(vitals.lcp),
         cls: Math.round(vitals.cls * 1000) / 1000,
-        inpMs: Math.round(vitals.inp),
+        inpMs: inp.ms,
+        inpStatus: inp.status,
         interactions: vitals.interactions,
+        inputs: vitals.inputs,
+        action,
         budget: { lcpMs: budget.lcpMs, cls: budget.cls, inpMs: budget.inpMs },
       };
       mkdirSync(REPORT_DIR, { recursive: true });
       const slug = `${budget.app}${budget.route.replace(/\/$/, '').replace(/\//g, '-')}`;
       writeFileSync(`${REPORT_DIR}/${slug}.json`, `${JSON.stringify(result, null, 2)}\n`);
       console.log(
-        `[web-vitals] ${label} · LCP ${result.lcpMs} ms · CLS ${result.cls} · INP ${result.inpMs} ms`,
+        `[web-vitals] ${label} · LCP ${result.lcpMs} ms · CLS ${result.cls} · INP ${result.inpMs ?? '—'} ms (${result.inpStatus}, ${result.inputs} entradas)${action ? ` · ação "${action.label}": ${action.ms ?? '<16'} ms (${action.status})` : ''}`,
       );
 
       expect(result.lcpMs, `LCP de ${label}`).toBeGreaterThan(0);
       expect(result.lcpMs, `LCP de ${label}`).toBeLessThanOrEqual(budget.lcpMs);
       expect(result.cls, `CLS de ${label}`).toBeLessThanOrEqual(budget.cls);
-      expect(result.inpMs, `INP de ${label}`).toBeLessThanOrEqual(budget.inpMs);
+      expect(result.inpStatus, `INP de ${label}: nenhuma entrada chegou à página`).not.toBe(
+        'no-input',
+      );
+      expect(result.inpMs ?? Infinity, `INP de ${label}`).toBeLessThanOrEqual(budget.inpMs);
+      if (action) {
+        expect(action.status, `ação "${action.label}" sem entrada observada`).not.toBe('no-input');
+        expect(action.hitTarget, `ação "${action.label}" não chegou a ${action.target}`).toBe(true);
+        expect(action.ms ?? 0, `latência da ação "${action.label}"`).toBeLessThanOrEqual(
+          budget.inpMs,
+        );
+      }
     });
   }
 });

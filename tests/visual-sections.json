@@ -1,0 +1,29 @@
+{
+  "$comment": "Capturas abaixo da primeira dobra (#121): seções com estado ou pôster fixo, em 390 e 1440 px, com movimento reduzido. O nome vira section-<name>-<largura>.png em tests/visual/.",
+  "sections": [
+    {
+      "name": "film-narrativa",
+      "path": "/lab/film/",
+      "selector": "#cena-simbolo",
+      "reason": "Storyboard estático da Narrativa de rolagem (quadro do Blender e texto da cena 01)."
+    },
+    {
+      "name": "spatial-produto-3d",
+      "path": "/lab/spatial/",
+      "selector": "#product-3d .experiment__panel",
+      "reason": "Palco do Produto 3D antes do clique: pôster Cycles, controles e acabamentos."
+    },
+    {
+      "name": "spatial-vitrine",
+      "path": "/lab/spatial/",
+      "selector": "#before-after [data-ba]",
+      "reason": "Vitrine antes/depois com o slider na posição inicial."
+    },
+    {
+      "name": "interaction-rive",
+      "path": "/lab/interaction/",
+      "selector": "#rive-stage",
+      "reason": "Símbolo em Rive: com movimento reduzido fica o pôster com o estado final do destaque."
+    }
+  ]
+}
