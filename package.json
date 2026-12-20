@@ -32,6 +32,7 @@
     "visual:update": "node scripts/visual.mjs --update",
     "test:scripts": "node --test scripts/*.test.mjs",
     "model:build": "node scripts/model-build.mjs",
+    "provenance:check": "node scripts/provenance.mjs check",
     "estate:ingest": "node scripts/estate-ingest.mjs",
     "estate:compose": "node scripts/real-estate.mjs",
     "dev:creative-lab": "npm run dev --workspace @cafeina/lab --",

@@ -53,7 +53,35 @@ A seção `#depth-parallax` de `/lab/vfx/` reacende uma foto com uma luz que seg
 - **Profundidade:** Depth Anything V2 Small. O fundo fica plano por linha sob o objeto e o objeto vira um plano rígido.
 - **Luz:** Marigold Normals dá as normais e o Marigold IID (lighting) separa o sombreamento original. O shader troca esse sombreamento por um novo (ambiente, Lambert e um brilho curto), com a luz vindo da direção do ponteiro, e o fundo recebe metade dela.
 
-O site recebe cinco WebP por foto em `apps/lab/media/depth/`: fundo, objeto com alfa, profundidade empacotada e duas texturas de luz (normal x/y em RG e sombreamento em B, sem alfa). Todos os modelos têm licença que permite uso comercial (Apache 2.0, MIT ou OpenRAIL++). Por isso o RMBG-2.0, o Depth Pro e o Depth Anything V2 Base/Large ficam de fora. Para regenerar, rode `HF_HUB_DISABLE_XET=1 python scripts/depth/depth_layers.py --models <pasta>` com `onnxruntime`, `numpy`, `opencv-python-headless`, `pillow`, `torch` e `diffusers`. Os modelos ONNX esperados estão listados no topo do script. O build não precisa do Python.
+O site recebe cinco WebP por foto em `apps/lab/media/depth/`: fundo, objeto com alfa, profundidade empacotada e duas texturas de luz (normal x/y em RG e sombreamento em B, sem alfa). Todos os modelos têm licença que permite uso comercial (Apache 2.0, MIT ou OpenRAIL++). Por isso o RMBG-2.0, o Depth Pro e o Depth Anything V2 Base/Large ficam de fora. Para regenerar, use o ambiente fixado e os modelos registrados em [`scripts/depth/sources.json`](scripts/depth/sources.json); os passos, versões e hashes estão em [Procedência e reprodução dos pipelines offline](#procedência-e-reprodução-dos-pipelines-offline). O build não precisa do Python.
+
+### Procedência e reprodução dos pipelines offline
+
+Os pipelines de IA e Blender registram o que entrou, o que rodou e o que saiu, e o `npm run provenance:check` valida isso sem rede, GPU, Python ou Blender. O mesmo comando roda no `npm run doctor` e na CI.
+
+- **Ambiente fixado:** `scripts/pipelines.lock.json` registra Python **3.13.13** (o `onnxruntime` ainda não publica wheels para 3.15; o Python 3.15.3 do sistema não é usado neste pipeline), Blender **5.3.1**, FFmpeg **9.0.2** e gltfpack **1.3.0** (o binário imprime `gltfpack 1.3`). As dependências Python diretas e transitivas ficam em `scripts/depth/requirements.txt`, gerado de `scripts/depth/requirements.in` com hashes SHA-256 (instale com `pip install --require-hashes`). Node segue `.node-version`.
+- **Modelos e entradas:** `scripts/depth/sources.json` registra repositório, revisão (commit), SHA-256, bytes e licença de cada modelo (Depth Anything V2 Small, SAM 2.1, BiRefNet, BiRefNet-portrait, LaMa, Marigold Normals e Marigold IID). As três fotos de origem estão no mesmo arquivo, com licença e hash. `scripts/model-build.mjs` registra os geradores Blender (hash = revisão), `simbolo-amarelo.svg`, `vertical-principal.png` e o roteiro do storyboard.
+- **Saídas:** `apps/lab/media/depth/manifest.json` guarda, para cada WebP, dimensões, bytes, SHA-256, parâmetros de compressão, semente 0 e parâmetros do pipeline (largura, passos/resolução do Marigold, caixas do SAM, threads). `apps/lab/media/model-manifest.json` guarda os `.glb` (estrutura, contagens, extensões e caixa delimitadora no espaço do mundo), pôsteres e quadros, com qualidade WebP, opções do `gltfpack`, semente 0 do Cycles e parâmetros de render.
+- **Determinismo e tolerância:** `scripts/pipelines.lock.json` define a política. Saídas marcadas `determinism: "hash"` exigem SHA-256 idêntico (os GLBs de caneca, cônica e copo térmico, pôsteres e storyboard). `estudio.glb` e `estudio-poster.webp` usam tolerância porque o decimate/import do estúdio varia entre execuções: caixa delimitadora dentro de 1 mm ou 0,1% da extensão, mesma estrutura (nós, materiais, malhas, vértices, triângulos e extensões), e WebP com média ≤ 1/255, p99 ≤ 8/255 e até 1% dos pixels alterados acima de 16/255. O pipeline de profundidade foi reproduzido em ambiente limpo (`luz`, com `--offline`): as saídas e os hashes SHA-256 batem com os WebP regerados no ambiente fixado (duas execuções idênticas). O manifesto mantém `determinism: "tolerance"` com a tolerância visual do lock para diferenças de CPU/plataforma.
+- **Fora do Git:** `inputs/`, `models/`, `.venv*`, `.env*`, `*.onnx`, `*.onnx_data`, `*.safetensors`, checkpoints e afins estão no `.gitignore`, e o `provenance:check` falha se algum peso, ambiente ou credencial for versionado (`.env.example` sem segredos é permitido). Nenhum peso é baixado no build, no doctor ou na CI.
+- **Baixar modelos (fora do repositório):** `scripts/depth/fetch_models.py` baixa os ONNX para `inputs/models/` e os pesos fp32 do Marigold para o cache do Hugging Face, sempre pela revisão e conferindo bytes/SHA-256. Use `--only <ids>`, `--onnx-only` ou `--check`; `--out` muda a pasta dos ONNX.
+- **Reproduzir a profundidade (exemplo `luz`):**
+  ```sh
+  /opt/homebrew/bin/python3.13 -m venv .venv-depth
+  .venv-depth/bin/pip install --require-hashes -r scripts/depth/requirements.txt
+  HF_HUB_DISABLE_XET=1 .venv-depth/bin/python scripts/depth/fetch_models.py --out inputs/models
+  HF_HUB_DISABLE_XET=1 .venv-depth/bin/python scripts/depth/depth_layers.py \
+    --models inputs/models --only luz --out /tmp/depth-luz --threads 8
+  node scripts/provenance.mjs compare apps/lab/media/depth/manifest.json /tmp/depth-luz --photo luz
+  ```
+  Sem rede, acrescente `--offline` depois de baixar os modelos; o script define `HF_HUB_OFFLINE=1`, confere os hashes dos ONNX e usa o Marigold do cache do Hugging Face. `--manifest-only` reescreve só o manifesto a partir das saídas existentes.
+- **Reproduzir um GLB em ambiente limpo:**
+  ```sh
+  BLENDER=/Applications/Blender.app/Contents/MacOS/Blender \
+    node scripts/model-build.mjs --out /tmp/model-build
+  node scripts/provenance.mjs compare apps/lab/media/model-manifest.json /tmp/model-build
+  ```
+  O `compare` usa hash exato quando possível e só mede pixels/geometria nas saídas com `determinism: "tolerance"`.
 
 ### Símbolo interativo (Rive)
 
