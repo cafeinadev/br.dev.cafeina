@@ -21,10 +21,10 @@ int main(){
  float u=clamp(x+water*(420*dx+.32f*sinf(y*.1+t*7)),0.f,1278.f);
  float v=clamp(y+water*(665*dy+.43f*cosf(x*.04+y*.08+t*5)),0.f,718.f);
  int i=u,k=v;u-=i;v-=k;
- float tip=710+135*smooth(1.85,3.46,t);
- float top=367-350*smooth(2.94,3.92,t);
- float hand=smooth(tip-162,tip-24,x)*smooth(top+46,top+4,y)*smooth(4.13,3.86,t);
- float shadow=smooth(575,718,x)*smooth(1170,950,x)*smooth(3.23,2.65,t)*smooth(610,452,y)*.78;
+ float tip=670+145*smooth(2.05,3.75,t);
+ float top=385-385*smooth(3.15,4.35,t);
+ float hand=smooth(tip-140,tip-16,x)*smooth(top+48,top+6,y)*smooth(4.55,4.25,t);
+ float shadow=smooth(575,718,x)*smooth(1170,950,x)*smooth(3.45,2.75,t)*smooth(610,452,y)*.82;
  float m=max(max(hand,shadow),smooth(2.34,1.78,t));
  for(int l=0;l<3;l++){
  float p=(1-v)*((1-u)*base[k][i][l]+u*base[k][i+1][l])+v*((1-u)*base[k+1][i][l]+u*base[k+1][i+1][l]);
