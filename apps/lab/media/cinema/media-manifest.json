@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T03:13:28.383Z",
+  "generatedAt": "2026-12-20T03:21:27.600Z",
   "publicBase": "/apps/lab/media/cinema",
   "caps": {
     "photoBytes": 92160,
@@ -11,17 +11,17 @@
       "kind": "video",
       "width": 1920,
       "height": 804,
-      "bytes": 17458341,
-      "inputHash": "d84e059f4af7520b0676a650644a25fa50fb1ed68c82248d7e81abd0f660b481",
+      "bytes": 20222841,
+      "inputHash": "5e4e3aa63df7327d9de7a364bdcc5bf683decd13e8e1d11fe22e01ed8fbab68e",
       "ok": true,
       "variants": [
         {
           "file": "reflexos-poster-528.webp",
           "width": 528,
           "height": 222,
-          "key": "980a8fc7ac0bc2f9ae200565b85e2dc9cebd5ffc95bbe17d47b650fc68ec42d4",
-          "bytes": 23748,
-          "sha256": "f2f14ae4b2b28c5784f9cec92c778721b855a601a90f6dfb8d4da815eec785b1",
+          "key": "a548d21fb984820ac055c6a82fd3148067748ff6bcacd84acf5e1838dbe3e2cd",
+          "bytes": 24070,
+          "sha256": "363338bdedcef81126ded6ce0d937f6482bf23f2a30b4b12c12c1b542d0c60df",
           "ok": true,
           "quality": 82
         },
@@ -29,9 +29,9 @@
           "file": "reflexos-poster-960.webp",
           "width": 960,
           "height": 402,
-          "key": "3b60296af8d16e740a2585a16c9690337c552f719831e60b5978de984bcd5c13",
-          "bytes": 49294,
-          "sha256": "c44ed2982fdf668744ec277e4bee49f57ba58c480d682c193fd87c975f0d36a5",
+          "key": "2d7583b674eaf3096e51fae89301ea4cc1221241d7088e39e94144a2b454b64c",
+          "bytes": 48870,
+          "sha256": "72ec0a398947e6e0a293084acf0e4daaec44a70e876441661979e53db63533da",
           "ok": true,
           "quality": 82
         },
@@ -39,9 +39,9 @@
           "file": "reflexos-poster-1344.webp",
           "width": 1344,
           "height": 562,
-          "key": "d49af2f49eb055c04ee81980fa64e6b6d2cb2b2de17faea7ee8785375abaaaef",
-          "bytes": 71810,
-          "sha256": "3e2b8bf1e63edc4b577d37e7308375f17aef748cb6c92629371b1c30fcbbb9fc",
+          "key": "c6cc9def144c8315931c717ae54b45f845170991be92dfc6c9ae17cd073d1d3c",
+          "bytes": 72154,
+          "sha256": "2143abf97f06d659f1696b1b86dccf2fffc38224d02875c2db91fd718834d59c",
           "ok": true,
           "quality": 82
         }
@@ -50,11 +50,11 @@
         "file": "reflexos-1344.mp4",
         "width": 1344,
         "height": 562,
-        "key": "187652e2bbc77aa11032a5734e95d5ebafdcba696c33c1de68172b488d765b17",
-        "bytes": 1517500,
-        "sha256": "c4dad9fc1e29c3b163b03364ed2a4251cb2948434ecb32ae3932946e3003dfb0",
+        "key": "b7e54e8c950225fb1550bdb61a1c16f687f4281d642fedd17aa77ca6195a6203",
+        "bytes": 1332420,
+        "sha256": "cb4fafaca956296d595e2762e119c6e02898320bdcba18005c9e478c4731e719",
         "ok": true,
-        "crf": 24
+        "crf": 28
       },
       "snippet": "<!-- Ofereça um controle de pausa e respeite prefers-reduced-motion (AGENTS.md). -->\n<video\n  src=\"/apps/lab/media/cinema/reflexos-1344.mp4\"\n  poster=\"/apps/lab/media/cinema/reflexos-poster-960.webp\"\n  width=\"1344\"\n  height=\"562\"\n  preload=\"none\"\n  muted\n  playsinline\n  controls\n></video>"
     }
