@@ -40,3 +40,20 @@ Thumbs.db
 
 # Private reference inputs
 /inputs
+
+# Pipelines offline (#120): pesos, originais privados, credenciais e ambientes ficam fora do Git
+/models/
+/.venv*/
+.env
+.env.*
+!.env.example
+*.onnx
+*.onnx_data
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.gguf
+*.h5
+__pycache__/
+*.pyc

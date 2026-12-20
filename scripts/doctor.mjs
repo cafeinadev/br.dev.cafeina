@@ -139,6 +139,12 @@ allOk =
   }) && allOk;
 
 allOk =
+  runStep('Procedência dos pipelines de IA e Blender (#120)', () => {
+    execNode('node', ['scripts/provenance.mjs', 'check']);
+    return 'manifestos, hashes, versões e pesos fora do Git OK';
+  }) && allOk;
+
+allOk =
   runStep('Script tests (node --test scripts/*.test.mjs)', () => {
     const tests = readdirSync(resolve('scripts')).filter((f) => f.endsWith('.test.mjs'));
     execFileSync(
@@ -146,7 +152,7 @@ allOk =
       ['--test', '--test-reporter=spec', ...tests.map((f) => join('scripts', f))],
       { stdio: 'inherit' },
     );
-    return `${tests.length} arquivo(s) de teste, incluindo media:ingest`;
+    return `${tests.length} arquivo(s) de teste, incluindo media:ingest e provenance`;
   }) && allOk;
 
 let discoveredRoutes = ['/'];

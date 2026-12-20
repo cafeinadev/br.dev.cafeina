@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-12-20T08:35:49.057Z",
+  "publicBase": "/apps/lab/media/cinema-ultima-sessao",
+  "caps": {
+    "photoBytes": 92160,
+    "videoBytes": 2097152
+  },
+  "entries": [
+    {
+      "source": "A-Ultima-Sessao.mp4",
+      "kind": "video",
+      "width": 540,
+      "height": 960,
+      "bytes": 6861778,
+      "inputHash": "f1099b9f4d34f9bc1e9357511587ba63f9b27be993cc0c4dd6bac813e2011903",
+      "ok": true,
+      "variants": [
+        {
+          "file": "a-ultima-sessao-poster-528.webp",
+          "width": 528,
+          "height": 938,
+          "key": "baf93a7cbebfd1560665952498dee719368a7208cc15c693f61131663d008cad",
+          "bytes": 87864,
+          "sha256": "ab2010db6cbcbc63973298d75369c26c7638461a27b88e010294985a568f941c",
+          "ok": true,
+          "quality": 50
+        }
+      ],
+      "video": {
+        "file": "a-ultima-sessao-540.mp4",
+        "width": 540,
+        "height": 960,
+        "key": "52ee31b148bb79f2880ff395c43836e49a996af1ea01b32e2a865853d777f956",
+        "bytes": 1368449,
+        "sha256": "b307b073efe828a4b4e66f7ea6116665a406da0dec48e234290b7c28d9e1f0c3",
+        "ok": true,
+        "crf": 36
+      },
+      "snippet": "<!-- Ofereça um controle de pausa e respeite prefers-reduced-motion (AGENTS.md). -->\n<video\n  src=\"/apps/lab/media/cinema-ultima-sessao/a-ultima-sessao-540.mp4\"\n  poster=\"/apps/lab/media/cinema-ultima-sessao/a-ultima-sessao-poster-528.webp\"\n  width=\"540\"\n  height=\"960\"\n  preload=\"none\"\n  muted\n  playsinline\n  controls\n></video>"
+    }
+  ]
+}

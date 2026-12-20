@@ -1,0 +1,514 @@
+{
+  "schemaVersion": 1,
+  "pipeline": {
+    "name": "depth-layers",
+    "script": "scripts/depth/depth_layers.py",
+    "sha256": "66bade91151f97ae4febd16255fceb2fd9908c05f00c213dd9d95d9bcf3fe223"
+  },
+  "generatedAt": "2026-12-20T07:48:57Z",
+  "tools": {
+    "python": "3.13.13",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "packages": {
+      "torch": "2.16.0",
+      "diffusers": "0.43.0",
+      "transformers": "5.27.1",
+      "onnxruntime": "1.32.0",
+      "numpy": "2.5.5",
+      "opencv-python-headless": "5.1.0.95",
+      "pillow": "13.0.0"
+    },
+    "requirements": {
+      "file": "scripts/depth/requirements.txt",
+      "sha256": "4158f33fae582940f88c4cc13f3d6ff22a7f6a8cf764b1789af4e0164c8dd8ad"
+    },
+    "sources": {
+      "file": "scripts/depth/sources.json",
+      "sha256": "8131994896c56ac9532b4fd20ca9ec84c05b285ae56277b7362d945b6fbd6b74"
+    }
+  },
+  "determinism": {
+    "policy": "hash SHA-256 exato quando possível; se divergir, aplicar a tolerância do lock",
+    "exactHashOutputs": [],
+    "tolerance": {
+      "webp": {
+        "meanAbsMax": 1.0,
+        "p99AbsMax": 8,
+        "changedPixelThreshold": 16,
+        "changedPixelRatioMax": 0.01
+      },
+      "glb": {
+        "boundsAbsMax": 0.001,
+        "boundsRelativeMax": 0.001
+      }
+    },
+    "toleranceSource": "scripts/pipelines.lock.json"
+  },
+  "models": [
+    {
+      "id": "depth-anything-v2-small",
+      "role": "profundidade",
+      "repo": "onnx-community/depth-anything-v2-small",
+      "revision": "4472b7362082ad9968fee890ca0f1e5aca36b93d",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "onnx/model.onnx",
+          "localPath": "depth_small.onnx",
+          "sha256": "afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c",
+          "bytes": 99060839
+        }
+      ]
+    },
+    {
+      "id": "sam2.1-hiera-large",
+      "role": "mascara do objeto",
+      "repo": "onnx-community/sam2.1-hiera-large-ONNX",
+      "revision": "f77aa0cb60f91ab60413af243026a393424ab069",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "onnx/vision_encoder.onnx",
+          "localPath": "sam2/vision_encoder.onnx",
+          "sha256": "ad3a8161c6bd6d8beea811300c60e20d626035feaa3c19622ace27b22e25bec8",
+          "bytes": 1350487
+        },
+        {
+          "path": "onnx/vision_encoder.onnx_data",
+          "localPath": "sam2/vision_encoder.onnx_data",
+          "sha256": "88c501a65b6aaeac99b65a275f3f559727404283930d107d499fda8714ba7e5a",
+          "bytes": 888587456
+        },
+        {
+          "path": "onnx/prompt_encoder_mask_decoder.onnx",
+          "localPath": "sam2/prompt_encoder_mask_decoder.onnx",
+          "sha256": "a21b3b09f6e5f5838d630d92a150914ca58f8f58b603b8f53fc32b03da982203",
+          "bytes": 213114
+        },
+        {
+          "path": "onnx/prompt_encoder_mask_decoder.onnx_data",
+          "localPath": "sam2/prompt_encoder_mask_decoder.onnx_data",
+          "sha256": "bfdcd4f7ee04298a82fe1aaf1bd7b8edf544d36901e1a886f01892fb915bd63c",
+          "bytes": 20958208
+        }
+      ]
+    },
+    {
+      "id": "birefnet",
+      "role": "borda fina do recorte",
+      "repo": "onnx-community/BiRefNet-ONNX",
+      "revision": "534d3c82d3bb8b2f0867db6dfbc3a525b8e42f67",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "onnx/model.onnx",
+          "localPath": "birefnet/model.onnx",
+          "sha256": "58f621f00f5d756097615970a88a791584600dcf7c45b18a0a6267535a1ebd3c",
+          "bytes": 972666916
+        }
+      ]
+    },
+    {
+      "id": "birefnet-portrait",
+      "role": "borda fina do recorte de pessoas",
+      "repo": "onnx-community/BiRefNet-portrait-ONNX",
+      "revision": "dd7167f6a8b54ff7efc29a4c988938d79866464f",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "onnx/model.onnx",
+          "localPath": "birefnet-portrait/model.onnx",
+          "sha256": "1ba1c8ff5a7bbfadc8d8d13fb11d7be793f91f23d9d466549e37a854f6668f99",
+          "bytes": 972666916
+        }
+      ]
+    },
+    {
+      "id": "lama",
+      "role": "preenchimento do fundo",
+      "repo": "Carve/LaMa-ONNX",
+      "revision": "c3c0c9e468934d62e79c329e35d82dd09ff8c444",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "lama_fp32.onnx",
+          "localPath": "lama.onnx",
+          "sha256": "1faef5301d78db7dda502fe59966957ec4b79dd64e16f03ed96913c7a4eb68d6",
+          "bytes": 208044816
+        }
+      ]
+    },
+    {
+      "id": "marigold-normals",
+      "role": "normais de superficie",
+      "repo": "prs-eth/marigold-normals-v1-1",
+      "revision": "09cfdd258cb281fa006cf1afcd2284376d16687d",
+      "license": "OpenRAIL++",
+      "note": "Configuracoes e tokenizer ficam fixados pela revisao do repositorio; os pesos fp32 usados pelo diffusers tem SHA-256 registrado.",
+      "files": [
+        {
+          "path": "unet/diffusion_pytorch_model.safetensors",
+          "sha256": "b7416d655109a8eeec44799348681f7cebeb1e5328982f904519c6cf7f2bd33f",
+          "bytes": 3463772592
+        },
+        {
+          "path": "vae/diffusion_pytorch_model.safetensors",
+          "sha256": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815",
+          "bytes": 334643276
+        },
+        {
+          "path": "text_encoder/model.safetensors",
+          "sha256": "1e4aa519f64dc6386f88221a66c106a09fa027b47a20cc0e126687695f2a6669",
+          "bytes": 1361597016
+        }
+      ]
+    },
+    {
+      "id": "marigold-iid-lighting",
+      "role": "albedo e sombreamento",
+      "repo": "prs-eth/marigold-iid-lighting-v1-1",
+      "revision": "08c3930bb641abf786ba44ce92547507ebefbc16",
+      "license": "OpenRAIL++",
+      "note": "Configuracoes e tokenizer ficam fixados pela revisao do repositorio; os pesos fp32 usados pelo diffusers tem SHA-256 registrado.",
+      "files": [
+        {
+          "path": "unet/diffusion_pytorch_model.safetensors",
+          "sha256": "c753aab3eae26ccbfa2ce56f705cdba73df913e33efec29752f3a3c2ddb6e1cb",
+          "bytes": 3463956960
+        },
+        {
+          "path": "vae/diffusion_pytorch_model.safetensors",
+          "sha256": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815",
+          "bytes": 334643276
+        },
+        {
+          "path": "text_encoder/model.safetensors",
+          "sha256": "1e4aa519f64dc6386f88221a66c106a09fa027b47a20cc0e126687695f2a6669",
+          "bytes": 1361597016
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "path": "apps/lab/media/luz-de-estudio-poster.webp",
+      "sha256": "9d98cbeae28b1cd52eeb093fdc09224768521b9a06b069c5668b6185062ea730",
+      "bytes": 42326,
+      "license": "projeto Cafeína Dev (quadro do filme Luz de estúdio)",
+      "note": "publicado em apps/lab/media"
+    },
+    {
+      "path": "apps/lab/media/industrial/bravo-wide.webp",
+      "sha256": "804e44787a22785eacb9b112befc21e0e26a32a32e6610e9ab8d1ec3f61e6b02",
+      "bytes": 48798,
+      "license": "projeto Cafeína Dev (case Bravo Equipamentos)",
+      "note": "publicado em apps/lab/media"
+    },
+    {
+      "path": "apps/lab/media/portraits/environmental.webp",
+      "sha256": "d39cc569b5d2fd0803c271bda0ba3d377082146bc7c7011ab69c06479d1193ec",
+      "bytes": 91478,
+      "license": "projeto Cafeína Dev (retrato gerado com IA)",
+      "note": "publicado em apps/lab/media"
+    }
+  ],
+  "parameters": {
+    "seed": 0,
+    "width": 1280,
+    "mapWidth": 640,
+    "threads": 8,
+    "marigold": {
+      "resolution": 768,
+      "steps": 4,
+      "ensemble": 1
+    },
+    "modelInputs": {
+      "depthHeight": 518,
+      "depthWidthMultiple": 14,
+      "samSize": 1024,
+      "birefnetSize": 1024,
+      "lamaSize": 512
+    },
+    "webp": {
+      "bg": {
+        "quality": 82,
+        "method": 6
+      },
+      "fg": {
+        "quality": 82,
+        "alpha_quality": 100,
+        "method": 6
+      },
+      "depth": {
+        "lossless": true
+      },
+      "bg-light": {
+        "quality": 92,
+        "method": 6
+      },
+      "fg-light": {
+        "quality": 92,
+        "method": 6
+      }
+    },
+    "photos": {
+      "luz": {
+        "source": "apps/lab/media/luz-de-estudio-poster.webp",
+        "box": [
+          0.32,
+          0.0,
+          0.68,
+          0.89
+        ],
+        "refiner": "birefnet"
+      },
+      "bravo": {
+        "source": "apps/lab/media/industrial/bravo-wide.webp",
+        "box": [
+          0.07,
+          0.11,
+          0.915,
+          0.94
+        ],
+        "refiner": "birefnet"
+      },
+      "retrato": {
+        "source": "apps/lab/media/portraits/environmental.webp",
+        "box": [
+          0.0,
+          0.12,
+          1.0,
+          1.0
+        ],
+        "refiner": "birefnet-portrait"
+      }
+    }
+  },
+  "outputs": [
+    {
+      "file": "bravo-bg-light.webp",
+      "photo": "bravo",
+      "kind": "webp",
+      "layer": "background-light",
+      "width": 640,
+      "height": 427,
+      "bytes": 5912,
+      "sha256": "32c41503d3937d35d2b795d2b8c625b962a3074e7abd5cf7289f4d1afecf07a3",
+      "determinism": "tolerance",
+      "parameters": {
+        "quality": 92,
+        "method": 6
+      }
+    },
+    {
+      "file": "bravo-bg.webp",
+      "photo": "bravo",
+      "kind": "webp",
+      "layer": "background",
+      "width": 960,
+      "height": 640,
+      "bytes": 34386,
+      "sha256": "2d5162af69ec7b8c0197e6dea0758e4faa57835960a3d444d1af72ce6d30345d",
+      "determinism": "tolerance",
+      "parameters": {
+        "quality": 82,
+        "method": 6
+      }
+    },
+    {
+      "file": "bravo-depth.webp",
+      "photo": "bravo",
+      "kind": "webp",
+      "layer": "depth",
+      "width": 640,
+      "height": 427,
+      "bytes": 4242,
+      "sha256": "ba26335ef0f83746a97426da9c873848f0e73e6a3d8ea322b99097753707601b",
+      "determinism": "tolerance",
+      "parameters": {
+        "lossless": true
+      }
+    },
+    {
+      "file": "bravo-fg-light.webp",
+      "photo": "bravo",
+      "kind": "webp",
+      "layer": "foreground-light",
+      "width": 640,
+      "height": 427,
+      "bytes": 12074,
+      "sha256": "57d3507f91edf339e9bdf821eb552a76e22e6e187695c89ef62c561ffa0dfb68",
+      "determinism": "tolerance",
+      "parameters": {
+        "quality": 92,
+        "method": 6
+      }
+    },
+    {
+      "file": "bravo-fg.webp",
+      "photo": "bravo",
+      "kind": "webp",
+      "layer": "foreground",
+      "width": 960,
+      "height": 640,
+      "bytes": 31488,
+      "sha256": "d30a38f8de74eae5287cbabd4b80b4c738a2ba71b8aca67d402f8a698b01837d",
+      "determinism": "tolerance",
+      "parameters": {
+        "quality": 82,
+        "alpha_quality": 100,
+        "method": 6
+      }
+    },
+    {
+      "file": "luz-bg-light.webp",
+      "photo": "luz",
+      "kind": "webp",
+      "layer": "background-light",
+      "width": 640,
+      "height": 360,
+      "bytes": 5494,
+      "sha256": "f3cc635e4fd0ed235854e36f24b8a28628f5414c499c263bf509fe445f19656b",
+      "determinism": "tolerance",
+      "parameters": {
+        "quality": 92,
+        "method": 6
+      }
+    },
+    {
+      "file": "luz-bg.webp",
+      "photo": "luz",
+      "kind": "webp",
+      "layer": "background",
+      "width": 1280,
+      "height": 720,
+      "bytes": 29714,
+      "sha256": "b48588e09fdd4030ef28a36b9592294d2cba61d2ace76c46287bc78a13a084b3",
+      "determinism": "tolerance",
+      "parameters": {
+        "quality": 82,
+        "method": 6
+      }
+    },
+    {
+      "file": "luz-depth.webp",
+      "photo": "luz",
+      "kind": "webp",
+      "layer": "depth",
+      "width": 640,
+      "height": 360,
+      "bytes": 8748,
+      "sha256": "aa1e5c291400c388c69d31a161e836c80e1c9ba52b5ba3eb4fda61cecd6d6b15",
+      "determinism": "tolerance",
+      "parameters": {
+        "lossless": true
+      }
+    },
+    {
+      "file": "luz-fg-light.webp",
+      "photo": "luz",
+      "kind": "webp",
+      "layer": "foreground-light",
+      "width": 640,
+      "height": 360,
+      "bytes": 9176,
+      "sha256": "e1c2be1e19748c3c29b93ec94715a9a8c0d8055b102f1c714e1bc2f32d09a566",
+      "determinism": "tolerance",
+      "parameters": {
+        "quality": 92,
+        "method": 6
+      }
+    },
+    {
+      "file": "luz-fg.webp",
+      "photo": "luz",
+      "kind": "webp",
+      "layer": "foreground",
+      "width": 1280,
+      "height": 720,
+      "bytes": 25576,
+      "sha256": "54ca36cf4419121183e27b2a1bbc412d6133698ed9ddac7305ef5677d6cdea82",
+      "determinism": "tolerance",
+      "parameters": {
+        "quality": 82,
+        "alpha_quality": 100,
+        "method": 6
+      }
+    },
+    {
+      "file": "retrato-bg-light.webp",
+      "photo": "retrato",
+      "kind": "webp",
+      "layer": "background-light",
+      "width": 640,
+      "height": 800,
+      "bytes": 25126,
+      "sha256": "d3c058766b22045e2e208a9e45ff7f51dc07864fcc54e5d44f3e76e36d6d0c91",
+      "determinism": "tolerance",
+      "parameters": {
+        "quality": 92,
+        "method": 6
+      }
+    },
+    {
+      "file": "retrato-bg.webp",
+      "photo": "retrato",
+      "kind": "webp",
+      "layer": "background",
+      "width": 800,
+      "height": 1000,
+      "bytes": 20198,
+      "sha256": "be8ac89f6f13103e8c4658ca56d6861a5998f4b97188ca1fc503736d43959dd3",
+      "determinism": "tolerance",
+      "parameters": {
+        "quality": 82,
+        "method": 6
+      }
+    },
+    {
+      "file": "retrato-depth.webp",
+      "photo": "retrato",
+      "kind": "webp",
+      "layer": "depth",
+      "width": 640,
+      "height": 800,
+      "bytes": 41346,
+      "sha256": "4c6ff0d66ad7004213f51bc28ea1596075738e8a8c6add22fa6ceba4710473a1",
+      "determinism": "tolerance",
+      "parameters": {
+        "lossless": true
+      }
+    },
+    {
+      "file": "retrato-fg-light.webp",
+      "photo": "retrato",
+      "kind": "webp",
+      "layer": "foreground-light",
+      "width": 640,
+      "height": 800,
+      "bytes": 38370,
+      "sha256": "c993850a74aa5b084f3ee2bb4df8f527bbf39ece1b9e086ef034fe97df803408",
+      "determinism": "tolerance",
+      "parameters": {
+        "quality": 92,
+        "method": 6
+      }
+    },
+    {
+      "file": "retrato-fg.webp",
+      "photo": "retrato",
+      "kind": "webp",
+      "layer": "foreground",
+      "width": 800,
+      "height": 1000,
+      "bytes": 74182,
+      "sha256": "49dc301a6d9ae61318043e75e37717a1e98743253e2197226197b836d0d49a16",
+      "determinism": "tolerance",
+      "parameters": {
+        "quality": 82,
+        "alpha_quality": 100,
+        "method": 6
+      }
+    }
+  ]
+}

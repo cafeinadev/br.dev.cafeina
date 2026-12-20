@@ -44,6 +44,7 @@ Fazem parte do kit, mas cada uso precisa se justificar. Regras comuns a todas:
 - Fotos e vídeos gerados com IA passam por `npm run media:ingest` (WebP responsivo, pôster e tetos de peso) e são rotulados como IA.
 - Mapas de profundidade, recortes, preenchimentos e mapas de luz (Depth Anything V2 Small, SAM 2.1, BiRefNet, LaMa, Marigold) são gerados por `scripts/depth/depth_layers.py`. Só os WebP resultantes entram no site. Modelo de IA usado para gerar asset publicado precisa de licença que permita uso comercial: RMBG-2.0, Depth Pro e Depth Anything V2 Base/Large não entram.
 - O retrato do Thiago aparece só no Portrait Studio.
+- **Procedência (#120):** versões de Python (3.13, lock com hashes em `scripts/depth/requirements.txt`), Blender (5.3.1), FFmpeg (9.0.2) e gltfpack (1.3.0) ficam em `scripts/pipelines.lock.json`; revisão, SHA-256 e licença de modelos e entradas ficam em `scripts/depth/sources.json` e nos manifestos `apps/lab/media/depth/manifest.json` e `apps/lab/media/model-manifest.json`, ao lado de parâmetros, semente 0, dimensões, hashes das saídas e tolerâncias. Pesos, credenciais, ambientes locais e originais privados ficam fora do Git (`.gitignore`); `npm run provenance:check` valida tudo offline, sem baixar modelos nem exigir GPU, Python ou Blender, e roda no `doctor` e na CI. Reprodução em ambiente limpo: `scripts/depth/depth_layers.py --out <pasta> --only <foto>` e `scripts/model-build.mjs --out <pasta>`, comparados com `node scripts/provenance.mjs compare <manifesto> <pasta>`. Detalhes no [README](README.md#procedência-e-reprodução-dos-pipelines-offline).
 
 ## Matriz de qualidade
 
@@ -65,16 +66,18 @@ Animação contínua precisa de botão de pausa (WCAG 2.2.2) e pausa fora da vie
 
 Não edite à mão: rode o comando e versione o resultado. O doctor falha se algum estiver desatualizado.
 
-| Arquivo                                                                     | Comando                             |
-| --------------------------------------------------------------------------- | ----------------------------------- |
-| `DESIGN.md` (tokens)                                                        | `npm run sync:design`               |
-| `public/brand/tokens.json`                                                  | `npm run tokens:export`             |
-| `public/brand/registry.json` e `public/llms-full.txt`                       | `npm run registry:export`           |
-| Metatags OG/JSON-LD e `public/brand/og/` (capas com hash e `manifest.json`) | `npm run og:export`                 |
-| Tabela de Web Vitals em `/engineering/`                                     | `npm run vitals:report -- --write`  |
-| Bloco de números deste `SPEC.md`                                            | `npm run spec:export`               |
-| Baselines visuais em `tests/visual/`                                        | `npm run visual:update` (no Docker) |
-| Modelos `.glb`, pôsteres e storyboard                                       | `npm run model:build` (Blender)     |
+| Arquivo                                                                     | Comando                                                                                                          |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `DESIGN.md` (tokens)                                                        | `npm run sync:design`                                                                                            |
+| `public/brand/tokens.json`                                                  | `npm run tokens:export`                                                                                          |
+| `public/brand/registry.json` e `public/llms-full.txt`                       | `npm run registry:export`                                                                                        |
+| Metatags OG/JSON-LD e `public/brand/og/` (capas com hash e `manifest.json`) | `npm run og:export`                                                                                              |
+| Tabela de Web Vitals em `/engineering/`                                     | `npm run vitals:report -- --write`                                                                               |
+| Bloco de números deste `SPEC.md`                                            | `npm run spec:export`                                                                                            |
+| Baselines visuais em `tests/visual/`                                        | `npm run visual:update` (no Docker)                                                                              |
+| Modelos `.glb`, pôsteres, storyboard e `model-manifest.json`                | `npm run model:build` (Blender), ou `node scripts/model-build.mjs --manifest-only` sem mudar as saídas           |
+| `apps/lab/media/depth/manifest.json`                                        | `scripts/depth/depth_layers.py --manifest-only` (sem mudar as saídas)                                            |
+| `scripts/depth/requirements.txt`                                            | `uv pip compile --python 3.13 --generate-hashes scripts/depth/requirements.in -o scripts/depth/requirements.txt` |
 
 ## CI, merge e publicação
 

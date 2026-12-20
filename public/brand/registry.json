@@ -1055,6 +1055,14 @@
         {
           "id": "bastidores",
           "title": "Uma fachada, duas realidades"
+        },
+        {
+          "id": "expresso-noturno",
+          "title": "Expresso Noturno."
+        },
+        {
+          "id": "ultima-sessao",
+          "title": "A Última Sessão."
         }
       ],
       "area": "creative-lab",

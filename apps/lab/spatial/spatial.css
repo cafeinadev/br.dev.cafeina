@@ -121,6 +121,8 @@
 
 .st-stage {
   position: relative;
+  /* clip, e não hidden: focar um objeto fora do quadro não pode rolar o palco por dentro. */
+  overflow: clip;
 }
 
 .st-stage canvas {

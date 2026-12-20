@@ -15,6 +15,11 @@ on:
       - 'routes.json'
       - 'scripts/routes.mjs'
       - 'scripts/media-limits.mjs'
+      - 'scripts/model-build.mjs'
+      - 'scripts/provenance.mjs'
+      - 'scripts/pipelines.lock.json'
+      - 'scripts/blender/**'
+      - 'scripts/depth/**'
   pull_request:
     branches: [main]
     paths:
@@ -29,6 +34,11 @@ on:
       - 'routes.json'
       - 'scripts/routes.mjs'
       - 'scripts/media-limits.mjs'
+      - 'scripts/model-build.mjs'
+      - 'scripts/provenance.mjs'
+      - 'scripts/pipelines.lock.json'
+      - 'scripts/blender/**'
+      - 'scripts/depth/**'
   workflow_dispatch:
 
 permissions:
@@ -52,6 +62,8 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # Offline: valida manifestos, hashes e versões sem baixar modelos, Blender ou GPU (#120).
+      - run: npm run provenance:check
       - run: npm run build:creative-lab
       - run: npm test --workspace @cafeina/lab
       - run: npx --no-install wrangler deploy --config apps/lab/wrangler.jsonc --dry-run
