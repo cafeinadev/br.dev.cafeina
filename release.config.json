@@ -1,0 +1,18 @@
+{
+  "$comment": "Configuração das releases (#122). initial vale até existir a primeira tag v* com release publicada. overrides corrige a categoria de um PR quando rótulos e texto não bastam (toda entrada precisa de reason).",
+  "repo": "cafeinadev/br.dev.cafeina",
+  "mainRef": "origin/main",
+  "servedVersionUrl": "https://design-system.cafeina.dev.br/brand/registry.json",
+  "initial": {
+    "version": "2.9",
+    "sha": "6db1ef38026b64ac87ab220d1abff45ec08a8156",
+    "evidence": "Lançamento do Design System 2.9 (#59, PR #103); deploy verificado na execução 49681840082 do site-production."
+  },
+  "overrides": {
+    "153": {
+      "category": "breaking",
+      "reason": "tokens.json passou para o formato DTCG 2025.10 e o registry para schemaVersion 2.0.0",
+      "migration": "consumidores do tokens.json leem cores como objetos srgb, dimensões e durações como { value, unit }, curvas como listas e metadados em $extensions[\"br.dev.cafeina.meta\"] (tabela no README, seção Tokens DTCG 2025.10)."
+    }
+  }
+}

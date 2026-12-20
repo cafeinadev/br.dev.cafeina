@@ -225,6 +225,18 @@ Os domínios ficam no `wrangler.jsonc` de cada aplicação. O ambiente GitHub `h
 
 O workflow do HUB (`hub-production.yml`) roda `npm ci`, testes e build em todo PR, sem credenciais, e só publica no push para a `main`, a partir do build verificado. Quando o PR não altera `apps/hub/`, o job conclui verde sem instalar nada. Todos os deploys usam o Wrangler fixado no `package-lock.json`.
 
+### Releases e changelog (`release:prepare`)
+
+A versão servida, as entregas integradas e a versão candidata são coisas diferentes (#122). `npm run release:prepare -- --version 3.1 [--candidate <sha>]` monta o rascunho em `dist/release/<versão>/` (`notes.md` e `plan.json`) e não cria tag nem release:
+
+- **Intervalo:** do último ponto de publicação confirmado (a tag `v*` mais recente com release publicada; antes da primeira, `initial` em `release.config.json`, hoje o lançamento 2.9 em `6db1ef3`) até o SHA candidato, que precisa estar na `main`.
+- **Seções:** mudanças incompatíveis, migrações, novidades e correções, pelos rótulos do PR e das issues que ele fecha (`breaking`, `migration`, `bug`), pelo prefixo `fix:`/`feat!:` e por títulos `## Migração` ou `## Mudanças incompatíveis` no corpo do PR. `overrides` em `release.config.json` corrige um PR (com `reason`). Issue fechada como não planejada, rótulos `wontfix`/`duplicate`/`invalid` e commits revertidos no intervalo ficam fora das notas, listados à parte.
+- **Versão:** a candidata precisa ser a única em cada fonte (título e metatags do Design System, kickers do Engineering e de Film, `export-tokens.mjs`, `tokens.json`, `registry.json`, README e o artefato `visual-references-<versão>`). Qualquer divergência bloqueia o rascunho e sai em `blocked.md`, com uma prévia não publicável em `preview.md`.
+- **Evidências:** link de cada PR e dos três checks obrigatórios, e a execução de produção mais recente de cada workflow no intervalo, que inclui o deploy e os testes pós-deploy. Execução falha, cancelada ou em andamento é deploy incompleto e bloqueia.
+- **Idempotência:** a saída não tem data gerada; reexecutar com as mesmas entradas não muda nenhum arquivo.
+
+O workflow `release.yml` (manual) roda a preparação com permissões só de leitura e guarda o artefato `release-<versão>`. A publicação é outro job, que só roda com `publish` marcado e depois da aprovação do ambiente `release` (configure revisor obrigatório nele): cria a tag `v<versão>` no SHA do plano e a release com as notas preparadas, e não refaz nada que já exista. `scripts/release.test.mjs` cobre a classificação, a versão divergente, o deploy incompleto, a reexecução e a publicação sem autorização.
+
 ## Real Estate Studio
 
 Em `/lab/imaging/#real-estate-studio`, **Uma sala, dois usos** compara um ambiente fictício vazio com duas propostas de decoração por IA. O [guia do piloto](creative/real-estate/README.md) descreve os grafos do ComfyUI, as máscaras, a verificação de pixels e a preparação das imagens responsivas. O site e os testes de referência funcionam sem o ComfyUI.

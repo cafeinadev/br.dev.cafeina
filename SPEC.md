@@ -87,6 +87,7 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 4. Os workflows publicam artefatos verificados da `main`. Landing e Design System usam Cloudflare Pages: `npm run build:site` gera os dois pacotes e `scripts/site-dist.mjs` exige `index.html`, `sitemap.xml` em XML, `robots.txt` com o sitemap do próprio domínio e os `_redirects`. O Verify grava o inventário (bytes e SHA-256) do pacote, o Deploy recusa um artefato que difira dele e, depois de publicar, `npm run domains:check` confere nos dois domínios a versão publicada, o robots, os sitemaps e os 301. Creative Lab e Tech Creator têm workflows independentes com Workers Static Assets. A montagem de integração em `dist/integration` serve apenas para testes.
 5. Os deploys usam o Wrangler fixado no `package-lock.json` (`npx --no-install wrangler`), nunca uma versão resolvida na hora do job.
 6. Antes de cada commit, rode `npm run doctor`. Use a skill `cafeina-quality-gate` como checklist.
+7. Uma versão só é publicada a partir de `npm run release:prepare` sem bloqueios (versão igual em todas as fontes e deploy de produção verificado no intervalo). A publicação da tag e da release é um passo separado, no job `publish` do `release.yml`, com a aprovação do ambiente `release`.
 
 ## Números
 

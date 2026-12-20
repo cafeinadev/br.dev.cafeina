@@ -26,6 +26,7 @@
     "rive:build": "node scripts/rive/marca.mjs && node scripts/rive/marca.mjs --poster",
     "og:export": "node scripts/og-export.mjs",
     "vitals:report": "node scripts/web-vitals-report.mjs",
+    "release:prepare": "node scripts/release.mjs",
     "preview": "APP=landing vite preview",
     "typecheck:design-system": "tsc -p tsconfig.design-system.json",
     "test:e2e": "playwright test",
