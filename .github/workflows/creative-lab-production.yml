@@ -54,7 +54,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build:creative-lab
       - run: npm test --workspace @cafeina/lab
-      - run: npx wrangler deploy --config apps/lab/wrangler.jsonc --dry-run
+      - run: npx --no-install wrangler deploy --config apps/lab/wrangler.jsonc --dry-run
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
@@ -82,7 +82,7 @@ jobs:
         with:
           name: creative-lab
           path: dist/creative-lab/
-      - run: npx wrangler deploy --config apps/lab/wrangler.jsonc
+      - run: npx --no-install wrangler deploy --config apps/lab/wrangler.jsonc
         env:
           CLOUDFLARE_ACCOUNT_ID: 8cf70581cea03a8db5c88433fd948bd0
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

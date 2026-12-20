@@ -1,4 +1,4 @@
-name: Deploy Cafeína HUB
+name: Cafeína HUB
 
 on:
   push:
@@ -6,16 +6,71 @@ on:
     paths:
       - 'apps/hub/**'
       - '.github/workflows/hub-production.yml'
+  # Sem filtro de caminhos: o "HUB verify" precisa ficar verde para o merge (SPEC, #115) e
+  # conclui em todo PR. Quando o PR não toca o HUB, o job termina verde sem instalar nada.
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: hub-production
-  cancel-in-progress: false
+  group: hub-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  verify:
+    name: HUB verify (npm ci, test & build)
+    runs-on: ubuntu-latest
+    # Sem environment nem secrets: PRs nunca veem credenciais de produção.
+    defaults:
+      run:
+        working-directory: apps/hub
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # O commit de merge do PR e a ponta da main (primeiro pai) bastam para o diff.
+          fetch-depth: 2
+      - name: Detect HUB changes
+        id: changes
+        working-directory: .
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            echo "affected=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only HEAD^1 HEAD | grep -qE '^(apps/hub/|\.github/workflows/hub-production\.yml$)'; then
+            echo "affected=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "affected=false" >> "$GITHUB_OUTPUT"
+            echo "Este PR não altera o HUB: verificação dispensada." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.changes.outputs.affected == 'true'
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: apps/hub/package-lock.json
+      - if: steps.changes.outputs.affected == 'true'
+        run: npm ci --no-audit --no-fund
+      - if: steps.changes.outputs.affected == 'true'
+        run: npm test -- --watch=false
+      - if: steps.changes.outputs.affected == 'true'
+        run: npm run build
+      - name: Upload verified build
+        if: steps.changes.outputs.affected == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hub-dist
+          path: apps/hub/dist/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+
   deploy:
+    name: Deploy HUB to Cloudflare Pages
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: hub-production
@@ -32,9 +87,13 @@ jobs:
           node-version: '26'
           cache: npm
           cache-dependency-path: apps/hub/package-lock.json
-      - run: npm ci
-      - run: npm test -- --watch=false
-      - run: npm run build
+      # Só para o Wrangler fixo do lockfile e as dependências das Pages Functions: nada é recompilado.
+      - run: npm ci --no-audit --no-fund
+      - name: Download verified build
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: hub-dist
+          path: apps/hub/dist
       - name: Deploy to Cloudflare Pages
         run: npx --no-install wrangler pages deploy --branch main --commit-hash "$GITHUB_SHA"
         env:
