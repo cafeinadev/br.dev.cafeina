@@ -64,6 +64,10 @@ header.cinema-heading {
   color: var(--cd-color-text-muted-on-dark);
 }
 
+#cinema figcaption.cinema-heading {
+  min-height: 2.75rem;
+}
+
 .cinema button[hidden] {
   display: none;
 }
