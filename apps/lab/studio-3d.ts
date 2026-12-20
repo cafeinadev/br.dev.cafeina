@@ -139,7 +139,11 @@ export function mountStudio3d(section: HTMLElement): void {
       label.textContent = project.title;
       button.append(label);
       button.addEventListener('focus', () => {
-        scene?.focus(project.id);
+        // Só o foco do teclado leva a câmera ao objeto. No clique, o foco chega no pointerdown:
+        // mover a câmera ali reposiciona os botões antes do pointerup, e o clique se perde (cai
+        // no grupo ou noutro objeto). O clique já entra no objeto por enterProject.
+        if (button.matches(':focus-visible')) scene?.focus(project.id);
+        else scene?.highlight(project.id);
         markActive(project.id);
         sound(project, index);
         setStatus(`${project.title} (${project.kind}): ${project.text} Enter abre o projeto.`);
