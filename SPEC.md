@@ -56,6 +56,8 @@ Toda rota do sitemap e a landing passam, em toda mudança:
 - **Capturas:** 390 px e 1440 px por rota no artefato `visual-references-2.9`, e regressão visual da primeira dobra contra `tests/visual/` (até 1% dos pixels, gerada na imagem Docker do Playwright).
 - **Web Vitals de laboratório** dentro dos limites do bloco gerado.
 - **Fallback WebGPU:** WGSL compilado no Tint (projeto `chromium-webgpu`) e caminho WebGL2 coberto no projeto `chromium`.
+- **Build íntegro:** `npm run site:audit` sem erro local (links, âncoras, `srcset`, `url()` de CSS, recursos dinâmicos, destinos de redirecionamento, cabeçalhos e capas OG) e sem link interno que passe por redirecionamento. Exceções e órfãos aceitos ficam em `site-audit.json`, sempre com motivo.
+- **Cache:** só arquivo com hash no nome recebe cache imutável (`/assets/*` e as capas de `/brand/og/*`). O que pode mudar com o mesmo nome revalida.
 
 Animação contínua precisa de botão de pausa (WCAG 2.2.2) e pausa fora da viewport e com a aba oculta. Som é sempre opcional, desligado por padrão e só começa com um gesto do usuário.
 
@@ -63,16 +65,16 @@ Animação contínua precisa de botão de pausa (WCAG 2.2.2) e pausa fora da vie
 
 Não edite à mão: rode o comando e versione o resultado. O doctor falha se algum estiver desatualizado.
 
-| Arquivo                                               | Comando                             |
-| ----------------------------------------------------- | ----------------------------------- |
-| `DESIGN.md` (tokens)                                  | `npm run sync:design`               |
-| `public/brand/tokens.json`                            | `npm run tokens:export`             |
-| `public/brand/registry.json` e `public/llms-full.txt` | `npm run registry:export`           |
-| Metatags OG/JSON-LD e `public/brand/og/*.jpg`         | `npm run og:export`                 |
-| Tabela de Web Vitals em `/engineering/`               | `npm run vitals:report -- --write`  |
-| Bloco de números deste `SPEC.md`                      | `npm run spec:export`               |
-| Baselines visuais em `tests/visual/`                  | `npm run visual:update` (no Docker) |
-| Modelos `.glb`, pôsteres e storyboard                 | `npm run model:build` (Blender)     |
+| Arquivo                                                                     | Comando                             |
+| --------------------------------------------------------------------------- | ----------------------------------- |
+| `DESIGN.md` (tokens)                                                        | `npm run sync:design`               |
+| `public/brand/tokens.json`                                                  | `npm run tokens:export`             |
+| `public/brand/registry.json` e `public/llms-full.txt`                       | `npm run registry:export`           |
+| Metatags OG/JSON-LD e `public/brand/og/` (capas com hash e `manifest.json`) | `npm run og:export`                 |
+| Tabela de Web Vitals em `/engineering/`                                     | `npm run vitals:report -- --write`  |
+| Bloco de números deste `SPEC.md`                                            | `npm run spec:export`               |
+| Baselines visuais em `tests/visual/`                                        | `npm run visual:update` (no Docker) |
+| Modelos `.glb`, pôsteres e storyboard                                       | `npm run model:build` (Blender)     |
 
 ## CI, merge e publicação
 

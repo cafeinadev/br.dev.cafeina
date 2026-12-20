@@ -16,6 +16,7 @@ import {
   parseSitemap,
   resolveRedirect,
 } from './site-dist.mjs';
+import { headersFor, parseHeaders } from './site-audit.mjs';
 import { expectations, verifyDomains } from './verify-domains.mjs';
 
 const script = resolve(import.meta.dirname, 'site-dist.mjs');
@@ -40,11 +41,27 @@ function sitemapXml(urls) {
 /** Um dist/ completo e mínimo, com a mesma forma do build real. */
 function fixture(name) {
   const root = join(temp, name);
+  const og = (origin, slug) =>
+    `<meta property="og:image" content="${origin}/brand/og/${slug}.0123456789.jpg" />`;
   write(
     root,
     'landing/index.html',
-    '<!doctype html><link rel="stylesheet" href="/assets/index-aaa.css">',
+    '<!doctype html><link rel="stylesheet" href="/assets/index-aaa.css">' +
+      og('https://cafeina.dev.br', 'landing'),
   );
+  // Capa OG, um arquivo da marca que muda com o mesmo nome e as regras de cache reais (#123).
+  for (const [site, slug] of [
+    ['landing', 'landing'],
+    ['design-system', 'design-system'],
+  ]) {
+    write(root, `${site}/brand/og/${slug}.0123456789.jpg`, `jpeg ${slug}`);
+    write(root, `${site}/brand/tokens.json`, '{}');
+    write(
+      root,
+      `${site}/_headers`,
+      readFileSync(resolve(import.meta.dirname, '../public/_headers')),
+    );
+  }
   write(root, 'landing/assets/index-aaa.css', 'body{color:#111}');
   write(root, 'landing/sitemap.xml', sitemapXml(['https://cafeina.dev.br/']));
   write(
@@ -60,7 +77,8 @@ function fixture(name) {
   write(
     root,
     'design-system/index.html',
-    '<!doctype html><script type="module" src="/assets/index-bbb.js"></script>',
+    '<!doctype html><script type="module" src="/assets/index-bbb.js"></script>' +
+      og('https://design-system.cafeina.dev.br', 'design-system'),
   );
   write(root, 'design-system/assets/index-bbb.js', 'console.log(1)');
   write(
@@ -104,7 +122,7 @@ test('o pacote completo passa e o inventário lista bytes e SHA-256 de cada arqu
   const root = fixture('ok');
   assert.deepEqual(checkDist(root), []);
   const files = inventory(root);
-  assert.equal(files.length, 11);
+  assert.equal(files.length, 17);
   assert.ok(files.every((file) => /^[0-9a-f]{64}$/.test(file.sha256) && file.bytes > 0));
   assert.equal(run(['--dist', root]).code, 0);
 });
@@ -196,6 +214,7 @@ test('o deploy recusa um artefato diferente do inventário aprovado (#112)', () 
 /** Simula a Cloudflare Pages: arquivos estáticos e _redirects; `mode` injeta as falhas vistas em produção. */
 async function pagesServer(dir, mode = 'ok') {
   const rules = parseRedirects(readFileSync(join(dir, '_redirects'), 'utf8'));
+  const headerRules = parseHeaders(readFileSync(join(dir, '_headers'), 'utf8'));
   const index = readFileSync(join(dir, 'index.html'));
   const server = createServer((req, res) => {
     const path = new URL(req.url, 'http://x').pathname;
@@ -217,13 +236,23 @@ async function pagesServer(dir, mode = 'ok') {
       '.js': 'text/javascript',
       '.xml': 'application/xml',
       '.txt': 'text/plain',
+      '.jpg': 'image/jpeg',
+      '.json': 'application/json',
     };
     try {
       if (mode === 'sitemap-html' && path === '/sitemap.xml') throw new Error('fallback');
       const file = join(dir, path.endsWith('/') ? path + 'index.html' : path);
-      const body = readFileSync(file);
+      let body = readFileSync(file);
+      // Cabeçalhos de _headers, como a Pages; `sem-cache-imutavel` volta à regra antiga de um ano
+      // para tudo em /brand/ e `capa-trocada` serve outra imagem no nome da capa.
+      const headers = Object.fromEntries(headersFor(headerRules, path));
+      if (mode === 'sem-cache-imutavel' && path.startsWith('/brand/'))
+        headers['cache-control'] = 'public, max-age=31536000, immutable';
+      if (mode === 'capa-trocada' && path.startsWith('/brand/og/'))
+        body = Buffer.from('outra capa');
       res
         .writeHead(200, {
+          ...headers,
           'content-type': types[file.slice(file.lastIndexOf('.'))] ?? 'application/octet-stream',
         })
         .end(body);
@@ -329,6 +358,26 @@ test('cada rota do sitemap precisa servir o próprio HTML, não a página inicia
     errors.map((e) => `${new URL(e.url).pathname} | ${e.expected} | ${e.received}`),
     [
       '/engineering/ | HTML da rota (og:url https://design-system.cafeina.dev.br/engineering/) | HTML de outra página',
+    ],
+  );
+});
+
+test('a capa OG servida tem os bytes do build e cache imutável, e o tokens.json revalida (#123)', async () => {
+  const sites = await sitesFor(fixture('pages-cache'), {
+    landing: 'capa-trocada',
+    'design-system': 'sem-cache-imutavel',
+  });
+  const errors = await verifyDomains(sites, quiet);
+  assert.deepEqual(
+    errors.map(
+      (e) =>
+        `${new URL(e.url).pathname} | ${e.expected} | ${e.received.replace(/[0-9a-f]{12}…/, 'X')}`,
+    ),
+    [
+      '/brand/og/landing.0123456789.jpg | SHA-256 ' +
+        sites[0].ogSha256.slice(0, 12) +
+        '… | SHA-256 X',
+      '/brand/tokens.json | Cache-Control com revalidação | public, max-age=31536000, immutable',
     ],
   );
 });

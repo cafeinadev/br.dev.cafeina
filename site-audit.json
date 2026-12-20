@@ -1,0 +1,23 @@
+{
+  "note": "Configuração do npm run site:audit (#123). Toda entrada precisa de um motivo. O relatório por rota sai em dist/site-audit.json.",
+  "requiredLinks": [
+    {
+      "site": "landing",
+      "page": "/",
+      "href": "https://lab.cafeina.dev.br/film/#cinematography-studio",
+      "reason": "O case Luz de estúdio leva direto ao filme, sem parar no Hub do Lab."
+    }
+  ],
+  "dynamic": [],
+  "exceptions": [],
+  "orphans": [
+    {
+      "path": "/brand/logos/*",
+      "reason": "Kit de marca para download; o Tech Creator e o rive:build também leem estes arquivos."
+    },
+    {
+      "path": "/brand/fonts/*.ttf",
+      "reason": "Fontes de origem: scripts/sdf/text_sdf.py lê a Friends UltraBold; o site usa os WOFF2."
+    }
+  ]
+}

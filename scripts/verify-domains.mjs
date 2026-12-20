@@ -2,7 +2,9 @@
 // em dist/: a página inicial cita os assets deste build e serve os mesmos bytes, o robots.txt e
 // o sitemap.xml (XML, não HTML) são os do próprio domínio, cada rota do sitemap responde 200 com
 // HTML (#116), e os redirecionamentos respondem 301
-// com o Location certo, sem seguir o redirecionamento.
+// com o Location certo, sem seguir o redirecionamento. A capa og:image da página inicial e o asset
+// com hash precisam vir com os bytes do build e cache imutável, e o tokens.json, que muda com o
+// mesmo nome, não pode ser imutável (#123).
 //
 //   node scripts/verify-domains.mjs [--dist dist] [--attempts 6] [--delay 10000] [--timeout 10000]
 //                                   [--origin landing=http://127.0.0.1:8788]
@@ -27,12 +29,18 @@ export function expectations(distRoot, origins = {}) {
       throw new Error(`${site.dir}/index.html não cita nenhum asset com hash`);
     // Um asset basta para identificar o build: o nome e os bytes mudam a cada versão.
     const asset = assets.find((path) => path.endsWith('.css')) ?? assets[0];
+    const ogImage = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+    if (!ogImage?.startsWith(site.origin + '/brand/og/'))
+      throw new Error(`${site.dir}/index.html sem og:image em ${site.origin}/brand/og/`);
+    const ogPath = ogImage.slice(site.origin.length);
     return {
       id: site.id,
       origin: site.origin,
       base: origins[site.id] ?? site.origin,
       asset,
       assetSha256: sha256(readFileSync(join(dir, asset))),
+      ogPath,
+      ogSha256: sha256(readFileSync(join(dir, ogPath))),
       sitemap: parseSitemap(readFileSync(join(dir, 'sitemap.xml'), 'utf8')),
       redirects: site.redirects,
     };
@@ -81,6 +89,28 @@ export async function checkSite(site, { timeout = 10_000 } = {}) {
       `SHA-256 ${site.assetSha256.slice(0, 12)}…`,
       `SHA-256 ${sha256(asset.body).slice(0, 12)}…`,
     );
+
+  const cache = (response) => response.headers.get('cache-control') ?? '(sem Cache-Control)';
+  if (asset.status === 200 && !/\bimmutable\b/.test(cache(asset)))
+    fail(site.asset, 'Cache-Control imutável (nome com hash)', cache(asset));
+
+  // Capa OG: a URL da metatag serve os bytes deste build, como JPEG e com cache imutável.
+  const og = await request(site.base + site.ogPath, timeout);
+  if (og.status !== 200 || !/image\/jpeg/.test(og.headers.get('content-type') ?? ''))
+    fail(site.ogPath, '200 image/jpeg', describe(og));
+  else if (sha256(og.body) !== site.ogSha256)
+    fail(
+      site.ogPath,
+      `SHA-256 ${site.ogSha256.slice(0, 12)}…`,
+      `SHA-256 ${sha256(og.body).slice(0, 12)}…`,
+    );
+  else if (!/\bimmutable\b/.test(cache(og)))
+    fail(site.ogPath, 'Cache-Control imutável (nome com hash)', cache(og));
+
+  const tokens = await request(site.base + '/brand/tokens.json', timeout);
+  if (tokens.status !== 200) fail('/brand/tokens.json', '200', describe(tokens));
+  else if (/\bimmutable\b/.test(cache(tokens)))
+    fail('/brand/tokens.json', 'Cache-Control com revalidação', cache(tokens));
 
   const robots = await request(site.base + '/robots.txt', timeout);
   const robotsProblem =

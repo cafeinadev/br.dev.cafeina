@@ -26,7 +26,10 @@ O `build:design-system` roda os três em modo `--check` e falha se algum arquivo
 npm run doctor        # tokens, registry, TS estrito, mídia, testes de scripts, builds, sitemap, orçamentos e 320 px com a fonte da marca e a fonte larga
 npm run test:e2e      # Playwright + axe-core em todas as rotas
 npm run test:scripts  # node:test das CLIs (media:ingest, export-registry)
+npm run site:audit    # links, âncoras, recursos, redirects, cabeçalhos e capas OG do build (o doctor já roda)
 ```
+
+Revise os possíveis órfãos que o `site:audit` lista antes de apagar qualquer arquivo. Para aceitar um órfão ou uma exceção, registre em `site-audit.json` com o motivo.
 
 Use `npm run doctor -- --skip-browser` quando não houver Chromium disponível, e diga que a etapa de 320 px não rodou.
 
