@@ -1,0 +1,113 @@
+{
+  "note": "Gerado por npm run og:export (#123). Não edite à mão.",
+  "pages": {
+    "design-system": {
+      "route": "/",
+      "file": "design-system.d3f2eafacf.jpg",
+      "sha256": "d3f2eafacf8262e9aa527de6784b82a916b5c5e441f661c75394847191fc1702",
+      "input": "e18d23a676ab38a3006825f488d0b711820ae795a767110fb3bea489c72be242"
+    },
+    "engineering": {
+      "route": "/engineering/",
+      "file": "engineering.abe14c2c1b.jpg",
+      "sha256": "abe14c2c1be393ba55a5d1dfffe09fefdd1db56e42c5a4d9a4a44f745553abb5",
+      "input": "bd25bb3bcc692c700a84d8ff7b7df1304e799c0e30d98a32cd28e1bd3bea60e5"
+    },
+    "lab": {
+      "route": "/lab/",
+      "file": "lab.4a94fbffab.jpg",
+      "sha256": "4a94fbffab2b1212b8f0faf058f7abf1ed1ec70e9720d03c0a67802ccac9990a",
+      "input": "7c56f69ca9aa139a7aea6d1becab7491c7fe8a2bfa97db45ed6fe4200d8d5dba"
+    },
+    "lab-ai-studio": {
+      "route": "/lab/ai-studio/",
+      "file": "lab-ai-studio.64d4b6c0a4.jpg",
+      "sha256": "64d4b6c0a4332ca66d989af92bf0eb3c9da83ad00964cfddc9ba7002f849cec4",
+      "input": "e9eca1d488ff82d54f1d42dc9990f6e78406145308210966ffc7ca1b30d5f9e8"
+    },
+    "lab-automation": {
+      "route": "/lab/automation/",
+      "file": "lab-automation.4e5b8b0b2e.jpg",
+      "sha256": "4e5b8b0b2ef4845aebb284f8ea6cc9a42889bc157bb72a4a00847cf515d0c452",
+      "input": "ef1744e8e6e7b9f3ebc533c9c9e86964f65fb7b90f01ed2c97c4d78c2f817221"
+    },
+    "lab-branding": {
+      "route": "/lab/branding/",
+      "file": "lab-branding.7a8202ed54.jpg",
+      "sha256": "7a8202ed5493d265f6054f24b0f5cf0b194823ff8474c60592f698fb12256415",
+      "input": "8248fa6cb26150c8da3b0b8ed0e0912b05da411409176c8842703d3f23c71448"
+    },
+    "lab-cinema": {
+      "route": "/lab/cinema/",
+      "file": "lab-cinema.dda0e6693d.jpg",
+      "sha256": "dda0e6693d966f85431bb0bb18606d60a42d3d5fbcb3d2058072c3b9538a6252",
+      "input": "75ef3c39b05fe0f9636e053be188f1f5ca435175fa9e69069fe8f724193779be"
+    },
+    "lab-commerce": {
+      "route": "/lab/commerce/",
+      "file": "lab-commerce.8ecad8aaad.jpg",
+      "sha256": "8ecad8aaada7d82eb05785dcfa748d3064701d4e8edc5f4efc4225bb0d5c3d83",
+      "input": "43a13e83b9caf2bae71dad4f2b6abcc4bcfddde32db741866052682186a65e65"
+    },
+    "lab-css": {
+      "route": "/lab/css/",
+      "file": "lab-css.1226ba5e0a.jpg",
+      "sha256": "1226ba5e0a919e22c402e9fbdd7d4e7f5549daefcf3f8037cfb8e19ef723218c",
+      "input": "6b7f029f2e5b4991884efd980d5f01ba1c2933142be48f5ce905bd5da8002786"
+    },
+    "lab-film": {
+      "route": "/lab/film/",
+      "file": "lab-film.8af2fae5df.jpg",
+      "sha256": "8af2fae5df696d14a1974234d49668ff24236c6a310a95f7ef4f0598e4e0521f",
+      "input": "7580060fb1b9a3b1efbe3e2303407334b7d1a828b0cc898efc3f3433042c58b4"
+    },
+    "lab-imaging": {
+      "route": "/lab/imaging/",
+      "file": "lab-imaging.4363e9bbcf.jpg",
+      "sha256": "4363e9bbcf4d40ebe5595aa5b2e9726e92cf4aee42b6e13f6b8f8bfd49ff5f49",
+      "input": "a94fc51b54c8dfa58bd36b100d176662c4bd71912cdd978f4320b4dad5eea34c"
+    },
+    "lab-interaction": {
+      "route": "/lab/interaction/",
+      "file": "lab-interaction.71bd328082.jpg",
+      "sha256": "71bd3280829bb7f1a797afca464d1912d1f01c452a344189b73f9633d1a3d7a1",
+      "input": "dcdaa5c9e92059b6db064ac00f56aaafce972b4a491e62e52e16eb237b15b0e5"
+    },
+    "lab-native": {
+      "route": "/lab/native/",
+      "file": "lab-native.66efbbc11e.jpg",
+      "sha256": "66efbbc11e4175c96a83a2ef9975180bcbd301063b2714e042b861a43fa06cd3",
+      "input": "fa042bc2e014b0f0ee36db5b49567f1aa6e8f665e0f0528be7de3221466daf1f"
+    },
+    "lab-showcase": {
+      "route": "/lab/showcase/",
+      "file": "lab-showcase.72dccd93c9.jpg",
+      "sha256": "72dccd93c99b9072f6f9b38a5477da47cdde130977f2a33d1983403962b0e2a3",
+      "input": "45ebef5ecf30f73888ee5708f49f4564cb438cdc56b43ecdf7e73c45b793aa7d"
+    },
+    "lab-spatial": {
+      "route": "/lab/spatial/",
+      "file": "lab-spatial.071e2780d9.jpg",
+      "sha256": "071e2780d9bae2efce9f04733bb12837ffdbe934c43b7dee3add39226ea815a0",
+      "input": "4a6f83bc46ae7b30a506d11d374a6719525e5e44e431e5dd6606e83fc21a1354"
+    },
+    "lab-typography": {
+      "route": "/lab/typography/",
+      "file": "lab-typography.311446e957.jpg",
+      "sha256": "311446e957c970ca3e3f9da25797ff8ff2c46d4c7b12a4dd78dd4fc393c95af0",
+      "input": "a5c5cd68b4b2d4a8eb8213e0b56c72b90d899d402812e266da9e9b0967a03f3b"
+    },
+    "lab-vfx": {
+      "route": "/lab/vfx/",
+      "file": "lab-vfx.44a0b329fb.jpg",
+      "sha256": "44a0b329fb3e26da5301509d4b9084c55417b2c11de8bba13cee25eaa15cb86b",
+      "input": "9b0c221f94915031beeb03b2c24051d6bacc314f97dfc3faec4f4bfcf4475da1"
+    },
+    "landing": {
+      "route": "/",
+      "file": "landing.6e1145a3bf.jpg",
+      "sha256": "6e1145a3bfeaeef150a0d0178e9b85f550ae3aef763476691a7c863758749501",
+      "input": "f18ed569d8100f48d8931822e54d71a55b68635c71094c665db59d342a11ffdf"
+    }
+  }
+}

@@ -175,6 +175,20 @@ allOk =
     return `rotas por app: ${summary.join(', ')} · ${summaryLine}`;
   }) && allOk;
 
+allOk =
+  runStep('Auditoria do build: links, âncoras, recursos, redirects, cabeçalhos e capas OG', () => {
+    // O Lab publicado entra na auditoria para conferir os links da landing e do DS até ele (#123).
+    execNode('npm', ['run', 'build:creative-lab']);
+    const out = execFileSync('node', ['scripts/site-audit.mjs', '--quiet'], { encoding: 'utf8' });
+    const orphans = out.match(/possíveis órfãos[^\n]*/)?.[0] ?? '';
+    return `${
+      out
+        .trim()
+        .split('\n')
+        .filter((l) => /: \d+ página/.test(l)).length
+    } sites · ${orphans} · relatório em dist/site-audit.json`;
+  }) && allOk;
+
 if (!skipBrowser) {
   allOk =
     (await runAsyncStep('Chromium 320px overflow check (marca + fonte larga)', async () => {

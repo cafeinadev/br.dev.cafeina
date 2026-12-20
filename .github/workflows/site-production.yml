@@ -75,6 +75,14 @@ jobs:
           path: test-results/visual-references/
           if-no-files-found: ignore
           retention-days: 14
+      - name: Upload site audit report (#123)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-audit
+          path: dist/site-audit.json
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Upload Playwright evidence on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

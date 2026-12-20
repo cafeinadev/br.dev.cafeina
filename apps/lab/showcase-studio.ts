@@ -1,6 +1,8 @@
 import { publicHref } from './navigation';
 import bravoDetailUrl from './media/industrial/bravo-detail.webp';
 import megaDetailUrl from './media/industrial/mega-detail.webp';
+// Capas OG com hash no nome (#123), geradas por npm run og:export.
+import covers from './og-covers.json';
 
 interface CaseDetail {
   id: string;
@@ -68,7 +70,7 @@ const CASES: Record<string, CaseDetail> = {
     title: 'Commerce Studio',
     desc: 'Configurador de escopo e cotação sem backend, simulador de ROI a partir de LCP, TTFB e Slow 4G e tabelas comparativas acessíveis para vender serviço técnico.',
     primaryAlt: 'Configurador de escopo do Commerce Studio com cotação em tempo real',
-    detailSrc: '/brand/og/lab-commerce.jpg',
+    detailSrc: `/brand/og/${covers['lab-commerce']}`,
     detailAlt: 'Peça de compartilhamento do Commerce Studio gerada pelo Creative Automation',
     direction: 'Grafite e âmbar com dados em tabular-nums',
     stack: 'Formulários nativos · SVG acessível · Dialog',
@@ -82,7 +84,7 @@ const CASES: Record<string, CaseDetail> = {
     title: 'VFX Bench',
     desc: 'Liquid Amber FBM, vidro canelado, Bayer 8×8 e halo cromático em WGSL no WebGPU e em GLSL no WebGL2, comparados lado a lado com fallback estático.',
     primaryAlt: 'Anéis âmbar procedurais renderizados na GPU',
-    detailSrc: '/brand/og/lab-vfx.jpg',
+    detailSrc: `/brand/og/${covers['lab-vfx']}`,
     detailAlt: 'Peça de compartilhamento do VFX Bench gerada pelo Creative Automation',
     direction: 'Luz âmbar procedural sobre grafite profundo',
     stack: 'WebGPU · WGSL · WebGL2 · GLSL',
@@ -96,7 +98,7 @@ const CASES: Record<string, CaseDetail> = {
     title: 'Arte generativa',
     desc: 'Campo de partículas por semente reproduzível, com exportação em SVG e PNG e quadro congelado em prefers-reduced-motion.',
     primaryAlt: 'Campo de partículas âmbar gerado por algoritmo',
-    detailSrc: '/brand/og/lab.jpg',
+    detailSrc: `/brand/og/${covers['lab']}`,
     detailAlt: 'Peça de compartilhamento do Creative Lab gerada pelo Creative Automation',
     direction: 'Braços espirais em âmbar sobre fundo profundo',
     stack: 'Canvas 2D · SVG · Semente determinística',
@@ -110,7 +112,7 @@ const CASES: Record<string, CaseDetail> = {
     title: 'Creative Automation',
     desc: 'Kit de peças por formato gerado a partir dos tokens da marca; as imagens de compartilhamento das 15 páginas do site saem deste estúdio via npm run og:export.',
     primaryAlt: 'Peça de campanha 1200 × 630 gerada pelo Creative Automation',
-    detailSrc: '/brand/og/lab-automation.jpg',
+    detailSrc: `/brand/og/${covers['lab-automation']}`,
     detailAlt: 'Outra peça 1200 × 630 da mesma campanha automatizada',
     direction: 'Templates editorial, spotlight e kinetic',
     stack: 'Tokens DTCG · Playwright · JPEG 1200×630',

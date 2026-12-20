@@ -3,8 +3,23 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
 
-/brand/*
+# Cache imutável só onde o nome muda com o conteúdo (#123): o Vite põe hash em /assets/ e o
+# og:export põe o hash do JPEG no nome das capas. O site:audit recusa arquivo sem hash aqui.
+/assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Os demais arquivos da marca podem ser substituídos com o mesmo nome: valem por um dia e depois
+# são revalidados (ETag).
+/brand/*
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/brand/og/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/brand/og/manifest.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
 
 /brand/tokens.json
   ! Cache-Control
