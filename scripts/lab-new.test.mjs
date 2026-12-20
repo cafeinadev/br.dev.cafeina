@@ -10,6 +10,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -52,7 +53,9 @@ function copyRepo(name) {
     { cwd: repo, encoding: 'utf8' },
   )
     .split('\0')
-    .filter((file) => file && !skip.some((prefix) => file.startsWith(prefix)));
+    .filter((file) => file && !skip.some((prefix) => file.startsWith(prefix)))
+    // Repositórios embutidos (worktrees) aparecem como diretório no ls-files --others.
+    .filter((file) => !statSync(join(repo, file), { throwIfNoEntry: false })?.isDirectory());
   for (const file of files) {
     try {
       cpSync(join(repo, file), join(root, file));
