@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { MAX_PHOTO_BYTES, MAX_VIDEO_BYTES } from './media-ingest.mjs';
+import { EXTENSION_KEY as TOKENS_EXTENSION } from './dtcg.mjs';
 import { readSchema, REGISTRY_SCHEMA_VERSION, SCHEMA_PATH, validate } from './registry-schema.mjs';
 
 import { loadRoutes } from './routes.mjs';
@@ -362,8 +363,14 @@ export function buildRegistry(root = process.cwd()) {
   const budgets = readBudgets(root);
   const entries = readEntries(root);
   const pages = entries.map((entry) => readPage(root, entry));
-  const { $description, $extensions, version, source, ...tokenGroups } = tokens;
-  const contrastAudit = $extensions?.['cafeina.contrast'] ?? [];
+  const { $description, $extensions, ...tokenGroups } = tokens;
+  const {
+    format,
+    version,
+    source,
+    contrast: contrastAudit,
+    cssOnly,
+  } = $extensions[TOKENS_EXTENSION];
 
   const routes = pages.map(({ html, ...page }, index) => ({
     ...page,
@@ -391,10 +398,12 @@ export function buildRegistry(root = process.cwd()) {
     generatedBy: 'scripts/export-registry.mjs',
     tokens: {
       format: 'W3C DTCG',
+      formatVersion: format.replace(/^DTCG /, ''),
       source,
       url: `${SITE}/brand/tokens.json`,
       contrastAudit,
       groups: tokenGroups,
+      cssOnly,
     },
     routes,
     components,

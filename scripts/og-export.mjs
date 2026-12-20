@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { EXTENSION_KEY } from './dtcg.mjs';
 import { loadRoutes } from './routes.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,7 +21,8 @@ const BLOCK_END = '<!-- og:end -->';
 const TEMPLATES = ['editorial', 'spotlight', 'kinetic'];
 const THEMES = ['dark', 'deep', 'dark'];
 
-const version = JSON.parse(readFileSync(resolve(ROOT, 'public/brand/tokens.json'), 'utf8')).version;
+const version = JSON.parse(readFileSync(resolve(ROOT, 'public/brand/tokens.json'), 'utf8'))
+  .$extensions[EXTENSION_KEY].version;
 
 function decodeEntities(text) {
   return text

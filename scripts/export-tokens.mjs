@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { DTCG_VERSION, EXTENSION_KEY, validateDocument } from './dtcg.mjs';
 
 const tokensFile = new URL('../src/shared/tokens.css', import.meta.url);
 const outputFile = new URL('../public/brand/tokens.json', import.meta.url);
@@ -119,7 +120,7 @@ function inferType(shortName, value) {
   if (shortName.startsWith('font-weight-'))
     return { group: 'typography', key: shortName, type: 'fontWeight' };
   if (shortName.startsWith('line-height-'))
-    return { group: 'typography', key: shortName, type: 'number', cast: Number };
+    return { group: 'typography', key: shortName, type: 'number' };
   if (shortName.startsWith('space-'))
     return { group: 'spacing', key: shortName.slice(6), type: 'dimension' };
   if (shortName.startsWith('radius-'))
@@ -128,17 +129,60 @@ function inferType(shortName, value) {
     return { group: 'stroke', key: shortName.slice(7), type: 'dimension' };
   if (shortName.startsWith('motion-duration-'))
     return { group: 'motion', key: shortName.slice(7), type: 'duration' };
-  // DTCG only types cubic-bezier easings; a CSS linear() curve is exported untyped, as raw CSS.
+  // O DTCG só tipa curvas cubic-bezier; uma curva CSS linear() vai para a extensão, como CSS.
   if (shortName.startsWith('motion-easing-') && value.startsWith('linear('))
     return { group: 'motion', key: shortName.slice(7), type: null };
   if (shortName.startsWith('motion-easing-'))
     return { group: 'motion', key: shortName.slice(7), type: 'cubicBezier' };
   if (shortName.startsWith('motion-'))
-    return { group: 'motion', key: shortName.slice(7), type: 'number', cast: Number };
+    return { group: 'motion', key: shortName.slice(7), type: 'number' };
   if (value.startsWith('#') || value.startsWith('rgb'))
     return { group: 'color', key: shortName, type: 'color' };
   return null;
 }
+
+const round = (n, digits = 4) => Number(n.toFixed(digits));
+
+function unitValue(value, units, name) {
+  const match = value.match(/^(-?\d*\.?\d+)([a-z]+)$/);
+  if (!match || !units.includes(match[2]))
+    throw new Error(`${name}: esperado número com ${units.join(' ou ')}, recebido ${value}`);
+  return { value: Number(match[1]), unit: match[2] };
+}
+
+function toNumber(value, name) {
+  const number = Number(value);
+  if (value === '' || !Number.isFinite(number))
+    throw new Error(`${name}: esperado número, recebido ${value}`);
+  return number;
+}
+
+// Converte o valor CSS de tokens.css para o $value do tipo DTCG 2025.10.
+const CONVERT = {
+  color(value) {
+    const [r, g, b, alpha] = parseColor(value);
+    const hex = `#${[r, g, b].map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}`;
+    return {
+      colorSpace: 'srgb',
+      components: [r, g, b].map((c) => round(c / 255)),
+      ...(alpha === 1 ? {} : { alpha }),
+      hex,
+    };
+  },
+  fontFamily: (value) =>
+    value.split(',').map((name) => name.trim().replace(/^(['"])(.*)\1$/, '$2')),
+  fontWeight: toNumber,
+  number: toNumber,
+  dimension: (value, name) => unitValue(value, ['px', 'rem'], name),
+  duration: (value, name) => unitValue(value, ['ms', 's'], name),
+  cubicBezier(value, name) {
+    const match = value.match(/^cubic-bezier\(([^)]+)\)$/);
+    const points = match?.[1].split(',').map((n) => toNumber(n.trim(), name));
+    if (points?.length !== 4)
+      throw new Error(`${name}: esperado cubic-bezier() com 4 números, recebido ${value}`);
+    return points;
+  },
+};
 
 const groups = {
   color: {},
@@ -148,35 +192,59 @@ const groups = {
   stroke: {},
   motion: {},
 };
+// Tokens CSS sem tipo equivalente no DTCG: ficam explícitos na extensão, com o valor CSS.
+const cssOnly = {};
 
 for (const [fullName] of rawTokens) {
   const shortName = fullName.replace(/^--cd-/, '');
   const resolved = resolveToken(fullName);
   const info = inferType(shortName, resolved);
   if (!info) continue;
-  // Collapse whitespace so multi-line values (e.g. a formatted linear() curve) export on one line.
+  // Junta valores em várias linhas (como a curva linear() formatada) numa linha só.
   const flat = resolved.replace(/\s+/g, ' ').replace(/\(\s/g, '(').replace(/\s\)/g, ')');
-  const finalValue = info.cast ? info.cast(flat) : flat;
-  groups[info.group][info.key] = info.type
-    ? { $value: finalValue, $type: info.type }
-    : { $value: finalValue, $description: 'CSS linear() easing; no DTCG type equivalent.' };
+  if (!info.type) {
+    cssOnly[`${info.group}.${info.key}`] = {
+      css: flat,
+      cssProperty: fullName,
+      reason: 'Curva CSS linear(); o DTCG 2025.10 só define cubicBezier.',
+    };
+    continue;
+  }
+  groups[info.group][info.key] = { $value: CONVERT[info.type](flat, fullName), $type: info.type };
 }
 
 const payload = {
-  $description: 'Cafeína Dev Design System tokens in W3C DTCG format with WCAG 2.1 contrast audit.',
-  version: '2.9',
-  source: 'src/shared/tokens.css',
+  $description: `Tokens do Design System da Cafeína Dev no formato Design Tokens (DTCG) ${DTCG_VERSION}, gerados de src/shared/tokens.css, com auditoria de contraste WCAG 2.1.`,
   ...groups,
   $extensions: {
-    'cafeina.contrast': contrastAudit,
+    [EXTENSION_KEY]: {
+      format: `DTCG ${DTCG_VERSION}`,
+      version: '2.9',
+      source: 'src/shared/tokens.css',
+      contrast: contrastAudit,
+      cssOnly,
+    },
   },
 };
+
+const errors = validateDocument(payload);
+if (errors.length) {
+  throw new Error(`O gerador produziu tokens fora do DTCG ${DTCG_VERSION}:\n${errors.join('\n')}`);
+}
 
 const serialized = JSON.stringify(payload, null, 2) + '\n';
 const existing = existsSync(outputFile) ? readFileSync(outputFile, 'utf8') : null;
 
 if (process.argv.includes('--check')) {
-  if (existing !== serialized) {
+  // Valida o arquivo publicado com o contrato do formato, independente da comparação abaixo.
+  const published = existing === null ? null : JSON.parse(existing);
+  const publishedErrors = published ? validateDocument(published) : ['arquivo ausente'];
+  if (publishedErrors.length) {
+    console.error(
+      `public/brand/tokens.json não segue o DTCG ${DTCG_VERSION}:\n${publishedErrors.join('\n')}`,
+    );
+    process.exitCode = 1;
+  } else if (existing !== serialized) {
     console.error(
       'public/brand/tokens.json está fora de sincronia. Execute npm run tokens:export.',
     );

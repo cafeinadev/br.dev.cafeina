@@ -29,7 +29,7 @@
     "schemaVersion": {
       "type": "string",
       "minLength": 1,
-      "pattern": "^1\\.\\d+\\.\\d+$",
+      "pattern": "^2\\.\\d+\\.\\d+$",
       "description": "Versão do formato deste manifesto (semver)."
     },
     "name": {
@@ -55,6 +55,9 @@
       "properties": {
         "format": {
           "const": "W3C DTCG"
+        },
+        "formatVersion": {
+          "const": "2025.10"
         },
         "source": {
           "type": "string",
@@ -104,9 +107,39 @@
               "$ref": "#/$defs/token"
             }
           }
+        },
+        "cssOnly": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "css": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cssProperty": {
+                "type": "string",
+                "pattern": "^--cd-"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["css", "cssProperty", "reason"],
+            "additionalProperties": false
+          }
         }
       },
-      "required": ["format", "source", "url", "contrastAudit", "groups"],
+      "required": [
+        "format",
+        "formatVersion",
+        "source",
+        "url",
+        "contrastAudit",
+        "groups",
+        "cssOnly"
+      ],
       "additionalProperties": false
     },
     "routes": {
@@ -454,16 +487,23 @@
       "type": "object",
       "properties": {
         "$value": {
-          "type": ["string", "number"]
+          "type": ["string", "number", "object", "array"]
         },
         "$type": {
-          "type": "string",
-          "minLength": 1
+          "enum": [
+            "color",
+            "dimension",
+            "duration",
+            "cubicBezier",
+            "fontFamily",
+            "fontWeight",
+            "number"
+          ]
         }
       },
-      "required": ["$value"],
+      "required": ["$value", "$type"],
       "additionalProperties": true,
-      "description": "Token W3C DTCG; $type pode faltar quando não há tipo DTCG próprio (ex.: easing linear())."
+      "description": "Token DTCG 2025.10 com $type explícito; o formato do $value segue o tipo (cor, dimensão e duração são objetos, cubicBezier e fontFamily são listas). Valores CSS sem tipo DTCG ficam em tokens.cssOnly."
     },
     "route": {
       "type": "object",
