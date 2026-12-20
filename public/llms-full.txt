@@ -197,6 +197,7 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Reflexos.: https://design-system.cafeina.dev.br/lab/cinema/#cinema
 - Uma fachada, duas realidades: https://design-system.cafeina.dev.br/lab/cinema/#bastidores
 - Expresso Noturno.: https://design-system.cafeina.dev.br/lab/cinema/#expresso-noturno
+- A Última Sessão.: https://design-system.cafeina.dev.br/lab/cinema/#ultima-sessao
 
 ### Engineering (/engineering/)
 https://design-system.cafeina.dev.br/engineering/
