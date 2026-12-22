@@ -1,0 +1,99 @@
+name: Release (rascunho e publicação)
+
+# Prepara as notas de uma versão a partir das entregas verificadas (#122). A preparação só lê o
+# Git e a API do GitHub. A publicação (tag v<versão> e release) é um job separado, que só roda
+# quando `publish` é marcado e depois da aprovação do ambiente `release`.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versão candidata (ex.: 3.1)'
+        required: true
+        type: string
+      candidate:
+        description: 'SHA candidato (vazio = cabeça da main)'
+        required: false
+        type: string
+      publish:
+        description: 'Publicar depois da aprovação do ambiente release'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Prepare release notes (dry run)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      pull-requests: read
+      issues: read
+    outputs:
+      candidate: ${{ steps.sha.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ inputs.candidate || github.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - id: sha
+        run: echo "candidate=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Prepare notes (no tags, no releases)
+        run: node scripts/release.mjs --version "$VERSION" --candidate HEAD
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+      - name: Upload prepared release
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ inputs.version }}
+          path: dist/release/${{ inputs.version }}/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Publish release (approved)
+    needs: prepare
+    if: inputs.publish && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Proteja o ambiente com revisor obrigatório: a aprovação é a autorização para publicar.
+    environment:
+      name: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/release.mjs
+            .node-version
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - name: Download prepared release
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: release-${{ inputs.version }}
+          path: dist/release/${{ inputs.version }}
+      - name: Create tag and release from the prepared plan
+        run: node scripts/release.mjs publish --plan "dist/release/$VERSION/plan.json" --candidate "$CANDIDATE"
+        env:
+          VERSION: ${{ inputs.version }}
+          CANDIDATE: ${{ needs.prepare.outputs.candidate }}
+          RELEASE_AUTHORIZED: '1'
+          GH_TOKEN: ${{ github.token }}
