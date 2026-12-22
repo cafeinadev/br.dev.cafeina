@@ -1,5 +1,5 @@
 ---
-version: '2.9'
+version: '3.1'
 name: Cafeína Dev
 description: Identidade visual e orientações de interface da Cafeína Dev.
 colors:

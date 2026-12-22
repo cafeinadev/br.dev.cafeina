@@ -32,13 +32,13 @@ Criação de sites e landing pages com direção de arte, tipografia cinética e
 - DEV Community: https://dev.to/cafeinadesign
 - Medium: https://thiagoprazeres.medium.com/
 
-# Design System 2.9 — referência completa para agentes
+# Design System 3.1 — referência completa para agentes
 
 Manifesto JSON: https://design-system.cafeina.dev.br/brand/registry.json (schema 2.0.0: https://design-system.cafeina.dev.br/brand/registry.schema.json) · Tokens DTCG: https://design-system.cafeina.dev.br/brand/tokens.json
 
 ## Rotas
 
-### Design System 2.9 | Cafeína Dev (/)
+### Design System 3.1 | Cafeína Dev (/)
 https://design-system.cafeina.dev.br/
 Design System da Cafeína Dev: cores, tipografia, logotipo, símbolo, grid, componentes, experimentos e critérios de qualidade.
 Orçamento HTML + CSS: 70 kB raw / 14 kB gzip.
