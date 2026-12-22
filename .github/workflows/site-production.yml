@@ -39,6 +39,13 @@ jobs:
   verify:
     name: Verify (doctor, budgets & E2E)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Baixar o registro de Web Vitals da última execução verde da main (#121).
+      actions: read
+    env:
+      # SHA medido: a cabeça do PR (não o merge commit temporário) ou o push da main (#121).
+      VITALS_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,9 +71,37 @@ jobs:
         run: node creative/real-estate/verify.mjs --offline
       - name: Run Design System E2E & axe-core checks
         run: npm run test:e2e
-      - name: Web Vitals report (LCP, CLS, INP por rota)
+      - name: Download Web Vitals reference from main (#121)
         if: always()
-        run: npm run vitals:report
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p test-results/web-vitals-main
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site-production.yml/runs?branch=main&event=push&status=success&per_page=10" \
+            --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id")
+          for run in $runs; do
+            if gh run download "$run" --repo "$GITHUB_REPOSITORY" --name web-vitals --dir test-results/web-vitals-main; then
+              echo "Referência da main: execução $run"
+              exit 0
+            fi
+          done
+          echo "Nenhuma execução verde recente da main tem o artefato web-vitals."
+      - name: Web Vitals report (LCP, CLS, INP por rota e comparação com a main)
+        if: always()
+        run: >-
+          npm run vitals:report --
+          --record test-results/web-vitals-record.json
+          --baseline test-results/web-vitals-main/web-vitals-record.json
+      - name: Upload Web Vitals record of this commit (#121)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-vitals
+          path: test-results/web-vitals-record.json
+          if-no-files-found: ignore
+          retention-days: 90
       - name: Upload Visual References 2.9
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
