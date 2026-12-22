@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { loadRoutes } from '../scripts/routes.mjs';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -82,6 +83,46 @@ test.describe('Regressão visual (#55)', () => {
           ...SCREENSHOT_OPTIONS,
           // Vídeo, canvas e WebGL variam por quadro e por GPU: ficam mascarados.
           mask: [page.locator('video, canvas, iframe')],
+        });
+      });
+    }
+  }
+});
+
+// Abaixo da primeira dobra (#121): seções com estado ou pôster fixo, listadas em
+// tests/visual-sections.json (o scripts/visual.test.mjs confere as baselines da mesma lista).
+type Section = { name: string; path: string; selector: string; reason: string };
+const { sections } = JSON.parse(
+  readFileSync(new URL('./visual-sections.json', import.meta.url), 'utf8'),
+) as { sections: Section[] };
+
+test.describe('Regressão visual abaixo da dobra (#121)', () => {
+  test('as seções apontam para rotas do routes.json', () => {
+    expect(sections.filter((section) => !dsRoutes.includes(section.path))).toEqual([]);
+  });
+
+  for (const section of sections) {
+    for (const viewport of VIEWPORTS) {
+      test(`${section.name} em ${viewport.width} px`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.setViewportSize(viewport);
+        await page.goto(`${DS_ORIGIN}${section.path}`, { waitUntil: 'load' });
+        const target = page.locator(section.selector).first();
+        await target.scrollIntoViewIfNeeded();
+        // Imagens lazy da seção: decodificadas antes da captura, para não fotografar o vazio.
+        await target.evaluate(async (node) => {
+          const images = [...node.querySelectorAll('img')];
+          if (node instanceof HTMLImageElement) images.push(node);
+          await Promise.all(
+            images
+              .filter((img) => img.getClientRects().length > 0)
+              .map((img) => img.decode().catch(() => undefined)),
+          );
+        });
+        await settle(page);
+        await expect(target).toHaveScreenshot(`section-${section.name}-${viewport.width}.png`, {
+          ...SCREENSHOT_OPTIONS,
+          mask: [target.locator('video, canvas, iframe')],
         });
       });
     }

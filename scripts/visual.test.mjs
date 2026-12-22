@@ -18,11 +18,26 @@ test('o job "Visual diff" usa a imagem do Playwright instalado (#55)', () => {
   );
 });
 
-test('há baseline em 390 e 1440 px para a landing e cada rota do routes.json (#55, #116)', () => {
+const { sections } = JSON.parse(readFileSync(resolve(root, 'tests/visual-sections.json'), 'utf8'));
+
+test('as capturas abaixo da dobra apontam para rotas do routes.json e dizem por quê (#121)', () => {
+  const paths = new Set(loadRoutes(root).integration.map(({ integrationPath }) => integrationPath));
+  assert.ok(sections.length > 0);
+  for (const section of sections) {
+    assert.match(section.name, /^[a-z0-9-]+$/, `nome inválido: ${section.name}`);
+    assert.ok(paths.has(section.path), `${section.name}: ${section.path} não está no routes.json`);
+    assert.ok(section.selector && section.reason, `${section.name}: falta selector ou reason`);
+  }
+  const names = sections.map((section) => section.name);
+  assert.equal(new Set(names).size, names.length, 'nomes de seção repetidos');
+});
+
+test('há baseline em 390 e 1440 px para a landing, cada rota do routes.json e cada seção (#55, #116, #121)', () => {
   const names = [
     'landing',
     'estate-estar',
     'estate-escritorio',
+    ...sections.map((section) => `section-${section.name}`),
     ...loadRoutes(root).integration.map(
       ({ integrationPath }) =>
         integrationPath.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'foundations',
