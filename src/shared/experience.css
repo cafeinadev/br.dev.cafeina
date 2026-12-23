@@ -532,6 +532,10 @@ fieldset.experiment__controls {
   view-transition-name: vt-commerce;
 }
 
+[data-vt='real-estate'] {
+  view-transition-name: vt-real-estate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .experience-header,
   [data-vt] {

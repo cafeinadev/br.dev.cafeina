@@ -79,6 +79,12 @@
       "sha256": "a0edd0b7d19ef51ae4cd69319c7dceda0f9520cb4ced8dd8670197d3ac1617c1",
       "input": "3a90903204a74ea8fdce1ec32760a0bdd059bc5df2f8c80b4dfb74447e48316f"
     },
+    "lab-real-estate": {
+      "route": "/lab/real-estate/",
+      "file": "lab-real-estate.74dae04a88.jpg",
+      "sha256": "74dae04a88821a353ada9bb20814739c6fa52f7b5d2d0af3799de48bb9c0ee27",
+      "input": "477fb1ff6998262a656665e11b29f335d143f5375da170df39af548c04c4be01"
+    },
     "lab-showcase": {
       "route": "/lab/showcase/",
       "file": "lab-showcase.f8d9229f83.jpg",

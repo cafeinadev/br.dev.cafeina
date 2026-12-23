@@ -2738,3 +2738,64 @@ test.describe('Cinema Studio (/lab/cinema/)', () => {
     }
   });
 });
+
+test.describe('Real Estate (/lab/real-estate/)', () => {
+  test('ficha completa sem JavaScript, com troca de plantas por CSS', async ({ browser }) => {
+    const ctx = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 320, height: 800 },
+    });
+    try {
+      const page = await ctx.newPage();
+      await page.goto('/lab/real-estate/');
+      const section = page.locator('#real-estate');
+      await expect(section.locator('.listing__gallery img')).toHaveCount(3);
+      await expect(section.locator('.plan:visible')).toHaveCount(1);
+      await expect(section.locator('[data-plan="1"]')).toBeVisible();
+      await section.getByRole('radio', { name: 'Opção 4' }).check();
+      await expect(section.locator('[data-plan="4"]')).toBeVisible();
+      await expect(section.locator('[data-plan="1"]')).toBeHidden();
+      await expect(section.locator('[data-map-open]')).toHaveAttribute(
+        'href',
+        /openstreetmap\.org/,
+      );
+      await assertNoHorizontalOverflow(page);
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test('teclado, movimento reduzido, mapa sob demanda e axe', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    // O teste não depende da rede: o mapa externo é respondido localmente.
+    await page.route('https://www.openstreetmap.org/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<title>Mapa</title><p>Mapa</p>' }),
+    );
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/lab/real-estate/');
+      const section = page.locator('#real-estate');
+      const cta = section.locator('[data-cta]');
+      await expect(cta).toContainText('Opção 1');
+      await section.getByRole('radio', { name: 'Opção 1' }).focus();
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowRight');
+      await expect(section.getByRole('radio', { name: 'Opção 3' })).toBeChecked();
+      await expect(section.locator('[data-plan="3"]')).toBeVisible();
+      await expect(section.locator('[data-plan-status]')).toHaveText(/Opção 3 · 92 m²/);
+      await expect(cta).toContainText('Opção 3');
+      expect(decodeURIComponent((await cta.getAttribute('href')) ?? '')).toContain('Opção 3');
+      await expect(section.locator('.listing__map iframe')).toHaveCount(0);
+      await assertNoHorizontalOverflow(page);
+      expect((await new AxeBuilder({ page }).include('#real-estate').analyze()).violations).toEqual(
+        [],
+      );
+      await section.locator('[data-map-open]').click();
+      await expect(section.locator('.listing__map iframe')).toHaveAttribute(
+        'title',
+        /Mapa interativo/,
+      );
+      await expect(section.locator('.listing__map')).toBeFocused();
+    }
+  });
+});
