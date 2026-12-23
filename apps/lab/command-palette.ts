@@ -100,7 +100,7 @@ const ROUTES: CmdItem[] = [
     id: 'r-estate',
     category: 'route',
     title: 'Real Estate (/lab/real-estate/)',
-    meta: 'Ficha de imóvel com plantas, comparador e mapa sob demanda',
+    meta: 'Busca com mapa de PE e ficha de imóvel com plantas e comparador',
     keywords: 'imovel imobiliaria ficha planta tipologia apartamento lancamento jairo rocha mapa',
     href: '/lab/real-estate/',
   },
@@ -186,6 +186,14 @@ const EXPERIMENTS: CmdItem[] = [
     meta: 'Lupa 2,5× e histograma de luminância',
     keywords: 'pilar d lupa histograma luminancia pele vidro metal',
     href: '/lab/ai-studio/#model-inspector',
+  },
+  {
+    id: 'e-estate-search',
+    category: 'experiment',
+    title: 'Busca com mapa (#real-estate-search)',
+    meta: 'Filtros sem JavaScript e contagem por região de Pernambuco',
+    keywords: 'imovel busca filtro mapa pernambuco recife agreste sertao litoral catalogo',
+    href: '/lab/real-estate/#real-estate-search',
   },
   {
     id: 'e-quote',

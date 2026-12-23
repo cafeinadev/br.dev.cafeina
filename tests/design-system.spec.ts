@@ -2740,6 +2740,68 @@ test.describe('Cinema Studio (/lab/cinema/)', () => {
 });
 
 test.describe('Real Estate (/lab/real-estate/)', () => {
+  test('busca com mapa: filtros e contagem sem JavaScript (#170)', async ({ browser }) => {
+    const ctx = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 320, height: 800 },
+    });
+    try {
+      const page = await ctx.newPage();
+      await page.goto('/lab/real-estate/');
+      const search = page.locator('#real-estate-search');
+      const visible = search.locator('.estate-card:visible');
+      const count = () =>
+        search.locator('.search__count').evaluate((el) => getComputedStyle(el, '::after').content);
+      await expect(visible).toHaveCount(12);
+      await search.getByRole('radio', { name: 'Alugar' }).check();
+      await expect(visible).toHaveCount(5);
+      await search.getByRole('radio', { name: /Recife e litoral norte/ }).check();
+      await expect(visible).toHaveCount(2);
+      await search.getByRole('radio', { name: '2 ou mais' }).check();
+      await expect(visible).toHaveCount(1);
+      await search.getByRole('radio', { name: 'Terreno' }).check();
+      await expect(visible).toHaveCount(0);
+      await assertNoHorizontalOverflow(page);
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test('busca com mapa: mapa, contagem por região, status, teclado e axe (#170)', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/lab/real-estate/');
+      const search = page.locator('#real-estate-search');
+      const visible = search.locator('.estate-card:visible');
+      const status = search.locator('[data-search-status]');
+      await search.getByRole('radio', { name: 'Todas' }).focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(search.getByRole('radio', { name: 'Comprar' })).toBeChecked();
+      await expect(status).toHaveText('7 imóveis encontrados');
+      await expect(search.locator('[data-count="agreste"]')).toHaveText('(2)');
+      await expect(search.locator('[data-map-count="sertao"]')).toHaveText('1');
+      await search.locator('[data-map-region="agreste"] path').click();
+      await expect(search.getByRole('radio', { name: /Agreste/ })).toBeChecked();
+      await expect(visible).toHaveCount(2);
+      await expect(status).toHaveText('2 imóveis encontrados');
+      await search.getByRole('radio', { name: '4 ou mais' }).check();
+      await expect(status).toHaveText('1 imóvel encontrado');
+      await search.getByRole('radio', { name: 'Terreno' }).check();
+      await expect(
+        search.getByText('Nenhum imóvel com esses filtros.', { exact: false }),
+      ).toBeVisible();
+      await search.locator('[data-map-region="agreste"] path').click();
+      await expect(search.getByRole('radio', { name: 'Todo o estado' })).toBeChecked();
+      await assertNoHorizontalOverflow(page);
+      expect(
+        (await new AxeBuilder({ page }).include('#real-estate-search').analyze()).violations,
+      ).toEqual([]);
+    }
+  });
+
   test('ficha completa sem JavaScript, com troca de plantas por CSS', async ({ browser }) => {
     const ctx = await browser.newContext({
       javaScriptEnabled: false,
@@ -2776,6 +2838,7 @@ test.describe('Real Estate (/lab/real-estate/)', () => {
       await page.goto('/lab/real-estate/');
       const section = page.locator('#real-estate');
       const cta = section.locator('[data-cta]');
+      await section.scrollIntoViewIfNeeded();
       await expect(cta).toContainText('Opção 1');
       await section.getByRole('radio', { name: 'Opção 1' }).focus();
       await page.keyboard.press('ArrowRight');

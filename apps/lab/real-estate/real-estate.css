@@ -329,13 +329,246 @@
   margin: var(--cd-space-12) 0 0;
 }
 
-.listing .sr-only {
+.sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Busca com mapa (#170). Os filtros são rádios: cada grupo esconde os cards que não casam, então
+   eles se combinam sem JavaScript. A contagem visível vem de um contador CSS, que ignora os cards
+   com display: none. */
+.search {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--cd-space-24) var(--cd-space-32);
+}
+
+.search__head {
+  display: grid;
+  gap: var(--cd-space-8);
+  max-width: 62ch;
+}
+
+.search__head > * {
+  margin: 0;
+}
+
+.search__map {
+  margin: 0;
+}
+
+.search__map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.search__map path {
+  fill: var(--cd-color-surface-elevated-dark);
+  stroke: var(--cd-color-background-page);
+  stroke-width: 3;
+  transition: fill 160ms ease;
+}
+
+.search__map text {
+  fill: var(--cd-color-text-muted-on-dark);
+  font-size: 13px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.search__map .map-count {
+  fill: var(--cd-color-text-primary);
+  font-size: 22px;
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.search__map figcaption {
+  margin-top: var(--cd-space-8);
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.85rem;
+}
+
+.search__map.is-interactive [data-map-region] {
+  cursor: pointer;
+}
+
+.search__map.is-interactive [data-map-region]:hover path {
+  fill: var(--cd-color-surface-elevated-dark-hover);
+}
+
+.search:has(#regiao-rmr:checked) [data-map-region='rmr'] path,
+.search:has(#regiao-litoral-sul:checked) [data-map-region='litoral-sul'] path,
+.search:has(#regiao-agreste:checked) [data-map-region='agreste'] path,
+.search:has(#regiao-sertao:checked) [data-map-region='sertao'] path {
+  fill: var(--cd-color-brand-energy);
+}
+
+.search:has(#regiao-todas:not(:checked)) [data-map-region] text {
+  fill: var(--cd-color-text-faint-on-dark);
+}
+
+.search:has(#regiao-rmr:checked) [data-map-region='rmr'] text,
+.search:has(#regiao-litoral-sul:checked) [data-map-region='litoral-sul'] text,
+.search:has(#regiao-agreste:checked) [data-map-region='agreste'] text,
+.search:has(#regiao-sertao:checked) [data-map-region='sertao'] text {
+  fill: var(--cd-color-neutral-black);
+}
+
+.search__filters {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--cd-space-8) var(--cd-space-24);
+}
+
+.search fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: var(--cd-space-8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.search legend {
+  margin-bottom: var(--cd-space-8);
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.search fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cd-space-8);
+  min-height: 44px;
+  padding: 0 var(--cd-space-12);
+  border: 1px solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-pill);
+  cursor: pointer;
+  font-size: 0.9rem;
+  accent-color: var(--cd-color-brand-energy);
+}
+
+.search fieldset label:has(:checked) {
+  border-color: var(--cd-color-brand-energy);
+  color: var(--cd-color-brand-energy);
+}
+
+.search fieldset label:has(:focus-visible) {
+  outline: 2px solid var(--cd-color-brand-energy);
+  outline-offset: 2px;
+}
+
+.search__results {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cd-space-16);
+  counter-reset: imoveis;
+}
+
+.search__count {
+  order: -1;
+  margin: 0;
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.search__count::after {
+  content: counter(imoveis) ' imóveis encontrados';
+}
+
+.search__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--cd-space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.estate-card {
+  display: grid;
+  align-content: start;
+  gap: var(--cd-space-4);
+  padding: var(--cd-space-16);
+  border: 1px solid var(--cd-color-border-on-dark);
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-surface-elevated-dark);
+  counter-increment: imoveis;
+}
+
+.estate-card > * {
+  margin: 0;
+}
+
+.estate-card h3 {
+  font-size: 1.05rem;
+}
+
+.estate-card__tag {
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.78rem;
+}
+
+.estate-card__price {
+  margin-top: var(--cd-space-8);
+  color: var(--cd-color-brand-energy);
+  font-size: 1.25rem;
+  font-weight: var(--cd-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.estate-card__price small {
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.8rem;
+}
+
+.estate-card__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-4) var(--cd-space-12);
+  padding: 0;
+  list-style: none;
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.85rem;
+}
+
+.estate-card a {
+  margin-top: var(--cd-space-8);
+  color: var(--cd-color-brand-energy);
+}
+
+.search:has(#finalidade-comprar:checked) .estate-card:not([data-deal='comprar']),
+.search:has(#finalidade-alugar:checked) .estate-card:not([data-deal='alugar']),
+.search:has(#regiao-rmr:checked) .estate-card:not([data-region='rmr']),
+.search:has(#regiao-litoral-sul:checked) .estate-card:not([data-region='litoral-sul']),
+.search:has(#regiao-agreste:checked) .estate-card:not([data-region='agreste']),
+.search:has(#regiao-sertao:checked) .estate-card:not([data-region='sertao']),
+.search:has(#tipo-apartamento:checked) .estate-card:not([data-type='apartamento']),
+.search:has(#tipo-casa:checked) .estate-card:not([data-type='casa']),
+.search:has(#tipo-terreno:checked) .estate-card:not([data-type='terreno']),
+.search:has(#tipo-comercial:checked) .estate-card:not([data-type='comercial']),
+.search:has(#quartos-2:checked) .estate-card[data-beds='0'],
+.search:has(#quartos-2:checked) .estate-card[data-beds='1'],
+.search:has(#quartos-3:checked) .estate-card[data-beds='0'],
+.search:has(#quartos-3:checked) .estate-card[data-beds='1'],
+.search:has(#quartos-3:checked) .estate-card[data-beds='2'],
+.search:has(#quartos-4:checked) .estate-card[data-beds='0'],
+.search:has(#quartos-4:checked) .estate-card[data-beds='1'],
+.search:has(#quartos-4:checked) .estate-card[data-beds='2'],
+.search:has(#quartos-4:checked) .estate-card[data-beds='3'] {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .search {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 960px) {
@@ -345,7 +578,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .listing * {
+  .listing *,
+  .search * {
     transition: none !important;
     scroll-behavior: auto !important;
   }
