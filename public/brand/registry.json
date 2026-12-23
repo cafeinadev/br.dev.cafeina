@@ -631,6 +631,10 @@
         {
           "id": "commerce-studio",
           "title": "Commerce Studio"
+        },
+        {
+          "id": "real-estate-route",
+          "title": "Real Estate"
         }
       ],
       "area": "creative-lab",
@@ -1078,6 +1082,30 @@
       }
     },
     {
+      "path": "/lab/real-estate/",
+      "url": "https://design-system.cafeina.dev.br/lab/real-estate/",
+      "entry": "apps/lab/real-estate/index.html",
+      "title": "Real Estate",
+      "description": "Ficha de imóvel reimaginada: galeria, plantas alternáveis com tabela de áreas, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript.",
+      "sections": [
+        {
+          "id": "real-estate",
+          "title": "Residencial Maré Mansa"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/real-estate/",
+        "htmlCssRawBytes": 85000,
+        "htmlCssGzipBytes": 18000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
+      }
+    },
+    {
       "path": "/engineering/",
       "url": "https://design-system.cafeina.dev.br/engineering/",
       "entry": "apps/design-system/engineering/index.html",
@@ -1183,6 +1211,7 @@
       "routes": [
         "/lab/commerce/",
         "/lab/ai-studio/",
+        "/lab/real-estate/",
         "/engineering/"
       ]
     },

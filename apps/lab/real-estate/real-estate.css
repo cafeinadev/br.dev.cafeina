@@ -1,0 +1,352 @@
+/* Ficha de imóvel (/lab/real-estate/). Tudo funciona sem JavaScript: a troca de plantas usa os
+   rádios com :has(), a galeria usa scroll-snap e o destaque de cômodos usa :hover na tabela. */
+.listing {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cd-space-40);
+}
+
+.listing__block {
+  min-width: 0;
+  margin-top: var(--cd-space-24);
+}
+
+.listing h3 {
+  margin: 0 0 var(--cd-space-16);
+  font-size: 1.35rem;
+}
+
+.listing__head {
+  display: grid;
+  gap: var(--cd-space-8);
+  max-width: 62ch;
+}
+
+.listing__head > * {
+  margin: 0;
+}
+
+.listing__facts,
+.listing__near {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8);
+  margin: var(--cd-space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listing__facts li,
+.listing__near li {
+  border: 1px solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-pill);
+  padding: var(--cd-space-4) var(--cd-space-12);
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.9rem;
+}
+
+.listing__facts strong,
+.listing__near strong {
+  color: var(--cd-color-text-primary);
+}
+
+.listing__disclaimer {
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.9rem;
+}
+
+/* Galeria: faixa com scroll-snap, rolável por teclado (a região recebe foco). */
+.listing__gallery {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(88%, 720px);
+  gap: var(--cd-space-12);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--cd-space-4);
+  padding-bottom: var(--cd-space-8);
+  border-radius: var(--cd-radius-md);
+}
+
+.listing__gallery:focus-visible,
+.listing__map:focus-within {
+  outline: 2px solid var(--cd-color-brand-energy);
+  outline-offset: 4px;
+}
+
+.listing__gallery figure {
+  position: relative;
+  margin: 0;
+  scroll-snap-align: start;
+  overflow: hidden;
+  border-radius: var(--cd-radius-md);
+}
+
+.listing__gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.listing__gallery figcaption {
+  position: absolute;
+  bottom: var(--cd-space-8);
+  left: var(--cd-space-8);
+  border-radius: var(--cd-radius-pill);
+  padding: var(--cd-space-4) var(--cd-space-12);
+  background: var(--cd-color-background-page);
+  font-size: 0.8rem;
+}
+
+/* Plantas */
+.listing__plans {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  column-gap: var(--cd-space-32);
+  align-items: start;
+}
+
+.listing__plans > h3,
+.listing__plans > fieldset,
+.listing__plans > .experiment__note,
+.listing__compare {
+  grid-column: 1 / -1;
+}
+
+.listing fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8);
+  min-width: 0;
+  margin: 0 0 var(--cd-space-12);
+  padding: 0;
+  border: 0;
+}
+
+.listing legend {
+  margin-bottom: var(--cd-space-8);
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.listing fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cd-space-8);
+  min-height: 44px;
+  padding: 0 var(--cd-space-16);
+  border: 1px solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-pill);
+  cursor: pointer;
+  accent-color: var(--cd-color-brand-energy);
+}
+
+.listing fieldset label:has(:checked) {
+  border-color: var(--cd-color-brand-energy);
+  color: var(--cd-color-brand-energy);
+}
+
+.listing fieldset label:has(:focus-visible) {
+  outline: 2px solid var(--cd-color-brand-energy);
+  outline-offset: 2px;
+}
+
+.plan {
+  display: none;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: start;
+  margin: 0;
+}
+
+.listing:has(#planta-1:checked) [data-plan='1'],
+.listing:has(#planta-2:checked) [data-plan='2'],
+.listing:has(#planta-3:checked) [data-plan='3'],
+.listing:has(#planta-4:checked) [data-plan='4'] {
+  display: grid;
+}
+
+.plan svg {
+  width: 100%;
+  height: auto;
+  max-height: 460px;
+}
+
+.plan rect {
+  fill: var(--cd-color-surface-elevated-dark);
+  stroke: var(--cd-color-text-muted-on-dark);
+  stroke-width: 3;
+  transition: fill 160ms ease;
+}
+
+.plan rect[data-room='varanda'] {
+  fill: var(--cd-color-background-deep);
+  stroke-dasharray: 8 6;
+}
+
+.plan rect[data-room='circulacao'] {
+  fill: var(--cd-color-background-deep);
+}
+
+.plan text {
+  fill: var(--cd-color-text-primary);
+  font-size: 15px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.plan figcaption {
+  min-width: 0;
+}
+
+.listing table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.listing caption {
+  margin-bottom: var(--cd-space-8);
+  text-align: left;
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.listing th,
+.listing td {
+  padding: var(--cd-space-8);
+  border-bottom: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  text-align: left;
+}
+
+.listing td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.listing thead th:not(:first-child) {
+  text-align: right;
+}
+
+.plan tbody tr:hover {
+  background: var(--cd-color-surface-elevated-dark-hover);
+}
+
+/* Cômodo da tabela sob o ponteiro aparece destacado na planta. */
+.plan:has(tr[data-room='sala']:hover) rect[data-room='sala'],
+.plan:has(tr[data-room='cozinha']:hover) rect[data-room='cozinha'],
+.plan:has(tr[data-room='servico']:hover) rect[data-room='servico'],
+.plan:has(tr[data-room='varanda']:hover) rect[data-room='varanda'],
+.plan:has(tr[data-room='suite']:hover) rect[data-room='suite'],
+.plan:has(tr[data-room='suite2']:hover) rect[data-room='suite2'],
+.plan:has(tr[data-room='quarto2']:hover) rect[data-room='quarto2'],
+.plan:has(tr[data-room='quarto3']:hover) rect[data-room='quarto3'],
+.plan:has(tr[data-room='banho-suite']:hover) rect[data-room='banho-suite'],
+.plan:has(tr[data-room='banho-social']:hover) rect[data-room='banho-social'],
+.plan:has(tr[data-room='banho2']:hover) rect[data-room='banho2'] {
+  fill: var(--cd-color-brand-energy);
+}
+
+.plan:has(tbody tr:hover) text {
+  fill: var(--cd-color-text-primary);
+  paint-order: stroke;
+  stroke: var(--cd-color-background-page);
+  stroke-width: 4px;
+}
+
+.listing__compare {
+  margin-top: var(--cd-space-32);
+  overflow-x: auto;
+}
+
+.listing__compare:focus-visible {
+  outline: 2px solid var(--cd-color-brand-energy);
+}
+
+.listing:has(#planta-1:checked) .compare :is(th, td):nth-child(2),
+.listing:has(#planta-2:checked) .compare :is(th, td):nth-child(3),
+.listing:has(#planta-3:checked) .compare :is(th, td):nth-child(4),
+.listing:has(#planta-4:checked) .compare :is(th, td):nth-child(5) {
+  background: var(--cd-color-surface-elevated-dark);
+  color: var(--cd-color-brand-energy);
+}
+
+/* Localização: mapa estático primeiro, interativo só a pedido. */
+.listing__map {
+  position: relative;
+  display: grid;
+  max-width: 720px;
+  overflow: hidden;
+  border-radius: var(--cd-radius-md);
+  aspect-ratio: 8 / 5;
+}
+
+.listing__map > * {
+  grid-area: 1 / 1;
+}
+
+.listing__map svg,
+.listing__map iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.listing__map .experience-action {
+  align-self: end;
+  justify-self: start;
+  margin: var(--cd-space-12);
+}
+
+.map-sea {
+  fill: var(--cd-color-background-deep);
+}
+
+.map-land {
+  fill: var(--cd-color-surface-elevated-dark);
+}
+
+.map-road {
+  fill: none;
+  stroke: var(--cd-color-text-faint-on-dark);
+  stroke-width: 4;
+  stroke-dasharray: 10 8;
+}
+
+.map-pin {
+  fill: var(--cd-color-brand-energy);
+  stroke: var(--cd-color-background-page);
+  stroke-width: 3;
+}
+
+.listing__map text {
+  fill: var(--cd-color-text-muted-on-dark);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+.listing__local > p {
+  margin: var(--cd-space-12) 0 0;
+}
+
+.listing .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .listing__plans {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listing * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

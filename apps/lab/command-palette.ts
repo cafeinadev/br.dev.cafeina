@@ -97,6 +97,14 @@ const ROUTES: CmdItem[] = [
     href: '/lab/commerce/',
   },
   {
+    id: 'r-estate',
+    category: 'route',
+    title: 'Real Estate (/lab/real-estate/)',
+    meta: 'Ficha de imóvel com plantas, comparador e mapa sob demanda',
+    keywords: 'imovel imobiliaria ficha planta tipologia apartamento lancamento jairo rocha mapa',
+    href: '/lab/real-estate/',
+  },
+  {
     id: 'r-spa',
     category: 'route',
     title: 'Spatial 3D Pro (/lab/spatial/)',

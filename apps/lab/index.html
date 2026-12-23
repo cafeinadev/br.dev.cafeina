@@ -342,8 +342,8 @@
           <p class="experience-kicker">Filme autoral · 8,5 s</p>
           <h2 id="cinema-title" data-vt="cinema" lang="en">Cinema Studio</h2>
           <p>
-            Em <em>Reflexos</em>, um cinema fechado ganha vida numa poça de chuva.
-            Veja como a simulação da água transforma imagens geradas com IA.
+            Em <em>Reflexos</em>, um cinema fechado ganha vida numa poça de chuva. Veja como a
+            simulação da água transforma imagens geradas com IA.
           </p>
           <a class="experience-action" href="/lab/cinema/">Assistir a Reflexos</a>
         </div>
@@ -351,7 +351,10 @@
           <figure class="studio-card__preview">
             <img
               src="./media/cinema/reflexos-poster-960.webp"
-              srcset="./media/cinema/reflexos-poster-528.webp 528w, ./media/cinema/reflexos-poster-960.webp 960w"
+              srcset="
+                ./media/cinema/reflexos-poster-528.webp 528w,
+                ./media/cinema/reflexos-poster-960.webp 960w
+              "
               sizes="(max-width: 760px) 95vw, 660px"
               width="960"
               height="402"
@@ -601,7 +604,8 @@
           <h2 id="css-native-title" data-vt="native">CSS nativo</h2>
           <p>
             Gire uma cena em camadas, altere a largura de um componente, ajuste cores em
-            <code>oklch()</code> e acompanhe animações conduzidas pela rolagem, tudo sem bibliotecas.
+            <code>oklch()</code> e acompanhe animações conduzidas pela rolagem, tudo sem
+            bibliotecas.
           </p>
           <dl class="experiment__notes">
             <dt>Rota própria</dt>
@@ -942,11 +946,7 @@
         </div>
       </section>
 
-      <section
-        class="experiment studio-card"
-        id="showcase"
-        aria-labelledby="showcase-card-title"
-      >
+      <section class="experiment studio-card" id="showcase" aria-labelledby="showcase-card-title">
         <div class="experiment__intro">
           <p class="experience-kicker">Pilar A · Visual Showcase</p>
           <h2 id="showcase-card-title" data-vt="showcase" lang="en">Showcase</h2>
@@ -1086,6 +1086,33 @@
           <div class="studio-card__actions">
             <a class="experience-action" href="/lab/commerce/"
               >Abrir Commerce Studio <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+      <section
+        class="experiment studio-card"
+        id="real-estate-route"
+        aria-labelledby="real-estate-card-title"
+      >
+        <div class="experiment__intro">
+          <p class="experience-kicker">Creative Automation · Imobiliário</p>
+          <h2 id="real-estate-card-title" data-vt="real-estate" lang="en">Real Estate</h2>
+          <p>
+            Ficha de imóvel que ajuda a decidir: galeria em scroll-snap, plantas alternáveis com
+            tabela de áreas, comparador de tipologias e mapa que só carrega quando você pede. Tudo
+            funciona sem JavaScript.
+          </p>
+        </div>
+        <div class="studio-card__panel">
+          <ul class="studio-card__pills" role="list">
+            <li>4 plantas em SVG + tabela</li>
+            <li>:has() sem JS</li>
+            <li>Mapa sob demanda</li>
+          </ul>
+          <div class="studio-card__actions">
+            <a class="experience-action" href="/lab/real-estate/"
+              >Abrir Real Estate <span aria-hidden="true">↗</span></a
             >
           </div>
         </div>

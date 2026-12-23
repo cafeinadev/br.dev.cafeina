@@ -289,6 +289,21 @@
             "cls": 0.1,
             "inpMs": 200
           }
+        },
+        {
+          "path": "/real-estate/",
+          "htmlCss": {
+            "rawBytes": 85000,
+            "gzipBytes": 18000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
         }
       ]
     }
