@@ -46,8 +46,13 @@ test('validateVideosManifest recusa hash divergente, URL sem HTTPS e sobra local
   badCache.cacheControl = 'public, max-age=3600';
   assert.ok(validateVideosManifest(badCache).some((e) => e.includes('immutable')));
 
+  const missingLocal = structuredClone(base);
+  missingLocal.videos[0].hosted = 'local';
+  assert.ok(validateVideosManifest(missingLocal).some((e) => e.includes('ausente')));
+
   const leftover = structuredClone(base);
   leftover.videos[0].hosted = 'r2';
+  leftover.videos[0].localPath = 'package.json';
   assert.ok(validateVideosManifest(leftover).some((e) => e.includes('ainda existe')));
 });
 
