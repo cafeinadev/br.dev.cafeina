@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript."
+      content="Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, maquete 3D, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript."
     />
     <meta name="theme-color" content="#191b16" />
     <meta name="color-scheme" content="dark" />
@@ -23,18 +23,18 @@
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:url" content="https://design-system.cafeina.dev.br/lab/real-estate/" />
     <meta property="og:title" content="Real Estate | Cafeína Dev Design System" />
-    <meta property="og:description" content="Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript." />
-    <meta property="og:image" content="https://design-system.cafeina.dev.br/brand/og/lab-real-estate.6c6347183e.jpg" />
+    <meta property="og:description" content="Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, maquete 3D, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript." />
+    <meta property="og:image" content="https://design-system.cafeina.dev.br/brand/og/lab-real-estate.844235ac78.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Real Estate: Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript." />
+    <meta property="og:image:alt" content="Real Estate: Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, maquete 3D, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Real Estate | Cafeína Dev Design System" />
-    <meta name="twitter:description" content="Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript." />
-    <meta name="twitter:image" content="https://design-system.cafeina.dev.br/brand/og/lab-real-estate.6c6347183e.jpg" />
-    <meta name="twitter:image:alt" content="Real Estate: Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript." />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","@id":"https://design-system.cafeina.dev.br/lab/real-estate/#webpage","url":"https://design-system.cafeina.dev.br/lab/real-estate/","name":"Real Estate | Cafeína Dev Design System","description":"Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript.","inLanguage":"pt-BR","image":"https://design-system.cafeina.dev.br/brand/og/lab-real-estate.6c6347183e.jpg","isPartOf":{"@type":"WebSite","@id":"https://design-system.cafeina.dev.br/#website","name":"Design System da Cafeína Dev","url":"https://design-system.cafeina.dev.br/"},"author":{"@id":"https://cafeina.dev.br/#person"},"publisher":{"@id":"https://cafeina.dev.br/#organization"}}</script>
+    <meta name="twitter:description" content="Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, maquete 3D, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript." />
+    <meta name="twitter:image" content="https://design-system.cafeina.dev.br/brand/og/lab-real-estate.844235ac78.jpg" />
+    <meta name="twitter:image:alt" content="Real Estate: Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, maquete 3D, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","@id":"https://design-system.cafeina.dev.br/lab/real-estate/#webpage","url":"https://design-system.cafeina.dev.br/lab/real-estate/","name":"Real Estate | Cafeína Dev Design System","description":"Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, maquete 3D, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript.","inLanguage":"pt-BR","image":"https://design-system.cafeina.dev.br/brand/og/lab-real-estate.844235ac78.jpg","isPartOf":{"@type":"WebSite","@id":"https://design-system.cafeina.dev.br/#website","name":"Design System da Cafeína Dev","url":"https://design-system.cafeina.dev.br/"},"author":{"@id":"https://cafeina.dev.br/#person"},"publisher":{"@id":"https://cafeina.dev.br/#organization"}}</script>
     <!-- og:end -->
   </head>
   <body>
@@ -790,6 +790,30 @@
               </table>
             </figcaption>
           </figure>
+          <div class="plan3d" data-plan3d hidden>
+            <div class="plan3d__stage">
+              <canvas
+                width="1280"
+                height="720"
+                tabindex="0"
+                role="img"
+                aria-label="Maquete 3D da planta escolhida. Setas giram e inclinam, mais e menos aproximam e 0 reinicia."
+                hidden
+              ></canvas>
+              <div class="plan3d__rooms" role="group" aria-label="Cômodos da maquete" hidden></div>
+            </div>
+            <div class="plan3d__controls">
+              <button type="button" data-plan3d-load>Ver maquete 3D</button>
+              <label hidden
+                >Altura das paredes
+                <input type="range" min="6" max="100" value="45" data-plan3d-walls
+              /></label>
+              <button type="button" data-plan3d-reset hidden>Reiniciar a vista</button>
+            </div>
+            <p class="experiment__note" role="status" data-plan3d-status>
+              A maquete usa as mesmas medidas da planta e só carrega o Three.js depois do clique.
+            </p>
+          </div>
           <div class="listing__compare" role="region" aria-label="Comparar tipologias" tabindex="0">
             <table class="compare">
               <caption>

@@ -376,7 +376,8 @@
       "commerce-studio",
       "ai-matrix",
       "ai-inspector",
-      "estate-listing"
+      "estate-listing",
+      "estate-3d-scene"
     ]
   }
 }

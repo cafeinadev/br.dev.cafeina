@@ -241,6 +241,8 @@ O workflow `release.yml` (manual) roda a preparação com permissões só de lei
 
 Em `/lab/imaging/#real-estate-studio`, **Uma sala, dois usos** compara um ambiente fictício vazio com duas propostas de decoração por IA. O [guia do piloto](creative/real-estate/README.md) descreve os grafos do ComfyUI, as máscaras, a verificação de pixels e a preparação das imagens responsivas. O site e os testes de referência funcionam sem o ComfyUI.
 
+Em `/lab/real-estate/`, a vertical imobiliária (#175) junta uma busca com mapa por região de Pernambuco (#170) e a ficha de um empreendimento fictício (#169). Filtros, contagem e troca de planta usam rádios e `:has()`, sem JavaScript. A maquete 3D (#171) é montada no Three.js a partir das medidas da própria planta SVG (um retângulo por cômodo, em metros): chão por tipo de cômodo, paredes com altura ajustável, vidro e guarda-corpo na varanda e móveis-bloco para dar escala. Não há modelo para baixar. O chunk `estate-3d-scene` só chega depois do clique, divide o `three-runtime` com as outras cenas e fica na lista de módulos proibidos no JS inicial, junto com `estate-listing`. Os cômodos são botões HTML posicionados pela câmera: `Tab` percorre, e clique ou `Enter` destaca o cômodo e anuncia a área. No canvas, as setas giram e inclinam, `+`/`-` aproximam e `0` reinicia. Sem JavaScript ou sem GPU, ficam a planta e a tabela. Os geradores do catálogo e das plantas estão em `creative/real-estate/ficha/`.
+
 ## Integridade dos lotes de mídia
 
 Use uma pasta de saída dedicada por lote e mantenha os originais fora do Git. Instale FFmpeg e ffprobe com suporte a libwebp e libx264 para executar as verificações completas.

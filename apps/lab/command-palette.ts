@@ -196,6 +196,14 @@ const EXPERIMENTS: CmdItem[] = [
     href: '/lab/real-estate/#real-estate-search',
   },
   {
+    id: 'e-estate-3d',
+    category: 'experiment',
+    title: 'Maquete 3D das plantas (#ficha-plantas)',
+    meta: 'Three.js sob demanda a partir das medidas da planta SVG',
+    keywords: 'imovel maquete 3d planta apartamento threejs comodo paredes',
+    href: '/lab/real-estate/#ficha-plantas',
+  },
+  {
     id: 'e-quote',
     category: 'experiment',
     title: 'Configurador de Escopo (#scope-configurator)',
