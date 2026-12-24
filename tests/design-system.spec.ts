@@ -1288,9 +1288,9 @@ test.describe('Showcase (/lab/showcase/) (#28, #29)', () => {
     await noJsPage.goto('/lab/showcase/');
     await expect(noJsPage.locator('#sr-hero-title')).toContainText('Direção criativa');
     await expect(noJsPage.locator('#sr-hero-img')).toBeVisible();
-    await expect(noJsPage.locator('.reel-card')).toHaveCount(7);
+    await expect(noJsPage.locator('.reel-card')).toHaveCount(8);
     await expect(noJsPage.locator('[data-case-id="personal-branding"]')).toHaveCount(0);
-    await expect(noJsPage.locator('[data-reel-jump]')).toHaveCount(7);
+    await expect(noJsPage.locator('[data-reel-jump]')).toHaveCount(8);
     for (const width of [1440, 320]) {
       await noJsPage.setViewportSize({ width, height: 800 });
       await assertNoHorizontalOverflow(noJsPage);
@@ -1366,7 +1366,7 @@ test.describe('Showcase (/lab/showcase/) (#28, #29)', () => {
 
     // Gallery grows past the original four cases: later cards jump and open too
     await page.locator('[data-reel-jump="4"]').click();
-    await expect(page.locator('#reel-status')).toContainText('05 / 07');
+    await expect(page.locator('#reel-status')).toContainText('05 / 08');
     await page.locator('[data-case-open="vfx-bench"]').click();
     await expect(dialog).toHaveJSProperty('open', true);
     await expect(page.locator('#case-theater-title')).toHaveText('VFX Bench');
