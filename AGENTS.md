@@ -7,6 +7,7 @@
 - Use os tokens de cor, tipografia e espaçamento de `src/shared/tokens.css`.
 - Execute `npm run sync:design` após editar os tokens compartilhados para atualizar o `DESIGN.md`.
 - Mantenha a navegação por teclado, o foco visível e o contraste WCAG AA. Verifique a acessibilidade com axe quando alterar a interface.
+- 3D é feito com Blender + Three.js, com limites próprios. Siga as [regras do 3D](SPEC.md#regras-do-3d-blender--threejs) ao criar ou alterar modelos e cenas.
 - Respeite `prefers-reduced-motion` e ofereça alternativas estáticas nas experiências do Creative Lab.
 - Execute `npm run build` e `npm run build:design-system` ao alterar código compartilhado.
 - Rotas, limites por rota e orçamentos dos chunks ficam em `routes.json`. Não liste rotas em outro lugar: Vite, sitemaps, orçamentos, registry e testes leem desse manifesto.

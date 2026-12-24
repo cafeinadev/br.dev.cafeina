@@ -331,7 +331,19 @@
       "gzipBytes": 420000,
       "note": "WASM do Rive (#66): único .wasm permitido no build."
     },
-    "modelBytes": 163840,
+    "scene3d": {
+      "chunkPrefixes": [
+        "product-3d-scene-",
+        "studio-3d-scene-",
+        "estate-3d-scene-",
+        "estate-sun-scene-",
+        "spatial-three-"
+      ],
+      "rawBytes": 150000,
+      "gzipBytes": 50000,
+      "note": "Módulos de cena 3D (Blender + Three.js): teto maior que o dos outros módulos sob demanda, a pedido do Thiago em 24/12/2026."
+    },
+    "modelBytes": 3145728,
     "optInVendorPrefixes": ["gsap-", "ScrollTrigger-"],
     "forbiddenInitialModules": [
       "gsap",

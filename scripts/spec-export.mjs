@@ -29,7 +29,7 @@ export function buildSpecBlock(root = ROOT) {
     gzip: landingRoute.htmlCss.gzipBytes,
     image: MAX_PHOTO_BYTES,
   };
-  const { threeRuntime, riveRuntime, riveWasm, modelBytes } = manifest.bundles;
+  const { scene3d, threeRuntime, riveRuntime, riveWasm, modelBytes } = manifest.bundles;
   // Sub-rotas do Lab com teto de JS inicial abaixo do comum (hoje só /lab/showcase/).
   const tighter = manifest.apps['creative-lab'].routes.filter(
     (route) =>
@@ -53,7 +53,7 @@ export function buildSpecBlock(root = ROOT) {
     `| Landing \`/\` | ${kb(landing.raw)} | ${kb(landing.gzip)} |`,
     '',
     `- **JS inicial:** Hub \`/lab/\` até ${kb(js.initialHubRawBytes)} raw (${kb(js.initialHubGzipBytes)} gzip); sub-rotas do Lab até ${kb(js.initialSubrouteRawBytes)} raw (${tighter.map((route) => `\`${route.integrationPath}\` até ${kb(route.initialJs.rawBytes)}`).join(', ')}); a landing tem **zero** JS de módulo.`,
-    `- **Módulos sob demanda:** até ${kb(js.lazyModuleRawBytes)} raw (${kb(js.lazyModuleGzipBytes)} gzip) cada. Exceções com teto próprio: o chunk \`three-runtime\` (${kb(threeRuntime.rawBytes)} raw / ${kb(threeRuntime.gzipBytes)} gzip), o chunk \`rive-runtime\` (${kb(riveRuntime.rawBytes)} raw / ${kb(riveRuntime.gzipBytes)} gzip) com o WASM do Rive (${kb(riveWasm.rawBytes)} raw / ${kb(riveWasm.gzipBytes)} gzip, único \`.wasm\` permitido) e os vendors opt-in do GSAP.`,
+    `- **Módulos sob demanda:** até ${kb(js.lazyModuleRawBytes)} raw (${kb(js.lazyModuleGzipBytes)} gzip) cada. Exceções com teto próprio: os módulos de cena 3D (${kb(scene3d.rawBytes)} raw / ${kb(scene3d.gzipBytes)} gzip cada: ${scene3d.chunkPrefixes.map((prefix) => `\`${prefix.slice(0, -1)}\``).join(', ')}), o chunk \`three-runtime\` (${kb(threeRuntime.rawBytes)} raw / ${kb(threeRuntime.gzipBytes)} gzip), o chunk \`rive-runtime\` (${kb(riveRuntime.rawBytes)} raw / ${kb(riveRuntime.gzipBytes)} gzip) com o WASM do Rive (${kb(riveWasm.rawBytes)} raw / ${kb(riveWasm.gzipBytes)} gzip, único \`.wasm\` permitido) e os vendors opt-in do GSAP.`,
     `- **Proibidos no JS inicial de qualquer rota:** ${js.forbiddenInitialModules.map((m) => `\`${m}\``).join(', ')}.`,
     `- **Mídia:** foto até ${kib(MAX_PHOTO_BYTES)} (também na landing: ${kib(landing.image)}), vídeo até ${kib(MAX_VIDEO_BYTES)}, SVG até ${kib(MAX_SVG_BYTES)}, modelo \`.glb\` até ${kib(modelBytes)}.`,
     `- **Web Vitals de laboratório:** LCP ≤ ${vitals.lcpMs} ms, CLS ≤ ${vitals.cls} e INP ≤ ${vitals.inpMs} ms em ${budgets.webVitals.routes.length} rotas (landing e todo o sitemap do Design System).`,
