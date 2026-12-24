@@ -83,7 +83,7 @@ const PRESETS: Record<PresetId, Omit<AutomationState, 'format'>> = {
     template: 'editorial',
     theme: 'dark',
     seed: 25,
-    kicker: 'Design System 3.1',
+    kicker: 'Design System 3.2',
     headline: 'Automação criativa com tokens vivos',
     subline: 'Uma mesma fonte CSS gera peças multiformato, JSON DTCG e auditoria WCAG.',
   },
@@ -668,7 +668,7 @@ export function mountAutomationStudio(section: HTMLElement) {
     const spec = FORMAT_SPECS[state.format];
     const colors = getThemeColors(state.theme, palette);
     const manifest = {
-      version: '3.1',
+      version: '3.2',
       format: spec,
       template: state.template,
       theme: state.theme,
