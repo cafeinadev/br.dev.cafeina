@@ -28,6 +28,8 @@ import {
 import {
   createRenderer,
   fitRenderer,
+  gpuIdle,
+  isSoftwareGpu,
   loadGltf,
   proveWebGpu,
   studioEnvironment,
@@ -102,6 +104,8 @@ const clamp = (value: number, [min, max]: readonly [number, number]) =>
 export interface ProductSceneOptions {
   /** Distância da câmera em múltiplos do maior lado do modelo; menor enquadra mais perto. */
   framing?: number;
+  /** Compila também a malha aramada antes do primeiro quadro (narrativa de Film). */
+  wireframe?: boolean;
   /** URL do glTF da caneca cônica; sem ele, os acabamentos dela falham. */
   conicaUrl?: string;
   /** URL do glTF do copo térmico; sem ele, os acabamentos dele falham. */
@@ -122,6 +126,7 @@ export async function createProductScene(
   options: ProductSceneOptions = {},
 ): Promise<ProductScene> {
   const { renderer, backend } = await createRenderer(canvas, forceWebGL);
+  if (isSoftwareGpu()) renderer.setPixelRatio(0.5);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
@@ -345,9 +350,18 @@ export async function createProductScene(
   blendFinish('grafite', 'grafite', 1);
 
   // Compila os shaders sem travar a página antes do primeiro quadro.
+  // A malha aramada é outro pipeline: sem isto, ele compilaria no meio da rolagem.
+  if (options.wireframe) {
+    wireframe = true;
+    show(classic);
+    await renderer.compileAsync(scene, camera);
+    wireframe = false;
+    show(classic);
+  }
   await renderer.compileAsync(scene, camera);
   if (backend === 'WebGPU') await proveWebGpu(renderer, scene, camera);
   renderer.render(scene, camera);
+  await gpuIdle(renderer);
 
   return {
     backend,

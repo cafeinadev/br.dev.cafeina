@@ -105,20 +105,24 @@ export function mountScrollNarrative(section: HTMLElement): void {
       try {
         const reason = (await webGpuUnavailableReason()) ?? '';
         const { createProductScene } = await import('./product-3d-scene');
-        canvas.hidden = false;
+        let view = canvas;
         try {
-          scene3d = await createProductScene(canvas, MODEL_URL, reason !== '');
+          scene3d = await createProductScene(canvas, MODEL_URL, reason !== '', { wireframe: true });
         } catch (error) {
           if (reason) throw error;
           const fresh = canvas.cloneNode() as HTMLCanvasElement;
           canvas.replaceWith(fresh);
-          scene3d = await createProductScene(fresh, MODEL_URL, true);
+          view = fresh;
+          scene3d = await createProductScene(fresh, MODEL_URL, true, { wireframe: true });
         }
         if (section.dataset.mode !== 'film') {
           scene3d.dispose();
           scene3d = null;
           return;
         }
+        // Só aparece com o primeiro quadro pronto na GPU: antes disso, um clique esperaria por ele.
+        view.hidden = false;
+        scene3d.resize();
         stage.dataset.backend = scene3d.backend;
         // O canvas é transparente: com o 3D ativo, o quadro do storyboard sai de trás dele.
         frame.hidden = true;

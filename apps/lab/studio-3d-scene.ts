@@ -23,6 +23,7 @@ import {
   type Backend,
   createRenderer,
   fitRenderer,
+  gpuIdle,
   loadGltf,
   proveWebGpu,
   studioEnvironment,
@@ -293,6 +294,7 @@ export async function createStudioScene(
   await renderer.compileAsync(scene, camera);
   if (backend === 'WebGPU') await proveWebGpu(renderer, scene, camera);
   draw();
+  await gpuIdle(renderer);
 
   return {
     backend,

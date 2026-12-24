@@ -27,11 +27,19 @@ import {
   Vector3,
   Color,
 } from 'three/webgpu';
-import { type Backend, createRenderer, proveWebGpu, studioEnvironment } from './three-runtime';
+import {
+  type Backend,
+  createRenderer,
+  gpuIdle,
+  proveWebGpu,
+  studioEnvironment,
+} from './three-runtime';
 import type { SpatialRenderParams } from './webgl-studio';
 
 export interface SpatialThreeRenderer {
   readonly backend: Backend;
+  /** Compila os shaders e espera o primeiro quadro na GPU, sem travar a página. */
+  prepare(params: SpatialRenderParams): Promise<void>;
   render(params: SpatialRenderParams): void;
   resize(width: number, height: number): void;
   /** Quadro atual em PNG, copiado do canvas logo depois do desenho (WebGPU e WebGL2). */
@@ -56,7 +64,7 @@ export async function createSpatialThree(
   canvas: HTMLCanvasElement,
   forceWebGL: boolean,
 ): Promise<SpatialThreeRenderer> {
-  const { renderer, backend } = await createRenderer(canvas, forceWebGL);
+  const { renderer, backend } = await createRenderer(canvas, forceWebGL, false);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
@@ -186,6 +194,8 @@ export async function createSpatialThree(
   const normals = new MeshNormalNodeMaterial();
   const camera = new PerspectiveCamera(46, 16 / 9, 0.05, 30);
 
+  // Trocar material ou sombreamento refaz o shader; girar e mover a luz, não.
+  let built = '';
   const apply = (params: SpatialRenderParams) => {
     const lighting = params.lighting ?? 'amber';
     const shading = params.shading ?? 'shaded';
@@ -221,7 +231,9 @@ export async function createSpatialThree(
     domeMaterial.opacity =
       params.material === 'matte' ? 0.86 : params.material === 'glass' ? 0.42 : 0.55;
     domeMaterial.roughness = params.material === 'matte' ? 0.6 : 0.08;
-    for (const material of solid) material.needsUpdate = true;
+    const variant = `${params.material} ${shading}`;
+    if (variant !== built) for (const material of solid) material.needsUpdate = true;
+    built = variant;
 
     // Luzes: a direção segue o controle "Luz"; os presets trocam cor e lado.
     const back = lighting === 'backlight';
@@ -240,7 +252,7 @@ export async function createSpatialThree(
   };
 
   const resize = (width: number, height: number) => {
-    renderer.setPixelRatio(1); // o controlador já entrega a resolução com o dpr
+    // O controlador já entrega a resolução com o dpr.
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -251,6 +263,12 @@ export async function createSpatialThree(
 
   return {
     backend,
+    async prepare(params) {
+      apply(params);
+      await renderer.compileAsync(scene, camera);
+      renderer.render(scene, camera);
+      await gpuIdle(renderer);
+    },
     render(params) {
       apply(params);
       renderer.render(scene, camera);

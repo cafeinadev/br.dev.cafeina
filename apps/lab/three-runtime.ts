@@ -64,12 +64,14 @@ export function fitRenderer(
 export async function createRenderer(
   canvas: HTMLCanvasElement,
   forceWebGL: boolean,
+  /** false quando o controlador da página já define a resolução do canvas. */
+  fit = true,
 ): Promise<{ renderer: WebGPURenderer; backend: Backend }> {
   const renderer = new WebGPURenderer({ canvas, antialias: true, alpha: true, forceWebGL });
   await renderer.init();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  if (fit) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   // Antes do ambiente de luz: trocar o tamanho depois faria a página esperar a GPU terminar.
-  fitRenderer(renderer, canvas);
+  if (fit) fitRenderer(renderer, canvas);
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = lights.exposure;
   renderer.outputColorSpace = SRGBColorSpace;
@@ -123,6 +125,26 @@ export function studioEnvironment(
   panel.dispose();
   for (const material of materials) material.dispose();
   return pmrem;
+}
+
+/**
+ * Espera a GPU terminar o que já foi enfileirado, sem travar a página. Mostrar o canvas antes disso
+ * faria a primeira interação esperar pelo primeiro quadro.
+ */
+export async function gpuIdle(renderer: WebGPURenderer): Promise<void> {
+  const backend = renderer.backend as unknown as {
+    gl?: WebGL2RenderingContext;
+    device?: { queue: { onSubmittedWorkDone(): Promise<void> } };
+  };
+  if (backend.device) return backend.device.queue.onSubmittedWorkDone();
+  const { gl } = backend;
+  const fence = gl?.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!gl || !fence) return;
+  gl.flush();
+  while (!gl.isContextLost() && gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.UNSIGNALED) {
+    await new Promise((resolve) => setTimeout(resolve, 16));
+  }
+  gl.deleteSync(fence);
 }
 
 /**
