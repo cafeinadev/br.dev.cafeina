@@ -52,6 +52,7 @@
 
 /* Fundo de estúdio atrás do canvas transparente e do pôster com alfa (mesmo gradiente). */
 .p3d-stage {
+  position: relative;
   background: radial-gradient(
     ellipse 60% 75% at 50% 42%,
     color-mix(in srgb, var(--cd-color-surface-elevated-dark), white 8%),

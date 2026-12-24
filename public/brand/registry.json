@@ -1452,29 +1452,6 @@
           "source": "apps/lab/sdf-studio-shaders.ts"
         }
       ]
-    },
-    {
-      "id": "estate-sun",
-      "name": "Insolação das varandas",
-      "stage": "fragment",
-      "route": "/lab/real-estate/",
-      "language": "WGSL (WebGPU)",
-      "languages": [
-        "WGSL (WebGPU)",
-        "GLSL ES 3.0 (WebGL2)"
-      ],
-      "backends": [
-        {
-          "language": "WGSL",
-          "backend": "WebGPU",
-          "source": "apps/lab/estate-sun-shaders.ts"
-        },
-        {
-          "language": "GLSL ES",
-          "backend": "WebGL2",
-          "source": "apps/lab/estate-sun-shaders.ts"
-        }
-      ]
     }
   ],
   "artDirection": {

@@ -14,9 +14,10 @@ import {
   HemisphereLight,
   type Mesh,
   Mesh as MeshObject,
+  MeshBasicMaterial,
   type MeshStandardMaterial,
   type Object3D,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
@@ -69,7 +70,7 @@ export const ELEVATION_RANGE = [-10, 60] as const;
 export const ZOOM_RANGE = [0.7, 2.2] as const;
 
 const FINISHES: Record<ClassicFinishId, { body: string; roughness: number; emblem: string }> = {
-  grafite: { body: '#333530', roughness: 0.42, emblem: '#fdda0d' },
+  grafite: { body: '#333530', roughness: 0.34, emblem: '#fdda0d' },
   amarelo: { body: '#fdda0d', roughness: 0.34, emblem: '#333530' },
   branco: { body: '#efece4', roughness: 0.5, emblem: '#fdda0d' },
 };
@@ -116,9 +117,9 @@ export async function createProductScene(
 ): Promise<ProductScene> {
   const { renderer, backend } = await createRenderer(canvas, forceWebGL);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
-  const ENV_INTENSITY = 0.6;
+  const ENV_INTENSITY = 0.95;
   const pmrem = studioEnvironment(renderer, scene, ENV_INTENSITY);
 
   // Luz principal alta e à esquerda (faz a sombra no chão), recorte quente por trás para
@@ -129,28 +130,38 @@ export async function createProductScene(
   key.shadow.mapSize.set(1024, 1024);
   key.shadow.radius = 6;
   key.shadow.bias = -0.0005;
-  key.shadow.normalBias = 0.01;
+  key.shadow.normalBias = 0.025;
   const rim = new DirectionalLight(new Color('#ffe7a3'), 1.6);
   rim.position.set(2, 1.6, -2);
   const fill = new DirectionalLight(new Color('#dfe6ff'), 0.45);
   fill.position.set(2.4, 0.6, 1.6);
-  scene.add(key, key.target, rim, fill, new HemisphereLight(0xffffff, 0x1a1b18, 0.3));
+  scene.add(key, key.target, rim, fill, new HemisphereLight(0xffffff, 0x1a1b18, 0.2));
 
   // Cada modelo fica centrado na origem, com o chão sob a base; a câmera não muda entre eles.
   const prepare = (root: Object3D): Variant => {
-    const box = new Box3().setFromObject(root);
-    root.position.sub(box.getCenter(new Vector3()));
+    const box = new Box3();
     const materials = new Map<string, MeshStandardMaterial>();
     const meshes: Mesh[] = [];
+    root.updateMatrixWorld(true);
     root.traverse((node) => {
       const mesh = node as Mesh;
       if (!mesh.isMesh) return;
       const own = [mesh.material].flat() as MeshStandardMaterial[];
+      // Sombra de contato assada no Blender: fica fora da medida e das luzes da cena.
+      if (own[0]?.name === 'sombra') {
+        const { map } = own[0];
+        mesh.material = new MeshBasicMaterial({ map, transparent: true, depthWrite: false });
+        mesh.renderOrder = -1;
+        return;
+      }
+      mesh.receiveShadow = true;
+      box.expandByObject(mesh);
       // A estampa transparente não projeta sombra própria sobre a parede.
       mesh.castShadow = !own.some((material) => material.transparent);
       meshes.push(mesh);
       for (const material of own) materials.set(material.name, material);
     });
+    root.position.sub(box.getCenter(new Vector3()));
     return { root, size: box.getSize(new Vector3()), materials, meshes };
   };
 
@@ -163,7 +174,7 @@ export async function createProductScene(
 
   // Chão invisível que só recebe a sombra: a caneca pousa no palco em vez de flutuar.
   const ground = new MeshObject(new PlaneGeometry(1, 1), new ShadowNodeMaterial());
-  (ground.material as ShadowNodeMaterial).opacity = 0.55;
+  (ground.material as ShadowNodeMaterial).opacity = 0.4;
   ground.rotation.x = -Math.PI / 2;
   ground.scale.setScalar(Math.max(size.x, size.z) * 6);
   ground.receiveShadow = true;

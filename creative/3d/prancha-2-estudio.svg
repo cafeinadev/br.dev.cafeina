@@ -41,7 +41,7 @@ text{font-family:Friends,'Helvetica Neue',Arial,sans-serif;fill:#e9e7de}
 <path class="s" d="M60 410Q90 110 560 100T1060 410"/>
 <text class="t" x="560" y="88" text-anchor="middle">fundo infinito</text>
 <polygon class="y" points="544,726 576,726 560,700"/>
-<text class="t" x="590" y="724" text-anchor="start">câmera a 3,9 m do alvo</text>
+<text class="t" x="590" y="724" text-anchor="start">câmera a 3,7 m do alvo</text>
 <line class="d" x1="277.3" y1="560" x2="842.7" y2="560"/><line class="d" x1="277.3" y1="553" x2="277.3" y2="567"/><line class="d" x1="842.7" y1="553" x2="842.7" y2="567"/><text class="c" x="560" y="551" text-anchor="middle">2,76 entre os plintos das pontas</text>
 <text class="v" x="50" y="130" text-anchor="start">Planta</text>
 <rect class="f" x="880" y="683.6" width="145.6" height="36.4" rx="4"/>
@@ -79,5 +79,5 @@ text{font-family:Friends,'Helvetica Neue',Arial,sans-serif;fill:#e9e7de}
 <text class="t" x="1190" y="513" text-anchor="start">Oclusão e luz rebatida por objeto (assadas)</text>
 <text class="t" x="1190" y="542" text-anchor="start">Reflexo em tempo real</text>
 <text class="h" x="1190" y="590" text-anchor="start">Câmera</text>
-<text class="t" x="1190" y="618" text-anchor="start">32° vertical · 3,9 m · inclinação 18,4°</text>
+<text class="t" x="1190" y="618" text-anchor="start">32° vertical · 3,7 m · inclinação 18,4°</text>
 </svg>

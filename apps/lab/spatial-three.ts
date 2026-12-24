@@ -14,7 +14,7 @@ import {
   Mesh,
   MeshNormalNodeMaterial,
   MeshPhysicalNodeMaterial,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
@@ -58,7 +58,7 @@ export async function createSpatialThree(
 ): Promise<SpatialThreeRenderer> {
   const { renderer, backend } = await createRenderer(canvas, forceWebGL);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
   const pmrem = studioEnvironment(renderer, scene, 0.9);
 

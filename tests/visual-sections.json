@@ -14,6 +14,12 @@
       "reason": "Palco do Produto 3D antes do clique: pôster Cycles, controles e acabamentos."
     },
     {
+      "name": "spatial-estudio-3d",
+      "path": "/lab/spatial/",
+      "selector": "#st-stage",
+      "reason": "Palco do Estúdio 3D antes do clique: pôster Cycles com a luz do cenário."
+    },
+    {
       "name": "spatial-vitrine",
       "path": "/lab/spatial/",
       "selector": "#before-after [data-ba]",

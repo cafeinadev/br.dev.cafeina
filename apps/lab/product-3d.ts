@@ -4,6 +4,7 @@
  * falha de GPU ou antes do clique, fica o pôster renderizado no Blender.
  */
 import { webGpuUnavailableReason } from './gpu-support';
+import { dissolve, overlay } from './poster-dissolve';
 import type { FinishId, ProductScene, ProductView } from './product-3d-scene';
 
 const MODEL_URL = new URL('./media/caneca.glb', import.meta.url).href;
@@ -165,6 +166,7 @@ export function mountProduct3d(section: HTMLElement): void {
       reason = (await webGpuUnavailableReason()) ?? '';
       const { createProductScene } = await import('./product-3d-scene');
       canvas.hidden = false;
+      overlay(canvas);
       try {
         scene = await createProductScene(canvas, MODEL_URL, reason !== '', OPTIONS);
       } catch (error) {
@@ -184,7 +186,8 @@ export function mountProduct3d(section: HTMLElement): void {
     } finally {
       stage.removeAttribute('aria-busy');
     }
-    poster.hidden = true;
+    // A cena abre no enquadramento do pôster e aparece por cima dele.
+    dissolve(poster, canvas, reduced.matches);
     loadBtn.hidden = true;
     stage.dataset.backend = scene.backend;
     stage.dataset.interactive = '';

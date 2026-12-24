@@ -316,7 +316,6 @@ Contraste auditado (WCAG):
 - Flow Field Particles (flow-particles, compute, /lab/vfx/): WGSL (WebGPU)
 - Reactive SDF Field (sdf-field, fragment, /lab/vfx/): WGSL (WebGPU) → GLSL ES (WebGL2)
 - SDF Text & Ray Marching (sdf-studio, fragment, /lab/vfx/): WGSL (WebGPU) → GLSL ES (WebGL2)
-- Insolação das varandas (estate-sun, fragment, /lab/real-estate/): WGSL (WebGPU) → GLSL ES (WebGL2)
 
 ## Direções de arte e modelos de IA (AI Studio)
 

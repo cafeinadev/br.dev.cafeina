@@ -1,27 +1,17 @@
 /**
  * Estudo de insolação das varandas de /lab/real-estate/ (#172), carregado quando a seção se
- * aproxima. Liga o shader SDF em WGSL (WebGPU, chunk estate-sun-gpu só com adaptador) ou em
- * GLSL (WebGL2) e redesenha só quando a hora, a data ou o tamanho mudam: não há laço de
- * animação, então o movimento reduzido não muda nada. Sem GPU ou sem JavaScript ficam o pôster
- * e a tabela, calculados com a mesma latitude e as mesmas medidas.
+ * aproxima. As contas do sol e a frase do readout ficam aqui; o prédio do Blender e o Three.js
+ * chegam em seguida (estate-sun-scene.ts) e a cena só redesenha quando a hora, a data, o andar ou
+ * o tamanho mudam. Sem GPU ou sem JavaScript ficam o pôster e a tabela, calculados com a mesma
+ * latitude e as mesmas medidas.
  */
-import {
-  ESTATE_SUN_GLSL_FRAGMENT,
-  ESTATE_SUN_GLSL_VERTEX,
-  ESTATE_SUN_UNIFORM_FLOATS,
-} from './estate-sun-shaders';
+import type { SunScene } from './estate-sun-scene';
+import { webGpuUnavailableReason } from './gpu-support';
 
+const MODEL_URL = new URL('./media/predio.glb', import.meta.url).href;
 const LATITUDE = -8.42;
 const DECLINATION: Record<string, number> = { jun: 23.44, equinocio: 0, dez: -23.44 };
-const MAX_DPR = 1.5;
-const STEPS = 120;
 const rad = Math.PI / 180;
-
-interface Renderer {
-  backend: 'WebGPU' | 'WebGL2';
-  render(uniforms: Float32Array, width: number, height: number): void;
-  dispose(): void;
-}
 
 /** Direção do sol (x leste, y para cima, z norte) na hora solar h. */
 export function sunDirection(hour: number, declination: number): [number, number, number] {
@@ -55,64 +45,6 @@ export function describeSun(hour: number, declination: number): string {
   return `${time}: sol a ${altitude}° de altura, a ${point}. ${balcony}`;
 }
 
-function createGl(canvas: HTMLCanvasElement): Renderer | string {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false });
-  if (!gl) return 'WebGL2 indisponível';
-  const program = gl.createProgram()!;
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, ESTATE_SUN_GLSL_VERTEX],
-    [gl.FRAGMENT_SHADER, ESTATE_SUN_GLSL_FRAGMENT],
-  ] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      return gl.getShaderInfoLog(shader) || 'o GLSL não compilou';
-    }
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    return gl.getProgramInfoLog(program) || 'o GLSL não ligou';
-  }
-  gl.useProgram(program);
-  gl.bindVertexArray(gl.createVertexArray());
-  const ua = gl.getUniformLocation(program, 'uA');
-  const us = gl.getUniformLocation(program, 'uSun');
-  return {
-    backend: 'WebGL2',
-    render(u, width, height) {
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      }
-      gl.viewport(0, 0, width, height);
-      gl.uniform4f(ua, u[0], u[1], u[2], u[3]);
-      gl.uniform4f(us, u[4], u[5], u[6], u[7]);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    },
-    dispose() {
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-    },
-  };
-}
-
-async function createGpu(canvas: HTMLCanvasElement): Promise<Renderer | string> {
-  if (!navigator.gpu || !(await navigator.gpu.requestAdapter().catch(() => null))) {
-    return 'sem adaptador WebGPU';
-  }
-  const { createEstateSunGpu } = await import('./estate-sun-gpu');
-  const result = await createEstateSunGpu(canvas);
-  if ('reason' in result) return result.reason;
-  const gpu = result.renderer;
-  const errors = await gpu.compilationErrors();
-  if (errors.length) {
-    gpu.dispose();
-    return `o WGSL não compilou (${errors[0]})`;
-  }
-  return { backend: 'WebGPU', render: gpu.render, dispose: gpu.dispose };
-}
-
 export async function mountSunStudy(section: HTMLElement): Promise<void> {
   const stage = section.querySelector<HTMLElement>('[data-sun-stage]');
   let canvas = section.querySelector<HTMLCanvasElement>('[data-sun-canvas]');
@@ -120,9 +52,9 @@ export async function mountSunStudy(section: HTMLElement): Promise<void> {
   const hourInput = section.querySelector<HTMLInputElement>('[data-sun-hour]');
   const readout = section.querySelector<HTMLOutputElement>('[data-sun-readout]');
   const status = section.querySelector<HTMLElement>('[data-sun-status]');
-  if (!stage || !canvas || !controls || !hourInput || !readout || !status) return;
+  const floors = section.querySelector<HTMLSelectElement>('[data-sun-floor]');
+  if (!stage || !canvas || !controls || !hourInput || !readout || !status || !floors) return;
 
-  const uniforms = new Float32Array(ESTATE_SUN_UNIFORM_FLOATS);
   const date = () =>
     section.querySelector<HTMLInputElement>('input[name="sun-date"]:checked')?.value ?? 'jun';
   const update = () => {
@@ -137,48 +69,53 @@ export async function mountSunStudy(section: HTMLElement): Promise<void> {
   controls.hidden = false;
   update();
 
-  let renderer: Renderer | null = null;
-  let reason = '';
-  const gpu = await createGpu(canvas);
-  if (typeof gpu === 'string') {
-    reason = gpu;
-    if (gpu !== 'sem adaptador WebGPU') {
+  let scene: SunScene;
+  const options = { instant: matchMedia('(prefers-reduced-motion: reduce)').matches };
+  try {
+    const reason = await webGpuUnavailableReason();
+    const { createSunScene } = await import('./estate-sun-scene');
+    try {
+      scene = await createSunScene(canvas, MODEL_URL, reason !== null, options);
+    } catch (error) {
+      if (reason) throw error;
       // Um contexto webgpu recusado prende o canvas: o WebGL2 abre num canvas novo.
       const fresh = canvas.cloneNode() as HTMLCanvasElement;
       canvas.replaceWith(fresh);
       canvas = fresh;
+      scene = await createSunScene(canvas, MODEL_URL, true, options);
     }
-    const gl = createGl(canvas);
-    if (typeof gl === 'string') reason = `${reason}; ${gl}`;
-    else renderer = gl;
-  } else {
-    renderer = gpu;
-  }
-  if (!renderer) {
-    status.textContent = `O estudo ficou no quadro estático (${reason}).`;
+  } catch (error) {
+    status.textContent = `O estudo ficou no quadro estático (${error instanceof Error ? error.message : 'falha'}).`;
     return;
   }
 
-  const target = canvas;
   let frame = 0;
   const draw = () => {
     frame = 0;
-    const hour = update();
-    const dpr = Math.min(devicePixelRatio || 1, MAX_DPR);
-    const width = Math.max(1, Math.round(target.clientWidth * dpr));
-    const height = Math.max(1, Math.round(target.clientHeight * dpr));
-    const [x, y, z] = sunDirection(hour, DECLINATION[date()]);
-    uniforms.set([width, height, STEPS, 0, x, y, z, 0]);
-    renderer.render(uniforms, width, height);
+    scene.setSun(sunDirection(update(), DECLINATION[date()]!));
   };
   const request = () => {
     if (!frame) frame = requestAnimationFrame(draw);
   };
 
-  target.hidden = false;
-  stage.dataset.backend = renderer.backend;
+  canvas.hidden = false;
+  scene.resize();
   draw();
-  status.textContent = `Estudo de luz aberto em ${renderer.backend}.`;
-  section.addEventListener('input', request);
-  new ResizeObserver(request).observe(target);
+  floors.closest('label')!.hidden = false;
+  // O canvas entra por cima do pôster no mesmo enquadramento e aparece aos poucos (CSS).
+  stage.dataset.backend = scene.backend;
+  status.textContent = `Estudo de luz aberto em ${scene.backend}.`;
+  section.addEventListener('input', (event) => {
+    if (event.target === floors) return;
+    request();
+  });
+  floors.addEventListener('change', () => {
+    const level = Number(floors.value);
+    scene.open(level);
+    stage.dataset.floor = floors.value;
+    status.textContent = level
+      ? `${floors.selectedOptions[0]!.text} aberto. A sombra dos andares de cima continua valendo.`
+      : 'Prédio fechado.';
+  });
+  new ResizeObserver(() => scene.resize()).observe(canvas);
 }

@@ -9,10 +9,8 @@ coisa. Os dois lados entram porque os materiais exportam dupla face e nem toda n
 para fora; os cantos, porque uma face que só entra em parte na parede ainda aparece. Teste
 com o modelo inteiro, porque nada aqui se desmonta.
 
-Testado e deixado de fora (19/12/2026): a oclusão ambiente assada nos vértices custava 17 KB
-na caneca e 44 KB no Estúdio, sujava o amarelo do emblema e quase não aparecia sob a sombra em
-tempo real; o bake de materiais em textura serve a materiais procedurais, e os nossos são
-cores lisas que o visualizador troca em tempo real.
+A oclusão ambiente nos vértices foi testada e recusada (19/12/2026): sujava o amarelo do emblema.
+Hoje a oclusão, a luz do cenário e os materiais procedurais são assados em textura (lab3d.py).
 """
 import math
 

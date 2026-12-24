@@ -34,7 +34,8 @@
     "abertura": 104,
     "plinto": { "raio": 0.28, "alturas": [0.14, 0.2] },
     "objeto": 0.52,
-    "camera": { "alvo": [0, 0.4, -0.4], "distancia": 3.9, "inclinacao": 18.4, "abertura": 32 },
+    "ganhoAssado": 5,
+    "camera": { "alvo": [0, 0.32, -0.4], "distancia": 3.7, "inclinacao": 18.4, "abertura": 32 },
     "objetos": [
       [
         "casa",
@@ -82,7 +83,7 @@
       ["mesa-centro", 0.9, 0.55, 0.36],
       ["rack", 1.8, 0.4, 1.35],
       ["jantar", 1.5, 1.55, 0.95],
-      ["bancada", 0.62, 2.2, 1.35],
+      ["bancada", 2.2, 0.62, 1.35],
       ["geladeira", 0.7, 0.7, 1.85],
       ["vaso", 0.38, 0.66, 0.8],
       ["pia", 0.6, 0.45, 1.5],
@@ -90,7 +91,9 @@
       ["lavadora", 0.62, 0.62, 0.95],
       ["tanque", 0.6, 0.5, 1.0],
       ["varanda-mesa", 1.5, 1.4, 0.85],
-      ["planta", 0.6, 0.6, 1.3]
+      ["planta", 0.6, 0.6, 1.3],
+      ["criado", 0.45, 0.4, 0.98],
+      ["tapete", 2.4, 1.7, 0.02]
     ],
     "materiais": [
       ["Piso seco", "#b98b5e", "Tábuas de madeira com veio, textura própria"],
@@ -123,6 +126,20 @@
       [12, 7]
     ],
     "piscina": { "centro": [12.5, -3], "largura": 4, "comprimento": 9 },
+    "sol": {
+      "latitude": -8.42,
+      "hora": 8,
+      "declinacao": 23.44,
+      "forca": 4.2,
+      "corBaixa": "#ff9a52",
+      "corAlta": "#fff0d4",
+      "ceu": 0.9,
+      "diaHorizonte": "#dfe9ee",
+      "diaAlto": "#6da3cf",
+      "poenteHorizonte": "#f2a878",
+      "noiteHorizonte": "#4a3a44",
+      "noiteAlto": "#141a28"
+    },
     "camera": { "posicao": [40, 20, -20], "alvo": [1, 8, 0], "abertura": 32.8 },
     "materiais": [
       ["Fachada", "#ede8db", "Reboco claro com juntas"],
