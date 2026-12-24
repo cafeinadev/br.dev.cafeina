@@ -358,7 +358,8 @@
           <p>
             Estudo para o botão “O que você sente?” da Dra. Luiza Moneta (#92): a pessoa marca onde
             sente e vê as especialidades que tratam aquilo, antes de falar com a fisioterapeuta. O
-            formulário vem primeiro e o corpo em SVG é o espelho visual dele.
+            formulário vem primeiro e o corpo em SVG, de frente e de costas, é o espelho visual
+            dele.
           </p>
           <dl class="experiment__notes">
             <dt>Formulário nativo</dt>
@@ -366,15 +367,21 @@
               Caixas de seleção em um <code>&lt;fieldset&gt;</code>: teclado, leitor de tela e
               visita sem JavaScript funcionam desde o primeiro byte.
             </dd>
+            <dt>Frente e costas</dt>
+            <dd>
+              Um único contorno em SVG serve às duas vistas e recorta as regiões. A coluna aparece
+              onde ela dói, nas costas, e passar o ponteiro na lista ou no corpo destaca o par.
+            </dd>
             <dt>Zero JS para o resultado</dt>
             <dd>
-              <code>:has()</code> pinta as regiões e revela as especialidades; o botão
-              <code>type="reset"</code> limpa tudo sem script.
+              <code>:has()</code> pinta as regiões e revela cada especialidade com as regiões que
+              levaram a ela; o botão <code>type="reset"</code> limpa tudo sem script.
             </dd>
             <dt>Padrão A</dt>
             <dd>
               Com JavaScript, as regiões entram em sequência por WAAPI, o clique no corpo marca a
-              caixa e um status anuncia a seleção. Com movimento reduzido, o corpo aparece pronto.
+              caixa, um status anuncia a seleção e a mensagem para a fisioterapeuta sai pronta para
+              copiar. Com movimento reduzido, o corpo aparece pronto.
             </dd>
             <dt>Laranja com contraste</dt>
             <dd>
@@ -385,35 +392,140 @@
         </div>
         <form class="experiment__panel sm" id="sm-form" aria-labelledby="sm-legend">
           <div class="sm-layout">
-            <svg
-              class="sm-figure"
-              id="sm-figure"
-              viewBox="0 0 160 340"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <g class="sm-body">
-                <path d="M46 92 30 196h10l14-90Z" />
-                <path d="M114 92 130 196h-10l-14-90Z" />
-                <rect x="55" y="214" width="22" height="42" rx="10" />
-                <rect x="83" y="214" width="22" height="42" rx="10" />
-                <rect x="57" y="270" width="18" height="42" rx="9" />
-                <rect x="85" y="270" width="18" height="42" rx="9" />
-              </g>
-              <ellipse data-region="cabeca" cx="80" cy="32" rx="21" ry="25" />
-              <ellipse data-region="ouvidos" cx="58" cy="36" rx="5" ry="8" />
-              <ellipse data-region="ouvidos" cx="102" cy="36" rx="5" ry="8" />
-              <path data-region="rosto" d="M64 42q16 26 32 0-4 16-16 18-12-2-16-18Z" />
-              <path data-region="pescoco" d="M71 58h18v12l30 10 2 12q-41-12-82 0l2-12 30-10Z" />
-              <rect data-region="coluna" x="50" y="94" width="60" height="92" rx="18" />
-              <circle data-region="maos" cx="35" cy="205" r="9" />
-              <circle data-region="maos" cx="125" cy="205" r="9" />
-              <path data-region="quadril" d="M52 188h56l2 30H50Z" />
-              <circle data-region="joelhos" cx="66" cy="263" r="10" />
-              <circle data-region="joelhos" cx="94" cy="263" r="10" />
-              <ellipse data-region="pes" cx="65" cy="322" rx="13" ry="7" />
-              <ellipse data-region="pes" cx="95" cy="322" rx="13" ry="7" />
-            </svg>
+            <figure class="sm-view">
+              <svg
+                class="sm-figure"
+                id="sm-figure"
+                viewBox="0 0 340 404"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <defs>
+                  <path
+                    id="sm-silhouette"
+                    d="M0 5C4 5 8.8 5.7 12 8 15.2 10.3 17.7 15 19 19 20.3 23 19.9 27.8 19.6 32 19.3 36.2 18.6 40.4 17.2 44 15.8 47.6 12.6 51 11.5 53.5 10.4 56 10.7 56.8 10.6 59 10.5 61.3 9.8 64.6 11.2 67 12.6 69.4 15.4 71.7 19 73.5 22.6 75.3 28.9 76.3 33 78 37.1 79.8 40.9 81.2 43.5 84 46.1 86.8 47.4 90.3 48.5 95 49.6 99.7 49.3 106.2 50 112 50.7 117.8 51.3 124 52.5 130 53.7 136 55.4 142.3 57 148 58.6 153.7 60.5 158 62 164 63.5 170 64.9 177.8 66 184 67.1 190.2 67.3 196.5 68.5 201 69.7 205.5 71.8 207.2 73 211 74.2 214.8 75.3 219.5 75.5 224 75.8 228.5 75.3 234.3 74.5 238 73.7 241.7 71.9 244.9 70.5 246 69.1 247.1 67 246.8 66 244.5 65 242.2 65.1 235.1 64.5 232 63.9 228.9 63.3 226.3 62.5 226 61.7 225.7 60.3 230 59.5 230 58.7 230 57.6 228.8 57.5 226 57.4 223.2 58.6 216.8 59 213 59.4 209.2 60.8 207.5 60 203 59.3 198.5 56.4 191.8 54.5 186 52.6 180.2 50.3 174 48.5 168 46.8 162 45.3 156 44 150 42.7 144 41.7 138 40.5 132 39.3 126 37.7 114.7 37 114 36.3 113.3 36.8 122.7 36.2 128 35.6 133.3 34.4 140.2 33.5 146 32.6 151.8 30.9 157.3 30.8 163 30.7 168.7 31.8 174.5 33 180 34.2 185.5 36.6 190.3 37.8 196 39 201.7 39.7 207.3 40 214 40.3 220.7 40.2 228 39.5 236 38.8 244 37.3 254.2 36 262 34.7 269.8 32.6 277 31.8 283 31 289 30.8 292.7 31 298 31.2 303.3 33.1 308.3 33 315 32.9 321.7 31.9 330.2 30.5 338 29.1 345.8 25.8 356 24.5 362 23.3 368 22.6 370.3 23 374 23.4 377.7 25.8 381.2 27 384 28.2 386.8 30.3 389.2 30 391 29.7 392.8 27.7 394.3 25 395 22.3 395.7 16.5 396.2 14 395 11.5 393.8 10.7 391.5 10.2 388 9.7 384.5 10.8 378.7 11 374 11.2 369.3 11.7 366.3 11.2 360 10.7 353.7 8.7 343.3 8.2 336 7.7 328.7 7.6 322.2 8 316 8.4 309.8 10 304.3 10.4 299 10.8 293.7 11.3 291.2 10.6 284 9.9 276.8 7.8 265.3 6.5 256 5.2 246.7 4.1 235.2 3 228 1.9 220.8 1 213 0 213 -1 213 -1.9 220.8 -3 228 -4.1 235.2 -5.2 246.7 -6.5 256 -7.8 265.3 -9.9 276.8 -10.6 284 -11.3 291.2 -10.8 293.7 -10.4 299 -10 304.3 -8.4 309.8 -8 316 -7.6 322.2 -7.7 328.7 -8.2 336 -8.7 343.3 -10.7 353.7 -11.2 360 -11.7 366.3 -11.2 369.3 -11 374 -10.8 378.7 -9.7 384.5 -10.2 388 -10.7 391.5 -11.5 393.8 -14 395 -16.5 396.2 -22.3 395.7 -25 395 -27.7 394.3 -29.7 392.8 -30 391 -30.3 389.2 -28.2 386.8 -27 384 -25.8 381.2 -23.4 377.7 -23 374 -22.6 370.3 -23.3 368 -24.5 362 -25.8 356 -29.1 345.8 -30.5 338 -31.9 330.2 -32.9 321.7 -33 315 -33.1 308.3 -31.2 303.3 -31 298 -30.8 292.7 -31 289 -31.8 283 -32.6 277 -34.7 269.8 -36 262 -37.3 254.2 -38.8 244 -39.5 236 -40.2 228 -40.3 220.7 -40 214 -39.7 207.3 -39 201.7 -37.8 196 -36.6 190.3 -34.2 185.5 -33 180 -31.8 174.5 -30.7 168.7 -30.8 163 -30.9 157.3 -32.6 151.8 -33.5 146 -34.4 140.2 -35.6 133.3 -36.2 128 -36.8 122.7 -36.3 113.3 -37 114 -37.7 114.7 -39.3 126 -40.5 132 -41.7 138 -42.7 144 -44 150 -45.3 156 -46.8 162 -48.5 168 -50.3 174 -52.6 180.2 -54.5 186 -56.4 191.8 -59.3 198.5 -60 203 -60.8 207.5 -59.4 209.2 -59 213 -58.6 216.8 -57.4 223.2 -57.5 226 -57.6 228.8 -58.7 230 -59.5 230 -60.3 230 -61.7 225.7 -62.5 226 -63.3 226.3 -63.9 228.9 -64.5 232 -65.1 235.1 -65 242.2 -66 244.5 -67 246.8 -69.1 247.1 -70.5 246 -71.9 244.9 -73.7 241.7 -74.5 238 -75.3 234.3 -75.8 228.5 -75.5 224 -75.3 219.5 -74.2 214.8 -73 211 -71.8 207.2 -69.7 205.5 -68.5 201 -67.3 196.5 -67.1 190.2 -66 184 -64.9 177.8 -63.5 170 -62 164 -60.5 158 -58.6 153.7 -57 148 -55.4 142.3 -53.7 136 -52.5 130 -51.3 124 -50.7 117.8 -50 112 -49.3 106.2 -49.6 99.7 -48.5 95 -47.4 90.3 -46.1 86.8 -43.5 84 -40.9 81.2 -37.1 79.8 -33 78 -28.9 76.3 -22.6 75.3 -19 73.5 -15.4 71.7 -12.6 69.4 -11.2 67 -9.8 64.6 -10.5 61.3 -10.6 59 -10.7 56.8 -10.4 56 -11.5 53.5 -12.6 51 -15.8 47.6 -17.2 44 -18.6 40.4 -19.3 36.2 -19.6 32 -19.9 27.8 -20.3 23 -19 19 -17.7 15 -15.2 10.3 -12 8 -8.8 5.7 -4 5 0 5Z"
+                  />
+                  <clipPath id="sm-clip"><use href="#sm-silhouette" /></clipPath>
+                </defs>
+                <g transform="translate(82 4)">
+                  <g data-region="ouvidos">
+                    <path d="M18.6 26q6-3 5.6 4-1 8-5.6 8Z" />
+                    <circle class="sm-hit" cx="24" cy="32" r="8" />
+                    <g transform="scale(-1 1)">
+                      <path d="M18.6 26q6-3 5.6 4-1 8-5.6 8Z" />
+                      <circle class="sm-hit" cx="24" cy="32" r="8" />
+                    </g>
+                  </g>
+                  <g clip-path="url(#sm-clip)">
+                    <g data-region="cabeca"><path d="M-26 0H26V29Q0 21 -26 29Z" /></g>
+                    <g data-region="rosto">
+                      <path d="M-26 29Q0 21 26 29V48L11 56Q0 62 -11 56L-26 48Z" />
+                    </g>
+                    <g data-region="pescoco">
+                      <path
+                        d="M-9 54Q0 60 9 54L14 66 58 76 56 106Q46 101 38 99Q20 88 0 94Q-20 88 -38 99Q-46 101 -56 106L-58 76 -14 66Z"
+                      />
+                    </g>
+                    <g class="sm-body">
+                      <path
+                        d="M-38 99Q-20 88 0 94Q20 88 38 99L37 116 40 176Q0 190 -40 176L-37 116Z"
+                      />
+                    </g>
+                    <g data-region="quadril">
+                      <path d="M-40 176Q0 190 40 176L46 208Q20 226 0 214Q-20 226 -46 208Z" />
+                    </g>
+                    <g data-region="pes">
+                      <path d="M-2 214Q20 226 46 208L44 279Q22 271 4 281L-2 240Z" />
+                      <path d="M4 303Q21 310 40 301V400H4Z" />
+                      <g transform="scale(-1 1)">
+                        <path d="M-2 214Q20 226 46 208L44 279Q22 271 4 281L-2 240Z" />
+                        <path d="M4 303Q21 310 40 301V400H4Z" />
+                      </g>
+                    </g>
+                    <g data-region="joelhos">
+                      <path d="M4 281Q22 271 44 279L40 301Q21 310 4 303Z" />
+                      <g transform="scale(-1 1)">
+                        <path d="M4 281Q22 271 44 279L40 301Q21 310 4 303Z" />
+                      </g>
+                    </g>
+                    <g class="sm-body">
+                      <path d="M37 116L38 99Q46 101 56 106L76 200Q66 205 54 203L40 150Z" />
+                      <g transform="scale(-1 1)">
+                        <path d="M37 116L38 99Q46 101 56 106L76 200Q66 205 54 203L40 150Z" />
+                      </g>
+                    </g>
+                    <g data-region="maos">
+                      <path d="M54 203Q66 205 76 200L84 250H52Z" />
+                      <g transform="scale(-1 1)"><path d="M54 203Q66 205 76 200L84 250H52Z" /></g>
+                    </g>
+                  </g>
+                  <path
+                    class="sm-line"
+                    d="M4 82Q18 77 34 84M-4 82Q-18 77 -34 84M4 124Q20 132 33 117M-4 124Q-20 132 -33 117M0 98V160M0 167v3M9 37h4M-9 37h-4M-5 48Q0 50.5 5 48M0 38v5M15 291q6 5 12 0M-15 291q-6 5 -12 0"
+                  />
+                  <use class="sm-outline" href="#sm-silhouette" />
+                </g>
+                <g transform="translate(258 4)">
+                  <g data-region="ouvidos">
+                    <path d="M18.6 26q6-3 5.6 4-1 8-5.6 8Z" />
+                    <circle class="sm-hit" cx="24" cy="32" r="8" />
+                    <g transform="scale(-1 1)">
+                      <path d="M18.6 26q6-3 5.6 4-1 8-5.6 8Z" />
+                      <circle class="sm-hit" cx="24" cy="32" r="8" />
+                    </g>
+                  </g>
+                  <g clip-path="url(#sm-clip)">
+                    <g data-region="cabeca"><path d="M-26 0H26V46L12 54Q0 58 -12 54L-26 46Z" /></g>
+                    <g data-region="pescoco">
+                      <path
+                        d="M-9 54Q0 56 9 54L14 66 58 76 56 106Q46 101 38 99Q20 84 0 90Q-20 84 -38 99Q-46 101 -56 106L-58 76 -14 66Z"
+                      />
+                    </g>
+                    <g data-region="coluna">
+                      <path
+                        d="M-38 99Q-20 84 0 90Q20 84 38 99L37 116 40 172Q0 182 -40 172L-37 116Z"
+                      />
+                    </g>
+                    <g data-region="quadril">
+                      <path d="M-40 172Q0 182 40 172L46 214Q20 232 0 216Q-20 232 -46 214Z" />
+                    </g>
+                    <g data-region="pes">
+                      <path d="M-2 214Q20 226 46 208L44 279Q22 271 4 281L-2 240Z" />
+                      <path d="M4 303Q21 310 40 301V400H4Z" />
+                      <g transform="scale(-1 1)">
+                        <path d="M-2 214Q20 226 46 208L44 279Q22 271 4 281L-2 240Z" />
+                        <path d="M4 303Q21 310 40 301V400H4Z" />
+                      </g>
+                    </g>
+                    <g data-region="joelhos">
+                      <path d="M4 281Q22 271 44 279L40 301Q21 310 4 303Z" />
+                      <g transform="scale(-1 1)">
+                        <path d="M4 281Q22 271 44 279L40 301Q21 310 4 303Z" />
+                      </g>
+                    </g>
+                    <g class="sm-body">
+                      <path d="M37 116L38 99Q46 101 56 106L76 200Q66 205 54 203L40 150Z" />
+                      <g transform="scale(-1 1)">
+                        <path d="M37 116L38 99Q46 101 56 106L76 200Q66 205 54 203L40 150Z" />
+                      </g>
+                    </g>
+                    <g data-region="maos">
+                      <path d="M54 203Q66 205 76 200L84 250H52Z" />
+                      <g transform="scale(-1 1)"><path d="M54 203Q66 205 76 200L84 250H52Z" /></g>
+                    </g>
+                  </g>
+                  <path
+                    class="sm-line"
+                    d="M11 100Q15 124 28 126Q34 112 31 101M-11 100Q-15 124 -28 126Q-34 112 -31 101M0 184V214M14 293h14M-14 293h-14M12 330Q20 344 29 330M-12 330Q-20 344 -29 330"
+                  />
+                  <path class="sm-spine" d="M0 62V174" />
+                  <use class="sm-outline" href="#sm-silhouette" />
+                </g>
+              </svg>
+              <figcaption class="sm-captions" aria-hidden="true">
+                <span>Frente</span><span>Costas</span>
+              </figcaption>
+            </figure>
             <fieldset class="sm-options">
               <legend id="sm-legend">Onde você sente?</legend>
               <label class="sm-option"
@@ -468,20 +580,53 @@
               Marque uma ou mais regiões para ver as especialidades.
             </p>
             <ul class="sm-specs" aria-labelledby="sm-result-title">
-              <li data-spec="cefaleia">Enxaquecas e cefaleias</li>
-              <li data-spec="vestibular">Reabilitação vestibular</li>
-              <li data-spec="zumbido">Zumbido (tinnitus)</li>
-              <li data-spec="dtm">DTM (disfunção temporomandibular)</li>
-              <li data-spec="facial">Paralisia facial</li>
-              <li data-spec="ortopedia">Traumato-ortopedia</li>
-              <li data-spec="reumato">Reumatologia</li>
-              <li data-spec="geronto">Gerontologia</li>
-              <li data-spec="neuro">Neurologia adulta</li>
+              <li data-spec="cefaleia" data-for="cabeca">
+                <strong>Enxaquecas e cefaleias</strong> <span data-for="cabeca">Cabeça</span>
+              </li>
+              <li data-spec="vestibular" data-for="ouvidos">
+                <strong>Reabilitação vestibular</strong>
+                <span data-for="ouvidos">Ouvidos e equilíbrio</span>
+              </li>
+              <li data-spec="zumbido" data-for="ouvidos">
+                <strong>Zumbido (tinnitus)</strong>
+                <span data-for="ouvidos">Ouvidos e equilíbrio</span>
+              </li>
+              <li data-spec="dtm" data-for="rosto">
+                <strong>DTM (disfunção temporomandibular)</strong>
+                <span data-for="rosto">Rosto e mandíbula</span>
+              </li>
+              <li data-spec="facial" data-for="rosto">
+                <strong>Paralisia facial</strong> <span data-for="rosto">Rosto e mandíbula</span>
+              </li>
+              <li data-spec="ortopedia" data-for="pescoco coluna maos quadril joelhos">
+                <strong>Traumato-ortopedia</strong> <span data-for="pescoco">Pescoço e ombros</span>
+                <span data-for="coluna">Coluna e lombar</span>
+                <span data-for="maos">Mãos e punhos</span> <span data-for="quadril">Quadril</span>
+                <span data-for="joelhos">Joelhos</span>
+              </li>
+              <li data-spec="reumato" data-for="maos corpo">
+                <strong>Reumatologia</strong> <span data-for="maos">Mãos e punhos</span>
+                <span data-for="corpo">Corpo todo</span>
+              </li>
+              <li data-spec="geronto" data-for="quadril pes">
+                <strong>Gerontologia</strong> <span data-for="quadril">Quadril</span>
+                <span data-for="pes">Pernas e pés</span>
+              </li>
+              <li data-spec="neuro" data-for="pes corpo">
+                <strong>Neurologia adulta</strong> <span data-for="pes">Pernas e pés</span>
+                <span data-for="corpo">Corpo todo</span>
+              </li>
             </ul>
             <p class="experiment__note">
               O mapa orienta a conversa e não substitui a avaliação da fisioterapeuta.
             </p>
+            <div class="sm-message" id="sm-message" hidden>
+              <h3 id="sm-message-title">Mensagem para a fisioterapeuta</h3>
+              <p id="sm-message-text"></p>
+              <p class="experiment__note">Nada é enviado: o texto só sai daqui se você copiar.</p>
+            </div>
             <div class="sm-actions">
+              <button type="button" id="sm-copy" hidden>Copiar mensagem</button>
               <button type="reset" class="ad-btn--ghost">Limpar seleção</button>
             </div>
             <p
