@@ -33,6 +33,13 @@ async function compare(browser, origin, scene) {
     viewport: { width: 1440, height: 900 },
     reducedMotion: 'reduce',
   });
+  // Sem placa de vídeo as cenas baixam a resolução; a comparação quer sempre a qualidade cheia.
+  await page.addInitScript(() => {
+    const original = WebGL2RenderingContext.prototype.getExtension;
+    WebGL2RenderingContext.prototype.getExtension = function (name) {
+      return name === 'WEBGL_debug_renderer_info' ? null : original.call(this, name);
+    };
+  });
   await page.goto(origin + scene.path);
   const stage = page.locator(scene.stage);
   await stage.scrollIntoViewIfNeeded();

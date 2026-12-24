@@ -280,6 +280,7 @@ export function mountPlan3d(section: HTMLElement): void {
       const options = {
         instant: matchMedia('(prefers-reduced-motion: reduce)').matches,
         onFrame: position,
+        rooms: readRooms(section, plan()),
       };
       try {
         scene = await createEstateScene(canvas, MODEL_URL, reason !== null, options);

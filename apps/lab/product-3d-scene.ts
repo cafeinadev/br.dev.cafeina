@@ -25,7 +25,13 @@ import {
   type Texture,
   Vector3,
 } from 'three/webgpu';
-import { createRenderer, loadGltf, proveWebGpu, studioEnvironment } from './three-runtime';
+import {
+  createRenderer,
+  fitRenderer,
+  loadGltf,
+  proveWebGpu,
+  studioEnvironment,
+} from './three-runtime';
 
 /** Caneca clássica (caneca.py): a da narrativa e do Estúdio. */
 export type ClassicFinishId = 'grafite' | 'amarelo' | 'branco';
@@ -131,6 +137,8 @@ export async function createProductScene(
   key.shadow.radius = 6;
   key.shadow.bias = -0.0005;
   key.shadow.normalBias = 0.025;
+  // Só a câmera se move: o mapa de sombra é refeito quando o modelo ou a malha mudam.
+  key.shadow.autoUpdate = false;
   const rim = new DirectionalLight(new Color('#ffe7a3'), 1.6);
   rim.position.set(2, 1.6, -2);
   const fill = new DirectionalLight(new Color('#dfe6ff'), 0.45);
@@ -195,6 +203,7 @@ export async function createProductScene(
     key.shadow.camera.left = key.shadow.camera.bottom = -reach;
     key.shadow.camera.right = key.shadow.camera.top = reach;
     key.shadow.camera.updateProjectionMatrix();
+    key.shadow.needsUpdate = true;
     for (const mesh of variant.meshes) {
       const own = [mesh.material].flat() as MeshStandardMaterial[];
       for (const material of own) material.wireframe = wireframe;
@@ -254,9 +263,7 @@ export async function createProductScene(
   };
 
   const resize = () => {
-    const width = canvas.clientWidth || canvas.width;
-    const height = canvas.clientHeight || canvas.height;
-    renderer.setSize(width, height, false);
+    const { width, height } = fitRenderer(renderer, canvas);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
   };
@@ -337,6 +344,8 @@ export async function createProductScene(
   place();
   blendFinish('grafite', 'grafite', 1);
 
+  // Compila os shaders sem travar a página antes do primeiro quadro.
+  await renderer.compileAsync(scene, camera);
   if (backend === 'WebGPU') await proveWebGpu(renderer, scene, camera);
   renderer.render(scene, camera);
 
@@ -367,6 +376,7 @@ export async function createProductScene(
       redraw();
     },
     setWireframe(on) {
+      if (on === wireframe) return;
       // A malha não projeta a sombra do sólido.
       wireframe = on;
       show(active);

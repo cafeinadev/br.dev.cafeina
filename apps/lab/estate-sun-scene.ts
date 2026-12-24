@@ -27,6 +27,8 @@ import { predio } from '../../creative/3d/blueprint.json';
 import {
   type Backend,
   createRenderer,
+  fitRenderer,
+  isSoftwareGpu,
   loadGltf,
   proveWebGpu,
   studioEnvironment,
@@ -62,6 +64,8 @@ export async function createSunScene(
     createRenderer(canvas, forceWebGL),
     loadGltf(modelUrl),
   ]);
+  const modest = isSoftwareGpu();
+  if (modest) renderer.setPixelRatio(0.5);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
@@ -73,10 +77,12 @@ export async function createSunScene(
 
   const sun = new DirectionalLight(0xffffff, 0);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(4096, 4096);
+  sun.shadow.mapSize.setScalar(modest ? 1024 : 4096);
   sun.shadow.radius = 2;
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.04;
+  // O prédio não se mexe: a sombra é refeita só quando o sol anda, não a cada passo da câmera.
+  sun.shadow.autoUpdate = false;
   Object.assign(sun.shadow.camera, {
     left: -27,
     right: 27,
@@ -151,7 +157,10 @@ export async function createSunScene(
   let raf = 0;
   let started = 0;
 
+  // Antes dos shaders compilados, desenhar travaria a página.
+  let ready = false;
   const draw = () => {
+    if (!ready) return;
     camera.position.copy(eye);
     camera.lookAt(look);
     renderer.render(scene, camera);
@@ -175,6 +184,7 @@ export async function createSunScene(
 
   const setSun = ([x, y, z]: readonly [number, number, number]) => {
     const day = smooth(-0.08, 0.15, y);
+    sun.shadow.needsUpdate = true;
     sun.position.set(x, Math.max(y, 0.02), -z).multiplyScalar(80).add(sun.target.position);
     sun.intensity = SKY.forca * smooth(-0.02, 0.25, y);
     sun.color.set(SKY.corBaixa).lerp(new Color(SKY.corAlta), smooth(0.05, 0.5, y));
@@ -222,15 +232,15 @@ export async function createSunScene(
   };
 
   const resize = () => {
-    const width = canvas.clientWidth || 640;
-    const height = canvas.clientHeight || 360;
-    renderer.setSize(width, height, false);
+    const { width, height } = fitRenderer(renderer, canvas);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     if (!raf) draw();
   };
 
   resize();
+  await renderer.compileAsync(scene, camera);
+  ready = true;
   if (backend === 'WebGPU') await proveWebGpu(renderer, scene, camera);
 
   return {

@@ -50,6 +50,7 @@ Decisão do Thiago em 24/12/2026: objeto, ambiente ou prédio em 3D é modelado 
 - **Modelo em partes:** o que a pessoa pode abrir ou destacar (cômodo, andar, objeto) é um nó com nome próprio no glTF.
 - **Shader próprio** continua para efeitos 2D, campos SDF e fundos. Ele não substitui um modelo quando o assunto é um objeto ou um prédio.
 - **Limites próprios:** o teto de cada `.glb` (com as texturas dentro) é `bundles.modelBytes` e o de cada módulo de cena é `bundles.scene3d`, no `routes.json`; os valores estão em [Números](#números). Um módulo novo de cena entra em `scene3d.chunkPrefixes`. O teto é um limite, não uma meta: use só o que aparece na tela.
+- **Custo por quadro:** a sombra em tempo real só é refeita quando algo que projeta sombra muda (`shadow.autoUpdate = false`), e os shaders são compilados com `compileAsync` antes do primeiro quadro. Sem placa de vídeo, a maquete e o prédio desenham em meia resolução com sombra de 1024 px (`isSoftwareGpu`); com GPU, a qualidade é sempre a cheia.
 - **O que não muda:** 3D fora da landing e do JS inicial, carregado por clique ou aproximação da seção, com pôster renderizado do mesmo modelo, movimento reduzido, teclado, queda para WebGL2 e procedência em `model-manifest.json`.
 
 ### Mídia gerada com IA e preparação offline

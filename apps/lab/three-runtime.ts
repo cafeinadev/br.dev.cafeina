@@ -17,6 +17,7 @@ import {
   RenderTarget,
   Scene,
   SRGBColorSpace,
+  Vector2,
   WebGPURenderer,
 } from 'three/webgpu';
 import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -26,6 +27,40 @@ import lights from './studio-lights.json';
 
 export type Backend = 'WebGPU' | 'WebGL2';
 
+/**
+ * O navegador desenha sem placa de vídeo (SwiftShader, llvmpipe)? As cenas pesadas usam isso para
+ * baixar a resolução e a sombra; com GPU a qualidade é sempre a cheia.
+ */
+export function isSoftwareGpu(): boolean {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  const info = gl?.getExtension('WEBGL_debug_renderer_info');
+  const name = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  return /swiftshader|llvmpipe|software|basic render/i.test(name);
+}
+
+/**
+ * Ajusta o renderer ao tamanho do canvas na página (ainda oculto, vale o palco em volta dele) e
+ * devolve esse tamanho. Trocar o tamanho faz a página esperar a GPU, então só acontece se mudou.
+ */
+export function fitRenderer(
+  renderer: WebGPURenderer,
+  canvas: HTMLCanvasElement,
+): { width: number; height: number } {
+  const box = canvas.clientWidth ? canvas : canvas.parentElement;
+  const width = box?.clientWidth || canvas.width;
+  const height = box?.clientHeight || canvas.height;
+  const ratio = renderer.getPixelRatio();
+  if (
+    canvas.width !== Math.floor(width * ratio) ||
+    canvas.height !== Math.floor(height * ratio) ||
+    renderer.getSize(new Vector2()).x !== width
+  ) {
+    renderer.setSize(width, height, false);
+  }
+  return { width, height };
+}
+
 export async function createRenderer(
   canvas: HTMLCanvasElement,
   forceWebGL: boolean,
@@ -33,6 +68,8 @@ export async function createRenderer(
   const renderer = new WebGPURenderer({ canvas, antialias: true, alpha: true, forceWebGL });
   await renderer.init();
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Antes do ambiente de luz: trocar o tamanho depois faria a página esperar a GPU terminar.
+  fitRenderer(renderer, canvas);
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = lights.exposure;
   renderer.outputColorSpace = SRGBColorSpace;

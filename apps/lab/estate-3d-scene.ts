@@ -29,7 +29,14 @@ import {
 import { maquete } from '../../creative/3d/blueprint.json';
 import { type EstateView, INITIAL_VIEW } from './estate-3d-constants';
 import { FURNITURE, type Placement } from './estate-3d-layout';
-import { createRenderer, loadGltf, proveWebGpu, studioEnvironment } from './three-runtime';
+import {
+  createRenderer,
+  fitRenderer,
+  isSoftwareGpu,
+  loadGltf,
+  proveWebGpu,
+  studioEnvironment,
+} from './three-runtime';
 
 export type { EstateView };
 
@@ -407,12 +414,14 @@ export async function createEstateScene(
   canvas: HTMLCanvasElement,
   modelUrl: string,
   forceWebGL: boolean,
-  options: { instant: boolean; onFrame(): void },
+  options: { instant: boolean; rooms: Room[]; onFrame(): void },
 ): Promise<EstateScene> {
   const [{ renderer, backend }, gltf] = await Promise.all([
     createRenderer(canvas, forceWebGL),
     loadGltf(modelUrl),
   ]);
+  const modest = isSoftwareGpu();
+  if (modest) renderer.setPixelRatio(0.5);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
@@ -421,10 +430,12 @@ export async function createEstateScene(
   // Sol da manhã vindo do mar (leste, +x), como na sala do Real Estate Studio.
   const sun = new DirectionalLight(new Color('#fff0d2'), 3);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(4096, 4096);
+  sun.shadow.mapSize.setScalar(modest ? 1024 : 4096);
   sun.shadow.radius = 3;
   sun.shadow.bias = -0.0003;
   sun.shadow.normalBias = 0.02;
+  // Girar a câmera não muda a sombra: ela é refeita com a planta, as paredes e o cômodo que sobe.
+  sun.shadow.autoUpdate = false;
   scene.add(sun, sun.target, new HemisphereLight(0xe9f0fa, 0x4a4032, 0.7));
 
   const ground = new Mesh(new PlaneGeometry(60, 60), new ShadowNodeMaterial({ opacity: 0.4 }));
@@ -522,7 +533,10 @@ export async function createEstateScene(
   };
 
   const cutHeight = () => Math.max(0.15, CEILING * wallFraction);
+  // Antes dos shaders compilados, desenhar travaria a página.
+  let ready = false;
   const render = () => {
+    if (!ready) return;
     const height = cutHeight() + LIFT;
     for (const part of parts.values()) {
       const t = part.lift;
@@ -544,6 +558,7 @@ export async function createEstateScene(
       part.lift += Math.sign(gap) * Math.min(Math.abs(gap), delta);
       if (part.lift !== goal) moving = true;
     }
+    sun.shadow.needsUpdate = true;
     render();
     if (moving) raf = requestAnimationFrame(step);
   };
@@ -564,6 +579,7 @@ export async function createEstateScene(
       wallGroup.add(mesh);
     }
     model.add(wallGroup);
+    sun.shadow.needsUpdate = true;
   };
 
   const furnish = (group: Group, room: Room) => {
@@ -652,9 +668,7 @@ export async function createEstateScene(
   };
 
   const resize = () => {
-    const width = canvas.clientWidth || 640;
-    const height = canvas.clientHeight || 400;
-    renderer.setSize(width, height, false);
+    const { width, height } = fitRenderer(renderer, canvas);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     place();
@@ -675,6 +689,9 @@ export async function createEstateScene(
   };
 
   resize();
+  setPlan(options.rooms);
+  await renderer.compileAsync(scene, camera);
+  ready = true;
   if (backend === 'WebGPU') await proveWebGpu(renderer, scene, camera);
 
   return {

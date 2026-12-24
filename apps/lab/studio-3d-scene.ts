@@ -22,6 +22,7 @@ import { dot, fract, screenCoordinate, sin, texture, vec2 } from 'three/tsl';
 import {
   type Backend,
   createRenderer,
+  fitRenderer,
   loadGltf,
   proveWebGpu,
   studioEnvironment,
@@ -104,6 +105,9 @@ export async function createStudioScene(
   key.shadow.radius = 4;
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.02;
+  // A sombra só muda enquanto um objeto gira no plinto.
+  key.shadow.autoUpdate = false;
+  key.shadow.needsUpdate = true;
   Object.assign(key.shadow.camera, {
     left: -2.6,
     right: 2.6,
@@ -218,7 +222,10 @@ export async function createStudioScene(
   const SPIN_MS = 4000;
   let spin: { node: Object3D; from: number; start: number } | null = null;
   const startSpin = (id: string | null) => {
-    if (spin) spin.node.rotation.y = spin.from;
+    if (spin) {
+      spin.node.rotation.y = spin.from;
+      key.shadow.needsUpdate = true;
+    }
     spin = null;
     const entry = id ? objects.get(id) : null;
     if (!entry || options.instant) return;
@@ -229,6 +236,7 @@ export async function createStudioScene(
     const t = Math.min(1, (performance.now() - spin.start) / SPIN_MS);
     const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
     spin.node.rotation.y = spin.from + eased * Math.PI * 2;
+    key.shadow.needsUpdate = true;
     if (t < 1) return true;
     spin.node.rotation.y = spin.from;
     spin = null;
@@ -274,15 +282,15 @@ export async function createStudioScene(
   };
 
   const resize = () => {
-    const width = canvas.clientWidth || canvas.width;
-    const height = canvas.clientHeight || canvas.height;
-    renderer.setSize(width, height, false);
+    const { width, height } = fitRenderer(renderer, canvas);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
   };
 
   resize();
   place();
+  // Compila os shaders sem travar a página antes do primeiro quadro.
+  await renderer.compileAsync(scene, camera);
   if (backend === 'WebGPU') await proveWebGpu(renderer, scene, camera);
   draw();
 
