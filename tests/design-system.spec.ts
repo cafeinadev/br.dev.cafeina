@@ -1581,12 +1581,39 @@ test.describe('Símbolo interativo em Rive (/lab/interaction/#rive-mark) (#66)',
     await page.keyboard.press('Enter');
     await expect(status).toHaveText('Pulso: anel de energia.');
 
+    // Segurar completa a carga, e soltar dispara a descarga: teclado e ponteiro.
+    await page.keyboard.down('Space');
+    await expect(status).toHaveText('Carga completa: solte para descarregar.');
+    await page.keyboard.up('Space');
+    await expect(status).toContainText('Descarga');
+    await stage.hover();
+    await page.mouse.down();
+    await expect(status).toHaveText('Carga completa: solte para descarregar.');
+    await page.mouse.up();
+    await expect(status).toContainText('Descarga');
+    // Sair do palco com o botão apertado cancela a carga.
+    await page.mouse.down();
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+    await expect(status).not.toContainText(/Descarga|Pulso/);
+    // Clique sem ponteiro nem tecla (leitor de tela) também solta o pulso.
+    await page.waitForTimeout(600);
+    await stage.evaluate((el) => (el as HTMLElement).click());
+    await expect(status).toHaveText('Pulso: anel de energia.');
+
+    const idle = page.locator('#rive-idle');
+    await idle.click();
+    await expect(idle).toHaveText('Retomar flutuação');
+    await idle.click();
+    await expect(idle).toHaveText('Pausar flutuação');
+
     expect((await new AxeBuilder({ page }).include('#rive-mark').analyze()).violations).toEqual([]);
 
     // Movimento reduzido: volta ao pôster com o estado final.
     await setReducedMotion(page, 'reduce');
     await expect(page.locator('#rive-poster')).toBeVisible();
     await expect(page.locator('#rive-canvas')).toBeHidden();
+    await expect(page.locator('#rive-idle')).toBeHidden();
     await expect(status).toContainText('Movimento reduzido');
   });
 });
