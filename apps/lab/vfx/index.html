@@ -62,10 +62,10 @@
           GLSL Shader &amp; VFX Bench<span aria-hidden="true">.</span>
         </h1>
         <p>
-          Computação gráfica em tempo real com <strong>0 Three.js</strong>: quatro
-          <em>fragment shaders</em> GLSL calibrados nos tokens da marca, refração tipográfica, Depth
-          Parallax 2.5D em GPU, 100 mil partículas em <em>compute shader</em> WGSL e exportação
-          <strong>PNG Full HD (1920×1080)</strong>.
+          Computação gráfica em tempo real: quatro <em>fragment shaders</em> GLSL calibrados nos
+          tokens da marca, refração tipográfica, Depth Parallax 2.5D em GPU, 100 mil partículas em
+          <em>compute shader</em> WGSL e exportação <strong>PNG Full HD (1920×1080)</strong>. Tudo
+          sem bibliotecas, menos a última cena, que junta Blender e Three.js.
         </p>
       </header>
       <nav class="experience-index" aria-label="Navegação da rota GLSL Shader & VFX Bench">
@@ -78,6 +78,7 @@
             <a href="#vfx-particles">Partículas em compute</a>
             <a href="#sdf-field">Fundo SDF reativo</a>
             <a href="#sdf-studio">Texto SDF e ray marching</a>
+            <a href="#ray-cafe">Do grão ao raio</a>
             <a class="experience-index__route" href="/lab/spatial/" lang="en">Spatial 3D Pro ↗</a>
           </div>
         </div>
@@ -506,8 +507,8 @@
         <div class="experiment__intro">
           <h2 id="sdfs-title">Texto SDF e <span lang="en">ray marching</span></h2>
           <p>
-            O nome da Cafeína Dev guardado como um campo de distância de 1024 × 256 px: o shader lê a
-            distância até a borda de cada letra, então o contorno continua nítido em qualquer
+            O nome da Cafeína Dev guardado como um campo de distância de 1024 × 256 px: o shader lê
+            a distância até a borda de cada letra, então o contorno continua nítido em qualquer
             ampliação, com borda, brilho e um <em>morph</em> que funde o texto no hexágono do
             símbolo. No segundo modo, uma cena curta em <em>ray marching</em>: o prisma do símbolo
             com o raio entalhado e gotas de café, com sombra suave e oclusão ambiente.
@@ -606,6 +607,107 @@
           <p class="experiment__note" id="sdfs-readout" aria-hidden="true"></p>
           <p class="experiment__note" id="sdfs-status" role="status" aria-live="polite">
             Pôster estático. Com JavaScript e GPU, o shader desenha ao vivo.
+          </p>
+        </div>
+      </section>
+      <section class="experiment" id="ray-cafe" aria-labelledby="rc-title">
+        <div class="experiment__intro">
+          <h2 id="rc-title">Do grão ao raio</h2>
+          <p>
+            Sob uma redoma de vidro, um café líquido que não cai: ele é grão, vira cafeteira, vira
+            xícara e termina em raio. As quatro formas nasceram no Blender, mas nenhuma chega ao
+            navegador como malha. O que chega é a distância até elas, e o
+            <em lang="en">ray marching</em> derrete uma na outra.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Do Blender ao campo</dt>
+            <dd>
+              <code>scripts/blender/redoma.py</code> modela as formas e mede, em 80 × 80 × 80
+              pontos, a distância até a superfície de cada uma. As quatro juntas pesam cerca de 290
+              kB.
+            </dd>
+            <dt>Malha e raio na mesma cena</dt>
+            <dd>
+              O Three.js desenha a base e o vidro em glTF. O café, o reflexo dele na poça e a sombra
+              na base são marchados pelo mesmo campo, num shader só para WebGPU e WebGL2.
+            </dd>
+            <dt>Mouse, toque e teclado</dt>
+            <dd>
+              Passe o ponteiro para puxar uma gota, arraste para girar e clique para dar um pulso.
+              No palco, setas giram, <kbd>+</kbd> e <kbd>-</kbd> aproximam, <kbd>1</kbd> a
+              <kbd>4</kbd> escolhem a forma, <kbd>Enter</kbd> pulsa e <kbd>0</kbd> volta ao início.
+            </dd>
+            <dt>Movimento e economia</dt>
+            <dd>
+              O Three.js só é baixado depois do clique. A cena pausa fora da tela, com a aba oculta
+              e pelo botão. Em <code>prefers-reduced-motion: reduce</code> o café fica parado e a
+              troca de forma é direta.
+            </dd>
+          </dl>
+        </div>
+        <div class="experiment__panel">
+          <div class="experiment__stage rc-stage" id="rc-stage">
+            <img
+              id="rc-poster"
+              src="../media/redoma-poster.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="Grão de café brilhante flutuando sob uma redoma de vidro, sobre uma poça de café, render do modelo 3D"
+            />
+            <canvas
+              id="rc-canvas"
+              width="1280"
+              height="720"
+              tabindex="0"
+              role="img"
+              aria-label="Café líquido sob uma redoma. Setas giram, mais e menos aproximam, 1 a 4 escolhem a forma, Enter dá um pulso e 0 volta ao início."
+              hidden
+            ></canvas>
+          </div>
+          <div class="experiment__controls">
+            <button type="button" id="rc-load" hidden>Carregar cena 3D</button>
+            <fieldset class="rc-forms" id="rc-forms" disabled>
+              <legend>Forma do café</legend>
+              <label><input type="radio" name="rc-form" value="0" checked /> Grão</label>
+              <label><input type="radio" name="rc-form" value="1" /> Cafeteira</label>
+              <label><input type="radio" name="rc-form" value="2" /> Xícara</label>
+              <label><input type="radio" name="rc-form" value="3" /> Raio</label>
+            </fieldset>
+            <label
+              >Passagem
+              <input
+                type="range"
+                id="rc-course"
+                min="0"
+                max="3"
+                step="0.01"
+                value="0"
+                aria-valuetext="Grão"
+                disabled
+            /></label>
+            <label>
+              Ver
+              <select id="rc-view" disabled>
+                <option value="cafe">Café</option>
+                <option value="campo">Campo de distância</option>
+                <option value="passos">Passos por pixel</option>
+                <option value="normais">Normais</option>
+              </select>
+            </label>
+            <label class="rc-tour"
+              ><input type="checkbox" id="rc-tour" checked disabled /> Percurso automático</label
+            >
+            <button type="button" id="rc-toggle" aria-pressed="false" disabled>Animar</button>
+            <button type="button" class="ad-btn--ghost" id="rc-reset" disabled>
+              Voltar ao início
+            </button>
+          </div>
+          <p class="experiment__note" id="rc-readout" aria-hidden="true"></p>
+          <p class="experiment__note" id="rc-status" role="status" aria-live="polite">
+            Pôster estático renderizado no Blender. Com JavaScript, carregue a cena 3D para ver o
+            café mudar de forma.
           </p>
         </div>
       </section>

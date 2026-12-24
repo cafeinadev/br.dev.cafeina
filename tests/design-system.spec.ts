@@ -1797,6 +1797,112 @@ test.describe('Produto 3D: Blender + Three.js (/lab/spatial/) (#71)', () => {
   });
 });
 
+test.describe('Do grão ao raio: ray marching com Blender (/lab/vfx/#ray-cafe)', () => {
+  test('pôster sem JS, cena só após o clique, formas, teclado, movimento reduzido e axe', async ({
+    browser,
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/vfx/#ray-cafe');
+    await expect(noJsPage.locator('#rc-poster')).toBeVisible();
+    await expect(noJsPage.locator('#rc-canvas')).toBeHidden();
+    await expect(noJsPage.locator('#rc-load')).toBeHidden();
+    await noJsContext.close();
+
+    const requested: string[] = [];
+    page.on('request', (req) => requested.push(req.url()));
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/lab/vfx/');
+    const section = page.locator('#ray-cafe');
+    await section.scrollIntoViewIfNeeded();
+    const load = page.locator('#rc-load');
+    await expect(load).toBeVisible();
+    // A rota segue sem Three.js até o clique.
+    expect(requested.filter((url) => /ray-cafe-scene|three-runtime|\.glb|\.sdf/.test(url))).toEqual(
+      [],
+    );
+    expect((await new AxeBuilder({ page }).include('#ray-cafe').analyze()).violations).toEqual([]);
+
+    await load.click();
+    const stage = page.locator('#rc-stage');
+    await expect(stage).toHaveAttribute('data-backend', /^(WebGPU|WebGL2)$/, { timeout: 45_000 });
+    expect(requested.some((url) => /redoma-.*\.glb/.test(url))).toBe(true);
+    expect(requested.some((url) => /cafe-formas-.*\.sdf/.test(url))).toBe(true);
+    const canvas = page.locator('#rc-canvas');
+    const status = page.locator('#rc-status');
+    await expect(page.locator('#rc-poster')).toBeHidden();
+    await expect(canvas).toBeFocused();
+    await expect(status).toContainText('movimento reduzido');
+    await expect(page.locator('#rc-toggle')).toBeDisabled();
+    await expect(page.locator('#rc-tour')).toBeDisabled();
+
+    // Teclado: forma, giro, zoom e volta ao início. Com movimento reduzido a troca é direta.
+    await page.keyboard.press('3');
+    await expect(stage).toHaveAttribute('data-form', '2');
+    await expect(status).toContainText('Forma: Xícara');
+    await expect(section.getByLabel('Xícara')).toBeChecked();
+    const course = page.locator('#rc-course');
+    await expect(course).toHaveValue('2');
+    await page.keyboard.press('ArrowRight');
+    await expect(stage).toHaveAttribute('data-azimuth', '-9');
+    await page.keyboard.press('+');
+    await expect(stage).toHaveAttribute('data-zoom', '1.15');
+    await page.keyboard.press('0');
+    await expect(stage).toHaveAttribute('data-azimuth', '-24');
+    await expect(stage).toHaveAttribute('data-form', '0');
+
+    await section.getByLabel('Raio').check();
+    await expect(stage).toHaveAttribute('data-form', '3');
+    await course.fill('0.5');
+    await expect(course).toHaveAttribute('aria-valuetext', '50% de Grão para Cafeteira');
+    await page.selectOption('#rc-view', 'campo');
+    await expect(status).toContainText('Ver: Campo de distância');
+
+    expect((await new AxeBuilder({ page }).include('#ray-cafe').analyze()).violations).toEqual([]);
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(page);
+    }
+  });
+
+  test('com movimento, o percurso anda, para na forma escolhida e pausa no botão', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/lab/vfx/');
+    await page.locator('#ray-cafe').scrollIntoViewIfNeeded();
+    await page.locator('#rc-load').click();
+    await expect(page.locator('#rc-stage')).toHaveAttribute('data-backend', /^WebG/, {
+      timeout: 45_000,
+    });
+    const course = page.locator('#rc-course');
+    await expect(course).not.toHaveValue('0', { timeout: 30_000 });
+    await page.locator('#ray-cafe').getByLabel('Cafeteira').check();
+    await expect(page.locator('#rc-tour')).not.toBeChecked();
+    await expect(course).toHaveValue('1', { timeout: 30_000 });
+    const toggle = page.locator('#rc-toggle');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#rc-status')).toContainText('Animação pausada');
+  });
+
+  test('sem o campo de distância, fica o pôster com o motivo', async ({ page }) => {
+    await page.route(/cafe-formas-.*\.sdf$/, (route) => route.abort());
+    await page.goto('/lab/vfx/');
+    await page.locator('#ray-cafe').scrollIntoViewIfNeeded();
+    await page.locator('#rc-load').click();
+    await expect(page.locator('#rc-status')).toContainText('Pôster estático:', { timeout: 30_000 });
+    await expect(page.locator('#rc-poster')).toBeVisible();
+    await expect(page.locator('#rc-canvas')).toBeHidden();
+    await expect(page.locator('#rc-stage')).toHaveAttribute('data-backend', 'poster');
+  });
+});
+
 test.describe('Vitrine: antes e depois dos cases (/lab/spatial/#before-after) (#72)', () => {
   test('par lado a lado sem JS, range com clip-path, teclado com valor anunciado, axe e 320 px', async ({
     browser,

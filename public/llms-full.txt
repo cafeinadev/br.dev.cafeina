@@ -145,6 +145,7 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Partículas em compute shader WGSL: https://design-system.cafeina.dev.br/lab/vfx/#vfx-particles
 - Fundo SDF reativo: https://design-system.cafeina.dev.br/lab/vfx/#sdf-field
 - Texto SDF e ray marching: https://design-system.cafeina.dev.br/lab/vfx/#sdf-studio
+- Do grão ao raio: https://design-system.cafeina.dev.br/lab/vfx/#ray-cafe
 
 ### Commerce Studio B2B (/lab/commerce/)
 https://design-system.cafeina.dev.br/lab/commerce/

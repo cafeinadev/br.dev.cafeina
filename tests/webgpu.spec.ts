@@ -235,6 +235,23 @@ test('texto SDF e ray marching: WGSL compila no Tint e desenha os dois modos for
   expect(result.high!.sum).not.toBe(result.low!.sum);
 });
 
+test('Do grão ao raio: ray marching em TSL abre em WebGPU ou cai para WebGL2 com o motivo', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/lab/vfx/');
+  await page.locator('#ray-cafe').scrollIntoViewIfNeeded();
+  await page.locator('#rc-load').click();
+  const stage = page.locator('#rc-stage');
+  await expect(stage).toHaveAttribute('data-backend', /^(WebGPU|WebGL2)$/, { timeout: 60_000 });
+  const status = page.locator('#rc-status');
+  if ((await stage.getAttribute('data-backend')) === 'WebGL2')
+    await expect(status).toContainText('WebGPU indisponível:');
+  else await expect(status).toContainText('Cena 3D ativa em WebGPU');
+  await expect(page.locator('#rc-canvas')).toBeVisible();
+  console.log(`[ray-cafe] ${await status.textContent()}`);
+});
+
 test('Produto 3D: WebGPURenderer do Three.js desenha em WebGPU ou cai para WebGL2 com o motivo (#71)', async ({
   page,
 }) => {

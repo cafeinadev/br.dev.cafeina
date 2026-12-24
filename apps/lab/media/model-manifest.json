@@ -3,19 +3,20 @@
   "pipeline": {
     "name": "model-build",
     "script": "scripts/model-build.mjs",
-    "sha256": "00a50e6a43c994d5308a401b81a11b43e9db2a6a168362aa5bd134d634bc54e1"
+    "sha256": "0ae1c60d60648de4932b4337671c5fede779a3195350c54fdc7550b5fb529e45"
   },
-  "generatedAt": "2026-12-24T06:18:38Z",
+  "generatedAt": "2026-12-24T12:37:02Z",
   "tools": {
     "blender": "5.3.1",
     "gltfpack": "1.3.0",
     "ffmpeg": "9.0.2",
-    "node": "v22.24.0",
-    "platform": "linux-x64"
+    "node": "v26.15.0",
+    "platform": "darwin-arm64"
   },
   "determinism": {
     "policy": "hash SHA-256 exato quando o output marca determinism=hash; os demais usam a tolerância geométrica/visual do lock",
     "exactHashOutputs": [
+      "cafe-formas.sdf",
       "caneca-conica.glb",
       "caneca-poster.webp",
       "caneca.glb",
@@ -96,6 +97,15 @@
       "bytes": 26014
     },
     {
+      "id": "redoma",
+      "role": "redoma e formas do café em ray marching",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/redoma.py",
+      "revision": "01b56c9e10f970bd2b45a725a015632c5a1deb6d4210d8e4d93dcf4006aaeff5",
+      "sha256": "01b56c9e10f970bd2b45a725a015632c5a1deb6d4210d8e4d93dcf4006aaeff5",
+      "bytes": 13720
+    },
+    {
       "id": "lab3d",
       "role": "materiais, primitivas, bake e luz comuns",
       "license": "projeto Cafeína Dev (código do repositório)",
@@ -123,6 +133,13 @@
       "sha256": "cfe974789f33020dab661463280f4d900552b2a78c91f0dbb8ba3487212d1bef"
     },
     {
+      "path": "public/brand/logos/raio.svg",
+      "license": "projeto Cafeína Dev (marca)",
+      "note": "última forma do café em ray marching",
+      "bytes": 470,
+      "sha256": "6821862a1d7a5981bde0104571228c81a7e52950e113808bc44ee20bec1dd689"
+    },
+    {
       "path": "public/brand/logos/vertical-principal.png",
       "license": "projeto Cafeína Dev (marca)",
       "note": "estampa da caneca cônica e gravação do copo térmico",
@@ -147,8 +164,8 @@
       "path": "creative/3d/blueprint.json",
       "license": "projeto Cafeína Dev (medidas das cenas)",
       "note": "medidas, câmera e sol das cenas",
-      "bytes": 5467,
-      "sha256": "bdfdf51a75f692d61ec0ab84ea7e692195294d1cd4aa5d46d68f9abf9849f106"
+      "bytes": 6083,
+      "sha256": "30bce2ba3c8e62a6af401f72a1e56747e9d05f6f72070897010305a7779fef0d"
     }
   ],
   "parameters": {
@@ -161,7 +178,8 @@
       "posterSamples": {
         "caneca": 48,
         "estudio": 96,
-        "insolacao": 160
+        "insolacao": 160,
+        "redoma": 128
       },
       "storyboardSamples": 48,
       "bakeSamples": {
@@ -169,7 +187,8 @@
         "sombra-de-contato": 512,
         "estudio-luz-e-oclusao": 256,
         "moveis-oclusao": 192,
-        "predio-oclusao": 160
+        "predio-oclusao": 160,
+        "redoma-oclusao": 256
       },
       "posterResolution": [
         1280,
@@ -208,6 +227,11 @@
         "predio.glb": [
           "-cc",
           "-kn"
+        ],
+        "redoma.glb": [
+          "-cc",
+          "-kn",
+          "-km"
         ]
       }
     },
@@ -232,6 +256,24 @@
     ]
   },
   "outputs": [
+    {
+      "file": "cafe-formas.sdf",
+      "kind": "sdf",
+      "role": "campos de distância do café",
+      "bytes": 499372,
+      "sha256": "79a427a81c2c7a45134d809cc1cca28cb6b7ca3f90a2d8773e64e3562bcf15ad",
+      "builtOn": {
+        "node": "v26.15.0",
+        "platform": "darwin-arm64"
+      },
+      "determinism": "hash",
+      "field": {
+        "size": 80,
+        "channels": 4,
+        "step": 0.00048828125,
+        "rawBytes": 4096012
+      }
+    },
     {
       "file": "caneca-conica.glb",
       "kind": "glb",
@@ -798,6 +840,102 @@
             50,
             20.551273,
             45
+          ]
+        }
+      }
+    },
+    {
+      "file": "redoma-poster.webp",
+      "kind": "webp",
+      "role": "pôster do café em ray marching",
+      "width": 1280,
+      "height": 720,
+      "bytes": 67142,
+      "sha256": "3679089716a51fd7cac5e7bd01ed0acdef4ec4e9db54b573dc6e2afe689def85",
+      "builtOn": {
+        "node": "v26.15.0",
+        "platform": "darwin-arm64"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "codec": "libwebp",
+        "quality": 82,
+        "alpha": true,
+        "alphaStep": 1
+      }
+    },
+    {
+      "file": "redoma.glb",
+      "kind": "glb",
+      "role": "redoma do café em ray marching",
+      "bytes": 115132,
+      "sha256": "c643f7417714831718cf0843eb1e15d24ff088f3f1e1d458e4424d53eff7b4e4",
+      "builtOn": {
+        "node": "v26.15.0",
+        "platform": "darwin-arm64"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "gltfpack": [
+          "-cc",
+          "-kn",
+          "-km"
+        ]
+      },
+      "geometry": {
+        "nodeCount": 18,
+        "nodeNames": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "Sombra",
+          "base",
+          "filete",
+          "pino-cafeteira",
+          "pino-grao",
+          "pino-raio",
+          "pino-xicara",
+          "poca",
+          "vidro"
+        ],
+        "materials": [
+          "base",
+          "filete",
+          "pino-cafeteira",
+          "pino-grao",
+          "pino-raio",
+          "pino-xicara",
+          "poca",
+          "sombra",
+          "vidro"
+        ],
+        "meshCount": 9,
+        "primitiveCount": 9,
+        "vertices": 12958,
+        "triangles": 19246,
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "EXT_texture_webp",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_transform"
+        ],
+        "bounds": {
+          "min": [
+            -2.584,
+            -0.34,
+            -2.584
+          ],
+          "max": [
+            2.584,
+            2.999974,
+            2.584
           ]
         }
       }

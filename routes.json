@@ -337,7 +337,8 @@
         "studio-3d-scene-",
         "estate-3d-scene-",
         "estate-sun-scene-",
-        "spatial-three-"
+        "spatial-three-",
+        "ray-cafe-scene-"
       ],
       "rawBytes": 150000,
       "gzipBytes": 50000,
@@ -376,6 +377,7 @@
       "vfx-particles",
       "sdf-field",
       "sdf-studio",
+      "ray-cafe",
       "before-after",
       "spatial-audio",
       "product-3d",

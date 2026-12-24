@@ -2,14 +2,18 @@
 // Uso: npm run model:build            (usa `blender` do PATH ou BLENDER=/caminho/blender)
 //      BLENDER_PYTHON=python3 npm run model:build   (módulo bpy do PyPI, sem interface)
 //      node scripts/model-build.mjs --out <pasta>   (reprodução em ambiente limpo)
+//      node scripts/model-build.mjs --only redoma.glb (só um gerador; as outras saídas ficam como estão)
 //      node scripts/model-build.mjs --manifest-only (só reescreve o manifesto, sem Blender)
 // Gera os .glb da lista JOBS (comprimidos com gltfpack -cc, EXT_meshopt_compression), os pôsteres
-// caneca-poster.webp, estudio-poster.webp e insolacao-poster.webp e os quadros narrativa-<cena>.webp do storyboard da narrativa de
+// caneca-poster.webp, estudio-poster.webp, insolacao-poster.webp e redoma-poster.webp, o campo de
+// distância cafe-formas.sdf (#ray-cafe) e os quadros narrativa-<cena>.webp do storyboard da narrativa de
 // rolagem (#73), todos renderizados no Cycles a partir do próprio modelo.
 // Escreve também model-manifest.json com versões das ferramentas, hashes das entradas e
 // saídas, dimensões, parâmetros, semente e a política de determinismo do scripts/pipelines.lock.json.
 import { execFileSync } from 'node:child_process';
 import {
+  copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -21,7 +25,14 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { loadRoutes } from './routes.mjs';
-import { describeGlb, loadLock, parseWebpSize, sha256Buffer, sha256File } from './provenance.mjs';
+import {
+  describeGlb,
+  describeSdf,
+  loadLock,
+  parseWebpSize,
+  sha256Buffer,
+  sha256File,
+} from './provenance.mjs';
 
 export const MAX_MODEL_BYTES = loadRoutes().bundles.modelBytes;
 export const MAX_POSTER_BYTES = 90 * 1024;
@@ -34,6 +45,12 @@ function argValue(name) {
   return resolve(value);
 }
 
+function argName(name) {
+  const index = process.argv.indexOf(name);
+  return index === -1 ? undefined : process.argv[index + 1];
+}
+
+const ONLY = argName('--only');
 const OUT_DIR = argValue('--out') ?? resolve('apps/lab/media');
 const ROOT = resolve('.');
 const GLTFPACK = resolve('node_modules/.bin/gltfpack');
@@ -53,6 +70,7 @@ const MODELS = [
   ['copo-termico', 'copo térmico', 'scripts/blender/copo_termico.py'],
   ['moveis', 'móveis e pisos da maquete', 'scripts/blender/moveis.py'],
   ['predio', 'prédio do estudo de luz', 'scripts/blender/predio.py'],
+  ['redoma', 'redoma e formas do café em ray marching', 'scripts/blender/redoma.py'],
   ['lab3d', 'materiais, primitivas, bake e luz comuns', 'scripts/blender/lab3d.py'],
   ['web-prep', 'recorte de faces ocultas', 'scripts/blender/web_prep.py'],
 ].map(([id, role, source]) => {
@@ -75,6 +93,11 @@ const INPUTS = [
     path: 'public/brand/logos/simbolo-amarelo.svg',
     license: 'projeto Cafeína Dev (marca)',
     note: 'emblema extrudado na caneca e no estúdio',
+  },
+  {
+    path: 'public/brand/logos/raio.svg',
+    license: 'projeto Cafeína Dev (marca)',
+    note: 'última forma do café em ray marching',
   },
   {
     path: 'public/brand/logos/vertical-principal.png',
@@ -115,6 +138,8 @@ const TOLERANCE_OUTPUTS = new Set([
   'moveis.glb',
   'predio.glb',
   'insolacao-poster.webp',
+  'redoma.glb',
+  'redoma-poster.webp',
 ]);
 
 const work = MANIFEST_ONLY ? '' : mkdtempSync(join(tmpdir(), 'cafeina-model-'));
@@ -165,7 +190,24 @@ const JOBS = [
     options: ['-cc', '-kn'],
     role: 'prédio do estudo de luz',
   },
+  {
+    // -km mantém os quatro pinos como materiais separados: a cena acende um por forma.
+    file: 'redoma.glb',
+    script: 'scripts/blender/redoma.py',
+    args: [raw('redoma.glb'), raw('cafe-formas.sdf'), raw('redoma-poster.png')],
+    options: ['-cc', '-kn', '-km'],
+    role: 'redoma do café em ray marching',
+  },
 ];
+const FIELDS = [
+  { file: 'cafe-formas.sdf', job: 'redoma.glb', role: 'campos de distância do café' },
+];
+// O estúdio importa a caneca bruta, então os dois só saem do pipeline inteiro.
+const SOLO = JOBS.map(({ file }) => file).filter((file) => !/^(caneca|estudio)\.glb$/.test(file));
+if (process.argv.includes('--only') && !SOLO.includes(ONLY)) {
+  throw new Error(`--only aceita: ${SOLO.join(', ')}.`);
+}
+const ACTIVE = JOBS.filter(({ file }) => !ONLY || file === ONLY);
 const run = (cmd, args, options = {}) =>
   execFileSync(cmd, args, { stdio: ['ignore', 'inherit', 'inherit'], ...options });
 const capture = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8' });
@@ -205,13 +247,13 @@ if (MANIFEST_ONLY) {
   rewriteManifest();
 } else
   try {
-    for (const { script, args } of JOBS) {
+    for (const { script, args } of ACTIVE) {
       if (process.env.BLENDER_PYTHON) run(process.env.BLENDER_PYTHON, [resolve(script), ...args]);
       else run(process.env.BLENDER || 'blender', ['-b', '-P', resolve(script), '--', ...args]);
     }
 
     mkdirSync(OUT_DIR, { recursive: true });
-    const gltfOutputs = JOBS.map(({ file, role, options }) => {
+    const gltfOutputs = ACTIVE.map(({ file, role, options }) => {
       const path = join(OUT_DIR, file);
       run(GLTFPACK, ['-i', raw(file), '-o', path, ...options]);
       return { file, role, options, path };
@@ -258,16 +300,18 @@ if (MANIFEST_ONLY) {
       }
       webpOutputs.push({ file, path: webp, role, quality, alpha, alphaStep });
     };
-    // O pôster da caneca tem fundo transparente: o gradiente do palco (#p3d-stage) fica atrás.
-    toWebp(raw('caneca-poster.png'), 'caneca-poster.webp', {
-      alpha: true,
-      role: 'pôster da caneca',
-    });
-    toWebp(raw('estudio-poster.png'), 'estudio-poster.webp', { role: 'pôster do estúdio' });
-    toWebp(raw('insolacao-poster.png'), 'insolacao-poster.webp', {
-      role: 'pôster do estudo de luz',
-    });
-    const frames = readdirSync(storyboard)
+    const posters = [
+      // Fundo transparente: o gradiente do palco (#p3d-stage, #rc-stage) fica atrás.
+      ['caneca-poster', { alpha: true, role: 'pôster da caneca' }],
+      ['estudio-poster', { role: 'pôster do estúdio' }],
+      ['insolacao-poster', { role: 'pôster do estudo de luz' }],
+      ['redoma-poster', { alpha: true, role: 'pôster do café em ray marching' }],
+    ];
+    for (const [id, settings] of posters) {
+      if (existsSync(raw(`${id}.png`))) toWebp(raw(`${id}.png`), `${id}.webp`, settings);
+      else if (!ONLY) throw new Error(`Pôster ausente: ${id}.png`);
+    }
+    const frames = (ONLY ? [] : readdirSync(storyboard))
       .filter((file) => file.endsWith('.png'))
       .sort();
     for (const frame of frames) {
@@ -285,9 +329,37 @@ if (MANIFEST_ONLY) {
       }
     }
 
-    buildManifest(tools, gltfOutputs, webpOutputs);
+    const fieldOutputs = FIELDS.filter(({ job }) => ACTIVE.some(({ file }) => file === job)).map(
+      ({ file, role }) => {
+        const path = join(OUT_DIR, file);
+        copyFileSync(raw(file), path);
+        return { file, role, path };
+      },
+    );
 
-    const sizes = [...gltfOutputs, ...webpOutputs].map(
+    if (ONLY) {
+      const kept = previousOutputs();
+      // O manifesto guarda uma versão de cada ferramenta: a rodada parcial precisa bater com ela.
+      for (const tool of ['blender', 'gltfpack', 'ffmpeg']) {
+        if (tools[tool] !== kept.previous.tools[tool])
+          throw new Error(`${tool} ${tools[tool]} difere do manifesto; rode o pipeline inteiro.`);
+      }
+      // Node e plataforma podem mudar: ficam anotados nas saídas desta rodada.
+      const builtOn = { node: tools.node, platform: tools.platform };
+      for (const item of [...gltfOutputs, ...webpOutputs, ...fieldOutputs]) item.builtOn = builtOn;
+      const merge = (before, now) => [
+        ...before.filter(({ file }) => !now.some((item) => item.file === file)),
+        ...now,
+      ];
+      buildManifest(
+        kept.previous.tools,
+        merge(kept.gltfOutputs, gltfOutputs),
+        merge(kept.webpOutputs, webpOutputs),
+        merge(kept.fieldOutputs, fieldOutputs),
+      );
+    } else buildManifest(tools, gltfOutputs, webpOutputs, fieldOutputs);
+
+    const sizes = [...gltfOutputs, ...webpOutputs, ...fieldOutputs].map(
       ({ file, path }) => `${file} ${(statSync(path).size / 1024).toFixed(1)} KiB`,
     );
     console.log(`✓ ${sizes.join(' · ')} · manifesto ${MANIFEST_PATH}`);
@@ -307,7 +379,7 @@ function writeManifest(path, manifest) {
 }
 
 /** Monta e grava model-manifest.json a partir das saídas em OUT_DIR. */
-function buildManifest(tools, gltfOutputs, webpOutputs) {
+function buildManifest(tools, gltfOutputs, webpOutputs, fieldOutputs) {
   const outputs = [];
   for (const item of gltfOutputs) {
     const buffer = readFileSync(item.path);
@@ -317,6 +389,7 @@ function buildManifest(tools, gltfOutputs, webpOutputs) {
       role: item.role,
       bytes: buffer.length,
       sha256: sha256Buffer(buffer),
+      ...(item.builtOn ? { builtOn: item.builtOn } : {}),
       determinism: TOLERANCE_OUTPUTS.has(item.file) ? 'tolerance' : 'hash',
       parameters: { gltfpack: item.options },
       geometry: describeGlb(buffer),
@@ -333,6 +406,7 @@ function buildManifest(tools, gltfOutputs, webpOutputs) {
       height,
       bytes: buffer.length,
       sha256: sha256Buffer(buffer),
+      ...(item.builtOn ? { builtOn: item.builtOn } : {}),
       determinism: TOLERANCE_OUTPUTS.has(item.file) ? 'tolerance' : 'hash',
       parameters: {
         codec: 'libwebp',
@@ -340,6 +414,19 @@ function buildManifest(tools, gltfOutputs, webpOutputs) {
         alpha: item.alpha,
         alphaStep: item.alphaStep,
       },
+    });
+  }
+  for (const item of fieldOutputs) {
+    const buffer = readFileSync(item.path);
+    outputs.push({
+      file: item.file,
+      kind: 'sdf',
+      role: item.role,
+      bytes: buffer.length,
+      sha256: sha256Buffer(buffer),
+      ...(item.builtOn ? { builtOn: item.builtOn } : {}),
+      determinism: 'hash',
+      field: describeSdf(buffer),
     });
   }
   outputs.sort((a, b) => a.file.localeCompare(b.file));
@@ -372,7 +459,7 @@ function buildManifest(tools, gltfOutputs, webpOutputs) {
         seed: 0,
         useAnimatedSeed: false,
         useDenoising: true,
-        posterSamples: { caneca: 48, estudio: 96, insolacao: 160 },
+        posterSamples: { caneca: 48, estudio: 96, insolacao: 160, redoma: 128 },
         storyboardSamples: 48,
         // Texturas assadas: amostras por passada.
         bakeSamples: {
@@ -381,6 +468,7 @@ function buildManifest(tools, gltfOutputs, webpOutputs) {
           'estudio-luz-e-oclusao': 256,
           'moveis-oclusao': 192,
           'predio-oclusao': 160,
+          'redoma-oclusao': 256,
         },
         posterResolution: [1280, 720],
         storyboardResolution: [960, 540],
@@ -410,12 +498,19 @@ function buildManifest(tools, gltfOutputs, webpOutputs) {
 
 /** --manifest-only: refaz hashes, entradas e geradores sem rodar Blender, gltfpack nem FFmpeg. */
 function rewriteManifest() {
+  const { previous, gltfOutputs, webpOutputs, fieldOutputs } = previousOutputs();
+  buildManifest(previous.tools, gltfOutputs, webpOutputs, fieldOutputs);
+  console.log(`✓ manifesto reescrito sem regenerar as saídas: ${MANIFEST_PATH}`);
+}
+
+/** Saídas descritas no manifesto atual, no formato que buildManifest recebe. */
+function previousOutputs() {
   let previous;
   try {
     previous = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
   } catch {
     throw new Error(
-      `--manifest-only precisa de um ${MANIFEST_PATH} anterior (versões e parâmetros).`,
+      `--manifest-only e --only precisam de um ${MANIFEST_PATH} anterior (versões e parâmetros).`,
     );
   }
   const byKind = (kind) => previous.outputs.filter((output) => output.kind === kind);
@@ -423,16 +518,23 @@ function rewriteManifest() {
     file: output.file,
     path: join(OUT_DIR, output.file),
     role: output.role,
+    builtOn: output.builtOn,
     options: output.parameters.gltfpack,
   }));
   const webpOutputs = byKind('webp').map((output) => ({
     file: output.file,
     path: join(OUT_DIR, output.file),
     role: output.role,
+    builtOn: output.builtOn,
     quality: output.parameters.quality,
     alpha: output.parameters.alpha,
     alphaStep: output.parameters.alphaStep ?? 1,
   }));
-  buildManifest(previous.tools, gltfOutputs, webpOutputs);
-  console.log(`✓ manifesto reescrito sem regenerar as saídas: ${MANIFEST_PATH}`);
+  const fieldOutputs = byKind('sdf').map(({ file, role, builtOn }) => ({
+    file,
+    role,
+    builtOn,
+    path: join(OUT_DIR, file),
+  }));
+  return { previous, gltfOutputs, webpOutputs, fieldOutputs };
 }
