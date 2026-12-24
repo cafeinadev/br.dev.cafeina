@@ -1,6 +1,12 @@
 import { initLabVideos, observeSections } from './route-mount';
 
 const reducedMotion = initLabVideos();
+const hero = document.querySelector<HTMLElement>('#hub-hero');
+if (hero && !reducedMotion.matches) {
+  // Sem o módulo, fica a foto da escultura.
+  void import('./hero-rings').then((m) => m.mountHeroRings(hero)).catch(() => {});
+}
+
 const film = document.querySelector<HTMLVideoElement>('#film');
 const frame = document.querySelector<HTMLSelectElement>('#film-frame');
 const loop = document.querySelector<HTMLInputElement>('#film-loop');

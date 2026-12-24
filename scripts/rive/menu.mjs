@@ -9,9 +9,14 @@
  * - e0…eN: destaque de cada estúdio. O hexágono fica amarelo e o ícone faz o gesto dele;
  * - pointerX/pointerY: a luz atrás da colmeia e os ícones seguem o ponteiro.
  *
+ * Os mesmos ícones saem em SVG no menu da home (apps/lab/partials/lab-specialty-nav.html).
+ *
  * Uso: node scripts/rive/menu.mjs [--check | --poster]
  */
-import { BLEED, LAYOUTS, STUDIOS } from '../../apps/lab/lab-menu-data.ts';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { format, resolveConfig } from 'prettier';
+import { BLEED, GROUPS, LAYOUTS, STUDIOS } from '../../apps/lab/lab-menu-data.ts';
 import { T, alpha, createScene, pose, runCli, scale } from './riv.mjs';
 
 const AMARELO = 0xfffdda0d;
@@ -620,4 +625,51 @@ for (const [name, layout] of Object.entries(LAYOUTS)) {
     stateMachine: 'Menu',
     inputs: { aberto: true, pronto: true },
   });
+}
+
+// ── Menu da home ────────────────────────────────────────────────────────────────────────────
+const PARTIAL = resolve(import.meta.dirname, '../../apps/lab/partials/lab-specialty-nav.html');
+const n = (value) => String(Math.round(value * 10) / 10);
+
+/** O ícone em repouso, num caminho só, para o contorno se desenhar de uma vez no destaque. */
+function iconPath(parts) {
+  return parts
+    .map(({ at: [x, y] = [0, 0], points, closed, curve, radius, center: [cx, cy] = [0, 0] }) => {
+      if (radius) {
+        const r = n(radius);
+        const d = n(radius * 2);
+        return `M${n(x + cx - radius)} ${n(y + cy)}a${r} ${r} 0 1 0 ${d} 0a${r} ${r} 0 1 0-${d} 0`;
+      }
+      const [first, ...rest] = points.map(([px, py]) => `${n(x + px)} ${n(y + py)}`);
+      if (curve) return `M${first}C${curve.map(n).join(' ')} ${rest[0]}`;
+      return `M${first}L${rest.join(' ')}${closed ? 'z' : ''}`;
+    })
+    .join('');
+}
+
+const partial = await format(
+  `<!-- Gerado por scripts/rive/menu.mjs a partir de lab-menu-data.ts (npm run rive:build). -->
+<nav class="experience-index hub-index" aria-label="Estúdios do Lab">${GROUPS.map(
+    ({ name, studios }, g) => `
+<div class="experience-index__group" role="group" aria-labelledby="hub-nav-${g}">
+<p class="experience-index__label" id="hub-nav-${g}">${name}</p>
+<div class="experience-index__links">${studios
+      .map(
+        ({ slug, name: label, lang }) =>
+          `<a href="/lab/${slug}/"${lang ? ` lang="${lang}"` : ''}><svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="${iconPath(ICONS[slug] ?? [shape(ngon(6, 9))])}" pathLength="1" /></svg>${label}</a>`,
+      )
+      .join('\n')}</div>
+</div>`,
+  ).join('')}
+</nav>
+`,
+  { ...(await resolveConfig(PARTIAL)), parser: 'html' },
+);
+if (process.argv.includes('--check')) {
+  if (readFileSync(PARTIAL, 'utf8') !== partial) {
+    console.error('✗ lab-specialty-nav.html desatualizado: rode npm run rive:build');
+    process.exit(1);
+  }
+} else if (!process.argv.includes('--poster')) {
+  writeFileSync(PARTIAL, partial);
 }

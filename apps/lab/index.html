@@ -57,17 +57,8 @@
   <body>
     <!-- @include partials/experience-header-lab.html -->
     <main id="conteudo" class="experience-wrap" tabindex="-1">
-      <header class="lab-hero">
-        <div class="lab-hero__copy">
-          <p class="experience-kicker">Design System 3.1 · 15 estúdios</p>
-          <h1 lang="en">Creative Lab<span aria-hidden="true">.</span></h1>
-          <p>
-            Experimente como tempo, luz, código, perspectiva e rolagem mudam a mesma linguagem
-            visual.
-          </p>
-          <a class="experience-action" href="#estudios">Ver os estúdios</a>
-        </div>
-        <figure class="lab-hero__image">
+      <header class="lab-hero hub-hero" id="hub-hero">
+        <figure class="hub-hero__art">
           <img
             src="/brand/aneis.webp"
             width="1280"
@@ -75,7 +66,18 @@
             fetchpriority="high"
             alt="Escultura de anéis amarelos iluminada sobre fundo escuro"
           />
+          <canvas
+            role="img"
+            aria-label="Escultura de anéis amarelos que segue o ponteiro"
+            hidden
+          ></canvas>
         </figure>
+        <div class="lab-hero__copy">
+          <p class="experience-kicker">Design System 3.1 · 15 estúdios</p>
+          <h1 lang="en">Creative Lab<span aria-hidden="true">.</span></h1>
+          <p>Tempo, luz, código e perspectiva para você mexer, girar e desmontar.</p>
+          <a class="experience-action" href="#estudios">Ver os estúdios</a>
+        </div>
       </header>
       <!-- @include partials/lab-specialty-nav.html -->
       <noscript

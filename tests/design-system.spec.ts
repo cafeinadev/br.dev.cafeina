@@ -858,6 +858,17 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
     );
     await expect(page.locator('.hub-feature')).toHaveCount(3);
 
+    // Hero: escultura ao vivo com movimento, foto com movimento reduzido
+    const art = page.locator('.hub-hero__art');
+    await setReducedMotion(page, 'no-preference');
+    await page.reload();
+    await expect(art.locator('canvas')).toBeVisible();
+    await expect(art.locator('img')).toBeHidden();
+    await setReducedMotion(page, 'reduce');
+    await expect(art.locator('img')).toBeVisible();
+    await expect(art.locator('canvas')).toBeHidden();
+    await setReducedMotion(page, 'no-preference');
+
     // As âncoras antigas da home continuam levando ao card ou à demo certa
     for (const id of [
       'movimento',
