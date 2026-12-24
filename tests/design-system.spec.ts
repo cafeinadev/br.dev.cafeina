@@ -1518,10 +1518,33 @@ test.describe('Mapa corporal de sintomas (/lab/interaction/#symptom-map) (#92)',
     await expect(page.locator('#sm-status')).toContainText('Joelhos');
     await expect(page.locator('#sm-status')).toContainText('Traumato-ortopedia');
 
-    await page.locator('[data-region="cabeca"]').click();
+    await page.locator('[data-region="cabeca"]').first().click();
     await expect(page.getByLabel('Cabeça')).toBeChecked();
     await expect(page.locator('[data-spec="cefaleia"]')).toBeVisible();
     await expect(page.locator('#sm-status')).toContainText('Regiões marcadas: Cabeça e Joelhos');
+
+    // A coluna só existe na vista de costas, e cada especialidade mostra as regiões que a trouxeram.
+    await expect(page.locator('[data-region="coluna"]')).toHaveCount(1);
+    await page.locator('[data-region="coluna"]').click();
+    await expect(page.getByLabel('Coluna e lombar')).toBeChecked();
+    await expect(page.locator('[data-spec="ortopedia"] span').filter({ visible: true })).toHaveText(
+      ['Coluna e lombar', 'Joelhos'],
+    );
+
+    // Ponteiro no corpo destaca a opção equivalente da lista.
+    await page.locator('[data-region="quadril"]').first().hover();
+    await expect(page.locator('.sm-option', { has: page.locator('#sm-quadril') })).not.toHaveCSS(
+      'background-color',
+      'rgba(0, 0, 0, 0)',
+    );
+
+    // Mensagem pronta para copiar, sem envio.
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.getByRole('button', { name: 'Copiar mensagem' }).click();
+    await expect(page.locator('#sm-status')).toHaveText('Mensagem copiada.');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+      'marquei: Cabeça, Coluna e lombar e Joelhos.',
+    );
 
     expect((await new AxeBuilder({ page }).include('#symptom-map').analyze()).violations).toEqual(
       [],
@@ -1529,6 +1552,7 @@ test.describe('Mapa corporal de sintomas (/lab/interaction/#symptom-map) (#92)',
 
     await page.getByRole('button', { name: 'Limpar seleção' }).click();
     await expect(page.locator('#sm-status')).toHaveText('Nenhuma região marcada.');
+    await expect(page.locator('#sm-message')).toBeHidden();
     await expect(joelhos).not.toBeChecked();
   });
 });

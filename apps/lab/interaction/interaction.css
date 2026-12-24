@@ -261,40 +261,84 @@
 
 /* Mapa corporal de sintomas (#92): formulário nativo, :has() como espelho e Padrão A em WAAPI */
 .sm {
+  container-type: inline-size;
   --sm-orange: #f68c1b;
   --sm-cream: #fde6c3;
   --sm-ink: #2b1600;
+  --sm-region: #4a473d;
+  --sm-neutral: #37362f;
+  --sm-contour: rgb(253 230 195 / 0.6);
 }
 
 .sm-layout {
   display: grid;
-  grid-template-columns: minmax(7rem, 12rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
   gap: var(--cd-space-24);
   align-items: start;
+}
+
+.sm-view {
+  min-width: 0;
+  margin: 0;
 }
 
 .sm-figure {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 26rem;
   overflow: visible;
 }
 
-.sm-figure .sm-body > *,
-.sm-figure [data-region] {
-  fill: rgb(253 230 195 / 0.12);
-  stroke: rgb(253 230 195 / 0.55);
-  stroke-width: 1.5;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition:
-    fill var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard),
-    stroke var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard);
+.sm-captions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: var(--cd-space-8);
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* O traço das regiões tem a cor do painel: vira a costura entre elas, e o contorno vem por cima. */
+.sm-figure :is(.sm-body, [data-region]) {
+  fill: var(--sm-neutral);
+  stroke: var(--cd-color-surface-elevated-dark);
+  stroke-width: 1.6;
+  transition: fill var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard);
 }
 
 .sm-figure [data-region] {
+  fill: var(--sm-region);
   cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sm-figure [data-region]:hover {
+  fill: color-mix(in srgb, var(--sm-region), var(--sm-orange) 35%);
+}
+
+.sm-figure .sm-hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.sm-figure :is(.sm-line, .sm-spine, .sm-outline) {
+  fill: none;
+  stroke: var(--sm-contour);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.sm-figure .sm-line {
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.sm-figure .sm-spine {
+  stroke-width: 4;
+  stroke-linecap: butt;
+  stroke-dasharray: 2.5 3.5;
 }
 
 .sm-options {
@@ -349,6 +393,7 @@
 }
 
 .sm-result {
+  position: relative;
   display: grid;
   gap: var(--cd-space-12);
   padding-top: var(--cd-space-16);
@@ -361,8 +406,8 @@
 }
 
 .sm-specs {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   gap: var(--cd-space-8);
   margin: 0;
   padding: 0;
@@ -370,12 +415,47 @@
 }
 
 .sm-specs li {
-  padding: var(--cd-space-4) var(--cd-space-12);
-  border-radius: var(--cd-radius-pill);
+  padding: var(--cd-space-8) var(--cd-space-12);
+  border-radius: var(--cd-radius-md);
   background: var(--sm-orange);
   color: var(--sm-ink);
-  font-weight: var(--cd-font-weight-semibold);
   font-size: 0.875rem;
+}
+
+.sm-specs strong {
+  display: block;
+  font-size: 1rem;
+}
+
+.sm-specs span {
+  margin-right: var(--cd-space-4);
+  padding-inline: var(--cd-space-8);
+  border: var(--cd-stroke-hairline) solid var(--sm-ink);
+  border-radius: var(--cd-radius-pill);
+}
+
+.sm-message:not([hidden]) {
+  display: grid;
+  gap: var(--cd-space-8);
+}
+
+.sm-message p {
+  margin: 0;
+}
+
+#sm-message-text {
+  padding: var(--cd-space-12);
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-background-deep);
+  user-select: all;
+}
+
+.sm-status[data-quiet] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .sm-actions {
@@ -384,136 +464,106 @@
   gap: var(--cd-space-8);
 }
 
-/* Sem :has(), todas as especialidades ficam visíveis e o corpo não reflete a seleção. */
+/* Sem :has(), todas as especialidades ficam visíveis e o corpo não reflete a seleção.
+   data-for liga cada especialidade, e cada motivo dentro dela, às regiões do formulário. */
 @supports selector(:has(*)) {
-  .sm-specs li {
+  .sm-specs [data-for] {
     display: none;
   }
   .sm:has(input:checked) .sm-empty {
     display: none;
   }
+  .sm:has(#sm-cabeca:checked) li[data-for~='cabeca'],
+  .sm:has(#sm-ouvidos:checked) li[data-for~='ouvidos'],
+  .sm:has(#sm-rosto:checked) li[data-for~='rosto'],
+  .sm:has(#sm-pescoco:checked) li[data-for~='pescoco'],
+  .sm:has(#sm-coluna:checked) li[data-for~='coluna'],
+  .sm:has(#sm-maos:checked) li[data-for~='maos'],
+  .sm:has(#sm-quadril:checked) li[data-for~='quadril'],
+  .sm:has(#sm-joelhos:checked) li[data-for~='joelhos'],
+  .sm:has(#sm-pes:checked) li[data-for~='pes'],
+  .sm:has(#sm-corpo:checked) li[data-for~='corpo'] {
+    display: block;
+  }
+  .sm:has(#sm-cabeca:checked) span[data-for='cabeca'],
+  .sm:has(#sm-ouvidos:checked) span[data-for='ouvidos'],
+  .sm:has(#sm-rosto:checked) span[data-for='rosto'],
+  .sm:has(#sm-pescoco:checked) span[data-for='pescoco'],
+  .sm:has(#sm-coluna:checked) span[data-for='coluna'],
+  .sm:has(#sm-maos:checked) span[data-for='maos'],
+  .sm:has(#sm-quadril:checked) span[data-for='quadril'],
+  .sm:has(#sm-joelhos:checked) span[data-for='joelhos'],
+  .sm:has(#sm-pes:checked) span[data-for='pes'],
+  .sm:has(#sm-corpo:checked) span[data-for='corpo'] {
+    display: inline-block;
+  }
 
-  .sm:has(#sm-cabeca:checked) [data-region='cabeca'] {
+  /* Corpo todo: tinge tudo e deixa as regiões marcadas em laranja cheio por cima. */
+  .sm:has(#sm-corpo:checked) .sm-figure {
+    --sm-region: #8a5626;
+    --sm-neutral: #8a5626;
+    --sm-contour: var(--sm-orange);
+  }
+  .sm:has(#sm-corpo:focus-visible) .sm-figure {
+    --sm-contour: var(--cd-color-brand-energy);
+  }
+
+  /* Ponteiro na lista destaca o corpo, e no corpo destaca a lista. */
+  .sm:has(.sm-option:hover > #sm-cabeca) [data-region='cabeca'],
+  .sm:has(.sm-option:hover > #sm-ouvidos) [data-region='ouvidos'],
+  .sm:has(.sm-option:hover > #sm-rosto) [data-region='rosto'],
+  .sm:has(.sm-option:hover > #sm-pescoco) [data-region='pescoco'],
+  .sm:has(.sm-option:hover > #sm-coluna) [data-region='coluna'],
+  .sm:has(.sm-option:hover > #sm-maos) [data-region='maos'],
+  .sm:has(.sm-option:hover > #sm-quadril) [data-region='quadril'],
+  .sm:has(.sm-option:hover > #sm-joelhos) [data-region='joelhos'],
+  .sm:has(.sm-option:hover > #sm-pes) [data-region='pes'] {
+    fill: color-mix(in srgb, var(--sm-region), var(--sm-orange) 35%);
+  }
+  .sm:has([data-region='cabeca']:hover) .sm-option:has(#sm-cabeca),
+  .sm:has([data-region='ouvidos']:hover) .sm-option:has(#sm-ouvidos),
+  .sm:has([data-region='rosto']:hover) .sm-option:has(#sm-rosto),
+  .sm:has([data-region='pescoco']:hover) .sm-option:has(#sm-pescoco),
+  .sm:has([data-region='coluna']:hover) .sm-option:has(#sm-coluna),
+  .sm:has([data-region='maos']:hover) .sm-option:has(#sm-maos),
+  .sm:has([data-region='quadril']:hover) .sm-option:has(#sm-quadril),
+  .sm:has([data-region='joelhos']:hover) .sm-option:has(#sm-joelhos),
+  .sm:has([data-region='pes']:hover) .sm-option:has(#sm-pes) {
+    background: var(--cd-color-surface-elevated-dark-hover);
+  }
+  .sm:has(#sm-cabeca:checked) .sm-figure [data-region='cabeca'],
+  .sm:has(#sm-ouvidos:checked) .sm-figure [data-region='ouvidos'],
+  .sm:has(#sm-rosto:checked) .sm-figure [data-region='rosto'],
+  .sm:has(#sm-pescoco:checked) .sm-figure [data-region='pescoco'],
+  .sm:has(#sm-coluna:checked) .sm-figure [data-region='coluna'],
+  .sm:has(#sm-maos:checked) .sm-figure [data-region='maos'],
+  .sm:has(#sm-quadril:checked) .sm-figure [data-region='quadril'],
+  .sm:has(#sm-joelhos:checked) .sm-figure [data-region='joelhos'],
+  .sm:has(#sm-pes:checked) .sm-figure [data-region='pes'] {
     fill: var(--sm-orange);
-    stroke: var(--sm-cream);
   }
-  .sm:has(#sm-cabeca:focus-visible) [data-region='cabeca'] {
-    stroke: var(--cd-color-brand-energy);
-    stroke-width: 3;
-  }
-  .sm:has(#sm-ouvidos:checked) [data-region='ouvidos'] {
-    fill: var(--sm-orange);
-    stroke: var(--sm-cream);
-  }
-  .sm:has(#sm-ouvidos:focus-visible) [data-region='ouvidos'] {
-    stroke: var(--cd-color-brand-energy);
-    stroke-width: 3;
-  }
-  .sm:has(#sm-rosto:checked) [data-region='rosto'] {
-    fill: var(--sm-orange);
-    stroke: var(--sm-cream);
-  }
-  .sm:has(#sm-rosto:focus-visible) [data-region='rosto'] {
-    stroke: var(--cd-color-brand-energy);
-    stroke-width: 3;
-  }
-  .sm:has(#sm-pescoco:checked) [data-region='pescoco'] {
-    fill: var(--sm-orange);
-    stroke: var(--sm-cream);
-  }
-  .sm:has(#sm-pescoco:focus-visible) [data-region='pescoco'] {
-    stroke: var(--cd-color-brand-energy);
-    stroke-width: 3;
-  }
-  .sm:has(#sm-coluna:checked) [data-region='coluna'] {
-    fill: var(--sm-orange);
-    stroke: var(--sm-cream);
-  }
-  .sm:has(#sm-coluna:focus-visible) [data-region='coluna'] {
-    stroke: var(--cd-color-brand-energy);
-    stroke-width: 3;
-  }
-  .sm:has(#sm-maos:checked) [data-region='maos'] {
-    fill: var(--sm-orange);
-    stroke: var(--sm-cream);
-  }
-  .sm:has(#sm-maos:focus-visible) [data-region='maos'] {
-    stroke: var(--cd-color-brand-energy);
-    stroke-width: 3;
-  }
-  .sm:has(#sm-quadril:checked) [data-region='quadril'] {
-    fill: var(--sm-orange);
-    stroke: var(--sm-cream);
-  }
-  .sm:has(#sm-quadril:focus-visible) [data-region='quadril'] {
-    stroke: var(--cd-color-brand-energy);
-    stroke-width: 3;
-  }
-  .sm:has(#sm-joelhos:checked) [data-region='joelhos'] {
-    fill: var(--sm-orange);
-    stroke: var(--sm-cream);
-  }
-  .sm:has(#sm-joelhos:focus-visible) [data-region='joelhos'] {
-    stroke: var(--cd-color-brand-energy);
-    stroke-width: 3;
-  }
-  .sm:has(#sm-pes:checked) [data-region='pes'] {
-    fill: var(--sm-orange);
-    stroke: var(--sm-cream);
-  }
+  .sm:has(#sm-cabeca:focus-visible) [data-region='cabeca'],
+  .sm:has(#sm-ouvidos:focus-visible) [data-region='ouvidos'],
+  .sm:has(#sm-rosto:focus-visible) [data-region='rosto'],
+  .sm:has(#sm-pescoco:focus-visible) [data-region='pescoco'],
+  .sm:has(#sm-coluna:focus-visible) [data-region='coluna'],
+  .sm:has(#sm-maos:focus-visible) [data-region='maos'],
+  .sm:has(#sm-quadril:focus-visible) [data-region='quadril'],
+  .sm:has(#sm-joelhos:focus-visible) [data-region='joelhos'],
   .sm:has(#sm-pes:focus-visible) [data-region='pes'] {
     stroke: var(--cd-color-brand-energy);
     stroke-width: 3;
   }
-  .sm:has(#sm-corpo:checked) :is(.sm-body > *, [data-region]) {
-    stroke: var(--sm-orange);
-    stroke-width: 2.5;
-  }
-  .sm:has(#sm-corpo:focus-visible) :is(.sm-body > *, [data-region]) {
-    stroke: var(--cd-color-brand-energy);
-  }
-  .sm:has(#sm-cabeca:checked) [data-spec='cefaleia'] {
-    display: block;
-  }
-  .sm:has(#sm-ouvidos:checked) [data-spec='vestibular'] {
-    display: block;
-  }
-  .sm:has(#sm-ouvidos:checked) [data-spec='zumbido'] {
-    display: block;
-  }
-  .sm:has(#sm-rosto:checked) [data-spec='dtm'] {
-    display: block;
-  }
-  .sm:has(#sm-rosto:checked) [data-spec='facial'] {
-    display: block;
-  }
-  .sm:has(#sm-pescoco:checked) [data-spec='ortopedia'],
-  .sm:has(#sm-coluna:checked) [data-spec='ortopedia'],
-  .sm:has(#sm-maos:checked) [data-spec='ortopedia'],
-  .sm:has(#sm-quadril:checked) [data-spec='ortopedia'],
-  .sm:has(#sm-joelhos:checked) [data-spec='ortopedia'] {
-    display: block;
-  }
-  .sm:has(#sm-maos:checked) [data-spec='reumato'],
-  .sm:has(#sm-corpo:checked) [data-spec='reumato'] {
-    display: block;
-  }
-  .sm:has(#sm-quadril:checked) [data-spec='geronto'],
-  .sm:has(#sm-pes:checked) [data-spec='geronto'] {
-    display: block;
-  }
-  .sm:has(#sm-pes:checked) [data-spec='neuro'],
-  .sm:has(#sm-corpo:checked) [data-spec='neuro'] {
-    display: block;
-  }
 }
 
-@media (max-width: 460px) {
+/* O painel fica estreito também no tablet, ao lado do texto: a medida é a dele, não a da tela. */
+@container (max-width: 34rem) {
   .sm-layout {
     grid-template-columns: minmax(0, 1fr);
   }
-  .sm-figure {
-    max-width: 9rem;
+  .sm-view {
+    width: 100%;
+    max-width: 18rem;
     justify-self: center;
   }
 }
