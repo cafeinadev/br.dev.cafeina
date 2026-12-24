@@ -13,7 +13,7 @@
  *
  * Uso: node scripts/rive/marca-motion.mjs [--check | --poster]
  */
-import { T, alpha, center, createScene, pose, runCli, scale, svgPaths, svgShapes } from './riv.mjs';
+import { T, center, createScene, pose, runCli, scale, svgPaths, svgShapes } from './riv.mjs';
 
 // ── Cena ────────────────────────────────────────────────────────────────────────────────────
 const W = 480;
@@ -52,19 +52,15 @@ const spring = cubic(0.34, 1.5, 0.5, 1); // passa do ponto
 // O Rive desenha primeiro o que vem por último: arcos na frente, depois raio, símbolo, letras,
 // descarga e halos.
 const stage = node('palco', artboard, { x: W / 2, y: H / 2 });
-const line = (parent, points, thickness, color) => {
+/** Fio elétrico: um traço só, sem brilho em volta. */
+const line = (parent, points, thickness) => {
   const shape = add(T.Shape, { parentId: parent });
   const path = add(T.PointsPath, { parentId: shape, isClosed: false });
   for (const [vertexX, vertexY] of points) {
     add(T.StraightVertex, { parentId: path, vertexX, vertexY });
   }
-  const stroke = (size, colorValue) =>
-    add(T.SolidColor, {
-      parentId: add(T.Stroke, { parentId: shape, thickness: size, strokeCap: 1 }),
-      colorValue,
-    });
-  stroke(thickness * 3.5, alpha(AMARELO, 0.28));
-  stroke(thickness, color);
+  const stroke = add(T.Stroke, { parentId: shape, thickness, strokeCap: 1 });
+  add(T.SolidColor, { parentId: stroke, colorValue: CREME });
 };
 
 // Sorteio com semente fixa: o arquivo sai igual em toda execução.
@@ -100,8 +96,8 @@ const arcs = Array.from({ length: 6 }, (_, k) => {
   for (const tip of tips.filter((_, t) => t % 2 === k % 2)) {
     const angle = Math.atan2(tip[1], tip[0]) + (random() - 0.5) * 1.1;
     const points = jagged(tip, angle, 34 + random() * 26);
-    line(group, points, 1.8, CREME);
-    line(group, jagged(points[3], angle + (random() < 0.5 ? -0.8 : 0.8), 18, 4), 1.2, CREME);
+    line(group, points, 0.6);
+    line(group, jagged(points[3], angle + (random() < 0.5 ? -0.8 : 0.8), 18, 4), 0.45);
   }
   return group;
 });
@@ -109,7 +105,7 @@ const tremble = node('tremor', stage);
 const bolt = node('raio', tremble, { opacity: 0 });
 const trace = add(T.Shape, { name: 'raio-traco', parentId: bolt });
 outline(trace, raio, BOLT_SCALE);
-const traceStroke = add(T.Stroke, { parentId: trace, thickness: 2.4, strokeCap: 1 });
+const traceStroke = add(T.Stroke, { parentId: trace, thickness: 1.2, strokeCap: 1 });
 add(T.SolidColor, { parentId: traceStroke, colorValue: BRANCO });
 const traceTrim = add(T.TrimPath, {
   parentId: traceStroke,
@@ -167,7 +163,7 @@ const discharge = [0, 1].map((k) => {
     // A primeira leva sai do raio; a segunda, da borda do símbolo que acabou de surgir.
     const radius = k ? 84 : 16;
     const from = [Math.cos(angle) * radius, Math.sin(angle) * radius];
-    line(group, jagged(from, angle, (k ? 40 : 90) + random() * 45, 8 - k * 3), 2, CREME);
+    line(group, jagged(from, angle, (k ? 40 : 90) + random() * 45, 8 - k * 3), 0.6);
   }
   return group;
 });
@@ -178,8 +174,8 @@ const halo = (name, strength, size) => {
   glowFill(shape, AMARELO, strength, size / 2);
   return shape;
 };
-const glow = halo('halo', 0.42, 260);
-const flash = halo('clarao', 0.85, 420);
+const glow = halo('halo', 0.26, 260);
+const flash = halo('clarao', 0.5, 420);
 
 // ── Sequência ───────────────────────────────────────────────────────────────────────────────
 /** Logotipo pronto: é o repouso e também o último quadro da sequência. */
