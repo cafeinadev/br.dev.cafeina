@@ -45,8 +45,188 @@
   margin: 0;
 }
 
+/* Hero: a escultura ocupa o lado direito, sem moldura, e o título passa por cima. */
+.hub-hero {
+  position: relative;
+  display: flex;
+  min-height: min(34rem, 68svh);
+  align-items: center;
+  padding-block: var(--cd-space-48);
+}
+
+.hub-hero .lab-hero__copy {
+  position: relative;
+  width: min(35rem, 46%);
+}
+
+.hub-hero h1 {
+  font-size: clamp(4rem, 10vw, 8.75rem);
+  line-height: 0.86;
+}
+
+.hub-hero__art {
+  position: absolute;
+  inset-block: 0;
+  left: 36%;
+  /* Passa da coluna sem encostar na barra de rolagem. */
+  right: calc(-1 * clamp(0rem, (100vw - 100%) / 2 - 1rem, 8rem));
+  margin: 0;
+}
+
+.hub-hero__art :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hub-hero__art img {
+  object-fit: cover;
+  mix-blend-mode: lighten;
+  mask-image: radial-gradient(closest-side, #000 65%, transparent);
+}
+
+.hub-hero__art canvas {
+  mask-image: linear-gradient(#000 92%, transparent);
+}
+
+.hub-hero__art [hidden] {
+  display: none;
+}
+
+/* Menu: quatro colunas, um estúdio por linha, com o ícone do menu em Rive. */
 .hub-index {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding-block: 0;
+  border-bottom: 0;
+}
+
+.hub-index .experience-index__group {
+  gap: var(--cd-space-12);
+  padding: var(--cd-space-24) 0 var(--cd-space-16) var(--cd-space-24);
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.hub-index .experience-index__group:first-child {
+  padding-left: 0;
+}
+
+.hub-index .experience-index__group + .experience-index__group {
+  border-left: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+}
+
+.hub-index .experience-index__links {
+  display: grid;
+  gap: 0;
+}
+
+.hub-index a {
+  gap: var(--cd-space-12);
+  min-height: 3.25rem;
+  padding: var(--cd-space-4) 0;
+  border: 0;
+  border-radius: var(--cd-radius-md);
+  color: var(--cd-color-text-primary);
+  font-size: 1.125rem;
+  line-height: 1.15;
+}
+
+.hub-index svg {
+  flex: none;
+  width: 2.5rem;
+  height: 2.75rem;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--cd-color-surface-elevated-dark-hover);
+  fill: none;
+  stroke: var(--cd-color-brand-energy);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hub-index a:is(:hover, :focus-visible) svg {
+  background: var(--cd-color-brand-energy);
+  stroke: var(--cd-color-background-deep);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hub-index svg {
+    transition: background-color var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard);
+  }
+
+  .hub-index a:is(:hover, :focus-visible) path {
+    stroke-dasharray: 1;
+    animation: hub-icon-draw var(--cd-motion-duration-emphasis) var(--cd-motion-easing-standard);
+  }
+
+  @keyframes hub-icon-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+@media (max-width: 60rem) {
+  .hub-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hub-index .experience-index__group:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .hub-index .experience-index__group:nth-child(n + 3) {
+    border-top: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .hub-hero {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    min-height: 0;
+    padding-block: var(--cd-space-32) var(--cd-space-16);
+  }
+
+  .hub-hero .lab-hero__copy {
+    width: auto;
+  }
+
+  .hub-hero h1 {
+    font-size: clamp(2.5rem, 17vw, 7rem);
+  }
+
+  .hub-hero__art {
+    position: relative;
+    inset: auto;
+    height: min(62vw, 22rem);
+    margin-top: calc(-1 * var(--cd-space-16));
+  }
+
+  .hub-index .experience-index__group {
+    padding-block: var(--cd-space-16) var(--cd-space-12);
+  }
+
+  .hub-index .experience-index__group:nth-child(even) {
+    padding-left: var(--cd-space-8);
+  }
+
+  .hub-index a {
+    gap: var(--cd-space-8);
+    font-size: 1rem;
+  }
+
+  .hub-index svg {
+    width: 2rem;
+    height: 2.25rem;
+  }
 }
 
 .hub-section {

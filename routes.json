@@ -323,7 +323,7 @@
       "chunkPrefix": "rive-runtime-",
       "rawBytes": 260000,
       "gzipBytes": 75000,
-      "note": "Exceção documentada (#66): @rive-app/canvas-lite só no chunk rive-runtime, baixado quando #rive-mark (Interaction) ou #rive-motion (Branding) se aproxima."
+      "note": "Exceção documentada (#66): @rive-app/canvas-lite só no chunk rive-runtime, baixado quando #rive-mark (Interaction) ou #rive-motion (Branding) se aproxima ou quando o menu do Lab é usado."
     },
     "riveWasm": {
       "filePrefix": "rive-",
@@ -387,6 +387,8 @@
       "rive-runtime",
       "rive-mark",
       "rive-motion",
+      "lab-menu",
+      "hero-rings",
       "depth-parallax",
       "commerce-studio",
       "ai-matrix",

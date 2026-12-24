@@ -1,0 +1,296 @@
+.lab-menu {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: var(--cd-space-16) var(--cd-space-24);
+  border: 0;
+  background: var(--cd-color-background-deep);
+  color: var(--cd-color-text-primary);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.lab-menu[open] {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: var(--cd-space-12);
+  justify-items: center;
+}
+
+.lab-menu__bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cd-space-12);
+  width: 100%;
+  max-width: 70rem;
+}
+
+.lab-menu__bar h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.lab-menu__actions {
+  display: flex;
+  gap: var(--cd-space-8);
+}
+
+.lab-menu__actions a,
+.lab-menu__actions button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: var(--cd-space-8) var(--cd-space-16);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-pill);
+  background: transparent;
+  color: var(--cd-color-text-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: var(--cd-font-weight-semibold);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lab-menu__actions :is(a, button):hover {
+  border-color: var(--cd-color-brand-energy);
+  color: var(--cd-color-brand-energy);
+}
+
+/* A colmeia: o Rive desenha e os links ficam por cima, na mesma geometria (lab-menu-data.ts). */
+.lab-menu__comb {
+  position: relative;
+  align-self: center;
+  width: min(100%, calc((100dvh - 9.5rem) * var(--wide-w) / var(--wide-h)));
+  min-width: 44rem;
+  max-width: 70rem;
+  aspect-ratio: var(--wide-w) / var(--wide-h);
+  container-type: inline-size;
+}
+
+/* O desenho sobra em volta da colmeia (BLEED), para a luz não ser cortada na borda. */
+.lab-menu__comb :is(canvas, img) {
+  position: absolute;
+  top: calc(var(--bleed) / var(--wide-h) * -100%);
+  left: calc(var(--bleed) / var(--wide-w) * -100%);
+  display: block;
+  width: calc((var(--bleed) * 2 / var(--wide-w) + 1) * 100%);
+  height: calc((var(--bleed) * 2 / var(--wide-h) + 1) * 100%);
+  max-width: none;
+  pointer-events: none;
+}
+
+.lab-menu__comb [hidden],
+.lab-menu__comb .lab-menu__canvas--tall {
+  display: none;
+}
+
+.lab-menu__group {
+  position: absolute;
+  top: calc(var(--group-y) / var(--wide-h) * 100%);
+  left: 0;
+  width: 14cqi;
+  margin: 0;
+  translate: 0 -50%;
+  color: var(--cd-color-brand-energy);
+  font-size: clamp(0.8rem, 1.65cqi, 1.05rem);
+  font-weight: var(--cd-font-weight-semibold);
+  line-height: 1.25;
+}
+
+.lab-menu__studio {
+  --hexagon: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  position: absolute;
+  top: calc(var(--wide-y) / var(--wide-h) * 100%);
+  left: calc(var(--wide-x) / var(--wide-w) * 100%);
+  width: calc(var(--wide-r) * 1.732 / var(--wide-w) * 100%);
+  aspect-ratio: 0.866;
+  translate: -50% -50%;
+  clip-path: var(--hexagon);
+  color: var(--cd-color-text-primary);
+  font-size: clamp(0.75rem, 1.8cqi, 1.15rem);
+  font-weight: var(--cd-font-weight-semibold);
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+}
+
+.lab-menu__studio span {
+  position: absolute;
+  inset: 61% 5% auto;
+}
+
+.lab-menu__studio[aria-current]::after {
+  content: '';
+  position: absolute;
+  bottom: 10%;
+  left: 50%;
+  width: 0.45em;
+  aspect-ratio: 0.866;
+  translate: -50% 0;
+  background: currentColor;
+  clip-path: var(--hexagon);
+}
+
+/* Anel do foco e do destaque parado: o recorte em hexágono esconderia um outline comum. */
+.lab-menu__studio::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ring, transparent);
+  clip-path: polygon(
+    evenodd,
+    50% 0,
+    100% 25%,
+    100% 75%,
+    50% 100%,
+    0 75%,
+    0 25%,
+    50% 0,
+    50% 4%,
+    3.5% 27%,
+    3.5% 73%,
+    50% 96%,
+    96.5% 73%,
+    96.5% 27%,
+    50% 4%
+  );
+}
+
+.lab-menu__studio:focus-visible {
+  --ring: var(--cd-color-brand-energy);
+  outline: none;
+}
+
+.lab-menu__studio[data-active] {
+  --ring: var(--cd-color-brand-energy);
+  color: var(--cd-color-brand-energy);
+}
+
+/* Com o Rive ativo, o hexágono fica amarelo: o texto escurece e o anel só marca o foco. */
+.lab-menu__comb[data-live] .lab-menu__studio[data-active] {
+  --ring: transparent;
+  color: var(--cd-color-background-deep);
+}
+
+/* Na entrada, o destaque espera a colmeia se montar. */
+.lab-menu__comb[data-opening] .lab-menu__studio[data-active] {
+  color: var(--cd-color-text-primary);
+}
+
+.lab-menu__comb[data-live] .lab-menu__studio[data-active]:focus-visible {
+  --ring: var(--cd-color-background-deep);
+}
+
+.lab-menu__about {
+  position: relative;
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--cd-color-text-muted-on-dark);
+  text-align: center;
+}
+
+@media (max-width: 47.99rem) {
+  .lab-menu {
+    padding: var(--cd-space-12) var(--cd-space-16) var(--cd-space-24);
+  }
+
+  .lab-menu[open] {
+    grid-template-rows: auto auto;
+    align-content: start;
+  }
+
+  .lab-menu__bar h2 {
+    font-size: 1.05rem;
+  }
+
+  .lab-menu__actions a,
+  .lab-menu__actions button {
+    padding-inline: var(--cd-space-12);
+  }
+
+  .lab-menu__comb {
+    width: min(100%, 27rem);
+    min-width: 0;
+    aspect-ratio: var(--tall-w) / var(--tall-h);
+  }
+
+  .lab-menu__comb :is(canvas, img) {
+    top: calc(var(--bleed) / var(--tall-h) * -100%);
+    left: calc(var(--bleed) / var(--tall-w) * -100%);
+    width: calc((var(--bleed) * 2 / var(--tall-w) + 1) * 100%);
+    height: calc((var(--bleed) * 2 / var(--tall-h) + 1) * 100%);
+  }
+
+  .lab-menu__comb .lab-menu__canvas--wide {
+    display: none;
+  }
+
+  .lab-menu__comb .lab-menu__canvas--tall:not([hidden]) {
+    display: block;
+  }
+
+  /* Três por linha não acompanham os grupos: o nome segue só para o leitor de tela. */
+  .lab-menu__group {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .lab-menu__studio {
+    top: calc(var(--tall-y) / var(--tall-h) * 100%);
+    left: calc(var(--tall-x) / var(--tall-w) * 100%);
+    width: calc(var(--tall-r) * 1.732 / var(--tall-w) * 100%);
+    font-size: clamp(0.7rem, 3.6cqi, 0.95rem);
+  }
+
+  .lab-menu__studio span {
+    inset: 59% 2% auto;
+  }
+
+  .lab-menu__about {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-menu {
+    transition: opacity var(--cd-motion-duration-transition) var(--cd-motion-easing-standard);
+  }
+
+  @starting-style {
+    .lab-menu[open] {
+      opacity: 0;
+    }
+  }
+
+  .lab-menu__studio {
+    transition: color var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard);
+  }
+
+  /* Os nomes chegam com os ícones, na mesma onda. */
+  .lab-menu__comb[data-opening] :is(.lab-menu__studio, .lab-menu__group) {
+    animation: lab-menu-in var(--cd-motion-duration-transition) var(--delay, 0ms) both;
+  }
+
+  @keyframes lab-menu-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .lab-menu__studio {
+    clip-path: none;
+  }
+
+  .lab-menu__studio:is(:focus-visible, [data-active]) {
+    outline: 2px solid Highlight;
+  }
+}

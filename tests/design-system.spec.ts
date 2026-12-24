@@ -858,6 +858,17 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
     );
     await expect(page.locator('.hub-feature')).toHaveCount(3);
 
+    // Hero: escultura ao vivo com movimento, foto com movimento reduzido
+    const art = page.locator('.hub-hero__art');
+    await setReducedMotion(page, 'no-preference');
+    await page.reload();
+    await expect(art.locator('canvas')).toBeVisible();
+    await expect(art.locator('img')).toBeHidden();
+    await setReducedMotion(page, 'reduce');
+    await expect(art.locator('img')).toBeVisible();
+    await expect(art.locator('canvas')).toBeHidden();
+    await setReducedMotion(page, 'no-preference');
+
     // As âncoras antigas da home continuam levando ao card ou à demo certa
     for (const id of [
       'movimento',
@@ -1400,7 +1411,7 @@ test.describe('Interaction & Sonic Lab (/lab/interaction/) (#30, #31)', () => {
     // #30 Universal Command Palette invoked from /lab/ via keyboard shortcut
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/lab/');
-    const hubCmdBtn = page.locator('.experience-cmd-btn');
+    const hubCmdBtn = page.locator('[data-cmd-open]');
     await hubCmdBtn.focus();
     await page.keyboard.press('Control+k');
     const cmdDialog = page.locator('#cd-cmd-dialog');
@@ -1698,6 +1709,71 @@ test.describe('Brand motion em Rive (/lab/branding/#rive-motion)', () => {
     await expect(page.locator('#rm-canvas')).toBeHidden();
     await expect(play).toBeDisabled();
     await expect(status).toContainText('Movimento reduzido');
+  });
+});
+
+test.describe('Menu do Lab em Rive', () => {
+  test('link sem JS, Rive só no uso, teclado, foco, celular, movimento reduzido e axe', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/branding/');
+    await noJsPage.locator('[data-lab-menu-open]').click();
+    await expect(noJsPage).toHaveURL(/\/lab\/#estudios$/);
+    await noJsContext.close();
+
+    const requested: string[] = [];
+    page.on('request', (req) => requested.push(req.url()));
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await setReducedMotion(page, 'no-preference');
+    await page.goto('/lab/typography/');
+    await nextRenderingUpdate(page);
+    expect(requested.filter((url) => /rive-runtime|lab-menu|\.wasm|\.riv/.test(url))).toEqual([]);
+
+    const button = page.locator('[data-lab-menu-open]');
+    const menu = page.locator('.lab-menu');
+    const comb = page.locator('.lab-menu__comb');
+    const studio = (name: string) => menu.getByRole('link', { name, exact: true });
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeVisible();
+    await expect(comb).toHaveAttribute('data-live', '', { timeout: 15_000 });
+    await expect(comb.locator('img')).toBeHidden();
+    await expect(menu.locator('.lab-menu__studio')).toHaveCount(15);
+
+    // Começa no estúdio da página e anda pela colmeia com as setas.
+    await expect(studio('Typography')).toBeFocused();
+    await expect(studio('Typography')).toHaveAttribute('aria-current', 'page');
+    await page.keyboard.press('ArrowRight');
+    await expect(studio('Interaction')).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(studio('Interaction')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(studio('Interaction')).not.toBeFocused();
+    await studio('Film').hover();
+    await expect(studio('Film')).toHaveAttribute('data-active', '');
+    await expect(menu.locator('[data-active]')).toHaveCount(1);
+    expect((await new AxeBuilder({ page }).include('.lab-menu').analyze()).violations).toEqual([]);
+
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(button).toBeFocused();
+
+    // Celular: outra colmeia, sem rolagem lateral.
+    await page.setViewportSize({ width: 320, height: 640 });
+    await button.click();
+    await expect(comb).toHaveAttribute('data-live', '', { timeout: 15_000 });
+    await expect(comb.locator('.lab-menu__canvas--tall')).toBeVisible();
+    await expect(comb.locator('.lab-menu__canvas--wide')).toBeHidden();
+    await assertNoHorizontalOverflow(page);
+
+    await setReducedMotion(page, 'reduce');
+    await expect(comb.locator('img')).toBeVisible();
+    await expect(comb.locator('.lab-menu__canvas--tall')).toBeHidden();
+    await studio('Film').click();
+    await expect(page).toHaveURL(/\/lab\/film\/$/);
   });
 });
 

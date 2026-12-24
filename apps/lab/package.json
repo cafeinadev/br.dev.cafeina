@@ -2,6 +2,7 @@
   "name": "@cafeina/lab",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "APP=creative-lab vite --config ../../vite.config.js --port 4500",
     "build": "tsc -p tsconfig.json && APP=creative-lab vite build --config ../../vite.config.js",

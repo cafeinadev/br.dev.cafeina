@@ -1,3 +1,5 @@
+import { initLabMenu } from './menu-button';
+
 export function initLabVideos(): MediaQueryList {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const videos = document.querySelectorAll('video');
@@ -14,16 +16,12 @@ export function initLabVideos(): MediaQueryList {
     }
   });
 
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((items) => {
-      for (const { isIntersecting, target } of items) {
-        if (!isIntersecting && target instanceof HTMLVideoElement && !target.paused) {
-          target.pause();
-        }
-      }
-    });
-    videos.forEach((v) => io.observe(v));
-  }
+  const io = new IntersectionObserver((items) => {
+    for (const { isIntersecting, target } of items) {
+      if (!isIntersecting) (target as HTMLVideoElement).pause();
+    }
+  });
+  videos.forEach((v) => io.observe(v));
 
   reduced.addEventListener('change', ({ matches }) => {
     if (matches) videos.forEach((v) => v.pause());
@@ -32,17 +30,15 @@ export function initLabVideos(): MediaQueryList {
   return reduced;
 }
 
-let cmdReady = false;
-
+/** Liga os botões do topo, Buscar (também ⌘K) e Menu. Cada página chama uma vez. */
 export function initCommandPaletteHotkey(): void {
-  if (cmdReady) return;
-  cmdReady = true;
+  initLabMenu();
 
   const open = (trigger: HTMLElement | null) =>
     void import('./command-palette').then((m) => m.openCommandPalette({ trigger }));
 
   document.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       open(document.activeElement as HTMLElement | null);
     }
@@ -61,28 +57,18 @@ export function observeSections(
   loaders: Record<string, (section: HTMLElement) => Promise<void>>,
 ): void {
   initCommandPaletteHotkey();
-  const entries = Object.entries(loaders);
-  if (!entries.length) return;
-
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(
-      (list) => {
-        for (const { isIntersecting, target } of list) {
-          if (!isIntersecting) continue;
-          io.unobserve(target);
-          void loaders[target.id]?.(target as HTMLElement).catch(() => {});
-        }
-      },
-      { rootMargin: '240px' },
-    );
-    for (const [id] of entries) {
-      const el = document.getElementById(id);
-      if (el) io.observe(el);
-    }
-  } else {
-    for (const [id, fn] of entries) {
-      const el = document.getElementById(id);
-      if (el) void fn(el).catch(() => {});
-    }
+  const io = new IntersectionObserver(
+    (list) => {
+      for (const { isIntersecting, target } of list) {
+        if (!isIntersecting) continue;
+        io.unobserve(target);
+        void loaders[target.id]?.(target as HTMLElement).catch(() => {});
+      }
+    },
+    { rootMargin: '240px' },
+  );
+  for (const id of Object.keys(loaders)) {
+    const el = document.getElementById(id);
+    if (el) io.observe(el);
   }
 }

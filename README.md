@@ -1,6 +1,6 @@
 # Cafeína Dev
 
-A landing e o Design System são sites estáticos construídos com Vite. O Design System (versão 3.1) usa TypeScript em modo estrito. O filme Luz de estúdio carrega GSAP e ScrollTrigger ao ativar a exploração pela rolagem, o Spatial Design de `/lab/spatial/` baixa o Three.js quando a seção aparece (com o GLSL puro desenhando até ele chegar), o Produto 3D só carrega a cena e o modelo depois do clique, e os símbolos em Rive de `/lab/interaction/` e `/lab/branding/` baixam o runtime só quando a seção se aproxima da tela.
+A landing e o Design System são sites estáticos construídos com Vite. O Design System (versão 3.1) usa TypeScript em modo estrito. O filme Luz de estúdio carrega GSAP e ScrollTrigger ao ativar a exploração pela rolagem, o Spatial Design de `/lab/spatial/` baixa o Three.js quando a seção aparece (com o GLSL puro desenhando até ele chegar), o Produto 3D só carrega a cena e o modelo depois do clique, e os símbolos em Rive de `/lab/interaction/` e `/lab/branding/` baixam o runtime só quando a seção se aproxima da tela, e o menu do Lab, também em Rive, só quando é usado.
 
 As regras do projeto (orçamentos, dependências e suas exceções, ferramentas permitidas com critério, matriz de qualidade, CI e merge) estão em [SPEC.md](SPEC.md), com os números gerados por `npm run spec:export`.
 
@@ -132,6 +132,20 @@ A seção `#rive-motion` de `/lab/branding/` fica ao lado das versões em SVG e 
 - **Arquivo gerado por código:** `scripts/rive/marca-motion.mjs` escreve `apps/lab/media/marca-motion.riv` com a state machine `Abertura` e o gatilho `tocar`, a partir de `raio.svg` e `horizontal-principal.svg` (letras brancas, para o fundo escuro). O repouso e o último quadro são o logotipo oficial. O formato binário, a leitura dos SVGs e o pôster ficam em `scripts/rive/riv.mjs`, usado também pelo `marca.mjs`. `npm run rive:build` regenera os dois arquivos e os pôsteres, e o `doctor` confere os dois.
 - **Página:** `apps/lab/rive-motion.ts` toca a abertura uma vez, quando o palco aparece. **Repetir abertura** ou um clique no palco tocam de novo, e o `role="status"` avisa o começo e o fim.
 - **Movimento e economia:** a sequência dura quatro segundos, sem loop, e pausa fora da tela. Os arcos são finos e só a descarga clareia o palco, uma vez. Sem JavaScript, sem WASM ou com `prefers-reduced-motion` fica o pôster do logotipo, com o botão desligado.
+
+### Menu do Lab em Rive
+
+O botão **Menu** do topo do Lab abre uma colmeia em tela cheia, com um hexágono e um ícone animado por estúdio.
+
+- **Dados e geometria:** `apps/lab/lab-menu-data.ts` lista os estúdios, em quatro grupos, e calcula o centro de cada hexágono. O gerador do `.riv` e a página leem o mesmo arquivo, então os nomes, que são links em HTML, caem em cima do desenho. Uma rota nova do Lab precisa entrar nessa lista (o `scripts/rive-marca.test.mjs` cobra); sem ícone próprio em `scripts/rive/menu.mjs`, ela recebe um hexágono.
+- **Arquivos gerados por código:** `scripts/rive/menu.mjs` escreve `menu-wide.riv` (uma linha por grupo) e `menu-tall.riv` (celular), com os pôsteres. A state machine `Menu` tem as entradas `aberto`, `pronto`, `pointerX`/`pointerY` e uma `e<n>` por estúdio.
+- **Página:** `apps/lab/lab-menu.ts` monta um `<dialog>`. Ponteiro e foco acendem o hexágono, as setas andam para o vizinho, `Esc` fecha e o foco volta ao botão. O estúdio da página atual já abre em destaque.
+- **Economia:** nada do menu entra no JS inicial. O Rive chega quando o ponteiro alcança o botão ou o menu abre. Sem WASM ou com `prefers-reduced-motion` fica o pôster, com um anel no estúdio em destaque. Sem JavaScript, o botão leva à grade de estúdios da home.
+
+### Home do Lab: Hero e menu de estúdios
+
+- **Hero:** `apps/lab/hero-rings.ts` desenha ao vivo, em canvas 2D, a escultura de anéis de `aneis.webp`. Ela gira ao entrar e repousa. O ponteiro a inclina e acende os anéis próximos, o clique solta um pulso, e cada grupo do menu abaixo dá outra forma a ela. Só redesenha enquanto algo muda. Sem JavaScript ou com `prefers-reduced-motion` fica a foto.
+- **Menu de estúdios:** `apps/lab/partials/lab-specialty-nav.html` é gerado por `scripts/rive/menu.mjs` a partir de `lab-menu-data.ts`, com os mesmos ícones da colmeia em SVG. Não edite o HTML à mão: rode `npm run rive:build`. O `doctor` confere se ele está em dia.
 
 ### Regressão visual
 
