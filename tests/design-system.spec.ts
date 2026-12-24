@@ -1642,6 +1642,76 @@ test.describe('Símbolo interativo em Rive (/lab/interaction/#rive-mark) (#66)',
   });
 });
 
+test.describe('Brand motion em Rive (/lab/branding/#rive-motion)', () => {
+  test('pôster sem JS, momentos em sequência, espera com parada, toque, movimento reduzido e axe', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/branding/#rive-motion');
+    await expect(noJsPage.locator('#rm-poster')).toBeVisible();
+    await expect(noJsPage.locator('#rm-canvas')).toBeHidden();
+    await expect(noJsPage.locator('[data-rm="abertura"]')).toBeDisabled();
+    await noJsContext.close();
+
+    const requested: string[] = [];
+    page.on('request', (req) => requested.push(req.url()));
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await setReducedMotion(page, 'no-preference');
+    await page.goto('/lab/branding/');
+    await nextRenderingUpdate(page);
+    expect(requested.filter((url) => /rive-runtime|\.wasm|\.riv/.test(url))).toEqual([]);
+
+    const stage = page.locator('#rm-stage');
+    const status = page.locator('#rm-status');
+    const moment = (name: string) => page.locator(`[data-rm="${name}"]`);
+    await stage.scrollIntoViewIfNeeded();
+    // A abertura toca sozinha na primeira vez e termina no símbolo pronto.
+    await expect(status).toContainText('Abertura', { timeout: 15_000 });
+    await expect(page.locator('#rm-canvas')).toBeVisible();
+    await expect(page.locator('#rm-poster')).toBeHidden();
+    await expect(moment('abertura')).toHaveAttribute('aria-current', 'true');
+    await expect(moment('abertura')).not.toHaveAttribute('aria-current', /./);
+
+    // Teclado: a espera fica em loop até o mesmo botão parar.
+    await moment('espera').focus();
+    await page.keyboard.press('Enter');
+    await expect(status).toContainText('Espera');
+    await expect(moment('espera')).toHaveText('Parar espera');
+    await expect(moment('espera')).toHaveAttribute('aria-current', 'true');
+    await page.keyboard.press('Enter');
+    await expect(status).toContainText('Pronto');
+    await expect(moment('espera')).toHaveText('Espera');
+    await expect(moment('espera')).not.toHaveAttribute('aria-current', /./);
+
+    // Da espera direto para a conclusão, como num envio.
+    await moment('envio').click();
+    await expect(status).toContainText('Espera');
+    await expect(status).toContainText('Conclusão');
+    await expect(moment('conclusao')).toHaveAttribute('aria-current', 'true');
+    await expect(moment('conclusao')).not.toHaveAttribute('aria-current', /./);
+    await expect(moment('espera')).toHaveText('Espera');
+
+    await moment('toque').click();
+    await expect(status).toContainText('Reação');
+    await moment('abertura').click();
+    await expect(status).toContainText('Abertura');
+    await stage.click();
+    await expect(status).toContainText('Reação');
+
+    expect((await new AxeBuilder({ page }).include('#rive-motion').analyze()).violations).toEqual(
+      [],
+    );
+
+    await setReducedMotion(page, 'reduce');
+    await expect(page.locator('#rm-poster')).toBeVisible();
+    await expect(page.locator('#rm-canvas')).toBeHidden();
+    await expect(moment('envio')).toBeDisabled();
+    await expect(status).toContainText('Movimento reduzido');
+  });
+});
+
 test.describe('Produto 3D: Blender + Three.js (/lab/spatial/) (#71)', () => {
   test('pôster sem JS, Three.js só após o clique, teclado, acabamentos, movimento reduzido e axe', async ({
     browser,

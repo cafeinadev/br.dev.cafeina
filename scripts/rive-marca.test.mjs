@@ -28,3 +28,16 @@ test('a carga dura o mesmo no .riv e no Lab', () => {
 test('marca.riv cabe no orçamento de animação (≤ 32 KiB)', () => {
   assert.ok(riv.length <= 32 * 1024, `${riv.length} B`);
 });
+
+const motion = readFileSync(new URL('../apps/lab/media/marca-motion.riv', import.meta.url));
+
+test('marca-motion.riv expõe o contrato usado pelo Lab e cabe no orçamento', () => {
+  assert.equal(motion.subarray(0, 4).toString('latin1'), 'RIVE');
+  const text = motion.toString('latin1');
+  const inputs = ['abrir', 'espera', 'concluir', 'toque', 'hover', 'pointerX', 'pointerY'];
+  const states = ['pronto', 'abertura', 'espera', 'conclusao', 'calmo', 'toque'];
+  for (const name of ['Marca', 'Momentos', ...inputs, ...states]) {
+    assert.ok(text.includes(name), `falta "${name}" no .riv`);
+  }
+  assert.ok(motion.length <= 32 * 1024, `${motion.length} B`);
+});

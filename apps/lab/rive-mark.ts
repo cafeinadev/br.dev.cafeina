@@ -36,7 +36,7 @@ export function mountRiveMark(section: HTMLElement): void {
   const say = (text: string) => {
     if (status) status.textContent = text;
   };
-  let mark: import('./rive-runtime').RiveMark | null = null;
+  let mark: import('./rive-runtime').RivePlayer | null = null;
   let ready = false;
   let loading = false;
   let visible = true;
@@ -147,11 +147,13 @@ export function mountRiveMark(section: HTMLElement): void {
     loading = true;
     say('Carregando o runtime do Rive (WASM)…');
     import('./rive-runtime')
-      .then(({ createRiveMark }) => {
-        mark = createRiveMark(
+      .then(({ createRivePlayer }) => {
+        mark = createRivePlayer({
           canvas,
-          rivUrl,
-          () => {
+          src: rivUrl,
+          stateMachine: 'Interacao',
+          required: ['hover', 'pulse'],
+          onReady: () => {
             ready = true;
             mark?.look(look.x, look.y);
             mark?.set('hover', hovered || focused);
@@ -166,8 +168,8 @@ export function mountRiveMark(section: HTMLElement): void {
             sync();
             say('Rive ativo: passe o ponteiro, clique ou segure o símbolo.');
           },
-          (message) => showPoster(`Rive indisponível (${message}): pôster estático.`),
-        );
+          onError: (message) => showPoster(`Rive indisponível (${message}): pôster estático.`),
+        });
       })
       .catch(() => showPoster('Rive indisponível (falha de rede): pôster estático.'));
   };

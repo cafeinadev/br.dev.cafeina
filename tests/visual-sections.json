@@ -30,6 +30,12 @@
       "path": "/lab/interaction/",
       "selector": "#rive-stage",
       "reason": "Símbolo em Rive: com movimento reduzido fica o pôster com o estado final do destaque."
+    },
+    {
+      "name": "branding-rive",
+      "path": "/lab/branding/",
+      "selector": "#rm-stage",
+      "reason": "Brand motion em Rive: com movimento reduzido fica o pôster do símbolo pronto."
     }
   ]
 }
