@@ -3,19 +3,25 @@
  * servidos pelo próprio site, sem CDN. Exceção documentada à regra de zero dependências (SPEC.md);
  * nunca entra na landing nem no JS inicial de rota.
  */
-import { Fit, Layout, Rive, RuntimeLoader } from '@rive-app/canvas-lite';
+import { Fit, Layout, Rive, RuntimeLoader, type StateMachineInput } from '@rive-app/canvas-lite';
 import wasmUrl from '@rive-app/canvas-lite/rive.wasm?url';
 
 RuntimeLoader.setWasmUrl(wasmUrl);
 RuntimeLoader.setWasmFallbackUrl(null);
 RuntimeLoader.setWasmThreadsUrl(null);
-// O arquivo gerado usa entradas de state machine (hover e pulse); o aviso de depreciação delas
+// O arquivo gerado usa entradas de state machine; o aviso de depreciação delas
 // não ajuda quem visita o Lab.
 Rive.suppressDeprecationWarnings = ['state-machine-inputs'];
 
+/** Entradas da state machine "Interacao". Só hover e pulse são obrigatórias no arquivo. */
+export type RiveFlag = 'hover' | 'idle' | 'press';
+export type RiveTrigger = 'pulse' | 'burst';
+
 export interface RiveMark {
-  setHover(on: boolean): void;
-  pulse(): void;
+  set(name: RiveFlag, on: boolean): void;
+  fire(name: RiveTrigger): void;
+  /** Posição do ponteiro no palco, de -100 a 100 em cada eixo. */
+  look(x: number, y: number): void;
   play(): void;
   pause(): void;
   resize(): void;
@@ -27,8 +33,7 @@ export function createRiveMark(
   onReady: () => void,
   onError: (message: string) => void,
 ): RiveMark {
-  let hover: { value: boolean | number } | undefined;
-  let trigger: { fire(): void } | undefined;
+  const inputs = new Map<string, StateMachineInput>();
   const rive = new Rive({
     src,
     canvas,
@@ -40,11 +45,8 @@ export function createRiveMark(
     enableRiveAssetCDN: false,
     onLoad: () => {
       rive.resizeDrawingSurfaceToCanvas();
-      const inputs = rive.stateMachineInputs('Interacao') ?? [];
-      hover = inputs.find((input) => input.name === 'hover');
-      const pulse = inputs.find((input) => input.name === 'pulse');
-      trigger = pulse ? { fire: () => pulse.fire() } : undefined;
-      if (!hover || !trigger) {
+      for (const input of rive.stateMachineInputs('Interacao') ?? []) inputs.set(input.name, input);
+      if (!inputs.has('hover') || !inputs.has('pulse')) {
         onError('o arquivo .riv não tem as entradas hover e pulse');
         return;
       }
@@ -52,11 +54,17 @@ export function createRiveMark(
     },
     onLoadError: () => onError('falha ao carregar o .riv ou o WASM'),
   });
+  const setValue = (name: string, value: boolean | number) => {
+    const input = inputs.get(name);
+    if (input) input.value = value;
+  };
   return {
-    setHover: (on) => {
-      if (hover) hover.value = on;
+    set: setValue,
+    fire: (name) => inputs.get(name)?.fire(),
+    look: (x, y) => {
+      setValue('pointerX', x);
+      setValue('pointerY', y);
     },
-    pulse: () => trigger?.fire(),
     play: () => rive.play('Interacao'),
     pause: () => rive.pause('Interacao'),
     resize: () => rive.resizeDrawingSurfaceToCanvas(),

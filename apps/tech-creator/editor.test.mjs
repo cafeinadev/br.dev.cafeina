@@ -4,6 +4,22 @@ import AxeBuilder from '@axe-core/playwright';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
+test('o contrato Figma preserva a ordem e mapeia cada card a camadas editáveis', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const output = execFileSync('node', ['figma-manifest.mjs', '--json'], {
+    cwd: new URL('.', import.meta.url),
+    encoding: 'utf8',
+  });
+  const manifest = JSON.parse(output);
+  assert.equal(manifest.fileKey, 'IB4ermWf5FmJswTGZ3PMI2');
+  assert.deepEqual(manifest.order, ['capa', 'estrutura', 'titulo', 'composicao', 'tipografia', 'revisao']);
+  for (const id of manifest.order) {
+    assert.match(manifest.cards[id].frameId, /^\d+:\d+$/);
+    assert.match(manifest.cards[id].titleNodeId, /^\d+:\d+$/);
+    assert.match(manifest.cards[id].bodyNodeId, /^\d+:\d+$/);
+  }
+});
+
 test('editar e restaurar um card preserva os demais e a prévia corresponde à seleção', async (t) => {
   const server = await createServer({ server: { host: '127.0.0.1', port: 0 } });
   t.after(() => server.close());

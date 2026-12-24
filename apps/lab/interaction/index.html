@@ -644,15 +644,16 @@
           <h2 id="rive-title">Símbolo interativo em <span lang="en">Rive</span></h2>
           <p>
             O símbolo da Cafeína Dev como um arquivo <code>.riv</code> com uma
-            <em lang="en">state machine</em>: passar o ponteiro ou focar abre as quatro peças e
-            acende o raio, e o clique (ou <kbd>Enter</kbd>/<kbd>Espaço</kbd>) solta um pulso de
-            energia.
+            <em lang="en">state machine</em>. Passar o ponteiro ou focar abre as quatro peças e
+            acende o raio, e a luz e a espessura seguem o ponteiro. Um clique (ou
+            <kbd>Enter</kbd>/<kbd>Espaço</kbd>) solta um pulso. Segurar até fechar o contorno
+            carrega o símbolo, e soltar dispara a descarga.
           </p>
           <dl class="experiment__notes">
             <dt>Arquivo gerado por código</dt>
             <dd>
               <code>scripts/rive/marca.mjs</code> escreve o <code>.riv</code> direto no formato do
-              runtime a partir dos SVGs oficiais (3,6 kB). Um arquivo feito no editor do Rive pode
+              runtime a partir dos SVGs oficiais (24 kB). Um arquivo feito no editor do Rive pode
               substituí-lo mantendo a state machine <code>Interacao</code> e as entradas
               <code>hover</code> e <code>pulse</code>.
             </dd>
@@ -665,7 +666,9 @@
             <dt>Movimento e economia</dt>
             <dd>
               Com <code>prefers-reduced-motion</code>, sem JavaScript ou sem WASM fica o pôster com
-              o estado final do destaque. Fora da tela ou com a aba oculta, a animação pausa.
+              o estado final do destaque. Fora da tela ou com a aba oculta, a animação pausa. O
+              botão <strong>Pausar flutuação</strong> interrompe o movimento contínuo, e o símbolo
+              segue respondendo aos gestos.
             </dd>
           </dl>
         </div>
@@ -674,7 +677,7 @@
             type="button"
             class="experiment__stage rive-stage"
             id="rive-stage"
-            aria-label="Símbolo da Cafeína Dev: disparar o pulso de energia"
+            aria-label="Símbolo da Cafeína Dev: acione para soltar um pulso ou segure para carregar"
             aria-describedby="rive-status"
           >
             <img
@@ -688,6 +691,9 @@
             />
             <canvas id="rive-canvas" width="480" height="320" aria-hidden="true" hidden></canvas>
           </button>
+          <div class="experiment__controls">
+            <button type="button" id="rive-idle" hidden>Pausar flutuação</button>
+          </div>
           <p class="experiment__note" id="rive-status" role="status" aria-live="polite">
             Sem JavaScript: pôster estático do símbolo aberto.
           </p>
