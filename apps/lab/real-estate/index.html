@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Ficha de imóvel reimaginada: galeria, plantas alternáveis com tabela de áreas, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript."
+      content="Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript."
     />
     <meta name="theme-color" content="#191b16" />
     <meta name="color-scheme" content="dark" />
@@ -23,18 +23,18 @@
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:url" content="https://design-system.cafeina.dev.br/lab/real-estate/" />
     <meta property="og:title" content="Real Estate | Cafeína Dev Design System" />
-    <meta property="og:description" content="Ficha de imóvel reimaginada: galeria, plantas alternáveis com tabela de áreas, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript." />
-    <meta property="og:image" content="https://design-system.cafeina.dev.br/brand/og/lab-real-estate.74dae04a88.jpg" />
+    <meta property="og:description" content="Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript." />
+    <meta property="og:image" content="https://design-system.cafeina.dev.br/brand/og/lab-real-estate.6c6347183e.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Real Estate: Ficha de imóvel reimaginada: galeria, plantas alternáveis com tabela de áreas, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript." />
+    <meta property="og:image:alt" content="Real Estate: Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Real Estate | Cafeína Dev Design System" />
-    <meta name="twitter:description" content="Ficha de imóvel reimaginada: galeria, plantas alternáveis com tabela de áreas, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript." />
-    <meta name="twitter:image" content="https://design-system.cafeina.dev.br/brand/og/lab-real-estate.74dae04a88.jpg" />
-    <meta name="twitter:image:alt" content="Real Estate: Ficha de imóvel reimaginada: galeria, plantas alternáveis com tabela de áreas, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript." />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","@id":"https://design-system.cafeina.dev.br/lab/real-estate/#webpage","url":"https://design-system.cafeina.dev.br/lab/real-estate/","name":"Real Estate | Cafeína Dev Design System","description":"Ficha de imóvel reimaginada: galeria, plantas alternáveis com tabela de áreas, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript.","inLanguage":"pt-BR","image":"https://design-system.cafeina.dev.br/brand/og/lab-real-estate.74dae04a88.jpg","isPartOf":{"@type":"WebSite","@id":"https://design-system.cafeina.dev.br/#website","name":"Design System da Cafeína Dev","url":"https://design-system.cafeina.dev.br/"},"author":{"@id":"https://cafeina.dev.br/#person"},"publisher":{"@id":"https://cafeina.dev.br/#organization"}}</script>
+    <meta name="twitter:description" content="Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript." />
+    <meta name="twitter:image" content="https://design-system.cafeina.dev.br/brand/og/lab-real-estate.6c6347183e.jpg" />
+    <meta name="twitter:image:alt" content="Real Estate: Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript." />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","@id":"https://design-system.cafeina.dev.br/lab/real-estate/#webpage","url":"https://design-system.cafeina.dev.br/lab/real-estate/","name":"Real Estate | Cafeína Dev Design System","description":"Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript.","inLanguage":"pt-BR","image":"https://design-system.cafeina.dev.br/brand/og/lab-real-estate.6c6347183e.jpg","isPartOf":{"@type":"WebSite","@id":"https://design-system.cafeina.dev.br/#website","name":"Design System da Cafeína Dev","url":"https://design-system.cafeina.dev.br/"},"author":{"@id":"https://cafeina.dev.br/#person"},"publisher":{"@id":"https://cafeina.dev.br/#organization"}}</script>
     <!-- og:end -->
   </head>
   <body>
@@ -44,8 +44,8 @@
         <p class="experience-kicker">Creative Lab · Creative Automation</p>
         <h1>Real Estate<span aria-hidden="true">.</span></h1>
         <p>
-          A ficha de imóvel que ajuda a decidir: fotos, plantas que se comparam lado a lado e
-          localização sem carregar mapa nem vídeo antes da hora.
+          Do catálogo à decisão: uma busca com mapa por região de Pernambuco e uma ficha de imóvel
+          com fotos, plantas lado a lado e localização sem carregar mapa nem vídeo antes da hora.
         </p>
       </header>
       <nav class="experience-index" aria-label="Navegação da rota Real Estate">
@@ -55,6 +55,7 @@
           </p>
           <div class="experience-index__links">
             <a href="/lab/">← Todos os estúdios (/lab/)</a>
+            <a href="#real-estate-search">Busca com mapa</a>
             <a href="#ficha-galeria">Galeria</a>
             <a href="#ficha-plantas">Plantas</a>
             <a href="#ficha-local">Localização</a>
@@ -65,6 +66,327 @@
       <noscript>
         <p>A ficha inteira funciona sem JavaScript, inclusive a troca de plantas.</p>
       </noscript>
+
+      <section class="experiment search" id="real-estate-search" aria-labelledby="search-title">
+        <div class="search__head">
+          <p class="experience-kicker">Catálogo · Pernambuco</p>
+          <h2 id="search-title">Busca com mapa</h2>
+          <p>
+            Do litoral ao Sertão: filtre por finalidade, região, tipo e quartos. Os filtros e a
+            contagem funcionam sem JavaScript. Com ele, o mapa também filtra e a contagem por região
+            acompanha os outros filtros.
+          </p>
+          <p class="listing__disclaimer">
+            <strong>Catálogo fictício.</strong> Os imóveis são exemplos. Municípios e bairros só
+            situam cada região.
+          </p>
+        </div>
+        <figure class="search__map">
+          <svg viewBox="0 0 600 200" aria-hidden="true" focusable="false">
+            <g data-map-region="sertao">
+              <path d="M8 96 L52 66 L140 54 L328 44 L328 170 L238 182 L150 152 L58 142 Z" />
+              <text x="168" y="102">Sertão</text>
+              <text class="map-count" x="168" y="124" data-map-count="sertao">2</text>
+            </g>
+            <g data-map-region="agreste">
+              <path d="M328 44 L476 38 L476 166 L328 170 Z" />
+              <text x="402" y="98">Agreste</text>
+              <text class="map-count" x="402" y="120" data-map-count="agreste">3</text>
+            </g>
+            <g data-map-region="rmr">
+              <path d="M476 38 L556 32 L584 100 L476 100 Z" />
+              <text x="522" y="60">Recife e norte</text>
+              <text class="map-count" x="522" y="82" data-map-count="rmr">4</text>
+            </g>
+            <g data-map-region="litoral-sul">
+              <path d="M476 100 L584 100 L560 172 L476 166 Z" />
+              <text x="522" y="126">Litoral sul</text>
+              <text class="map-count" x="522" y="148" data-map-count="litoral-sul">3</text>
+            </g>
+          </svg>
+          <figcaption>
+            Mapa esquemático de Pernambuco com o número de imóveis por região.
+          </figcaption>
+        </figure>
+        <form class="search__filters" aria-label="Filtros do catálogo">
+          <fieldset>
+            <legend>Finalidade</legend>
+            <label
+              ><input type="radio" name="finalidade" id="finalidade-todas" value="todas" checked />
+              Todas</label
+            >
+            <label
+              ><input type="radio" name="finalidade" id="finalidade-comprar" value="comprar" />
+              Comprar</label
+            >
+            <label
+              ><input type="radio" name="finalidade" id="finalidade-alugar" value="alugar" />
+              Alugar</label
+            >
+          </fieldset>
+          <fieldset>
+            <legend>Região</legend>
+            <label
+              ><input type="radio" name="regiao" id="regiao-todas" value="todas" checked /> Todo o
+              estado</label
+            >
+            <label
+              ><input type="radio" name="regiao" id="regiao-rmr" value="rmr" /> Recife e litoral
+              norte <span data-count="rmr">(4)</span></label
+            >
+            <label
+              ><input type="radio" name="regiao" id="regiao-litoral-sul" value="litoral-sul" />
+              Litoral sul <span data-count="litoral-sul">(3)</span></label
+            >
+            <label
+              ><input type="radio" name="regiao" id="regiao-agreste" value="agreste" /> Agreste
+              <span data-count="agreste">(3)</span></label
+            >
+            <label
+              ><input type="radio" name="regiao" id="regiao-sertao" value="sertao" /> Sertão
+              <span data-count="sertao">(2)</span></label
+            >
+          </fieldset>
+          <fieldset>
+            <legend>Tipo</legend>
+            <label
+              ><input type="radio" name="tipo" id="tipo-todos" value="todos" checked /> Todos</label
+            >
+            <label
+              ><input type="radio" name="tipo" id="tipo-apartamento" value="apartamento" />
+              Apartamento</label
+            >
+            <label><input type="radio" name="tipo" id="tipo-casa" value="casa" /> Casa</label>
+            <label
+              ><input type="radio" name="tipo" id="tipo-terreno" value="terreno" /> Terreno</label
+            >
+            <label
+              ><input type="radio" name="tipo" id="tipo-comercial" value="comercial" />
+              Comercial</label
+            >
+          </fieldset>
+          <fieldset>
+            <legend>Quartos</legend>
+            <label
+              ><input type="radio" name="quartos" id="quartos-0" value="0" checked />
+              Qualquer</label
+            >
+            <label><input type="radio" name="quartos" id="quartos-2" value="2" /> 2 ou mais</label>
+            <label><input type="radio" name="quartos" id="quartos-3" value="3" /> 3 ou mais</label>
+            <label><input type="radio" name="quartos" id="quartos-4" value="4" /> 4 ou mais</label>
+          </fieldset>
+        </form>
+        <div class="search__results">
+          <ul class="search__list" role="list">
+            <li
+              class="estate-card"
+              data-type="apartamento"
+              data-deal="comprar"
+              data-region="litoral-sul"
+              data-beds="3"
+            >
+              <p class="estate-card__tag">Litoral sul · DEMO-01</p>
+              <h3>Apartamento à venda</h3>
+              <p>Muro Alto, Ipojuca</p>
+              <p class="estate-card__price">R$ 690.000</p>
+              <ul class="estate-card__facts" role="list">
+                <li>3 quartos</li>
+                <li>2 banheiros</li>
+                <li>79 m²</li>
+              </ul>
+              <a href="#real-estate"
+                >Ver a ficha <span class="sr-only">do Residencial Maré Mansa</span></a
+              >
+            </li>
+            <li
+              class="estate-card"
+              data-type="apartamento"
+              data-deal="comprar"
+              data-region="rmr"
+              data-beds="3"
+            >
+              <p class="estate-card__tag">Recife e litoral norte · DEMO-02</p>
+              <h3>Apartamento à venda</h3>
+              <p>Boa Viagem, Recife</p>
+              <p class="estate-card__price">R$ 820.000</p>
+              <ul class="estate-card__facts" role="list">
+                <li>3 quartos</li>
+                <li>2 banheiros</li>
+                <li>98 m²</li>
+              </ul>
+            </li>
+            <li
+              class="estate-card"
+              data-type="apartamento"
+              data-deal="alugar"
+              data-region="rmr"
+              data-beds="2"
+            >
+              <p class="estate-card__tag">Recife e litoral norte · DEMO-03</p>
+              <h3>Apartamento para alugar</h3>
+              <p>Casa Forte, Recife</p>
+              <p class="estate-card__price">R$ 3.200<small>/mês</small></p>
+              <ul class="estate-card__facts" role="list">
+                <li>2 quartos</li>
+                <li>2 banheiros</li>
+                <li>68 m²</li>
+              </ul>
+            </li>
+            <li
+              class="estate-card"
+              data-type="casa"
+              data-deal="comprar"
+              data-region="rmr"
+              data-beds="4"
+            >
+              <p class="estate-card__tag">Recife e litoral norte · DEMO-04</p>
+              <h3>Casa à venda</h3>
+              <p>Bairro Novo, Olinda</p>
+              <p class="estate-card__price">R$ 950.000</p>
+              <ul class="estate-card__facts" role="list">
+                <li>4 quartos</li>
+                <li>3 banheiros</li>
+                <li>180 m²</li>
+              </ul>
+            </li>
+            <li
+              class="estate-card"
+              data-type="comercial"
+              data-deal="alugar"
+              data-region="rmr"
+              data-beds="0"
+            >
+              <p class="estate-card__tag">Recife e litoral norte · DEMO-05</p>
+              <h3>Comercial para alugar</h3>
+              <p>Bairro do Recife, Recife</p>
+              <p class="estate-card__price">R$ 2.900<small>/mês</small></p>
+              <ul class="estate-card__facts" role="list">
+                <li>1 banheiro</li>
+                <li>45 m²</li>
+              </ul>
+            </li>
+            <li
+              class="estate-card"
+              data-type="apartamento"
+              data-deal="alugar"
+              data-region="litoral-sul"
+              data-beds="1"
+            >
+              <p class="estate-card__tag">Litoral sul · DEMO-06</p>
+              <h3>Apartamento para alugar</h3>
+              <p>Porto de Galinhas, Ipojuca</p>
+              <p class="estate-card__price">R$ 2.400<small>/mês</small></p>
+              <ul class="estate-card__facts" role="list">
+                <li>1 quarto</li>
+                <li>1 banheiro</li>
+                <li>38 m²</li>
+              </ul>
+            </li>
+            <li
+              class="estate-card"
+              data-type="casa"
+              data-deal="comprar"
+              data-region="litoral-sul"
+              data-beds="3"
+            >
+              <p class="estate-card__tag">Litoral sul · DEMO-07</p>
+              <h3>Casa à venda</h3>
+              <p>Centro, Tamandaré</p>
+              <p class="estate-card__price">R$ 780.000</p>
+              <ul class="estate-card__facts" role="list">
+                <li>3 quartos</li>
+                <li>2 banheiros</li>
+                <li>140 m²</li>
+              </ul>
+            </li>
+            <li
+              class="estate-card"
+              data-type="casa"
+              data-deal="comprar"
+              data-region="agreste"
+              data-beds="4"
+            >
+              <p class="estate-card__tag">Agreste · DEMO-08</p>
+              <h3>Casa à venda</h3>
+              <p>Condomínio em Gravatá</p>
+              <p class="estate-card__price">R$ 1.350.000</p>
+              <ul class="estate-card__facts" role="list">
+                <li>4 quartos</li>
+                <li>4 banheiros</li>
+                <li>260 m²</li>
+              </ul>
+            </li>
+            <li
+              class="estate-card"
+              data-type="apartamento"
+              data-deal="alugar"
+              data-region="agreste"
+              data-beds="2"
+            >
+              <p class="estate-card__tag">Agreste · DEMO-09</p>
+              <h3>Apartamento para alugar</h3>
+              <p>Maurício de Nassau, Caruaru</p>
+              <p class="estate-card__price">R$ 1.800<small>/mês</small></p>
+              <ul class="estate-card__facts" role="list">
+                <li>2 quartos</li>
+                <li>1 banheiro</li>
+                <li>62 m²</li>
+              </ul>
+            </li>
+            <li
+              class="estate-card"
+              data-type="terreno"
+              data-deal="comprar"
+              data-region="agreste"
+              data-beds="0"
+            >
+              <p class="estate-card__tag">Agreste · DEMO-10</p>
+              <h3>Terreno à venda</h3>
+              <p>Heliópolis, Garanhuns</p>
+              <p class="estate-card__price">R$ 210.000</p>
+              <ul class="estate-card__facts" role="list">
+                <li>450 m²</li>
+              </ul>
+            </li>
+            <li
+              class="estate-card"
+              data-type="apartamento"
+              data-deal="comprar"
+              data-region="sertao"
+              data-beds="3"
+            >
+              <p class="estate-card__tag">Sertão · DEMO-11</p>
+              <h3>Apartamento à venda</h3>
+              <p>Centro, Petrolina</p>
+              <p class="estate-card__price">R$ 480.000</p>
+              <ul class="estate-card__facts" role="list">
+                <li>3 quartos</li>
+                <li>2 banheiros</li>
+                <li>92 m²</li>
+              </ul>
+            </li>
+            <li
+              class="estate-card"
+              data-type="casa"
+              data-deal="alugar"
+              data-region="sertao"
+              data-beds="3"
+            >
+              <p class="estate-card__tag">Sertão · DEMO-12</p>
+              <h3>Casa para alugar</h3>
+              <p>Nossa Senhora da Penha, Serra Talhada</p>
+              <p class="estate-card__price">R$ 2.100<small>/mês</small></p>
+              <ul class="estate-card__facts" role="list">
+                <li>3 quartos</li>
+                <li>2 banheiros</li>
+                <li>150 m²</li>
+              </ul>
+            </li>
+          </ul>
+          <p class="search__count" aria-hidden="true"></p>
+        </div>
+        <p class="sr-only" role="status" aria-live="polite" data-search-status></p>
+      </section>
 
       <section class="experiment listing" id="real-estate" aria-labelledby="real-estate-title">
         <div class="listing__head">

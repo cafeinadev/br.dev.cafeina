@@ -81,9 +81,9 @@
     },
     "lab-real-estate": {
       "route": "/lab/real-estate/",
-      "file": "lab-real-estate.74dae04a88.jpg",
-      "sha256": "74dae04a88821a353ada9bb20814739c6fa52f7b5d2d0af3799de48bb9c0ee27",
-      "input": "477fb1ff6998262a656665e11b29f335d143f5375da170df39af548c04c4be01"
+      "file": "lab-real-estate.6c6347183e.jpg",
+      "sha256": "6c6347183ecf14ce8eebb259ebc8632a6846f92580a498b7878498026c00d263",
+      "input": "8433cc5f5039415a4860014762f6cddb9aa1c0996f79fb1bc5ced16d215e46ab"
     },
     "lab-showcase": {
       "route": "/lab/showcase/",

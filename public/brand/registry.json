@@ -1086,8 +1086,12 @@
       "url": "https://design-system.cafeina.dev.br/lab/real-estate/",
       "entry": "apps/lab/real-estate/index.html",
       "title": "Real Estate",
-      "description": "Ficha de imóvel reimaginada: galeria, plantas alternáveis com tabela de áreas, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript.",
+      "description": "Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript.",
       "sections": [
+        {
+          "id": "real-estate-search",
+          "title": "Busca com mapa"
+        },
         {
           "id": "real-estate",
           "title": "Residencial Maré Mansa"
@@ -1192,7 +1196,8 @@
         "/lab/interaction/",
         "/lab/commerce/",
         "/lab/ai-studio/",
-        "/lab/film/"
+        "/lab/film/",
+        "/lab/real-estate/"
       ]
     },
     {
@@ -1532,7 +1537,8 @@
           "depth-parallax",
           "commerce-studio",
           "ai-matrix",
-          "ai-inspector"
+          "ai-inspector",
+          "estate-listing"
         ]
       },
       "webVitals": {
