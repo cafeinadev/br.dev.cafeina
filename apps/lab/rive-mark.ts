@@ -2,19 +2,19 @@
  * Símbolo interativo em Rive (/lab/interaction/#rive-mark, #66). O .riv é gerado por
  * scripts/rive/marca.mjs a partir dos SVGs da marca, com a state machine "Interacao":
  *
- * - hover (ponteiro ou foco) abre as peças e acende o raio;
- * - pointerX/pointerY levam o olhar, a espessura e a luz das peças para o ponteiro;
- * - um toque curto dispara pulse; segurar liga press e, com a carga completa, soltar dispara burst;
+ * - hover (ponteiro ou foco) abre as peças do logo;
+ * - pointerX/pointerY levam o olhar, a espessura e a luz para o ponteiro;
+ * - um toque curto dispara pulse; segurar liga press: o logo se recolhe até sumir e só então o raio
+ *   entra e carrega. Com a carga completa, soltar dispara burst: o raio some e o logo volta;
  * - idle liga a flutuação, o único movimento contínuo, que o botão de pausa desliga.
  *
- * Ponteiro, toque e teclado (Enter/Espaço) dirigem as mesmas entradas. O runtime (JS + WASM) só é
- * baixado quando a seção chega perto da tela, e nunca com prefers-reduced-motion: aí fica o
- * pôster, que é o estado final do destaque. Fora da viewport ou com a aba oculta a animação pausa.
+ * O logo e o raio nunca aparecem juntos (regra da marca). Ponteiro, toque e teclado (Enter/Espaço)
+ * dirigem as mesmas entradas. O runtime (JS + WASM) só é baixado quando a seção chega perto da tela,
+ * e nunca com prefers-reduced-motion: aí fica o pôster, com o logo aberto. Fora da viewport ou com
+ * a aba oculta a animação pausa.
  */
 import rivUrl from './media/marca.riv?url';
 
-/** Duração da animação "carregando" do .riv (66 quadros a 60 fps). */
-export const CHARGE_MS = 1100;
 /** Pose do pôster: o canvas parte dela, e a troca não dá salto. */
 const POSTER_LOOK = { x: -45, y: -55 };
 /** Pose do foco por teclado, que não tem ponteiro para seguir. */
@@ -81,40 +81,37 @@ export function mountRiveMark(section: HTMLElement): void {
   };
 
   // ── Carga: apertar começa, soltar decide entre pulso e descarga ──
-  let pressedAt: number | null = null;
+  // Quem diz se a carga está completa é a state machine, ao entrar no estado "carregado".
+  let pressed = false;
+  let charged = false;
   let releasedAt = -Infinity;
   let touch = false;
-  let chargeTimer = 0;
   const endPress = () => {
-    clearTimeout(chargeTimer);
-    pressedAt = null;
+    pressed = false;
+    charged = false;
     mark?.set('press', false);
   };
   const press = () => {
-    if (!running() || pressedAt !== null) return;
-    pressedAt = performance.now();
+    if (!running() || pressed) return;
+    pressed = true;
     mark?.set('press', true);
-    chargeTimer = window.setTimeout(
-      () => say('Carga completa: solte para descarregar.'),
-      CHARGE_MS,
-    );
   };
   const pulse = () => {
     mark?.fire('pulse');
     say('Pulso: anel de energia.');
   };
   const release = () => {
-    if (pressedAt === null) return;
-    const charged = performance.now() - pressedAt >= CHARGE_MS;
+    if (!pressed) return;
+    const discharge = charged;
     endPress();
     releasedAt = performance.now();
-    if (charged) {
+    if (discharge) {
       mark?.fire('burst');
-      say('Descarga: as peças voam e voltam ao encaixe.');
+      say('Descarga: o raio some e o logo volta.');
     } else pulse();
   };
   const cancel = () => {
-    if (pressedAt === null) return;
+    if (!pressed) return;
     endPress();
     say('Carga cancelada.');
   };
@@ -168,6 +165,14 @@ export function mountRiveMark(section: HTMLElement): void {
             sync();
             say('Rive ativo: passe o ponteiro, clique ou segure o símbolo.');
           },
+          onState: (names) => {
+            if (!pressed) return;
+            if (names.includes('carregando')) say('Carregando: o logo deu lugar ao raio.');
+            if (names.includes('carregado')) {
+              charged = true;
+              say('Carga completa: solte para descarregar.');
+            }
+          },
           onError: (message) => showPoster(`Rive indisponível (${message}): pôster estático.`),
         });
       })
@@ -179,7 +184,7 @@ export function mountRiveMark(section: HTMLElement): void {
   const setHover = (announce = true) => {
     mark?.set('hover', hovered || focused);
     if (announce && running()) {
-      say(hovered || focused ? 'Destaque: símbolo aberto e raio aceso.' : 'Repouso.');
+      say(hovered || focused ? 'Destaque: logo aberto, com a luz no ponteiro.' : 'Repouso.');
     }
   };
   stage.addEventListener('pointerenter', (event) => {
@@ -214,7 +219,7 @@ export function mountRiveMark(section: HTMLElement): void {
   stage.addEventListener('pointercancel', cancel);
   // O toque longo abriria o menu do navegador no meio da carga.
   stage.addEventListener('contextmenu', (event) => {
-    if (pressedAt !== null) event.preventDefault();
+    if (pressed) event.preventDefault();
   });
   const isActionKey = (event: KeyboardEvent) => event.key === 'Enter' || event.key === ' ';
   stage.addEventListener('keydown', (event) => {

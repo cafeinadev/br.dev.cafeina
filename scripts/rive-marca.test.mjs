@@ -12,17 +12,11 @@ test('marca.riv tem cabeçalho RIVE 7.x', () => {
 test('marca.riv expõe o contrato usado pelo Lab: artboard, state machine e entradas', () => {
   const text = riv.toString('latin1');
   const inputs = ['hover', 'pulse', 'idle', 'press', 'burst', 'pointerX', 'pointerY'];
-  const animations = ['repouso', 'destaque', 'recolher', 'carregando', 'pulso', 'descarga'];
-  for (const name of ['Marca', 'Interacao', ...inputs, ...animations]) {
+  const animations = ['repouso', 'destaque', 'recolher', 'pulso', 'descarga'];
+  const swap = ['logo', 'recolhendo', 'carregando', 'carregado', 'voltando', 'estouro'];
+  for (const name of ['Marca', 'Interacao', ...inputs, ...animations, ...swap]) {
     assert.ok(text.includes(name), `falta "${name}" no .riv`);
   }
-});
-
-test('a carga dura o mesmo no .riv e no Lab', () => {
-  const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-  const frames = Number(read('./rive/marca.mjs').match(/const CHARGE = (\d+);/)[1]);
-  const ms = Number(read('../apps/lab/rive-mark.ts').match(/CHARGE_MS = (\d+);/)[1]);
-  assert.equal((frames / 60) * 1000, ms);
 });
 
 test('marca.riv cabe no orçamento de animação (≤ 32 KiB)', () => {

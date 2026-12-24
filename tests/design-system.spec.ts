@@ -1593,7 +1593,7 @@ test.describe('Símbolo interativo em Rive (/lab/interaction/#rive-mark) (#66)',
     );
 
     await stage.hover();
-    await expect(status).toHaveText('Destaque: símbolo aberto e raio aceso.');
+    await expect(status).toHaveText('Destaque: logo aberto, com a luz no ponteiro.');
     await stage.click();
     await expect(status).toHaveText('Pulso: anel de energia.');
     // O clique também foca o botão: sem ponteiro e sem foco, o símbolo volta ao repouso.
@@ -1601,7 +1601,7 @@ test.describe('Símbolo interativo em Rive (/lab/interaction/#rive-mark) (#66)',
     await stage.evaluate((el) => (el as HTMLElement).blur());
     await expect(status).toHaveText('Repouso.');
     await stage.focus();
-    await expect(status).toHaveText('Destaque: símbolo aberto e raio aceso.');
+    await expect(status).toHaveText('Destaque: logo aberto, com a luz no ponteiro.');
     await page.keyboard.press('Enter');
     await expect(status).toHaveText('Pulso: anel de energia.');
 

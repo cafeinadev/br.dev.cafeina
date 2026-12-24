@@ -7,6 +7,9 @@
  * "idle" (flutuação), "press" (carga ao segurar), "burst" (descarga) e "pointerX"/"pointerY"
  * (olhar, espessura e luz, de -100 a 100).
  *
+ * Regra da marca: o logo e o raio nunca aparecem juntos. Em repouso e no destaque só há o logo. Ao
+ * segurar, ele se recolhe até sumir e o raio entra sozinho; ao soltar, o raio some e o logo volta.
+ *
  * Uso: node scripts/rive/marca.mjs [--check | --poster]
  *   --check   falha se o .riv versionado não for o que o gerador escreve (build e doctor).
  *   --poster  renderiza no Chromium, com o runtime do Rive, o estado final do destaque e grava
@@ -39,42 +42,43 @@ const easeOut = add(T.CubicEaseInterpolator, { x1: 0.16, y1: 1, x2: 0.3, y2: 1 }
 const easeIn = add(T.CubicEaseInterpolator, { x1: 0.5, y1: 0, x2: 0.9, y2: 0.6 });
 const spring = add(T.CubicEaseInterpolator, { x1: 0.34, y1: 1.7, x2: 0.5, y2: 1 }); // passa do ponto
 
-// O Rive desenha primeiro o que vem por último na hierarquia: o raio entra antes das peças para
-// ficar na frente delas, e anéis, faíscas e halo entram por último para ficar atrás de tudo.
+// O Rive desenha primeiro o que vem por último na hierarquia: anéis, faíscas e
+// halo entram por último para ficar atrás do logo e do raio.
 // Cada nó recebe as chaves de uma só camada da state machine, então os movimentos se somam.
 const stage = node('palco', artboard, { x: W / 2, y: H / 2 });
 const gaze = node('olhar', stage);
-const squeeze = node('pressao', gaze);
-const recoil = node('recuo', squeeze);
+const recoil = node('recuo', gaze);
 const mark = node('simbolo', recoil);
 
-const boltGaze = node('raio-olhar', mark);
-const boltCharge = node('raio-carga', boltGaze);
-const bolt = node('raio', boltCharge, { scaleX: 0.4, scaleY: 0.4, opacity: 0 });
-const boltShape = add(T.Shape, { name: 'raio-forma', parentId: bolt });
-outline(boltShape, raio, SCALE * 0.84);
-const boltColor = solidFill(boltShape, CREME);
-const boltGlow = add(T.Shape, { name: 'raio-brilho', parentId: bolt });
-add(T.Ellipse, { parentId: boltGlow, pathWidth: 150, pathHeight: 150 });
-glowFill(boltGlow, CREME, 0.5, 75);
+// Face com a luz do ponteiro e as cópias que formam a espessura.
+const solid = (name, parentId, verts, size, light = 0) => {
+  const face = add(T.Shape, { name, parentId });
+  outline(face, verts, size);
+  const color = solidFill(face, AMARELO);
+  const glow = glowFill(face, BRANCO, 0.75, 130, light);
+  const sides = Array.from({ length: LAYERS }, () => {
+    const side = add(T.Shape, { parentId });
+    outline(side, verts, size);
+    solidFill(side, LATERAL);
+    return side;
+  });
+  return { color, light: glow, sides };
+};
 
+const boltCharge = node('raio-carga', mark);
+const bolt = node('raio', boltCharge, { scaleX: 0, scaleY: 0, opacity: 0 });
+const boltSolid = { ...solid('raio-forma', bolt, raio, SCALE * 1.2, 0.6), x: 0, y: 0 };
+const boltGlow = add(T.Shape, { name: 'raio-brilho', parentId: bolt });
+add(T.Ellipse, { parentId: boltGlow, pathWidth: 240, pathHeight: 240 });
+glowFill(boltGlow, AMARELO, 0.35, 120);
+
+const logo = node('logo', mark);
 const pieces = symbol.map((verts, k) => {
   const c = center(verts);
   const x = (c[0] - symbolCenter[0]) * SCALE;
   const y = (c[1] - symbolCenter[1]) * SCALE;
-  const open = node(`peca-${k + 1}`, mark, { x: x * SPREAD, y: y * SPREAD });
-  const burst = node(`voo-${k + 1}`, open);
-  const face = add(T.Shape, { name: `face-${k + 1}`, parentId: burst });
-  outline(face, verts, SCALE);
-  solidFill(face, AMARELO);
-  const light = glowFill(face, BRANCO, 0.75, 130);
-  const sides = Array.from({ length: LAYERS }, () => {
-    const side = add(T.Shape, { parentId: burst });
-    outline(side, verts, SCALE);
-    solidFill(side, LATERAL);
-    return side;
-  });
-  return { open, burst, light, sides, x, y };
+  const open = node(`peca-${k + 1}`, logo, { x: x * SPREAD, y: y * SPREAD });
+  return { open, x, y, ...solid(`face-${k + 1}`, open, verts, SCALE) };
 });
 
 const hexagon = (name, parentId, size, thickness, props) => {
@@ -90,7 +94,7 @@ const hexagon = (name, parentId, size, thickness, props) => {
   add(T.SolidColor, { parentId: stroke, colorValue: AMARELO });
   return { shape, stroke };
 };
-const meter = hexagon('medidor', squeeze, 330, 5, { opacity: 0 });
+const meter = hexagon('medidor', gaze, 330, 5, { opacity: 0 });
 const meterTrim = add(T.TrimPath, {
   parentId: meter.stroke,
   trimStart: 0,
@@ -160,7 +164,7 @@ const floating = anim('repouso', 240, 1, [
   ],
 ]);
 
-// Destaque: as peças abrem em sequência, passam do ponto e assentam; o raio acende no meio.
+// Destaque: as peças abrem em sequência, passam do ponto e assentam.
 const DELAY = 4;
 const opening = (name, from, to, length, interp) => {
   const span = (k, a, b) => [
@@ -173,7 +177,6 @@ const opening = (name, from, to, length, interp) => {
     .sort((a, b) => a.angle - b.angle)
     .map(({ k }) => k);
   const spread = (open) => 1 + (SPREAD - 1) * open;
-  const boltAt = to ? 2 : 0;
   return anim(name, DELAY * 3 + length, 0, [
     ...order.flatMap((k, turn) => {
       const pc = pieces[k];
@@ -183,8 +186,6 @@ const opening = (name, from, to, length, interp) => {
         [pc.light, 'gradientOpacity', span(turn, from, to), easeOut],
       ];
     }),
-    [bolt, 'opacity', span(boltAt, from, to), easeOut],
-    ...scale(bolt, span(boltAt, from ? 1 : 0.4, to ? 1 : 0.4), interp),
     [hoverHalo, 'opacity', span(0, from, to), easeOut],
   ]);
 };
@@ -198,8 +199,7 @@ const gazePose = (axis, sign) => {
   const [start, end] = axis === 'x' ? ['startX', 'endX'] : ['startY', 'endY'];
   return anim(`olhar-${axis}${sign < 0 ? '-' : '+'}`, 1, 0, [
     ...pose(gaze, { [axis]: sign * 7, ...(axis === 'x' ? { rotation: sign * 0.03 } : {}) }),
-    ...pose(boltGaze, { [axis]: sign * 7 }),
-    ...pieces.flatMap((pc) => {
+    ...[boltSolid, ...pieces].flatMap((pc) => {
       const light = sign * half * 0.75 - pc[axis] * SPREAD;
       return [
         ...pose(pc.light, { [start]: light, [end]: light + (axis === 'x' ? 130 : 0) }),
@@ -210,9 +210,62 @@ const gazePose = (axis, sign) => {
 };
 const gazes = ['x', 'y'].map((axis) => [gazePose(axis, -1), gazePose(axis, 1)]);
 
-// Carga (entrada press): o contorno se completa em CHARGE quadros. apps/lab/rive-mark.ts usa a
-// mesma duração (CHARGE_MS) para escolher entre pulso e descarga ao soltar.
-const CHARGE = 66;
+// Carga (entrada press). Cada estado define a pose inteira do logo e do raio. As opacidades só
+// valem 0 ou 1 e trocam num quadro, com a forma já recolhida no centro, e há sempre um intervalo
+// sem nenhum dos dois. As misturas entre estados (até 60 ms) cabem nesse intervalo.
+const GONE = 0.02; // escala em que a forma some ou aparece
+const fixed = (object, prop, value) => [object, prop, [[0, value]]];
+const hidden = (object) => [fixed(object, 'opacity', 0), ...scale(object, [[0, GONE]])];
+/** Some no quadro `at`, depois de encolher. */
+const leave = (at) => [
+  [0, 1],
+  [at - 1, 1],
+  [at, 0],
+];
+/** Aparece no quadro `at`, ainda recolhido. */
+const arrive = (at) => [
+  [0, 0],
+  [at - 1, 0],
+  [at, 1],
+];
+const noMeter = [fixed(meterTrim, 'trimEnd', 0), fixed(meter.shape, 'opacity', 0)];
+const calmBolt = pose(boltCharge, { x: 0, y: 0, scaleX: 1, scaleY: 1 });
+
+const logoOnly = anim('logo', 1, 0, [
+  ...pose(logo, { opacity: 1, scaleX: 1, scaleY: 1, rotation: 0 }),
+  ...hidden(bolt),
+  ...calmBolt,
+  ...noMeter,
+  fixed(chargeHalo, 'opacity', 0),
+  fixed(boltSolid.color, 'color', AMARELO),
+]);
+
+// Os primeiros quadros só afundam o logo: um clique curto volta daqui, sem chamar o raio.
+const SWAP = 24;
+const swapping = anim('recolhendo', SWAP + 3, 0, [
+  [logo, 'opacity', leave(SWAP)],
+  ...scale(logo, [
+    [0, 1, easeOut],
+    [9, 0.94, easeIn],
+    [SWAP, GONE],
+  ]),
+  [
+    logo,
+    'rotation',
+    [
+      [0, 0],
+      [9, 0, easeIn],
+      [SWAP, 1.2],
+    ],
+  ],
+  ...hidden(bolt),
+  ...calmBolt,
+  ...noMeter,
+  fixed(chargeHalo, 'opacity', 0),
+  fixed(boltSolid.color, 'color', AMARELO),
+]);
+
+const CHARGE = 60;
 const shake = (length, amplitude) => {
   const frames = (phase) =>
     Array.from({ length: length / 3 + 1 }, (_, k) => [
@@ -226,37 +279,42 @@ const shake = (length, amplitude) => {
     [boltCharge, 'y', frames(1.7)],
   ];
 };
-const empty = anim('vazio', 1, 0, [
-  ...pose(meterTrim, { trimEnd: 0 }),
-  ...pose(meter.shape, { opacity: 0 }),
-  ...pose(squeeze, { scaleX: 1, scaleY: 1 }),
-  ...pose(boltCharge, { x: 0, y: 0, scaleX: 1, scaleY: 1 }),
-  ...pose(chargeHalo, { opacity: 0 }),
-]);
 const ramp = (from, to) => [
   [0, from],
   [CHARGE, to],
 ];
+const boltShown = [fixed(bolt, 'opacity', 1), ...hidden(logo), fixed(logo, 'rotation', 0)];
 const charging = anim('carregando', CHARGE, 0, [
+  ...boltShown,
+  ...scale(
+    bolt,
+    [
+      [0, GONE],
+      [18, 1],
+    ],
+    spring,
+  ),
   [meterTrim, 'trimEnd', ramp(0, 1)],
   [
     meter.shape,
     'opacity',
     [
-      [6, 0],
-      [16, 1],
+      [2, 0],
+      [10, 1],
     ],
   ],
-  ...scale(squeeze, ramp(1, 0.88), easeOut),
-  ...scale(boltCharge, ramp(1, 1.25), easeIn),
+  ...scale(boltCharge, ramp(1, 1.15), easeIn),
   [chargeHalo, 'opacity', ramp(0, 0.8), easeIn],
+  [boltSolid.color, 'color', ramp(AMARELO, CREME), easeIn],
   ...shake(CHARGE, (t) => 2.4 * t * t),
 ]);
 const full = anim('carregado', 24, 1, [
-  ...pose(meterTrim, { trimEnd: 1 }),
-  ...pose(meter.shape, { opacity: 1 }),
-  ...pose(squeeze, { scaleX: 0.88, scaleY: 0.88 }),
-  ...pose(boltCharge, { scaleX: 1.25, scaleY: 1.25 }),
+  ...boltShown,
+  ...scale(bolt, [[0, 1]]),
+  fixed(meterTrim, 'trimEnd', 1),
+  fixed(meter.shape, 'opacity', 1),
+  ...pose(boltCharge, { scaleX: 1.15, scaleY: 1.15 }),
+  fixed(boltSolid.color, 'color', CREME),
   [
     chargeHalo,
     'opacity',
@@ -270,14 +328,88 @@ const full = anim('carregado', 24, 1, [
   ...shake(24, () => 2.4),
 ]);
 
-// Pulso e descarga. O estado calmo desfaz tudo o que os dois animam.
+// Volta: o raio sai até o quadro `out`, e o logo nasce no centro no quadro `at`.
+const returning = (name, { out, at, length, boltX, boltY, color, trim }) =>
+  anim(name, at + length, 0, [
+    [bolt, 'opacity', leave(out)],
+    [bolt, 'scaleX', boltX],
+    [bolt, 'scaleY', boltY],
+    ...calmBolt,
+    fixed(boltSolid.color, 'color', color),
+    [logo, 'opacity', arrive(at)],
+    ...scale(
+      logo,
+      [
+        [at, GONE],
+        [at + length, 1],
+      ],
+      spring,
+    ),
+    [
+      logo,
+      'rotation',
+      [
+        [at, -1.2],
+        [at + length, 0],
+      ],
+      easeOut,
+    ],
+    fixed(meterTrim, 'trimEnd', trim),
+    [
+      meter.shape,
+      'opacity',
+      [
+        [0, 0.6],
+        [8, 0],
+      ],
+    ],
+    [
+      chargeHalo,
+      'opacity',
+      [
+        [0, 0.6],
+        [out, 0],
+      ],
+    ],
+  ]);
+const shrink = [
+  [0, 1, easeIn],
+  [10, GONE],
+];
+const back = returning('voltando', {
+  out: 10,
+  at: 14,
+  length: 26,
+  boltX: shrink,
+  boltY: shrink,
+  color: AMARELO,
+  trim: 0, // o contorno incompleto recua
+});
+// Descarga: o raio encolhe, estica e some; o logo surge do clarão.
+const strike = returning('estouro', {
+  out: 15,
+  at: 19,
+  length: 32,
+  boltX: [
+    [0, 1.15, easeOut],
+    [6, 1.35, easeIn],
+    [15, GONE],
+  ],
+  boltY: [
+    [0, 1.15, easeOut],
+    [6, 0.8, easeIn],
+    [15, 2],
+  ],
+  color: BRANCO,
+  trim: 1,
+});
+
+// Pulso e descarga: anéis, faíscas e clarão. O estado calmo desfaz tudo o que os dois animam.
 const calm = anim('calmo', 1, 0, [
   ...rings.flatMap(({ shape }) => pose(shape, { opacity: 0 })),
   ...sparks.flatMap((group) => pose(group, { opacity: 0 })),
   ...pose(flash, { opacity: 0 }),
   ...pose(recoil, { scaleX: 1, scaleY: 1 }),
-  ...pieces.flatMap((pc) => pose(pc.burst, { x: 0, y: 0, rotation: 0 })),
-  ...pose(boltColor, { color: CREME }),
 ]);
 const ringWave = ({ shape }, at, length, to) => [
   [
@@ -299,15 +431,6 @@ const ringWave = ({ shape }, at, length, to) => [
     easeOut,
   ),
 ];
-const whiten = (length) => [
-  boltColor,
-  'color',
-  [
-    [0, BRANCO],
-    [length, CREME],
-  ],
-  ease,
-];
 const pulse = anim('pulso', 48, 0, [
   ...ringWave(rings[0], 0, 46, 1.35),
   ...scale(
@@ -328,7 +451,6 @@ const pulse = anim('pulso', 48, 0, [
     ],
     easeOut,
   ],
-  whiten(48),
 ]);
 const burst = anim('descarga', 84, 0, [
   ...rings.flatMap((ring, k) => ringWave(ring, k * 9, 54, 1.8 - k * 0.2)),
@@ -360,22 +482,6 @@ const burst = anim('descarga', 84, 0, [
     ],
     easeOut,
   ],
-  // As peças voam para fora e voltam ao encaixe.
-  ...pieces.flatMap((pc, k) => {
-    const flight = (value) => [
-      [0, 0, easeOut],
-      [14, value, ease],
-      [26, value * 0.9, spring],
-      [66 + k * 4, 0],
-    ];
-    const length = Math.hypot(pc.x, pc.y);
-    return [
-      [pc.burst, 'x', flight((pc.x / length) * 34)],
-      [pc.burst, 'y', flight((pc.y / length) * 34)],
-      [pc.burst, 'rotation', flight(k % 2 ? -0.16 : 0.16)],
-    ];
-  }),
-  whiten(84),
 ]);
 
 // ── Escrita ─────────────────────────────────────────────────────────────────────────────────
@@ -395,7 +501,7 @@ const data = scene.build('Interacao', ({ input, layer, state, when, fired, finis
   state(floating);
   when(3, 'idle', false, 400);
 
-  // O arquivo abre como o pôster (peças separadas) e se recolhe, sem salto na troca.
+  // O arquivo abre como o pôster (logo com as peças separadas) e se recolhe, sem salto na troca.
   layer('Destaque');
   state(close);
   when(4, 'hover', true, 140);
@@ -405,13 +511,20 @@ const data = scene.build('Interacao', ({ input, layer, state, when, fired, finis
   ['pointerX', 'pointerY'].forEach((name, k) => gaze(name, gazes[k]));
 
   layer('Carga');
-  state(empty);
+  state(logoOnly); // 3
   when(4, 'press', true, 0);
-  state(charging);
+  state(swapping); // 4
   when(3, 'press', false, 160);
   finished(5);
-  state(full);
-  when(3, 'press', false, 160);
+  state(charging); // 5
+  when(7, 'press', false, 60);
+  finished(6);
+  state(full); // 6
+  when(8, 'press', false, 40);
+  state(back); // 7
+  finished(3);
+  state(strike); // 8
+  finished(3);
 
   // Pulso em dois estados iguais (4 e 5), para um clique rápido recomeçar o anel.
   layer('Pulso', () => fired(6, 'burst', 40));
