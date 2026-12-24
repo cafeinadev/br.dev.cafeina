@@ -377,7 +377,8 @@
       "ai-matrix",
       "ai-inspector",
       "estate-listing",
-      "estate-3d-scene"
+      "estate-3d-scene",
+      "estate-sun"
     ]
   }
 }

@@ -32,7 +32,7 @@ test('captures tokens, treatments, shaders, art directions and skills', () => {
   assert.equal(registry.typographyTreatments.length, 10);
   assert.deepEqual(
     registry.shaders.map((s) => s.id),
-    ['fbm', 'ribbed', 'bayer', 'bloom', 'flow-particles', 'sdf-field', 'sdf-studio'],
+    ['fbm', 'ribbed', 'bayer', 'bloom', 'flow-particles', 'sdf-field', 'sdf-studio', 'estate-sun'],
   );
   assert.equal(registry.artDirection.directions.length, 3);
   assert.equal(registry.artDirection.models.find((m) => m.id === 'veo-3-1')?.output, 'video');
@@ -102,7 +102,7 @@ test('cada shader lista linguagem e backend, com WGSL/WebGPU antes do GLSL (#56)
         language: 'WGSL',
         backend: 'WebGPU',
         source:
-          shader.id === 'sdf-field' || shader.id === 'sdf-studio'
+          shader.id === 'sdf-field' || shader.id === 'sdf-studio' || shader.id === 'estate-sun'
             ? `apps/lab/${shader.id}-shaders.ts`
             : 'apps/lab/vfx-wgsl.ts',
       });
@@ -140,4 +140,16 @@ test('texto SDF e ray marching entram com WGSL/WebGPU e GLSL/WebGL2 na mesma fon
   );
   const vfx = registry.routes.find((r) => r.path === '/lab/vfx/');
   assert.ok(vfx.sections.some((s) => s.id === 'sdf-studio'));
+});
+
+test('a insolação das varandas entra com WGSL/WebGPU e GLSL/WebGL2 na rota imobiliária (#172)', () => {
+  const sun = registry.shaders.find((s) => s.id === 'estate-sun');
+  assert.equal(sun.route, '/lab/real-estate/');
+  assert.deepEqual(
+    sun.backends.map((b) => `${b.language}/${b.backend}`),
+    ['WGSL/WebGPU', 'GLSL ES/WebGL2'],
+  );
+  const estate = registry.routes.find((r) => r.path === '/lab/real-estate/');
+  assert.ok(estate.sections.some((s) => s.id === 'estudo-de-luz'));
+  assert.ok(estate.sections.some((s) => s.id === 'lancamento'));
 });

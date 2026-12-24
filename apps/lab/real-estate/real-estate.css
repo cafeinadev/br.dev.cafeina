@@ -199,32 +199,31 @@
   min-width: 0;
 }
 
-.listing table {
+:is(.listing, .sun) table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.92rem;
   font-variant-numeric: tabular-nums;
 }
 
-.listing caption {
+:is(.listing, .sun) caption {
   margin-bottom: var(--cd-space-8);
   text-align: left;
   font-weight: var(--cd-font-weight-semibold);
 }
 
-.listing th,
-.listing td {
+:is(.listing, .sun) :is(th, td) {
   padding: var(--cd-space-8);
   border-bottom: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
   text-align: left;
 }
 
-.listing td {
+:is(.listing, .sun) td {
   text-align: right;
   white-space: nowrap;
 }
 
-.listing thead th:not(:first-child) {
+:is(.listing, .sun) thead th:not(:first-child) {
   text-align: right;
 }
 
@@ -667,6 +666,338 @@
     padding: 0 var(--cd-space-4);
     font-size: 0.68rem;
   }
+}
+
+/* Lançamento: a câmera segue a rolagem só com CSS (#172). Sem suporte ou com movimento
+   reduzido, cada cena mostra o próprio quadro do mesmo panorama (<use>). */
+.launch__story,
+.sun > :not(.sun__head) {
+  grid-column: 1 / -1;
+}
+
+.launch__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.launch__scenes {
+  display: grid;
+  gap: var(--cd-space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.launch__scene {
+  display: grid;
+  gap: var(--cd-space-12) var(--cd-space-24);
+  align-items: center;
+}
+
+@media (min-width: 721px) {
+  .launch__scene {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}
+
+.launch__frame,
+.launch__stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--cd-radius-md);
+  aspect-ratio: 4 / 3;
+}
+
+.launch__stage {
+  display: none;
+}
+
+.launch__card {
+  padding: var(--cd-space-16) var(--cd-space-24);
+  border: 1px solid var(--cd-color-border-on-dark);
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-surface-elevated-dark);
+}
+
+.launch__card h3 {
+  margin: 0 0 var(--cd-space-8);
+}
+
+.launch__card p {
+  margin: 0;
+}
+
+.launch__step {
+  color: var(--cd-color-brand-energy);
+  font-size: 0.85rem;
+}
+
+.lw-sky {
+  fill: url(#lw-sky);
+}
+
+.lw-sun {
+  fill: #fdda0d;
+}
+
+.lw-hill {
+  fill: #9bb08a;
+}
+
+.lw-house {
+  fill: #c8c0ae;
+}
+
+.lw-bld {
+  fill: #efe9dc;
+}
+
+.lw-roof {
+  fill: #b9b09c;
+}
+
+.lw-recess {
+  fill: #a89e88;
+}
+
+.lw-sunlit {
+  fill: #fdda0d;
+  opacity: 0.85;
+}
+
+.lw-glass {
+  fill: #7fa6b3;
+}
+
+.lw-rail {
+  stroke: #4b4a44;
+  stroke-width: 1.5;
+}
+
+.lw-sea {
+  fill: #2f7f8f;
+}
+
+.lw-wave {
+  fill: none;
+  stroke: #8cc7cf;
+  stroke-width: 1.5;
+  opacity: 0.7;
+}
+
+.lw-reef {
+  fill: #5aa3a5;
+}
+
+.lw-sand {
+  fill: #e9d3a4;
+}
+
+.lw-land {
+  fill: #6f8f4e;
+}
+
+.lw-walk {
+  fill: #d8d2c4;
+}
+
+.lw-trunk {
+  fill: none;
+  stroke: #6b5137;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.lw-frond {
+  fill: none;
+  stroke: #3f7a3a;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.lw-route {
+  fill: none;
+  stroke: #191b16;
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+
+.lw-label {
+  fill: #191b16;
+  font: 600 15px/1 var(--cd-font-family-base, sans-serif);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .launch__story {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--cd-space-24);
+      view-timeline: --launch block;
+    }
+
+    .launch__stage {
+      display: block;
+      position: sticky;
+      top: 15vh;
+      align-self: start;
+    }
+
+    .launch__frame {
+      display: none;
+    }
+
+    .launch__scene {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 80vh;
+      align-content: center;
+    }
+
+    .launch__camera {
+      transform-origin: 0 0;
+      animation: launch-camera linear both;
+      animation-timeline: --launch;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+
+  /* Celular: palco fixo no alto e o cartão da cena parado logo abaixo; ao trocar de cena, o
+     cartão sai por baixo do palco. */
+  @media (prefers-reduced-motion: no-preference) and (max-width: 720px) {
+    .launch__story {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .launch__stage {
+      top: 0;
+      z-index: 2;
+      padding-top: var(--cd-space-16);
+      background: var(--cd-color-background-page);
+    }
+
+    .launch__scene {
+      align-content: start;
+    }
+
+    .launch__card {
+      position: sticky;
+      top: calc(2.5rem + 70vw);
+    }
+  }
+}
+
+/* Gerado por creative/real-estate/ficha/lancamento.mjs. */
+@keyframes launch-camera {
+  0%,
+  12% {
+    transform: translate(-1200px, 0px) scale(1);
+  }
+  30%,
+  42% {
+    transform: translate(-740px, 0px) scale(1);
+  }
+  60%,
+  72% {
+    transform: translate(-360px, 0px) scale(1);
+  }
+  90%,
+  100% {
+    transform: translate(-1818.5px, -147.7px) scale(3.077);
+  }
+}
+
+/* Estudo de luz: pôster sem GPU, canvas por cima quando o shader abre. */
+.sun__stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--cd-radius-md);
+  aspect-ratio: 16 / 9;
+  background: var(--cd-color-background-deep);
+}
+
+.sun__stage img,
+.sun__stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sun__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cd-space-12) var(--cd-space-24);
+  margin-top: var(--cd-space-16);
+}
+
+.sun__controls[hidden],
+.sun [hidden] {
+  display: none;
+}
+
+.sun__hour {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cd-space-8);
+}
+
+.sun__controls input {
+  accent-color: var(--cd-color-brand-energy);
+  min-height: 44px;
+}
+
+.sun__dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8) var(--cd-space-16);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sun__dates legend {
+  float: left;
+  margin-right: var(--cd-space-8);
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.sun__dates label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cd-space-4);
+}
+
+.sun__readout {
+  flex-basis: 100%;
+}
+
+@media (min-width: 961px) {
+  .sun > .sun__stage {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .sun > .sun__controls {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 0;
+  }
+}
+
+.sun__table {
+  margin-top: var(--cd-space-24);
+  overflow-x: auto;
+}
+
+.sun__table:focus-visible {
+  outline: 2px solid var(--cd-color-brand-energy);
 }
 
 @media (max-width: 960px) {

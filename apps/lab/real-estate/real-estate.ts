@@ -7,4 +7,5 @@ observeSections({
       m.mountListing(s);
       m.mountPlan3d(s);
     }),
+  'estudo-de-luz': (s) => import('../estate-sun').then((m) => m.mountSunStudy(s)),
 });

@@ -198,7 +198,30 @@ function readShaders(root) {
   )
     .concat(readComputeShaders(root))
     .concat(readSdfShaders(root))
-    .concat(readSdfStudioShaders(root));
+    .concat(readSdfStudioShaders(root))
+    .concat(readEstateSunShaders(root));
+}
+
+/** Insolação das varandas (#172): SDF com sombra marchada em WGSL (WebGPU) e GLSL ES 3.0 (WebGL2). */
+function readEstateSunShaders(root) {
+  const path = `apps/lab/estate-sun-shaders.ts`;
+  if (!existsSync(resolve(root, path))) return [];
+  const match = read(root, path).match(/ESTATE_SUN_SHADER = \{ id: '([\w-]+)', name: '([^']+)' \}/);
+  if (!match) return [];
+  return [
+    {
+      id: match[1],
+      name: match[2],
+      stage: 'fragment',
+      route: '/lab/real-estate/',
+      language: 'WGSL (WebGPU)',
+      languages: ['WGSL (WebGPU)', 'GLSL ES 3.0 (WebGL2)'],
+      backends: [
+        { language: 'WGSL', backend: 'WebGPU', source: path },
+        { language: 'GLSL ES', backend: 'WebGL2', source: path },
+      ],
+    },
+  ];
 }
 
 /** Texto SDF e ray marching (#67): um shader, dois modos, em WGSL (WebGPU) e GLSL ES 3.0 (WebGL2). */
