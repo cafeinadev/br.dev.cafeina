@@ -204,6 +204,22 @@ const EXPERIMENTS: CmdItem[] = [
     href: '/lab/real-estate/#ficha-plantas',
   },
   {
+    id: 'e-estate-launch',
+    category: 'experiment',
+    title: 'Do mar à varanda (#lancamento)',
+    meta: 'Narrativa de lançamento com a câmera na rolagem, só CSS',
+    keywords: 'imovel lancamento narrativa rolagem scroll praia varanda css',
+    href: '/lab/real-estate/#lancamento',
+  },
+  {
+    id: 'e-estate-sun',
+    category: 'experiment',
+    title: 'Sol nas varandas (#estudo-de-luz)',
+    meta: 'Insolação por hora e data em SDF, WGSL e GLSL',
+    keywords: 'imovel insolacao sol varanda sombra sdf wgsl glsl shader estudo de luz',
+    href: '/lab/real-estate/#estudo-de-luz',
+  },
+  {
     id: 'e-quote',
     category: 'experiment',
     title: 'Configurador de Escopo (#scope-configurator)',

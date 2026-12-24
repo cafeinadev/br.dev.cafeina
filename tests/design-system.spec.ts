@@ -2833,6 +2833,92 @@ test.describe('Real Estate (/lab/real-estate/)', () => {
     );
   });
 
+  test('narrativa de lançamento: câmera na rolagem, quadros estáticos e axe (#172)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/lab/real-estate/#lancamento');
+    const section = page.locator('#lancamento');
+    await expect(section.locator('.launch__scene h3')).toHaveText([
+      'A praia',
+      'O caminho',
+      'O prédio',
+      'A varanda',
+    ]);
+    // Com animação por rolagem, o palco fixo troca os quadros e a câmera anda com a rolagem.
+    const stage = section.locator('.launch__stage');
+    await expect(stage).toBeVisible();
+    await expect(section.locator('.launch__frame').first()).toBeHidden();
+    const camera = section.locator('.launch__camera');
+    const story = await section.locator('.launch__story').boundingBox();
+    const at = async (fraction: number) => {
+      await page.evaluate(
+        ([top, height, f]) => window.scrollTo(0, window.scrollY + top + f * (height - 900)),
+        [story!.y, story!.height, fraction],
+      );
+      await page.evaluate(
+        () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))),
+      );
+      return camera.evaluate((el) => getComputedStyle(el).transform);
+    };
+    const start = await at(0.05);
+    const end = await at(0.95);
+    expect(start).toMatch(/matrix\(1, 0, 0, 1, -1200, 0\)/);
+    expect(end).not.toBe(start);
+    expect((await new AxeBuilder({ page }).include('#lancamento').analyze()).violations).toEqual(
+      [],
+    );
+
+    // Movimento reduzido: cada cena mostra o próprio quadro e o palco some.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(stage).toBeHidden();
+    await expect(section.locator('.launch__frame')).toHaveCount(4);
+    for (const frame of await section.locator('.launch__frame').all()) {
+      await expect(frame).toBeVisible();
+    }
+  });
+
+  test('estudo de luz: pôster e tabela sem JS, shader com hora e data e axe (#172)', async ({
+    page,
+    browser,
+  }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const noJs = await ctx.newPage();
+    await noJs.goto('/lab/real-estate/#estudo-de-luz');
+    const off = noJs.locator('#estudo-de-luz');
+    await expect(off.locator('img')).toBeVisible();
+    await expect(off.locator('[data-sun-canvas]')).toBeHidden();
+    await expect(off.locator('[data-sun-controls]')).toBeHidden();
+    await expect(off.locator('tbody tr')).toHaveCount(3);
+    await expect(off.locator('tbody tr').first()).toContainText('6h15 às 12h00');
+    await ctx.close();
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/lab/real-estate/#estudo-de-luz');
+    const section = page.locator('#estudo-de-luz');
+    await section.scrollIntoViewIfNeeded();
+    await expect(section.locator('[data-sun-stage]')).toHaveAttribute(
+      'data-backend',
+      /WebGPU|WebGL2/,
+      { timeout: 30_000 },
+    );
+    await expect(section.locator('[data-sun-canvas]')).toBeVisible();
+    const readout = section.locator('[data-sun-readout]');
+    await expect(readout).toHaveText(
+      '8h00: sol a 23° de altura, a nordeste. As varandas do leste recebem sol direto.',
+    );
+    const hour = section.getByRole('slider', { name: 'Hora solar' });
+    await hour.fill('15');
+    await expect(hour).toHaveAttribute('aria-valuetext', '15h00');
+    await expect(readout).toContainText('As varandas do leste estão na sombra.');
+    await section.getByRole('radio', { name: '21 de dezembro' }).check();
+    await hour.fill('5.5');
+    await expect(readout).toHaveText('5h30: o sol está abaixo do horizonte.');
+    expect((await new AxeBuilder({ page }).include('#estudo-de-luz').analyze()).violations).toEqual(
+      [],
+    );
+  });
+
   test('ficha completa sem JavaScript, com troca de plantas por CSS', async ({ browser }) => {
     const ctx = await browser.newContext({
       javaScriptEnabled: false,
