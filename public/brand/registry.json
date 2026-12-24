@@ -2,7 +2,7 @@
   "$schema": "https://design-system.cafeina.dev.br/brand/registry.schema.json",
   "schemaVersion": "2.0.0",
   "name": "Cafeína Dev Design System",
-  "version": "3.1",
+  "version": "3.2",
   "site": "https://design-system.cafeina.dev.br",
   "generatedBy": "scripts/export-registry.mjs",
   "tokens": {
@@ -501,7 +501,7 @@
       "path": "/",
       "url": "https://design-system.cafeina.dev.br/",
       "entry": "apps/design-system/index.html",
-      "title": "Design System 3.1 | Cafeína Dev",
+      "title": "Design System 3.2 | Cafeína Dev",
       "description": "Design System da Cafeína Dev: cores, tipografia, logotipo, símbolo, grid, componentes, experimentos e critérios de qualidade.",
       "sections": [
         {
