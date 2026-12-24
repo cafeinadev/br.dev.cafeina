@@ -355,12 +355,7 @@
   border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
 }
 
-.experiment .mb-btn--ghost[aria-current='true'] {
-  border-color: var(--cd-color-brand-energy);
-  color: var(--cd-color-brand-energy);
-}
-
-[data-rm]:disabled {
+#rm-play:disabled {
   opacity: 0.55;
   cursor: default;
 }

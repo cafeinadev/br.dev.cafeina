@@ -34,9 +34,7 @@ const motion = readFileSync(new URL('../apps/lab/media/marca-motion.riv', import
 test('marca-motion.riv expõe o contrato usado pelo Lab e cabe no orçamento', () => {
   assert.equal(motion.subarray(0, 4).toString('latin1'), 'RIVE');
   const text = motion.toString('latin1');
-  const inputs = ['abrir', 'espera', 'concluir', 'toque', 'hover', 'pointerX', 'pointerY'];
-  const states = ['pronto', 'abertura', 'espera', 'conclusao', 'calmo', 'toque'];
-  for (const name of ['Marca', 'Momentos', ...inputs, ...states]) {
+  for (const name of ['Marca', 'Abertura', 'tocar', 'pronto', 'sequencia']) {
     assert.ok(text.includes(name), `falta "${name}" no .riv`);
   }
   assert.ok(motion.length <= 32 * 1024, `${motion.length} B`);

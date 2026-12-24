@@ -129,6 +129,7 @@ const KEY = {
   endX: 34,
   endY: 35,
   gradientOpacity: 46,
+  trimStart: 114,
   trimEnd: 115,
 };
 
@@ -175,9 +176,11 @@ class Writer {
 }
 
 // ── SVG → vértices cúbicos ──────────────────────────────────────────────────────────────────
+/** Contornos de um `d`: uma lista de segmentos por subcaminho. */
 function parsePath(d) {
   const tokens = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g);
-  const segs = [];
+  const contours = [];
+  let segs = [];
   let i = 0;
   let cmd = '';
   let cx = 0;
@@ -193,6 +196,8 @@ function parsePath(d) {
     const oy = rel ? cy : 0;
     switch (cmd.toUpperCase()) {
       case 'M': {
+        if (segs.length) contours.push(segs);
+        segs = [];
         cx = ox + num();
         cy = oy + num();
         sx = cx;
@@ -241,7 +246,8 @@ function parsePath(d) {
         throw new Error(`comando SVG não suportado: ${cmd}`);
     }
   }
-  return segs;
+  contours.push(segs);
+  return contours;
 }
 
 /** Vértices com tangentes de entrada e saída (coordenadas absolutas do SVG). */
@@ -256,7 +262,24 @@ function vertices(segs) {
 export const svgPaths = (file) =>
   [
     ...readFileSync(resolve(ROOT, 'public/brand/logos', file), 'utf8').matchAll(/ d="([^"]+)"/g),
-  ].map((m) => vertices(parsePath(m[1])));
+  ].map((m) => vertices(parsePath(m[1])[0]));
+
+/** Todas as formas do SVG, na ordem do arquivo: cor e contornos (letras vazadas têm mais de um). */
+export const svgShapes = (file) =>
+  [
+    ...readFileSync(resolve(ROOT, 'public/brand/logos', file), 'utf8').matchAll(
+      /<(path|polygon|rect)\s([^>]*)>/g,
+    ),
+  ].map(([, tag, text]) => {
+    const get = (name) => text.match(new RegExp(`(?:^|\\s)${name}="([^"]+)"`))[1];
+    const [x, y, w, h] = tag === 'rect' ? ['x', 'y', 'width', 'height'].map(get).map(Number) : [];
+    const d = {
+      path: () => get('d'),
+      polygon: () => `M${get('points')}Z`,
+      rect: () => `M${x} ${y}H${x + w}V${y + h}H${x}Z`,
+    }[tag]();
+    return { fill: get('fill'), contours: parsePath(d).map(vertices) };
+  });
 
 export const alpha = (color, a) => ((Math.round(a * 255) << 24) | (color & 0xffffff)) >>> 0;
 /** Centro da caixa que envolve os vértices. */
@@ -281,9 +304,8 @@ export function createScene(name, width, height) {
   const node = (name, parentId, props = {}) => add(T.Node, { name, parentId, ...props });
   const artboard = add(T.Artboard, { name, width, height, originX: 0, originY: 0 });
 
-  /** Contorno do SVG centrado na origem da forma; cantos sem tangente viram vértices retos. */
-  const outline = (shape, verts, scale) => {
-    const c = center(verts);
+  /** Contorno do SVG com `c` na origem da forma; cantos sem tangente viram vértices retos. */
+  const outline = (shape, verts, scale, c = center(verts)) => {
     const path = add(T.PointsPath, { parentId: shape, isClosed: true });
     for (const v of verts) {
       const vertexX = (v.p[0] - c[0]) * scale;

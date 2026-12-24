@@ -1643,7 +1643,7 @@ test.describe('Símbolo interativo em Rive (/lab/interaction/#rive-mark) (#66)',
 });
 
 test.describe('Brand motion em Rive (/lab/branding/#rive-motion)', () => {
-  test('pôster sem JS, momentos em sequência, espera com parada, toque, movimento reduzido e axe', async ({
+  test('pôster sem JS, abertura uma vez, repetição por teclado e clique, movimento reduzido e axe', async ({
     browser,
     page,
   }) => {
@@ -1652,7 +1652,7 @@ test.describe('Brand motion em Rive (/lab/branding/#rive-motion)', () => {
     await noJsPage.goto('/lab/branding/#rive-motion');
     await expect(noJsPage.locator('#rm-poster')).toBeVisible();
     await expect(noJsPage.locator('#rm-canvas')).toBeHidden();
-    await expect(noJsPage.locator('[data-rm="abertura"]')).toBeDisabled();
+    await expect(noJsPage.locator('#rm-play')).toBeDisabled();
     await noJsContext.close();
 
     const requested: string[] = [];
@@ -1665,40 +1665,20 @@ test.describe('Brand motion em Rive (/lab/branding/#rive-motion)', () => {
 
     const stage = page.locator('#rm-stage');
     const status = page.locator('#rm-status');
-    const moment = (name: string) => page.locator(`[data-rm="${name}"]`);
+    const play = page.locator('#rm-play');
     await stage.scrollIntoViewIfNeeded();
-    // A abertura toca sozinha na primeira vez e termina no símbolo pronto.
+    // Toca sozinha na primeira vez e termina no logotipo.
     await expect(status).toContainText('Abertura', { timeout: 15_000 });
     await expect(page.locator('#rm-canvas')).toBeVisible();
     await expect(page.locator('#rm-poster')).toBeHidden();
-    await expect(moment('abertura')).toHaveAttribute('aria-current', 'true');
-    await expect(moment('abertura')).not.toHaveAttribute('aria-current', /./);
+    await expect(status).toContainText('Logotipo pronto', { timeout: 15_000 });
 
-    // Teclado: a espera fica em loop até o mesmo botão parar.
-    await moment('espera').focus();
+    await play.focus();
     await page.keyboard.press('Enter');
-    await expect(status).toContainText('Espera');
-    await expect(moment('espera')).toHaveText('Parar espera');
-    await expect(moment('espera')).toHaveAttribute('aria-current', 'true');
-    await page.keyboard.press('Enter');
-    await expect(status).toContainText('Pronto');
-    await expect(moment('espera')).toHaveText('Espera');
-    await expect(moment('espera')).not.toHaveAttribute('aria-current', /./);
-
-    // Da espera direto para a conclusão, como num envio.
-    await moment('envio').click();
-    await expect(status).toContainText('Espera');
-    await expect(status).toContainText('Conclusão');
-    await expect(moment('conclusao')).toHaveAttribute('aria-current', 'true');
-    await expect(moment('conclusao')).not.toHaveAttribute('aria-current', /./);
-    await expect(moment('espera')).toHaveText('Espera');
-
-    await moment('toque').click();
-    await expect(status).toContainText('Reação');
-    await moment('abertura').click();
     await expect(status).toContainText('Abertura');
+    await expect(status).toContainText('Logotipo pronto', { timeout: 15_000 });
     await stage.click();
-    await expect(status).toContainText('Reação');
+    await expect(status).toContainText('Abertura');
 
     expect((await new AxeBuilder({ page }).include('#rive-motion').analyze()).violations).toEqual(
       [],
@@ -1707,7 +1687,7 @@ test.describe('Brand motion em Rive (/lab/branding/#rive-motion)', () => {
     await setReducedMotion(page, 'reduce');
     await expect(page.locator('#rm-poster')).toBeVisible();
     await expect(page.locator('#rm-canvas')).toBeHidden();
-    await expect(moment('envio')).toBeDisabled();
+    await expect(play).toBeDisabled();
     await expect(status).toContainText('Movimento reduzido');
   });
 });
