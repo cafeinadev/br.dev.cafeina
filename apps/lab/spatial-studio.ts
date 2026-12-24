@@ -347,6 +347,8 @@ export function mountSpatial(section: HTMLElement) {
     const height = Math.max(STAGE_HEIGHT, Math.round(stage.clientHeight * dpr));
     renderer?.resize(width, height);
     if (threeCanvas) {
+      // Mexer no tamanho apaga o quadro e espera a GPU: só quando mudou.
+      if (threeCanvas.width === width && threeCanvas.height === height) return;
       threeCanvas.width = width;
       threeCanvas.height = height;
     }
@@ -393,14 +395,20 @@ export function mountSpatial(section: HTMLElement) {
   const describeAngle = (degrees: number) =>
     `${degrees} ${Math.abs(degrees) === 1 ? 'grau' : 'graus'}`;
 
+  const readParams = () => ({
+    scene: (sceneSelect.value === 'lamp' ? 'lamp' : 'rings') as SpatialSceneId,
+    yawDeg: angleInput.valueAsNumber,
+    pitchDeg: pitchInput.valueAsNumber,
+    focal: lensInput.valueAsNumber,
+    lightX: lightInput.valueAsNumber / 85,
+    material: (materialSelect.value || 'metal') as SpatialMaterialId,
+    lighting: (lightingSelect?.value || 'amber') as SpatialLightingId,
+    shading: (shadingSelect?.value || 'shaded') as SpatialShadingId,
+  });
+
   const renderFrame = () => {
-    const scene = (sceneSelect.value === 'lamp' ? 'lamp' : 'rings') as SpatialSceneId;
-    const material = (materialSelect.value || 'metal') as SpatialMaterialId;
-    const lighting = (lightingSelect?.value || 'amber') as SpatialLightingId;
-    const shading = (shadingSelect?.value || 'shaded') as SpatialShadingId;
-    const yawDeg = angleInput.valueAsNumber;
-    const pitchDeg = pitchInput.valueAsNumber;
-    const focal = lensInput.valueAsNumber;
+    const params = readParams();
+    const { scene, material, lighting, shading, yawDeg, pitchDeg, focal } = params;
     const lightPercent = lightInput.valueAsNumber;
 
     angleInput.setAttribute('aria-valuetext', describeAngle(yawDeg));
@@ -417,16 +425,6 @@ export function mountSpatial(section: HTMLElement) {
     );
 
     syncActiveCanvas();
-    const params = {
-      scene,
-      yawDeg,
-      pitchDeg,
-      focal,
-      lightX: lightPercent / 85,
-      material,
-      lighting,
-      shading,
-    };
     const active = activeEngine();
 
     if (active === 'three' && three) {
@@ -520,8 +518,9 @@ export function mountSpatial(section: HTMLElement) {
     try {
       const reason = (await webGpuUnavailableReason()) ?? '';
       const { createSpatialThree } = await import('./spatial-three');
+      let next: SpatialThreeRenderer;
       try {
-        three = await createSpatialThree(threeCanvas, reason !== '');
+        next = await createSpatialThree(threeCanvas, reason !== '');
         threeNote = reason ? ` (WebGPU indisponível: ${reason})` : '';
       } catch (error) {
         if (reason) throw error;
@@ -529,9 +528,17 @@ export function mountSpatial(section: HTMLElement) {
         const fresh = threeCanvas.cloneNode() as HTMLCanvasElement;
         threeCanvas.replaceWith(fresh);
         threeCanvas = fresh;
-        three = await createSpatialThree(threeCanvas, true);
+        next = await createSpatialThree(threeCanvas, true);
         threeNote = ` (WebGPU recusado: ${error instanceof Error ? error.message : 'erro'})`;
       }
+      // O motor GLSL segue na tela até o primeiro quadro do Three.js ficar pronto.
+      const { width, height } = threeCanvas;
+      await next.prepare(readParams());
+      // O palco mudou de tamanho durante o preparo?
+      if (threeCanvas.width !== width || threeCanvas.height !== height) {
+        next.resize(threeCanvas.width, threeCanvas.height);
+      }
+      three = next;
       threeState = 'ready';
       syncCanvasResolution();
     } catch (error) {
