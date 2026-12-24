@@ -46,7 +46,14 @@ function snapshot(dir) {
 /** Cópia dos arquivos versionados (sem HUB, baselines visuais e pilotos), com o node_modules ligado. */
 function copyRepo(name) {
   const root = join(temp, name);
-  const skip = ['apps/hub/', 'tests/visual/', 'creative/', '.claude/'];
+  // creative/3d fica: as cenas do Lab importam as medidas do blueprint.
+  const skip = [
+    'apps/hub/',
+    'tests/visual/',
+    'creative/cinema/',
+    'creative/real-estate/',
+    '.claude/',
+  ];
   const files = execFileSync(
     'git',
     ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],

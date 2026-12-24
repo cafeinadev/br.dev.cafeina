@@ -27,8 +27,8 @@ Fazem parte do kit, mas cada uso precisa se justificar. Regras comuns a todas:
 
 | Ferramenta   | Quando usar                                                                                                                                                                                                                                                                                                     | Exemplo no Lab                                                          |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| **Blender**  | Modelar e renderizar objetos 3D da marca. Exporta glTF/GLB comprimido (meshopt) e pôsteres estáticos do próprio modelo. Roda offline (`npm run model:build`); o build do site não depende dele.                                                                                                                 | Caneca e estúdio (`scripts/blender/`)                                   |
-| **Three.js** | Cena 3D com modelos glTF, materiais PBR, iluminação ou controles de câmera.                                                                                                                                                                                                                                     | Produto 3D, narrativa de rolagem e estúdio navegável                    |
+| **Blender**  | Modelar e renderizar objetos 3D da marca. Exporta glTF/GLB comprimido (meshopt) e pôsteres estáticos do próprio modelo. Roda offline (`npm run model:build`); o build do site não depende dele.                                                                                                                 | Canecas, estúdio, móveis e prédio (`scripts/blender/`)                  |
+| **Three.js** | Cena 3D com modelos glTF, materiais PBR, iluminação ou controles de câmera.                                                                                                                                                                                                                                     | Produto 3D, narrativa, estúdio, maquete e estudo de luz                 |
 | **GSAP**     | Timelines complexas e coordenadas demais para CSS, scroll-driven animations ou WAAPI. O resto fica nas APIs nativas.                                                                                                                                                                                            | Filme Luz de estúdio e narrativa de rolagem (ScrollTrigger com `scrub`) |
 | **Rive**     | Única ferramenta para animações interativas com state machines (#66); o Lottie não é usado. Runtime `@rive-app/canvas-lite` (JS + WASM do próprio site, sem CDN) só no chunk `rive-runtime`. O `.riv` da marca é gerado por `npm run rive:build` e pode ser trocado por um do editor com a mesma state machine. | Símbolo interativo (`/lab/interaction/#rive-mark`)                      |
 
@@ -38,6 +38,20 @@ Fazem parte do kit, mas cada uso precisa se justificar. Regras comuns a todas:
 - **Shaders próprios** (WGSL no WebGPU, com fallback em GLSL no WebGL2 e quadro estático) para efeitos 2D, campos SDF e fundos. Exemplos: VFX Bench, partículas em compute e fundo SDF reativo.
 - WebGPU é preferido quando há adaptador. O fallback para WebGL2 tem de mostrar o motivo no status e nunca pode deixar a área vazia.
 - Em qualquer caso, Three.js fica fora da landing e é carregado sob demanda.
+
+### Regras do 3D (Blender + Three.js)
+
+Decisão do Thiago em 24/12/2026: objeto, ambiente ou prédio em 3D é modelado no Blender e mostrado com Three.js, com limites maiores que os do resto do site.
+
+- **Modelo no Blender:** o que tem forma própria (produto, móvel, prédio, planta, luminária) vem de um script em `scripts/blender/`, com chanfro nas quinas, curvas lisas e escala real. No código da cena ficam só a geometria que depende de dados da página (como as paredes de uma planta) e os controles. Nada de blocos ou esferas no lugar do objeto final.
+- **Luz assada quando a cena é parada:** oclusão ambiente, sombra suave e luz rebatida saem do Cycles para texturas WebP dentro do `.glb`. A luz em tempo real fica para o que se move ou muda (câmera, reflexos, giro do objeto, hora do sol).
+- **Material procedural vira textura:** madeira, tecido, pedra e reboco são assados num atlas de cor. Cor lisa continua como material, para o navegador poder trocar o acabamento.
+- **Medidas, câmera e luz num lugar só:** `creative/3d/blueprint.json` e `apps/lab/studio-lights.json` alimentam o Blender e o Three.js. O pôster usa o enquadramento inicial da cena e se dissolve nela. `npm run model:compare` coloca os dois lado a lado para revisão.
+- **Modelo em partes:** o que a pessoa pode abrir ou destacar (cômodo, andar, objeto) é um nó com nome próprio no glTF.
+- **Shader próprio** continua para efeitos 2D, campos SDF e fundos. Ele não substitui um modelo quando o assunto é um objeto ou um prédio.
+- **Limites próprios:** o teto de cada `.glb` (com as texturas dentro) é `bundles.modelBytes` e o de cada módulo de cena é `bundles.scene3d`, no `routes.json`; os valores estão em [Números](#números). Um módulo novo de cena entra em `scene3d.chunkPrefixes`. O teto é um limite, não uma meta: use só o que aparece na tela.
+- **Custo por quadro:** a sombra em tempo real só é refeita quando algo que projeta sombra muda (`shadow.autoUpdate = false`), e os shaders são compilados com `compileAsync` antes do primeiro quadro. Sem placa de vídeo, a maquete e o prédio desenham em meia resolução com sombra de 1024 px (`isSoftwareGpu`); com GPU, a qualidade é sempre a cheia.
+- **O que não muda:** 3D fora da landing e do JS inicial, carregado por clique ou aproximação da seção, com pôster renderizado do mesmo modelo, movimento reduzido, teclado, queda para WebGL2 e procedência em `model-manifest.json`.
 
 ### Mídia gerada com IA e preparação offline
 
@@ -118,9 +132,9 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 | Landing `/`         | 65 kB          | 13 kB           |
 
 - **JS inicial:** Hub `/lab/` até 8 kB raw (3,5 kB gzip); sub-rotas do Lab até 5 kB raw (`/lab/showcase/` até 3,5 kB); a landing tem **zero** JS de módulo.
-- **Módulos sob demanda:** até 25 kB raw (9 kB gzip) cada. Exceções com teto próprio: o chunk `three-runtime` (1.100 kB raw / 300 kB gzip), o chunk `rive-runtime` (260 kB raw / 75 kB gzip) com o WASM do Rive (1.000 kB raw / 420 kB gzip, único `.wasm` permitido) e os vendors opt-in do GSAP.
+- **Módulos sob demanda:** até 25 kB raw (9 kB gzip) cada. Exceções com teto próprio: os módulos de cena 3D (150 kB raw / 50 kB gzip cada: `product-3d-scene`, `studio-3d-scene`, `estate-3d-scene`, `estate-sun-scene`, `spatial-three`), o chunk `three-runtime` (1.100 kB raw / 300 kB gzip), o chunk `rive-runtime` (260 kB raw / 75 kB gzip) com o WASM do Rive (1.000 kB raw / 420 kB gzip, único `.wasm` permitido) e os vendors opt-in do GSAP.
 - **Proibidos no JS inicial de qualquer rota:** `gsap`, `ScrollTrigger`, `portrait-studio`, `spatial-studio`, `automation-studio`, `motion-branding`, `motion-lab`, `scroll-experience`, `kinetic-typography`, `kinetic-snippets`, `kinetic-spatial`, `native-css`, `native-frontier`, `native-glass`, `art-direction`, `product-studio`, `industrial-pilot`, `graphics`, `scroll-video`, `showcase-studio`, `command-palette`, `interaction-studio`, `sonic-lab`, `symptom-map`, `vfx-studio`, `vfx-webgpu`, `vfx-wgsl`, `vfx-particles`, `sdf-field`, `sdf-studio`, `before-after`, `spatial-audio`, `product-3d`, `scroll-narrative`, `studio-3d`, `three-runtime`, `rive-runtime`, `rive-mark`, `depth-parallax`, `commerce-studio`, `ai-matrix`, `ai-inspector`, `estate-listing`, `estate-3d-scene`, `estate-sun`.
-- **Mídia:** foto até 90 KiB (também na landing: 90 KiB), vídeo até 2.048 KiB, SVG até 32 KiB, modelo `.glb` até 160 KiB.
+- **Mídia:** foto até 90 KiB (também na landing: 90 KiB), vídeo até 2.048 KiB, SVG até 32 KiB, modelo `.glb` até 3.072 KiB.
 - **Web Vitals de laboratório:** LCP ≤ 2500 ms, CLS ≤ 0.1 e INP ≤ 200 ms em 19 rotas (landing e todo o sitemap do Design System).
 
 ### Dependências de produção (de `apps/lab/package.json`)

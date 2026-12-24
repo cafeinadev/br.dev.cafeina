@@ -129,8 +129,8 @@ test('manifestos reais validam offline, sem pesos nem credenciais', () => {
   assert.equal(depth.models, 7);
   const model = verifyManifest(MODEL_MANIFEST, { checkGit: false, lock });
   assert.equal(model.pipeline, 'model-build');
-  assert.equal(model.outputs, 11);
-  assert.equal(model.inputs, 3);
+  assert.equal(model.outputs, 14);
+  assert.equal(model.inputs, 5);
   assert.ok(verifyTrackedFiles(ROOT, lock) > 0);
 });
 

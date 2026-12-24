@@ -25,7 +25,7 @@ Ao final ele imprime a curadoria que continua com você. Depois de escrever o co
 ## 2. Construir as seções
 
 - Cada experimento é uma `<section class="experiment" id="…" aria-labelledby="…">` legível sem JavaScript. O JS só aprimora: controles ficam com `hidden` no HTML e o módulo os revela.
-- Carregue o código pesado sob demanda em um módulo `apps/lab/<nome>.ts`, montado por `observeSections` de `../route-mount` no `<slug>.ts`. Cada módulo pode ter até 25 kB raw (9 kB gzip).
+- Carregue o código pesado sob demanda em um módulo `apps/lab/<nome>.ts`, montado por `observeSections` de `../route-mount` no `<slug>.ts`. Cada módulo pode ter até 25 kB raw (9 kB gzip). Módulo de cena 3D (Blender + Three.js) tem teto próprio, `bundles.scene3d` do `routes.json`: inclua o prefixo do chunk em `chunkPrefixes` e siga as regras do 3D do `SPEC.md`.
 - Adicione o nome do módulo em `bundles.forbiddenInitialModules` do `routes.json`.
 - Não use `import` de imagens que outras rotas já importam. Isso cria um chunk compartilhado e pode estourar o JS inicial de `/lab/showcase/` (limite de 3,5 kB). Leia a URL de um `<img>` ou de um `<template>` no HTML, que o Vite processa.
 - Respeite `prefers-reduced-motion` (estado final imediato, cancele animações em andamento) e ofereça alternativa estática.

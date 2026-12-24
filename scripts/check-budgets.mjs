@@ -10,8 +10,15 @@ const ASSETS_DIR = resolve(DIST_ROOT, 'assets');
 
 // Limites por rota e dos chunks sob demanda vêm do manifesto routes.json (#116).
 const manifest = loadRoutes();
-const { lazyModule, threeRuntime, riveRuntime, riveWasm, modelBytes, optInVendorPrefixes } =
-  manifest.bundles;
+const {
+  lazyModule,
+  scene3d,
+  threeRuntime,
+  riveRuntime,
+  riveWasm,
+  modelBytes,
+  optInVendorPrefixes,
+} = manifest.bundles;
 const FORBIDDEN_INITIAL_MODULES = manifest.bundles.forbiddenInitialModules;
 const labHub = manifest.integration.find(
   (route) => route.app === 'creative-lab' && route.path === '/',
@@ -167,9 +174,12 @@ for (const file of jsFiles) {
     continue;
   }
 
-  if (!isOptInVendor && (rawBytes > lazyModule.rawBytes || gzipBytes > lazyModule.gzipBytes)) {
+  // Cena 3D (Blender + Three.js) tem teto próprio, maior que o dos outros módulos.
+  const isScene3d = scene3d.chunkPrefixes.some((prefix) => file.startsWith(prefix));
+  const limit = isScene3d ? scene3d : lazyModule;
+  if (!isOptInVendor && (rawBytes > limit.rawBytes || gzipBytes > limit.gzipBytes)) {
     console.error(
-      `Orçamento de módulo excedido em ${file}: ${rawBytes} B raw / ${gzipBytes} B gzip (limite ${lazyModule.rawBytes} B / ${lazyModule.gzipBytes} B).`,
+      `Orçamento de ${isScene3d ? 'cena 3D' : 'módulo'} excedido em ${file}: ${rawBytes} B raw / ${gzipBytes} B gzip (limite ${limit.rawBytes} B / ${limit.gzipBytes} B).`,
     );
     process.exit(1);
   }

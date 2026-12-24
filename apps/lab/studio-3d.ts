@@ -5,6 +5,7 @@
  * Tab percorre os objetos, o foco é desenhado sobre eles e o nome é anunciado.
  */
 import { webGpuUnavailableReason } from './gpu-support';
+import { dissolve, overlay } from './poster-dissolve';
 import type { ScreenBox, StudioScene } from './studio-3d-scene';
 import { mountAudioControl, PENTATONIC } from './spatial-audio';
 
@@ -191,6 +192,7 @@ export function mountStudio3d(section: HTMLElement): void {
       reason = (await webGpuUnavailableReason()) ?? '';
       const { createStudioScene } = await import('./studio-3d-scene');
       canvas.hidden = false;
+      overlay(canvas);
       try {
         scene = await createStudioScene(canvas, MODEL_URL, ids, reason !== '', options);
       } catch (error) {
@@ -209,7 +211,8 @@ export function mountStudio3d(section: HTMLElement): void {
     } finally {
       stage.removeAttribute('aria-busy');
     }
-    poster.hidden = true;
+    // A cena abre no enquadramento do pôster e aparece por cima dele.
+    dissolve(poster, canvas, reduced.matches);
     layer.hidden = false;
     loadBtn.hidden = true;
     resetBtn.hidden = false;

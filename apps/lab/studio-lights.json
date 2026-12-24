@@ -1,0 +1,13 @@
+{
+  "$comment": "Estúdio de luz comum às cenas 3D: o Three.js pré-filtra estes painéis como ambiente (three-runtime.ts) e o Blender usa os mesmos nos pôsteres (scripts/blender/lab3d.py). Posições em Y para cima; cada painel olha para o centro.",
+  "room": [0.16, 0.16, 0.15],
+  "floor": [0.3, 0.29, 0.26],
+  "exposure": 1.05,
+  "softboxes": [
+    { "at": [-5, 0.6, 3.2], "size": [1.5, 8.5], "power": 16, "color": "#fff6e8" },
+    { "at": [0, 6, 0.6], "size": [5, 3.2], "power": 7, "color": "#ffffff" },
+    { "at": [5.2, 0.4, 2.4], "size": [0.7, 8], "power": 11, "color": "#e4ecff" },
+    { "at": [3.4, 2.4, -5], "size": [1.6, 4.5], "power": 14, "color": "#ffe2a0" },
+    { "at": [-4, 1.4, -4.6], "size": [0.8, 4], "power": 6, "color": "#fff1d0" }
+  ]
+}

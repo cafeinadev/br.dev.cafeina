@@ -5,6 +5,7 @@ import { type EstateView, INITIAL_VIEW } from './estate-3d-constants';
 import type { EstateScene, Room } from './estate-3d-scene';
 import { webGpuUnavailableReason } from './gpu-support';
 
+const MODEL_URL = new URL('./media/moveis.glb', import.meta.url).href;
 const MAP_EMBED =
   'https://www.openstreetmap.org/export/embed.html?bbox=-35.02%2C-8.47%2C-34.92%2C-8.37&layer=mapnik';
 
@@ -271,13 +272,18 @@ export function mountPlan3d(section: HTMLElement): void {
   load.addEventListener('click', async () => {
     load.disabled = true;
     root.setAttribute('aria-busy', 'true');
-    status.textContent = 'Carregando o Three.js e montando a maquete…';
+    status.textContent = 'Carregando o Three.js e os móveis da maquete…';
     try {
       const reason = await webGpuUnavailableReason();
       const { createEstateScene } = await import('./estate-3d-scene');
       canvas.hidden = false;
+      const options = {
+        instant: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        onFrame: position,
+        rooms: readRooms(section, plan()),
+      };
       try {
-        scene = await createEstateScene(canvas, reason !== null);
+        scene = await createEstateScene(canvas, MODEL_URL, reason !== null, options);
       } catch (error) {
         if (reason) throw error;
         // O canvas já tem contexto WebGPU: um canvas novo recebe o WebGL2.
@@ -285,7 +291,7 @@ export function mountPlan3d(section: HTMLElement): void {
         canvas.replaceWith(fresh);
         canvas = fresh;
         bind(canvas);
-        scene = await createEstateScene(canvas, true);
+        scene = await createEstateScene(canvas, MODEL_URL, true, options);
       }
     } catch (error) {
       canvas.hidden = true;

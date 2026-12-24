@@ -9,20 +9,25 @@ import {
   Color,
   DirectionalLight,
   type Mesh,
+  MeshBasicNodeMaterial,
+  type MeshPhysicalMaterial,
   type MeshStandardMaterial,
   type Object3D,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   PerspectiveCamera,
   Scene,
   Vector3,
 } from 'three/webgpu';
+import { dot, fract, screenCoordinate, sin, texture, vec2 } from 'three/tsl';
 import {
   type Backend,
   createRenderer,
+  fitRenderer,
   loadGltf,
   proveWebGpu,
   studioEnvironment,
 } from './three-runtime';
+import { estudio } from '../../creative/3d/blueprint.json';
 
 export interface StudioView {
   azimuth: number;
@@ -56,8 +61,13 @@ export interface StudioScene {
 }
 
 // Mesmo enquadramento inicial do pôster renderizado no Blender (estudio.py).
-const HOME_TARGET = new Vector3(0, 0.4, -0.45);
-export const INITIAL_STUDIO_VIEW: StudioView = { azimuth: 0, elevation: 18.4, distance: 4.2 };
+const CAMERA = estudio.camera;
+const HOME_TARGET = new Vector3().fromArray(CAMERA.alvo);
+export const INITIAL_STUDIO_VIEW: StudioView = {
+  azimuth: 0,
+  elevation: CAMERA.inclinacao,
+  distance: CAMERA.distancia,
+};
 export const STUDIO_LIMITS = {
   azimuth: [-35, 35],
   elevation: [8, 40],
@@ -66,6 +76,7 @@ export const STUDIO_LIMITS = {
 const HIGHLIGHT = new Color('#fdda0d');
 /** Brilho do filete do plinto: apagado, aceso no destaque. */
 const RING_OFF = 0;
+const ENV_INTENSITY = 0.55;
 const RING_ON = 2.4;
 
 const clamp = (value: number, [min, max]: readonly [number, number]) =>
@@ -82,9 +93,9 @@ export async function createStudioScene(
   // A sombra assenta os objetos nos plintos e os plintos no chão. A cena só desenha quando a
   // câmera ou o destaque mudam, então o mapa de sombra não pesa num laço contínuo.
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
-  const pmrem = studioEnvironment(renderer, scene, 0.45);
+  const pmrem = studioEnvironment(renderer, scene, ENV_INTENSITY);
   // Mesmas direções das luzes do pôster (estudio.py), em Y para cima.
   const key = new DirectionalLight(new Color('#fff4e0'), 2.2);
   key.position.set(-2.2, 3.2, 2.4);
@@ -94,6 +105,9 @@ export async function createStudioScene(
   key.shadow.radius = 4;
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.02;
+  // A sombra só muda enquanto um objeto gira no plinto.
+  key.shadow.autoUpdate = false;
+  key.shadow.needsUpdate = true;
   Object.assign(key.shadow.camera, {
     left: -2.6,
     right: 2.6,
@@ -115,9 +129,21 @@ export async function createStudioScene(
   gltf.scene.traverse((child) => {
     const mesh = child as Mesh;
     if (!mesh.isMesh) return;
-    // Chão e ciclorama só recebem; plintos e objetos também projetam.
-    mesh.receiveShadow = true;
-    mesh.castShadow = !/^(chao|ciclorama)/.test(mesh.name);
+    const own = mesh.material as MeshStandardMaterial;
+    if (own.name.startsWith('cenario')) {
+      // Luz, sombra e cor já vêm assadas do Cycles, com um ganho que protege os tons escuros na compressão. Um grão fino evita as faixas do degradê escuro.
+      const baked = new MeshBasicNodeMaterial();
+      const grain = fract(sin(dot(screenCoordinate, vec2(12.9898, 78.233))).mul(43758.5453));
+      baked.colorNode = texture(own.map!).div(estudio.ganhoAssado).add(grain.sub(0.5).mul(0.0022));
+      mesh.material = baked;
+      return;
+    }
+    // Só os objetos têm luz em tempo real: eles giram no destaque.
+    mesh.castShadow = !own.transparent;
+    // Os grãos são menores que um texel do mapa de sombra: só projetam.
+    mesh.receiveShadow = !own.transparent && !/grao|arroz/.test(own.name);
+    // O reflexo do estúdio não sabe que a caneca faz sombra no café.
+    if (own.name === 'cafe-escuro') (own as MeshPhysicalMaterial).specularIntensity = 0.12;
   });
 
   // O destaque acende o filete do plinto (material próprio por anel) e deixa o material do
@@ -196,7 +222,10 @@ export async function createStudioScene(
   const SPIN_MS = 4000;
   let spin: { node: Object3D; from: number; start: number } | null = null;
   const startSpin = (id: string | null) => {
-    if (spin) spin.node.rotation.y = spin.from;
+    if (spin) {
+      spin.node.rotation.y = spin.from;
+      key.shadow.needsUpdate = true;
+    }
     spin = null;
     const entry = id ? objects.get(id) : null;
     if (!entry || options.instant) return;
@@ -207,6 +236,7 @@ export async function createStudioScene(
     const t = Math.min(1, (performance.now() - spin.start) / SPIN_MS);
     const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
     spin.node.rotation.y = spin.from + eased * Math.PI * 2;
+    key.shadow.needsUpdate = true;
     if (t < 1) return true;
     spin.node.rotation.y = spin.from;
     spin = null;
@@ -252,15 +282,15 @@ export async function createStudioScene(
   };
 
   const resize = () => {
-    const width = canvas.clientWidth || canvas.width;
-    const height = canvas.clientHeight || canvas.height;
-    renderer.setSize(width, height, false);
+    const { width, height } = fitRenderer(renderer, canvas);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
   };
 
   resize();
   place();
+  // Compila os shaders sem travar a página antes do primeiro quadro.
+  await renderer.compileAsync(scene, camera);
   if (backend === 'WebGPU') await proveWebGpu(renderer, scene, camera);
   draw();
 

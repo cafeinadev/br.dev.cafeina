@@ -180,50 +180,6 @@ test('fundo SDF: WGSL compila no Tint e desenha formas, luz e sombra marchada fo
   expect(result.high!.sum).not.toBe(result.low!.sum);
 });
 
-const estateSunChunk = readdirSync('dist/integration/assets').find((file) =>
-  /^estate-sun-gpu-.*\.js$/.test(file),
-);
-
-test('insolação das varandas: WGSL compila no Tint e o sol da manhã acende o piso (#172)', async ({
-  page,
-}) => {
-  expect(estateSunChunk, 'chunk estate-sun-gpu no build').toBeTruthy();
-  await page.goto('/engineering/');
-
-  const result = await page.evaluate(async (url) => {
-    const { createEstateSunGpu } = await import(url);
-    const created = await createEstateSunGpu(document.createElement('canvas'));
-    if ('reason' in created) return { reason: created.reason as string };
-    const gpu = created.renderer;
-    const errors: string[] = await gpu.compilationErrors();
-    // res, passos | direção do sol: 8h (leste, baixo) e 16h (oeste) em 21 de junho.
-    const frame = async (x: number, y: number, z: number) => {
-      const image: ImageData = await gpu.snapshot(
-        new Float32Array([480, 270, 120, 0, x, y, z, 0]),
-        480,
-        270,
-      );
-      let yellow = 0;
-      for (let i = 0; i < image.data.length; i += 4) {
-        const [r, g, b] = [image.data[i], image.data[i + 1], image.data[i + 2]];
-        if (r > 200 && g > 170 && b < 120) yellow++;
-      }
-      return { yellow, size: `${image.width}x${image.height}` };
-    };
-    const morning = await frame(0.79, 0.395, 0.46);
-    const afternoon = await frame(-0.79, 0.395, 0.46);
-    gpu.dispose();
-    return { errors, morning, afternoon };
-  }, `/assets/${estateSunChunk}`);
-
-  expect(result.reason, 'adaptador WebGPU (SwiftShader)').toBeUndefined();
-  expect(result.errors).toEqual([]);
-  expect(result.morning!.size).toBe('480x270');
-  // De manhã o sol entra nas varandas do leste; à tarde elas ficam na sombra.
-  expect(result.morning!.yellow, 'piso das varandas ao sol às 8h').toBeGreaterThan(150);
-  expect(result.afternoon!.yellow).toBeLessThan(result.morning!.yellow / 4);
-});
-
 const studioChunk = readdirSync('dist/integration/assets').find((file) =>
   /^sdf-studio-gpu-.*\.js$/.test(file),
 );

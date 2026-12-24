@@ -215,8 +215,8 @@ const EXPERIMENTS: CmdItem[] = [
     id: 'e-estate-sun',
     category: 'experiment',
     title: 'Sol nas varandas (#estudo-de-luz)',
-    meta: 'Insolação por hora e data em SDF, WGSL e GLSL',
-    keywords: 'imovel insolacao sol varanda sombra sdf wgsl glsl shader estudo de luz',
+    meta: 'Prédio do Blender com sol por hora e data, aberto por andar',
+    keywords: 'imovel insolacao sol varanda sombra blender threejs predio andar estudo de luz',
     href: '/lab/real-estate/#estudo-de-luz',
   },
   {

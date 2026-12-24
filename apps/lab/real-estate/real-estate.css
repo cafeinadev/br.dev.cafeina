@@ -927,6 +927,17 @@
   object-fit: cover;
 }
 
+/* A cena abre no mesmo enquadramento do pôster e aparece por cima dele. */
+.sun__stage canvas {
+  transition: opacity var(--cd-motion-duration-emphasis) var(--cd-motion-easing-standard);
+}
+
+@starting-style {
+  .sun__stage canvas {
+    opacity: 0;
+  }
+}
+
 .sun__controls {
   display: flex;
   flex-wrap: wrap;
@@ -973,6 +984,22 @@
   gap: var(--cd-space-4);
 }
 
+.sun__floor {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cd-space-8);
+}
+
+.sun__floor select {
+  min-height: 44px;
+  padding: 0 var(--cd-space-12);
+  border: 1px solid currentcolor;
+  border-radius: var(--cd-radius-sm);
+  background: var(--cd-color-background-deep);
+  color: inherit;
+  font: inherit;
+}
+
 .sun__readout {
   flex-basis: 100%;
 }
@@ -1008,7 +1035,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .listing *,
-  .search * {
+  .search *,
+  .sun__stage canvas {
     transition: none !important;
     scroll-behavior: auto !important;
   }

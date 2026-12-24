@@ -2907,10 +2907,32 @@ test.describe('Real Estate (/lab/real-estate/)', () => {
     await expect(readout).toHaveText(
       '8h00: sol a 23° de altura, a nordeste. As varandas do leste recebem sol direto.',
     );
+    // Com o prédio aberto, o amarelo do piso só aparece onde o sol bate direto.
     const hour = section.getByRole('slider', { name: 'Hora solar' });
+    const yellow = async () => {
+      const shot = (await section.locator('[data-sun-canvas]').screenshot()).toString('base64');
+      return page.evaluate(async (data) => {
+        const blob = await (await fetch(`data:image/png;base64,${data}`)).blob();
+        const bitmap = await createImageBitmap(blob);
+        const ctx = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+        ctx.drawImage(bitmap, 0, 0);
+        const { data: px } = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+        let count = 0;
+        for (let i = 0; i < px.length; i += 4) {
+          if (px[i]! > 200 && px[i + 1]! > 160 && px[i + 2]! < 90) count += 1;
+        }
+        return count;
+      }, shot);
+    };
+    await section.getByLabel('Abrir o prédio').selectOption({ label: '4º andar' });
+    await expect(section.locator('[data-sun-stage]')).toHaveAttribute('data-floor', '4');
+    await expect(section.locator('[data-sun-status]')).toContainText('4º andar aberto.');
+    await expect.poll(yellow).toBeGreaterThan(300);
+    const morning = await yellow();
     await hour.fill('15');
     await expect(hour).toHaveAttribute('aria-valuetext', '15h00');
     await expect(readout).toContainText('As varandas do leste estão na sombra.');
+    await expect.poll(yellow).toBeLessThan(morning / 4);
     await section.getByRole('radio', { name: '21 de dezembro' }).check();
     await hour.fill('5.5');
     await expect(readout).toHaveText('5h30: o sol está abaixo do horizonte.');

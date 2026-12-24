@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" role="img" aria-label="Blueprint 2: Estúdio 3D">
+<defs><pattern id="g" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#23261f"/></pattern></defs>
+<style>
+.l{fill:none;stroke:#e9e7de;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.f{fill:#262922;stroke:#e9e7de;stroke-width:2;stroke-linejoin:round}
+.y{fill:#fdda0d;stroke:none}.s{fill:none;stroke:#8d9184;stroke-width:1.4}
+.h2{fill:none;stroke:#8d9184;stroke-width:1.4;stroke-dasharray:7 6}
+.d{stroke:#fdda0d;stroke-width:1.4}
+text{font-family:Friends,'Helvetica Neue',Arial,sans-serif;fill:#e9e7de}
+.t{font-size:17px;fill:#c3c5ba}.b{font-size:18px;font-weight:600}.h{font-size:21px;font-weight:700}
+.c{font-size:16px;fill:#fdda0d}.v{font-size:18px;font-weight:600}.title{font-size:34px;font-weight:700}
+</style>
+<rect width="1600" height="1000" fill="#191b16"/><rect width="1150" height="1000" fill="url(#g)"/>
+<text class="title" x="50" y="66" text-anchor="start">Estúdio 3D</text>
+<text class="t" x="1190" y="66" text-anchor="start">Prancha 2 de 4 · medidas em m</text>
+<line class="s" x1="1150" y1="0" x2="1150" y2="1000"/>
+<line class="h2" x1="560" y1="700" x2="277.3" y2="453.38"/>
+<polygon class="f" points="334.7,453.38 306,503.09 248.6,503.09 219.9,453.38 248.6,403.67 306,403.67"/>
+<circle class="y" cx="277.3" cy="453.38" r="33.05"/>
+<text class="t" x="277.3" y="534.78" text-anchor="middle">casa</text>
+<line class="h2" x1="560" y1="700" x2="374.16" y2="367.39"/>
+<polygon class="f" points="431.56,367.39 402.86,417.1 345.46,417.1 316.76,367.39 345.46,317.68 402.86,317.68"/>
+<circle class="y" cx="374.16" cy="367.39" r="33.05"/>
+<text class="t" x="374.16" y="448.79" text-anchor="middle">bandeja</text>
+<line class="h2" x1="560" y1="700" x2="495.24" y2="321.39"/>
+<polygon class="f" points="552.64,321.39 523.94,371.1 466.54,371.1 437.84,321.39 466.54,271.68 523.94,271.68"/>
+<circle class="y" cx="495.24" cy="321.39" r="33.05"/>
+<text class="t" x="495.24" y="402.79" text-anchor="middle">engrenagem</text>
+<line class="h2" x1="560" y1="700" x2="624.76" y2="321.39"/>
+<polygon class="f" points="682.16,321.39 653.46,371.1 596.06,371.1 567.36,321.39 596.06,271.68 653.46,271.68"/>
+<circle class="y" cx="624.76" cy="321.39" r="33.05"/>
+<text class="t" x="624.76" y="402.79" text-anchor="middle">luz</text>
+<line class="h2" x1="560" y1="700" x2="745.84" y2="367.39"/>
+<polygon class="f" points="803.24,367.39 774.54,417.1 717.14,417.1 688.44,367.39 717.14,317.68 774.54,317.68"/>
+<circle class="y" cx="745.84" cy="367.39" r="33.05"/>
+<text class="t" x="745.84" y="448.79" text-anchor="middle">sacola</text>
+<line class="h2" x1="560" y1="700" x2="842.7" y2="453.38"/>
+<polygon class="f" points="900.1,453.38 871.4,503.09 814,503.09 785.3,453.38 814,403.67 871.4,403.67"/>
+<circle class="y" cx="842.7" cy="453.38" r="33.05"/>
+<text class="t" x="842.7" y="534.78" text-anchor="middle">caneca</text>
+<path class="s" d="M60 410Q90 110 560 100T1060 410"/>
+<text class="t" x="560" y="88" text-anchor="middle">fundo infinito</text>
+<polygon class="y" points="544,726 576,726 560,700"/>
+<text class="t" x="590" y="724" text-anchor="start">câmera a 3,7 m do alvo</text>
+<line class="d" x1="277.3" y1="560" x2="842.7" y2="560"/><line class="d" x1="277.3" y1="553" x2="277.3" y2="567"/><line class="d" x1="842.7" y1="553" x2="842.7" y2="567"/><text class="c" x="560" y="551" text-anchor="middle">2,76 entre os plintos das pontas</text>
+<text class="v" x="50" y="130" text-anchor="start">Planta</text>
+<rect class="f" x="880" y="683.6" width="145.6" height="36.4" rx="4"/>
+<rect class="h2" x="880" y="668" width="145.6" height="52" rx="4"/>
+<line class="d" x1="880" y1="764" x2="1025.6" y2="764"/><line class="d" x1="880" y1="757" x2="880" y2="771"/><line class="d" x1="1025.6" y1="757" x2="1025.6" y2="771"/><text class="c" x="952.8" y="755" text-anchor="middle">plinto 0,56</text>
+<line class="d" x1="860" y1="668" x2="860" y2="720"/><line class="d" x1="853" y1="668" x2="867" y2="668"/><line class="d" x1="853" y1="720" x2="867" y2="720"/><text class="c" text-anchor="middle" transform="translate(850 694) rotate(-90)">0,2</text>
+<text class="b" x="50" y="800" text-anchor="start">Casa de dois pavimentos</text>
+<text class="t" x="290" y="800" text-anchor="start">Volume em balanço, vidro com luz acesa, brise de madeira e jardim</text>
+<text class="b" x="50" y="831" text-anchor="start">Bandejão do RU</text>
+<text class="t" x="290" y="831" text-anchor="start">Inox com cavidades, arroz, feijão, salada, copo e talheres</text>
+<text class="b" x="50" y="862" text-anchor="start">Trem de engrenagens</text>
+<text class="t" x="290" y="862" text-anchor="start">Coroa com raios e pinhão engrenados, cubo amarelo e base</text>
+<text class="b" x="50" y="893" text-anchor="start">Refletor Fresnel</text>
+<text class="t" x="290" y="893" text-anchor="start">Lente com anéis, aletas de calor, abas, garfo e tripé</text>
+<text class="b" x="50" y="924" text-anchor="start">Sacola de papel</text>
+<text class="t" x="290" y="924" text-anchor="start">Vincos, papel de seda, alça de cordão e símbolo oficial</text>
+<text class="b" x="50" y="955" text-anchor="start">Caneca clássica</text>
+<text class="t" x="290" y="955" text-anchor="start">A mesma do Produto 3D</text>
+<text class="h" x="1190" y="150" text-anchor="start">Materiais</text>
+<rect x="1190" y="169" width="22" height="22" rx="4" fill="#2a2c26"/>
+<text class="b" x="1224" y="186" text-anchor="start">Fundo e chão</text>
+<text class="t" x="1224" y="207" text-anchor="start">Papel fosco, luz e sombra assadas</text>
+<rect x="1190" y="226" width="22" height="22" rx="4" fill="#33352f"/>
+<text class="b" x="1224" y="243" text-anchor="start">Plinto</text>
+<text class="t" x="1224" y="264" text-anchor="start">Fosco, filete que acende no destaque</text>
+<rect x="1190" y="283" width="22" height="22" rx="4" fill="#c9c6bd"/>
+<text class="b" x="1224" y="300" text-anchor="start">Inox e aço</text>
+<text class="t" x="1224" y="321" text-anchor="start">Metal escovado, reflexo do estúdio</text>
+<rect x="1190" y="340" width="22" height="22" rx="4" fill="#fdda0d"/>
+<text class="b" x="1224" y="357" text-anchor="start">Acento</text>
+<text class="t" x="1224" y="378" text-anchor="start">Pintura acetinada</text>
+<text class="h" x="1190" y="426" text-anchor="start">Luz</text>
+<text class="t" x="1190" y="455" text-anchor="start">Softbox de 2,5 m à esquerda (assado)</text>
+<text class="t" x="1190" y="484" text-anchor="start">Recorte quente atrás à direita (assado)</text>
+<text class="t" x="1190" y="513" text-anchor="start">Oclusão e luz rebatida por objeto (assadas)</text>
+<text class="t" x="1190" y="542" text-anchor="start">Reflexo em tempo real</text>
+<text class="h" x="1190" y="590" text-anchor="start">Câmera</text>
+<text class="t" x="1190" y="618" text-anchor="start">32° vertical · 3,7 m · inclinação 18,4°</text>
+</svg>

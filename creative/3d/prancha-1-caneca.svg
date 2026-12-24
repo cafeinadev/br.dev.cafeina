@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" role="img" aria-label="Blueprint 1: Caneca clássica">
+<defs><pattern id="g" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#23261f"/></pattern></defs>
+<style>
+.l{fill:none;stroke:#e9e7de;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.f{fill:#262922;stroke:#e9e7de;stroke-width:2;stroke-linejoin:round}
+.y{fill:#fdda0d;stroke:none}.s{fill:none;stroke:#8d9184;stroke-width:1.4}
+.h2{fill:none;stroke:#8d9184;stroke-width:1.4;stroke-dasharray:7 6}
+.d{stroke:#fdda0d;stroke-width:1.4}
+text{font-family:Friends,'Helvetica Neue',Arial,sans-serif;fill:#e9e7de}
+.t{font-size:17px;fill:#c3c5ba}.b{font-size:18px;font-weight:600}.h{font-size:21px;font-weight:700}
+.c{font-size:16px;fill:#fdda0d}.v{font-size:18px;font-weight:600}.title{font-size:34px;font-weight:700}
+</style>
+<rect width="1600" height="1000" fill="#191b16"/><rect width="1150" height="1000" fill="url(#g)"/>
+<text class="title" x="50" y="66" text-anchor="start">Caneca clássica</text>
+<text class="t" x="1190" y="66" text-anchor="start">Prancha 1 de 4 · medidas em cm</text>
+<line class="s" x1="1150" y1="0" x2="1150" y2="1000"/>
+<path class="l" d="M511.36 364C634.96 364 634.96 452.79999999999995 634.96 520C634.96 596.8 561.04 668.8 503.03999999999996 668.8"/>
+<path class="l" d="M511.36 388C610.96 388 610.96 452.79999999999995 610.96 520C610.96 596.8 561.04 644.8 503.03999999999996 644.8"/>
+<path class="f" d="M102.63999999999999 296.79999999999995L118.96000000000001 736Q122.96000000000001 760 144.96 760H475.03999999999996Q497.03999999999996 760 501.03999999999996 736L517.36 296.79999999999995Z"/>
+<path class="s" d="M102.63999999999999 296.79999999999995A207.36 14 0 0 0 517.36 296.79999999999995"/>
+<polygon class="y" points="396.4,520 353.2,594.82 266.8,594.82 223.6,520 266.8,445.18 353.2,445.18"/>
+<line class="d" x1="52.64" y1="296.8" x2="52.64" y2="760"/><line class="d" x1="45.64" y1="296.8" x2="59.64" y2="296.8"/><line class="d" x1="45.64" y1="760" x2="59.64" y2="760"/><text class="c" text-anchor="middle" transform="translate(42.64 528.4) rotate(-90)">9,65</text>
+<line class="d" x1="102.64" y1="270.8" x2="517.36" y2="270.8"/><line class="d" x1="102.64" y1="263.8" x2="102.64" y2="277.8"/><line class="d" x1="517.36" y1="263.8" x2="517.36" y2="277.8"/><text class="c" x="310" y="261.8" text-anchor="middle">Ø 8,64</text>
+<line class="d" x1="118.96" y1="810" x2="501.04" y2="810"/><line class="d" x1="118.96" y1="803" x2="118.96" y2="817"/><line class="d" x1="501.04" y1="803" x2="501.04" y2="817"/><text class="c" x="310" y="801" text-anchor="middle">Ø 7,96</text>
+<line class="d" x1="223.6" y1="640.4" x2="396.4" y2="640.4"/><line class="d" x1="223.6" y1="633.4" x2="223.6" y2="647.4"/><line class="d" x1="396.4" y1="633.4" x2="396.4" y2="647.4"/><text class="c" x="310" y="631.4" text-anchor="middle">3,6</text>
+<text class="v" x="102.64" y="880" text-anchor="start">Vista frontal</text>
+<path class="f" d="M642.64 296.79999999999995L658.96 740.8V760H692.96V753H1007.04V760H1041.04V740.8L1057.3600000000001 296.79999999999995H1042.48L1026.1599999999999 688Q1022.1599999999999 712 1000.1599999999999 712H699.84Q677.84 712 673.84 688L657.52 296.79999999999995Z"/>
+<line class="l" x1="661.52" y1="356.8" x2="1038.48" y2="356.8"/>
+<text class="t" x="850" y="384.8" text-anchor="middle">café</text>
+<line class="d" x1="1103.36" y1="356.8" x2="1103.36" y2="760"/><line class="d" x1="1096.36" y1="356.8" x2="1110.36" y2="356.8"/><line class="d" x1="1096.36" y1="760" x2="1110.36" y2="760"/><text class="c" text-anchor="middle" transform="translate(1093.36 558.4) rotate(-90)">8,4</text>
+<line class="d" x1="1042.48" y1="270.8" x2="1057.36" y2="270.8"/><line class="d" x1="1042.48" y1="263.8" x2="1042.48" y2="277.8"/><line class="d" x1="1057.36" y1="263.8" x2="1057.36" y2="277.8"/><text class="c" x="1049.92" y="261.8" text-anchor="middle">parede 0,31</text>
+<text class="v" x="642.64" y="880" text-anchor="start">Corte</text>
+<text class="h" x="1190" y="150" text-anchor="start">Materiais</text>
+<rect x="1190" y="169" width="22" height="22" rx="4" fill="#333530"/>
+<text class="b" x="1224" y="186" text-anchor="start">Corpo e alça</text>
+<text class="t" x="1224" y="207" text-anchor="start">Esmalte brilhante, verniz sobre base</text>
+<text class="t" x="1224" y="230" text-anchor="start">acetinada</text>
+<rect x="1190" y="249" width="22" height="22" rx="4" fill="#fdda0d"/>
+<text class="b" x="1224" y="266" text-anchor="start">Emblema</text>
+<text class="t" x="1224" y="287" text-anchor="start">Relevo de 0,5 mm com chanfro, esmalte liso</text>
+<rect x="1190" y="306" width="22" height="22" rx="4" fill="#21120a"/>
+<text class="b" x="1224" y="323" text-anchor="start">Café</text>
+<text class="t" x="1224" y="344" text-anchor="start">Superfície com menisco, creme nas bordas e</text>
+<text class="t" x="1224" y="367" text-anchor="start">bolhas</text>
+<rect x="1190" y="386" width="22" height="22" rx="4" fill="#b9ad98"/>
+<text class="b" x="1224" y="403" text-anchor="start">Anel de apoio</text>
+<text class="t" x="1224" y="424" text-anchor="start">Cerâmica crua, fosca</text>
+<text class="h" x="1190" y="472" text-anchor="start">Luz</text>
+<text class="t" x="1190" y="501" text-anchor="start">Softbox longo à esquerda, 45° acima</text>
+<text class="t" x="1190" y="530" text-anchor="start">Faixa quente por trás (recorte)</text>
+<text class="t" x="1190" y="559" text-anchor="start">Rebatedor frio à direita</text>
+<text class="t" x="1190" y="588" text-anchor="start">Sombra de contato assada no Cycles</text>
+<text class="h" x="1190" y="636" text-anchor="start">Câmera</text>
+<text class="t" x="1190" y="664" text-anchor="start">32° vertical · giro −18° · inclinação 16°</text>
+</svg>

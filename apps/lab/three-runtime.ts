@@ -1,22 +1,65 @@
 /**
  * Base comum das cenas Three.js do Lab (#71, #73, #74): WebGPURenderer com tone mapping neutro,
- * ambiente de estúdio (RoomEnvironment) e a prova de vida do backend WebGPU. Só é importado por
+ * ambiente de estúdio fotográfico (softboxes) e a prova de vida do backend WebGPU. Só é importado por
  * chunks carregados sob demanda; nunca entra no JS inicial nem na landing.
  */
 import {
+  BackSide,
+  BoxGeometry,
   type Camera,
+  Color,
+  DoubleSide,
+  Mesh,
+  MeshBasicMaterial,
   NeutralToneMapping,
+  PlaneGeometry,
   PMREMGenerator,
   RenderTarget,
-  type Scene,
+  Scene,
   SRGBColorSpace,
+  Vector2,
   WebGPURenderer,
 } from 'three/webgpu';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+// Mesmos painéis dos pôsteres do Blender: as faixas compridas desenham o brilho do esmalte.
+import lights from './studio-lights.json';
 
 export type Backend = 'WebGPU' | 'WebGL2';
+
+/**
+ * O navegador desenha sem placa de vídeo (SwiftShader, llvmpipe)? As cenas pesadas usam isso para
+ * baixar a resolução e a sombra; com GPU a qualidade é sempre a cheia.
+ */
+export function isSoftwareGpu(): boolean {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  const info = gl?.getExtension('WEBGL_debug_renderer_info');
+  const name = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  return /swiftshader|llvmpipe|software|basic render/i.test(name);
+}
+
+/**
+ * Ajusta o renderer ao tamanho do canvas na página (ainda oculto, vale o palco em volta dele) e
+ * devolve esse tamanho. Trocar o tamanho faz a página esperar a GPU, então só acontece se mudou.
+ */
+export function fitRenderer(
+  renderer: WebGPURenderer,
+  canvas: HTMLCanvasElement,
+): { width: number; height: number } {
+  const box = canvas.clientWidth ? canvas : canvas.parentElement;
+  const width = box?.clientWidth || canvas.width;
+  const height = box?.clientHeight || canvas.height;
+  const ratio = renderer.getPixelRatio();
+  if (
+    canvas.width !== Math.floor(width * ratio) ||
+    canvas.height !== Math.floor(height * ratio) ||
+    renderer.getSize(new Vector2()).x !== width
+  ) {
+    renderer.setSize(width, height, false);
+  }
+  return { width, height };
+}
 
 export async function createRenderer(
   canvas: HTMLCanvasElement,
@@ -25,8 +68,10 @@ export async function createRenderer(
   const renderer = new WebGPURenderer({ canvas, antialias: true, alpha: true, forceWebGL });
   await renderer.init();
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Antes do ambiente de luz: trocar o tamanho depois faria a página esperar a GPU terminar.
+  fitRenderer(renderer, canvas);
   renderer.toneMapping = NeutralToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = lights.exposure;
   renderer.outputColorSpace = SRGBColorSpace;
   const info = renderer.backend as { isWebGPUBackend?: boolean };
   return { renderer, backend: info.isWebGPUBackend ? 'WebGPU' : 'WebGL2' };
@@ -42,17 +87,41 @@ export function loadGltf(url: string): Promise<GLTF> {
   return loader.loadAsync(url);
 }
 
-/** Ilumina a cena com um estúdio neutro pré-filtrado (PMREM); devolve o gerador para descarte. */
+/** Ilumina a cena com o estúdio de softboxes pré-filtrado (PMREM); devolve o gerador para descarte. */
 export function studioEnvironment(
   renderer: WebGPURenderer,
   scene: Scene,
   intensity: number,
 ): PMREMGenerator {
   const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  scene.environment = pmrem.fromScene(room, 0.04).texture;
+  const room = new Scene();
+  const walls = new BoxGeometry(16, 14, 16);
+  const panel = new PlaneGeometry(1, 1);
+  const materials: MeshBasicMaterial[] = [];
+  const paint = (color: Color, side: typeof BackSide | typeof DoubleSide) => {
+    const material = new MeshBasicMaterial({ color, side });
+    materials.push(material);
+    return material;
+  };
+  room.add(new Mesh(walls, paint(new Color().fromArray(lights.room), BackSide)));
+  // Chão claro: devolve um pouco de luz por baixo, como um rebatedor.
+  const floor = new Mesh(panel, paint(new Color().fromArray(lights.floor), DoubleSide));
+  floor.scale.set(12, 12, 1);
+  floor.position.y = -3;
+  floor.rotation.x = -Math.PI / 2;
+  room.add(floor);
+  for (const { at, size, power, color } of lights.softboxes) {
+    const box = new Mesh(panel, paint(new Color(color).multiplyScalar(power), DoubleSide));
+    box.position.fromArray(at);
+    box.scale.set(size[0]!, size[1]!, 1);
+    box.lookAt(0, 0, 0);
+    room.add(box);
+  }
+  scene.environment = pmrem.fromScene(room, 0.02).texture;
   scene.environmentIntensity = intensity;
-  room.dispose();
+  walls.dispose();
+  panel.dispose();
+  for (const material of materials) material.dispose();
   return pmrem;
 }
 

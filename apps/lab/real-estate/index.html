@@ -1090,9 +1090,9 @@
           <p class="experience-kicker">Lançamento · estudo de luz</p>
           <h2 id="sun-title">Sol nas varandas</h2>
           <p>
-            O prédio descrito por <span lang="en">signed distance fields</span>, com sombra marchada
-            a partir da posição do sol na latitude do litoral sul. Escolha a hora e a data: o
-            amarelo marca o sol direto no piso das varandas.
+            O prédio foi modelado no Blender e recebe o sol na posição real, na latitude do litoral
+            sul. Escolha a hora e a data: o amarelo marca o sol direto no piso das varandas. Abra um
+            andar para ver a luz entrar no apartamento.
           </p>
         </div>
         <div class="sun__stage" data-sun-stage>
@@ -1122,6 +1122,18 @@
             <label><input type="radio" name="sun-date" value="equinocio" /> Equinócios</label>
             <label><input type="radio" name="sun-date" value="dez" /> 21 de dezembro</label>
           </fieldset>
+          <label class="sun__floor" hidden
+            >Abrir o prédio
+            <select data-sun-floor>
+              <option value="0" selected>Fechado</option>
+              <option value="6">6º andar</option>
+              <option value="5">5º andar</option>
+              <option value="4">4º andar</option>
+              <option value="3">3º andar</option>
+              <option value="2">2º andar</option>
+              <option value="1">Térreo</option>
+            </select>
+          </label>
           <output class="sun__readout" data-sun-readout></output>
         </div>
         <p class="sr-only" role="status" data-sun-status></p>

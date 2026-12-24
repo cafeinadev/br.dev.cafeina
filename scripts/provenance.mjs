@@ -529,6 +529,8 @@ function verifyModelBuild(manifest, lock, root) {
     'public/brand/logos/simbolo-amarelo.svg',
     'public/brand/logos/vertical-principal.png',
     'apps/lab/scroll-narrative-shots.json',
+    'apps/lab/studio-lights.json',
+    'creative/3d/blueprint.json',
   ]) {
     assert(
       manifest.inputs.some((input) => input.path === required),
@@ -541,8 +543,11 @@ function verifyModelBuild(manifest, lock, root) {
     'caneca-conica.glb',
     'copo-termico.glb',
     'estudio.glb',
+    'moveis.glb',
+    'predio.glb',
     'caneca-poster.webp',
     'estudio-poster.webp',
+    'insolacao-poster.webp',
   ]) {
     assert(names.includes(required), `Saída obrigatória ausente no manifesto: ${required}`);
   }
@@ -604,7 +609,8 @@ function verifyOutputs(manifest, manifestPath, root, lock) {
         file.endsWith('.glb') ||
         /^narrativa-.*\.webp$/.test(file) ||
         file === 'caneca-poster.webp' ||
-        file === 'estudio-poster.webp';
+        file === 'estudio-poster.webp' ||
+        file === 'insolacao-poster.webp';
       if (tracked) assert(names.has(file), `Arquivo de modelo fora do manifesto: ${file}`);
     }
   }

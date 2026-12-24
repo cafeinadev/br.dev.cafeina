@@ -21,6 +21,7 @@ import numpy as np
 from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lab3d  # noqa: E402
 import web_prep  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -248,12 +249,12 @@ bpy.ops.object.join()
 caneca = bpy.context.active_object
 caneca.name = 'CanecaConica'
 bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS')
+shift = caneca.location.copy()
 caneca.location = (0, 0, 0)
+bpy.context.view_layer.update()
+# Sombra de contato assada: pousa o objeto no palco.
+shadow = lab3d.contact_shadow([caneca], -caneca.dimensions.z / 2 - 0.001, 1.0, center=(-shift.x, -shift.y))
 
-os.makedirs(os.path.dirname(OUT_GLB), exist_ok=True)
-bpy.ops.export_scene.gltf(
-    filepath=OUT_GLB, export_format='GLB', use_selection=True, export_apply=True,
-    export_yup=True, export_texcoords=True, export_animations=False, export_image_format='WEBP',
-)
+lab3d.export(OUT_GLB, [caneca, shadow])
 print(f'GLB: {OUT_GLB} ({os.path.getsize(OUT_GLB)} B, {len(caneca.data.vertices)} vértices, '
       f'{len(caneca.data.polygons)} faces, estampa {stamp.size[0]}×{stamp.size[1]})')
