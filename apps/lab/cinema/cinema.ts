@@ -5,9 +5,9 @@ const reduced = initLabVideos();
 
 const players: HTMLVideoElement[] = [];
 
-for (const section of document.querySelectorAll<HTMLElement>('section.cinema')) {
-  const video = section.querySelector<HTMLVideoElement>('video');
-  const action = section.querySelector<HTMLButtonElement>('button');
+for (const figure of document.querySelectorAll<HTMLElement>('section.cinema figure')) {
+  const video = figure.querySelector<HTMLVideoElement>('video');
+  const action = figure.querySelector<HTMLButtonElement>('button');
   if (!video || !action) continue;
 
   players.push(video);

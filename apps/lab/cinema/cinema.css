@@ -77,6 +77,13 @@ header.cinema-heading {
   aspect-ratio: 9 / 16;
 }
 
+.cinema-versions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--cd-space-24);
+  max-inline-size: 54rem;
+}
+
 .cinema button[hidden] {
   display: none;
 }
