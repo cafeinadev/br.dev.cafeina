@@ -57,26 +57,13 @@ https://design-system.cafeina.dev.br/lab/
 Experimentos da Cafeína Dev 2.9 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa.
 Orçamento HTML + CSS: 125 kB raw / 26 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
+- Destaques: https://design-system.cafeina.dev.br/lab/#destaques
+- Todos os estúdios: https://design-system.cafeina.dev.br/lab/#estudios
+- Demos rápidas: https://design-system.cafeina.dev.br/lab/#demos
 - Motion: https://design-system.cafeina.dev.br/lab/#movimento
 - Cinematography: https://design-system.cafeina.dev.br/lab/#cinematography
-- Cinematography Studio: https://design-system.cafeina.dev.br/lab/#cinematography-studio
-- Cinema Studio: https://design-system.cafeina.dev.br/lab/#cinema
 - Creative Coding: https://design-system.cafeina.dev.br/lab/#creative-coding
-- Spatial Design & WebGL: https://design-system.cafeina.dev.br/lab/#spatial-design
 - Scroll Experiences: https://design-system.cafeina.dev.br/lab/#scroll-experiences
-- CSS nativo: https://design-system.cafeina.dev.br/lab/#css-nativo
-- Portrait Studio: https://design-system.cafeina.dev.br/lab/#portrait-studio
-- Creative Automation: https://design-system.cafeina.dev.br/lab/#creative-automation
-- SVG & Motion Branding: https://design-system.cafeina.dev.br/lab/#motion-branding
-- Kinetic Typography Studio: https://design-system.cafeina.dev.br/lab/#kinetic-typography
-- Art Direction Studio: https://design-system.cafeina.dev.br/lab/#art-direction
-- Industrial Direction Pilot: https://design-system.cafeina.dev.br/lab/#industrial-pilot
-- Showcase: https://design-system.cafeina.dev.br/lab/#showcase
-- Interaction & Sonic Lab: https://design-system.cafeina.dev.br/lab/#interaction-studio
-- GLSL Shader & VFX Bench: https://design-system.cafeina.dev.br/lab/#vfx-bench
-- AI Studio: https://design-system.cafeina.dev.br/lab/#ai-studio
-- Commerce Studio: https://design-system.cafeina.dev.br/lab/#commerce-studio
-- Real Estate: https://design-system.cafeina.dev.br/lab/#real-estate-route
 
 ### Photography & AI Imaging (/lab/imaging/)
 https://design-system.cafeina.dev.br/lab/imaging/

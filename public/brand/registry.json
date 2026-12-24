@@ -557,6 +557,18 @@
       "description": "Experimentos da Cafeína Dev 2.9 em movimento, SVG e Motion Branding, tipografia cinética, direção de arte, cinematografia, 3D WebGL, rolagem, retratos com IA e automação criativa.",
       "sections": [
         {
+          "id": "destaques",
+          "title": "Destaques"
+        },
+        {
+          "id": "estudios",
+          "title": "Todos os estúdios"
+        },
+        {
+          "id": "demos",
+          "title": "Demos rápidas"
+        },
+        {
           "id": "movimento",
           "title": "Motion"
         },
@@ -565,76 +577,12 @@
           "title": "Cinematography"
         },
         {
-          "id": "cinematography-studio",
-          "title": "Cinematography Studio"
-        },
-        {
-          "id": "cinema",
-          "title": "Cinema Studio"
-        },
-        {
           "id": "creative-coding",
           "title": "Creative Coding"
         },
         {
-          "id": "spatial-design",
-          "title": "Spatial Design & WebGL"
-        },
-        {
           "id": "scroll-experiences",
           "title": "Scroll Experiences"
-        },
-        {
-          "id": "css-nativo",
-          "title": "CSS nativo"
-        },
-        {
-          "id": "portrait-studio",
-          "title": "Portrait Studio"
-        },
-        {
-          "id": "creative-automation",
-          "title": "Creative Automation"
-        },
-        {
-          "id": "motion-branding",
-          "title": "SVG & Motion Branding"
-        },
-        {
-          "id": "kinetic-typography",
-          "title": "Kinetic Typography Studio"
-        },
-        {
-          "id": "art-direction",
-          "title": "Art Direction Studio"
-        },
-        {
-          "id": "industrial-pilot",
-          "title": "Industrial Direction Pilot"
-        },
-        {
-          "id": "showcase",
-          "title": "Showcase"
-        },
-        {
-          "id": "interaction-studio",
-          "title": "Interaction & Sonic Lab"
-        },
-        {
-          "id": "vfx-bench",
-          "title": "GLSL Shader & VFX Bench"
-        },
-        {
-          "id": "ai-studio",
-          "title": "AI Studio"
-        },
-        {
-          "id": "commerce-studio",
-          "title": "Commerce Studio"
-        },
-        {
-          "id": "real-estate-route",
-          "title": "Real Estate"
         }
       ],
       "area": "creative-lab",

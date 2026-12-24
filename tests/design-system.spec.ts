@@ -829,53 +829,62 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
     expect(productAxe.violations).toEqual([]);
   });
 
-  test('groups Lab navigation into 5 specialties and validates standalone /lab/typography/ route (#16)', async ({
+  test('lists every studio once in 4 groups on the Lab hub and validates standalone /lab/typography/ route (#16)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/lab/');
 
     const groups = page.locator('.experience-index__group');
-    await expect(groups).toHaveCount(5);
-    const groupLabels = await page.locator('.experience-index__label').allTextContents();
-    expect(groupLabels.map((s) => s.trim())).toEqual([
-      'Motion, Film & Interaction',
-      'Photography & AI Imaging',
-      'Creative Coding & 3D',
-      'Brand & Typography',
-      'Creative Automation',
-    ]);
+    await expect(groups).toHaveCount(4);
+    const groupNames = ['Para negócios', 'Imagem e filme', '3D e código', 'Marca e interação'];
+    await expect(page.locator('.experience-index__label')).toHaveText(groupNames);
+    await expect(page.locator('.hub-group h3')).toHaveText(groupNames);
 
-    const expectedHrefs = [
-      '#movimento',
-      '#cinematography',
-      '#cinematography-studio',
-      '#scroll-experiences',
-      '#css-nativo',
-      '/lab/film/',
-      '/lab/cinema/',
-      '/lab/native/',
-      '/lab/css/',
-      '#portrait-studio',
-      '/lab/imaging/',
-      '#creative-coding',
-      '#spatial-design',
-      '/lab/spatial/',
-      '#motion-branding',
-      '#kinetic-typography',
-      '#art-direction',
-      '#industrial-pilot',
-      '/lab/branding/',
-      '/lab/typography/',
-      '#creative-automation',
-      '/lab/automation/',
-      '/engineering/#performance-accessibility',
-    ];
-    for (const href of expectedHrefs) {
-      await expect(page.locator(`.experience-index a[href="${href}"]`)).toBeVisible();
+    // Menu e grade: um link por estúdio do routes.json, na mesma ordem
+    const manifest = JSON.parse(readFileSync('routes.json', 'utf8')) as {
+      apps: Record<string, { routes: { path: string }[] }>;
+    };
+    const studios = manifest.apps['creative-lab'].routes
+      .filter((route) => route.path !== '/')
+      .map((route) => '/lab' + route.path);
+    const hrefs = (selector: string) =>
+      page.locator(selector).evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
+    const menu = await hrefs('.experience-index a');
+    expect([...menu].sort()).toEqual([...studios].sort());
+    expect(await hrefs('.hub-card a')).toEqual(menu);
+    await expect(page.locator('.lab-hero .experience-kicker')).toContainText(
+      `${studios.length} estúdios`,
+    );
+    await expect(page.locator('.hub-feature')).toHaveCount(3);
+
+    // As âncoras antigas da home continuam levando ao card ou à demo certa
+    for (const id of [
+      'movimento',
+      'cinematography',
+      'cinematography-studio',
+      'cinema',
+      'creative-coding',
+      'spatial-design',
+      'scroll-experiences',
+      'css-nativo',
+      'portrait-studio',
+      'creative-automation',
+      'motion-branding',
+      'kinetic-typography',
+      'art-direction',
+      'industrial-pilot',
+      'showcase',
+      'interaction-studio',
+      'vfx-bench',
+      'ai-studio',
+      'commerce-studio',
+      'real-estate-route',
+    ]) {
+      await expect(page.locator(`[id="${id}"]`)).toHaveCount(1);
     }
 
-    // All 8 deep studio showcase cards remain anchor-compatible on /lab/ with unique view-transition-names
+    // Os títulos dos cards têm view-transition-name único
     const vtNames = await page.evaluate(() =>
       Array.from(document.querySelectorAll('[data-vt]')).map((el) =>
         getComputedStyle(el).getPropertyValue('view-transition-name'),
@@ -932,7 +941,7 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/lab/');
     await expect(page.locator('#native-frontier')).toHaveCount(0);
-    await expect(page.locator('#css-nativo .experience-action[href="/lab/css/"]')).toBeVisible();
+    await expect(page.locator('.hub-card a[href="/lab/css/"]')).toBeVisible();
 
     const requestedUrls: string[] = [];
     page.on('request', (req) => requestedUrls.push(req.url()));
@@ -2784,7 +2793,7 @@ test.describe('CSS nativo em rota própria (/lab/native/) (#54)', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/lab/');
     // O Hub só tem o card com link: nem as demos nem o CSS delas.
-    await expect(page.locator('#css-nativo a[href="/lab/native/#css-nativo"]')).toBeVisible();
+    await expect(page.locator('#css-nativo a[href="/lab/native/"]')).toBeVisible();
     await expect(page.locator('#native-angle-controls')).toHaveCount(0);
     expect(
       await page.evaluate(() =>
