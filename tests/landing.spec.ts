@@ -177,6 +177,33 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     await expect(page.locator('#case-ai-studio figcaption')).toContainText('gerado com IA');
   });
 
+  test('case imobiliário: render, legenda, link para a busca e JSON-LD (#173)', async ({
+    page,
+  }) => {
+    await page.goto(LANDING);
+    const article = page.locator('#case-real-estate');
+    await article.scrollIntoViewIfNeeded();
+    await expect(article.locator('h4')).toHaveText('Vertical imobiliária');
+    await expect(
+      article.locator('a[href="https://lab.cafeina.dev.br/real-estate/#real-estate-search"]'),
+    ).toBeVisible();
+    await expect(article.locator('a[href="#contato"]')).toBeVisible();
+    const image = article.locator('img');
+    await expect(image).toHaveAttribute('srcset', /528w.*960w/);
+    await expect(image).not.toHaveAttribute('alt', '');
+    await expect
+      .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+      .toBeGreaterThan(0);
+    await expect(article.locator('figcaption')).toContainText('fictício');
+    const ids = await page.evaluate(() =>
+      [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((el) => {
+        const data = JSON.parse(el.textContent || '{}');
+        return (data['@graph'] ?? [data]).map((item: { '@id'?: string }) => item['@id']);
+      }),
+    );
+    expect(ids).toContain('https://cafeina.dev.br/#case-real-estate');
+  });
+
   test('SEO: JSON-LD com pessoa, serviço e cases, e imagem OG 1200 × 630 (#52)', async ({
     request,
   }) => {
@@ -187,7 +214,7 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     expect(types).toEqual(expect.arrayContaining(['WebSite', 'Person', 'ProfessionalService']));
     expect(
       graph.filter((node) => node['@type'] === 'CreativeWork').map((node) => node.name),
-    ).toEqual(['Commerce Studio', 'AI Studio', 'Luz de estúdio']);
+    ).toEqual(['Commerce Studio', 'AI Studio', 'Vertical imobiliária', 'Luz de estúdio']);
     // A capa tem o hash do conteúdo no nome (#123), registrado em public/brand/og/manifest.json.
     const cover = html.match(
       /<meta property="og:image" content="https:\/\/cafeina\.dev\.br\/brand\/og\/(landing\.[0-9a-f]{10}\.jpg)" \/>/,

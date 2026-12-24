@@ -62,7 +62,7 @@ const CASES: Record<string, CaseDetail> = {
     metric: '100% operacional com JavaScript desligado',
     href: '/lab/branding/#industrial-pilot',
   },
-  // Cases 04–07: detalhes por URL pública (sem import), para não criar chunk compartilhado.
+  // Cases 04–08: detalhes por URL pública (sem import), para não criar chunk compartilhado.
   'commerce-studio': {
     id: 'commerce-studio',
     index: 3,
@@ -118,6 +118,21 @@ const CASES: Record<string, CaseDetail> = {
     stack: 'Tokens DTCG · Playwright · JPEG 1200×630',
     metric: '15 peças geradas e verificadas no build',
     href: '/lab/automation/',
+  },
+  'real-estate': {
+    id: 'real-estate',
+    index: 7,
+    kicker: '08 · Vertical imobiliária',
+    title: 'Real Estate',
+    desc: 'Catálogo fictício de Pernambuco com filtros e contagem sem JavaScript, ficha de lançamento com quatro plantas, maquete 3D montada das medidas da planta, narrativa de rolagem só em CSS e estudo de sol nas varandas por hora e data.',
+    primaryAlt:
+      'Prédio residencial fictício de seis andares com varandas ao sol, coqueiros e piscina, renderizado no Blender',
+    detailSrc: `/brand/og/${covers['lab-real-estate']}`,
+    detailAlt: 'Peça de compartilhamento da rota Real Estate gerada pelo Creative Automation',
+    direction: 'Litoral sul: areia, verde e o amarelo da marca no sol das varandas',
+    stack: ':has() · Blender + Three.js · animation-timeline',
+    metric: 'Busca e plantas funcionam com JavaScript desligado',
+    href: '/lab/real-estate/#real-estate-search',
   },
 };
 

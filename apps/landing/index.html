@@ -115,6 +115,16 @@
           },
           {
             "@type": "CreativeWork",
+            "@id": "https://cafeina.dev.br/#case-real-estate",
+            "name": "Vertical imobiliária",
+            "description": "Busca com mapa por região de Pernambuco e ficha de lançamento com plantas, maquete 3D e estudo de sol nas varandas, com dados fictícios.",
+            "url": "https://lab.cafeina.dev.br/real-estate/",
+            "inLanguage": "pt-BR",
+            "creator": { "@id": "https://cafeina.dev.br/#person" },
+            "image": "https://cafeina.dev.br/brand/case-real-estate/real-estate-predio-960.webp"
+          },
+          {
+            "@type": "CreativeWork",
             "@id": "https://cafeina.dev.br/#luz-de-estudio",
             "name": "Luz de estúdio",
             "description": "Fotografia com IA para uma landing page de produto: plano aberto e plano de detalhe de uma luminária de vidro âmbar.",
@@ -132,17 +142,29 @@
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:url" content="https://cafeina.dev.br/" />
     <meta property="og:title" content="Cafeína Dev | Creative Developer" />
-    <meta property="og:description" content="Thiago Prazeres, Creative Developer. Criação de sites, landing pages e fotografia com IA para marcas, serviços e campanhas." />
+    <meta
+      property="og:description"
+      content="Thiago Prazeres, Creative Developer. Criação de sites, landing pages e fotografia com IA para marcas, serviços e campanhas."
+    />
     <meta property="og:image" content="https://cafeina.dev.br/brand/og/landing.077bc76b1b.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Cafeína Dev: Thiago Prazeres, Creative Developer. Criação de sites, landing pages e fotografia com IA para marcas, serviços e campanhas." />
+    <meta
+      property="og:image:alt"
+      content="Cafeína Dev: Thiago Prazeres, Creative Developer. Criação de sites, landing pages e fotografia com IA para marcas, serviços e campanhas."
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Cafeína Dev | Creative Developer" />
-    <meta name="twitter:description" content="Thiago Prazeres, Creative Developer. Criação de sites, landing pages e fotografia com IA para marcas, serviços e campanhas." />
+    <meta
+      name="twitter:description"
+      content="Thiago Prazeres, Creative Developer. Criação de sites, landing pages e fotografia com IA para marcas, serviços e campanhas."
+    />
     <meta name="twitter:image" content="https://cafeina.dev.br/brand/og/landing.077bc76b1b.jpg" />
-    <meta name="twitter:image:alt" content="Cafeína Dev: Thiago Prazeres, Creative Developer. Criação de sites, landing pages e fotografia com IA para marcas, serviços e campanhas." />
+    <meta
+      name="twitter:image:alt"
+      content="Cafeína Dev: Thiago Prazeres, Creative Developer. Criação de sites, landing pages e fotografia com IA para marcas, serviços e campanhas."
+    />
     <!-- og:end -->
   </head>
   <body>
@@ -619,6 +641,47 @@
                 />
                 <figcaption>
                   Captura do inspetor · retrato gerado com IA (Nano Banana Pro)
+                </figcaption>
+              </figure>
+            </article>
+
+            <article
+              class="portfolio__feature portfolio__feature--case"
+              id="case-real-estate"
+              aria-labelledby="case-real-estate-title"
+            >
+              <header class="portfolio__feature-copy">
+                <p class="eyebrow">Case do Creative Lab · Imobiliário</p>
+                <h4 id="case-real-estate-title">Vertical imobiliária</h4>
+                <p>
+                  Um catálogo com mapa por região de Pernambuco e a ficha de um lançamento, com
+                  plantas, maquete 3D e o sol nas varandas hora a hora. Busca e plantas funcionam
+                  mesmo com JavaScript desligado, e o 3D só carrega quando alguém pede.
+                </p>
+                <div class="portfolio__links">
+                  <a href="https://lab.cafeina.dev.br/real-estate/#real-estate-search"
+                    >Buscar no catálogo de demonstração <span aria-hidden="true">↗</span></a
+                  >
+                  <a href="#contato">Pedir um orçamento</a>
+                </div>
+              </header>
+              <figure>
+                <img
+                  class="portfolio__feature-image"
+                  src="/brand/case-real-estate/real-estate-predio-960.webp"
+                  srcset="
+                    /brand/case-real-estate/real-estate-predio-528.webp 528w,
+                    /brand/case-real-estate/real-estate-predio-960.webp 960w
+                  "
+                  sizes="(max-width: 560px) calc(100vw - 32px), (max-width: 700px) calc(100vw - 48px), (max-width: 1180px) calc(50vw - 24px), 566px"
+                  width="960"
+                  height="640"
+                  alt="Prédio residencial de seis andares com varandas de madeira e redes laranja, coqueiros, gramado e piscina, com a luz baixa da manhã vindo do leste"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>
+                  Render do estudo de luz no Blender · empreendimento fictício
                 </figcaption>
               </figure>
             </article>

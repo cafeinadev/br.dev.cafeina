@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-12-24T12:20:11.298Z",
+  "publicBase": "/brand/case-real-estate",
+  "caps": {
+    "photoBytes": 92160,
+    "videoBytes": 2097152
+  },
+  "entries": [
+    {
+      "source": "real-estate-predio.png",
+      "kind": "image",
+      "width": 1080,
+      "height": 720,
+      "bytes": 643549,
+      "inputHash": "cb8ed4b486044c3be578043f0152a7807ab9abbd29472ba8d33acbfc0369a10a",
+      "ok": true,
+      "variants": [
+        {
+          "file": "real-estate-predio-528.webp",
+          "width": 528,
+          "height": 352,
+          "key": "e31bb8d24b05cb61cefc1ab792fc7683469dc1645ddd1384a69afee2b9f8bc5b",
+          "bytes": 21564,
+          "sha256": "01cd8525e1715166223b3b30fc7fc949b716d9ce54f94a761639546f938232bd",
+          "ok": true,
+          "quality": 82
+        },
+        {
+          "file": "real-estate-predio-960.webp",
+          "width": 960,
+          "height": 640,
+          "key": "136dca3420fecc17a1b9fa09e65ea20f7bbfd1923b181c4ad8c82fb892649d34",
+          "bytes": 49062,
+          "sha256": "008bf00145361d987a97031ec7bed6df99264192249bcb1f09d01775501fbee5",
+          "ok": true,
+          "quality": 82
+        }
+      ],
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/case-real-estate/real-estate-predio-960.webp\"\n  srcset=\"\n    /brand/case-real-estate/real-estate-predio-528.webp 528w,\n    /brand/case-real-estate/real-estate-predio-960.webp 960w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"960\"\n  height=\"640\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    }
+  ]
+}
