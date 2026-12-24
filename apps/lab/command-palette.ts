@@ -367,8 +367,8 @@ const EXPERIMENTS: CmdItem[] = [
     id: 'e-rive-motion',
     category: 'experiment',
     title: 'Brand motion em Rive (#rive-motion)',
-    meta: 'Abertura, espera, reação e conclusão do símbolo',
-    keywords: 'rive marca logo loader carregamento state machine',
+    meta: 'Abertura da marca: raio, pulso, descarga e logotipo',
+    keywords: 'rive marca logo raio abertura vinheta',
     href: '/lab/branding/#rive-motion',
   },
   {

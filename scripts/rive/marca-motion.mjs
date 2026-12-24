@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 /**
- * Gera apps/lab/media/marca-motion.riv: o brand motion da Cafeína Dev em Rive, com quatro momentos
- * do símbolo ligados por uma state machine (/lab/branding/#rive-motion). O formato do arquivo e a
- * leitura dos SVGs oficiais ficam em riv.mjs.
+ * Gera apps/lab/media/marca-motion.riv: a abertura da marca Cafeína Dev em Rive
+ * (/lab/branding/#rive-motion). O formato do arquivo e a leitura dos SVGs oficiais ficam em riv.mjs.
  *
- * - abertura (gatilho "abrir"): as peças entram girando como uma íris, encaixam e o raio acende;
- * - espera (booleano "espera"): a energia passa de peça em peça, em loop, com o raio em brasa;
- * - reação ("hover", "pointerX"/"pointerY" e o gatilho "toque"): luz no ponteiro e onda no toque;
- * - conclusão (gatilho "concluir"): descarga com meia-volta, que termina no estado "pronto".
+ * A state machine "Abertura" tem um gatilho, "tocar", e uma sequência de quatro passos:
  *
- * O raio ocupa o espaço negativo entre as peças, que já tem a forma dele.
+ * 1. o raio aparece, desenhado pelo próprio contorno;
+ * 2. pulsa três vezes, cada vez mais rápido, com arcos elétricos nas pontas;
+ * 3. reage: encolhe, estica e some numa descarga;
+ * 4. o símbolo oficial surge em volta do vazio que tem a forma do raio, vai para o lugar dele e o
+ *    nome entra. O último quadro é o logotipo horizontal, sem nada por cima.
  *
  * Uso: node scripts/rive/marca-motion.mjs [--check | --poster]
  */
-import { T, center, createScene, pose, runCli, scale, svgPaths } from './riv.mjs';
+import { T, center, createScene, pose, runCli, scale, svgPaths, svgShapes } from './riv.mjs';
 
 // ── Cena ────────────────────────────────────────────────────────────────────────────────────
 const W = 480;
@@ -21,449 +21,439 @@ const H = 300;
 const AMARELO = 0xfffdda0d;
 const CREME = 0xfffff4c2;
 const BRANCO = 0xffffffff;
-const BRASA_FRIA = 0xff4d4206; // raio em espera: o amarelo da marca quase apagado
-const BRASA_QUENTE = 0xff9c8508;
-const SCALE = 2.6;
-const BOLT_SCALE = SCALE * 0.84; // folga igual à que separa as peças
+const LOGO_WIDTH = 400;
+const BIG = 3.2; // símbolo no centro, antes de ir para o lugar dele no logotipo
 
-const symbol = svgPaths('simbolo-amarelo.svg');
-const raio = svgPaths('raio.svg')[0];
+const shapes = svgShapes('horizontal-principal.svg');
+const all = shapes.flatMap(({ contours }) => contours.flat());
+const xs = all.map((v) => v.p[0]);
+const logoCenter = center(all);
+const SCALE = LOGO_WIDTH / (Math.max(...xs) - Math.min(...xs));
+const symbol = shapes.slice(0, 4).map(({ contours }) => contours[0]);
 const symbolCenter = center(symbol.flat());
+const toStage = (point) => point.map((v, axis) => (v - logoCenter[axis]) * SCALE);
+
+// O raio tem o tamanho do vazio do símbolo grande, com a folga que separa as peças.
+const raio = svgPaths('raio.svg')[0];
+const width = (verts) =>
+  Math.max(...verts.map((v) => v.p[0])) - Math.min(...verts.map((v) => v.p[0]));
+const BOLT_SCALE =
+  SCALE * BIG * 0.84 * (width(symbol.flat()) / width(svgPaths('simbolo-amarelo.svg').flat()));
 
 const scene = createScene('Marca', W, H);
 const { artboard, add, node, outline, solidFill, glowFill, anim } = scene;
 const cubic = (x1, y1, x2, y2) => add(T.CubicEaseInterpolator, { x1, y1, x2, y2 });
 const ease = cubic(0.42, 0, 0.58, 1);
 const easeOut = cubic(0.16, 1, 0.3, 1);
-const spring = cubic(0.34, 1.6, 0.5, 1); // passa do ponto
-const turnEase = cubic(0.3, 1.15, 0.5, 1); // meia-volta com um leve excesso
+const easeIn = cubic(0.6, 0, 0.9, 0.5);
+const travel = cubic(0.7, 0, 0.15, 1);
+const spring = cubic(0.34, 1.5, 0.5, 1); // passa do ponto
 
-// O Rive desenha primeiro o que vem por último: raio na frente, peças, depois ondas e halos.
-// Cada nó recebe as chaves de uma só camada da state machine, então os movimentos se somam.
+// O Rive desenha primeiro o que vem por último: arcos na frente, depois raio, símbolo, letras,
+// descarga e halos.
 const stage = node('palco', artboard, { x: W / 2, y: H / 2 });
-const gaze = node('olhar', stage);
-const lift = node('aproximar', gaze);
-const squeeze = node('apertar', lift);
-const turn = node('giro', squeeze);
+/** Fio elétrico: um traço só, sem brilho em volta. */
+const line = (parent, points, thickness) => {
+  const shape = add(T.Shape, { parentId: parent });
+  const path = add(T.PointsPath, { parentId: shape, isClosed: false });
+  for (const [vertexX, vertexY] of points) {
+    add(T.StraightVertex, { parentId: path, vertexX, vertexY });
+  }
+  const stroke = add(T.Stroke, { parentId: shape, thickness, strokeCap: 1 });
+  add(T.SolidColor, { parentId: stroke, colorValue: CREME });
+};
 
-const boltGaze = node('raio-olhar', turn);
-const bolt = node('raio', boltGaze);
-const boltShape = add(T.Shape, { name: 'raio-forma', parentId: bolt });
-outline(boltShape, raio, BOLT_SCALE);
-const boltColor = solidFill(boltShape, CREME);
+// Sorteio com semente fixa: o arquivo sai igual em toda execução.
+let seed = 7;
+const random = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const raioCenter = center(raio);
+const boltPoints = raio.map((v) => v.p.map((p, axis) => (p - raioCenter[axis]) * BOLT_SCALE));
+/** As quatro pontas do raio: cima, direita, baixo e esquerda. */
+const tips = [
+  [1, -1],
+  [0, 1],
+  [1, 1],
+  [0, -1],
+].map(([axis, sign]) =>
+  boltPoints.reduce((best, p) => (p[axis] * sign > best[axis] * sign ? p : best)),
+);
+/** Faísca quebrada que sai de `from` no ângulo dado e afina até a ponta. */
+const jagged = ([x, y], angle, length, steps = 6) =>
+  Array.from({ length: steps + 1 }, (_, k) => {
+    const along = (k / steps) * length;
+    const side = k === 0 ? 0 : (random() - 0.5) * length * 0.36;
+    return [
+      x + Math.cos(angle) * along - Math.sin(angle) * side,
+      y + Math.sin(angle) * along + Math.cos(angle) * side,
+    ];
+  });
+const arcs = Array.from({ length: 6 }, (_, k) => {
+  const group = node(`arcos-${k + 1}`, stage, { opacity: 0 });
+  // Metade dos grupos usa as pontas de cima e de baixo, e a outra metade, as dos lados.
+  for (const tip of tips.filter((_, t) => t % 2 === k % 2)) {
+    const angle = Math.atan2(tip[1], tip[0]) + (random() - 0.5) * 1.1;
+    const points = jagged(tip, angle, 34 + random() * 26);
+    line(group, points, 0.6);
+    line(group, jagged(points[3], angle + (random() < 0.5 ? -0.8 : 0.8), 18, 4), 0.45);
+  }
+  return group;
+});
+const tremble = node('tremor', stage);
+const bolt = node('raio', tremble, { opacity: 0 });
+const trace = add(T.Shape, { name: 'raio-traco', parentId: bolt });
+outline(trace, raio, BOLT_SCALE);
+const traceStroke = add(T.Stroke, { parentId: trace, thickness: 1.2, strokeCap: 1 });
+add(T.SolidColor, { parentId: traceStroke, colorValue: BRANCO });
+const traceTrim = add(T.TrimPath, {
+  parentId: traceStroke,
+  trimStart: 0,
+  trimEnd: 0,
+  trimMode: 1,
+});
+const boltFace = add(T.Shape, { name: 'raio-forma', parentId: bolt, opacity: 0 });
+outline(boltFace, raio, BOLT_SCALE);
+const boltColor = solidFill(boltFace, AMARELO);
 
+const [homeX, homeY] = toStage(symbolCenter);
+const mark = node('simbolo', stage, { x: homeX, y: homeY });
 const pieces = symbol.map((verts, k) => {
   const c = center(verts);
   const x = (c[0] - symbolCenter[0]) * SCALE;
   const y = (c[1] - symbolCenter[1]) * SCALE;
-  const iris = node(`iris-${k + 1}`, turn); // gira em volta do centro do símbolo
-  const piece = node(`peca-${k + 1}`, iris, { x, y });
-  const layer = (name) => {
-    const shape = add(T.Shape, { name: `${name}-${k + 1}`, parentId: piece });
-    outline(shape, verts, SCALE);
-    return shape;
-  };
-  const energy = layer('energia');
-  solidFill(energy, CREME);
-  const gloss = layer('luz');
-  const light = glowFill(gloss, BRANCO, 0.7, 120, 0);
-  solidFill(layer('face'), AMARELO);
-  return { iris, piece, energy, gloss, light, x, y };
+  const piece = node(`peca-${k + 1}`, mark, { x, y });
+  const energy = add(T.Shape, { name: `energia-${k + 1}`, parentId: piece, opacity: 0 });
+  outline(energy, verts, SCALE);
+  solidFill(energy, BRANCO);
+  const face = add(T.Shape, { name: `face-${k + 1}`, parentId: piece });
+  outline(face, verts, SCALE);
+  solidFill(face, AMARELO);
+  return { piece, energy, x, y };
 });
-// Ordem de leitura em volta do símbolo, em vez da ordem das formas no SVG.
-const turnOf = new Map(
-  [...pieces]
-    .sort((a, b) => Math.atan2(a.y, a.x) - Math.atan2(b.y, b.x))
-    .map((piece, order) => [piece, order]),
+
+// Letras: o acento do "í" e os pés dos "a" são formas à parte no SVG e andam com a letra vizinha.
+const middle = (shape) => center(shape.contours.flat());
+const [glyphs, details] = [shapes.slice(4, 14), shapes.slice(14)];
+const letters = glyphs.map((glyph, k) => {
+  const c = middle(glyph);
+  const [x, y] = toStage(c);
+  const letter = node(`letra-${k + 1}`, stage, { x, y });
+  const near = details.filter(
+    (detail) =>
+      glyphs.reduce((best, other) => {
+        const distance = (shape) => Math.abs(middle(shape)[0] - middle(detail)[0]);
+        return distance(other) < distance(best) ? other : best;
+      }) === glyph,
+  );
+  // Letras brancas sobre fundo escuro, como nas versões em SVG da mesma página; "dev" em amarelo.
+  for (const { fill, contours } of [glyph, ...near]) {
+    const shape = add(T.Shape, { parentId: letter });
+    for (const contour of contours) outline(shape, contour, SCALE, c);
+    solidFill(shape, fill === '#fdda0d' ? AMARELO : BRANCO);
+  }
+  return { letter, x };
+});
+
+const discharge = [0, 1].map((k) => {
+  const group = node(`descarga-${k + 1}`, stage, { opacity: 0 });
+  for (let ray = 0; ray < 7; ray++) {
+    const angle = ((ray + k / 2) / 7) * Math.PI * 2 + (random() - 0.5) * 0.3;
+    // A primeira leva sai do raio; a segunda, da borda do símbolo que acabou de surgir.
+    const radius = k ? 84 : 16;
+    const from = [Math.cos(angle) * radius, Math.sin(angle) * radius];
+    line(group, jagged(from, angle, (k ? 40 : 90) + random() * 45, 8 - k * 3), 0.6);
+  }
+  return group;
+});
+
+const halo = (name, strength, size) => {
+  const shape = add(T.Shape, { name, parentId: stage, opacity: 0 });
+  add(T.Ellipse, { parentId: shape, pathWidth: size, pathHeight: size });
+  glowFill(shape, AMARELO, strength, size / 2);
+  return shape;
+};
+const glow = halo('halo', 0.26, 260);
+const flash = halo('clarao', 0.5, 420);
+
+// ── Sequência ───────────────────────────────────────────────────────────────────────────────
+/** Logotipo pronto: é o repouso e também o último quadro da sequência. */
+const REST = [
+  ...[...arcs, ...discharge].map((group) => [group, { opacity: 0 }]),
+  [tremble, { x: 0, y: 0 }],
+  [bolt, { opacity: 0, scaleX: 1, scaleY: 1 }],
+  [traceTrim, { trimStart: 0, trimEnd: 0 }],
+  [boltFace, { opacity: 0 }],
+  [boltColor, { color: AMARELO }],
+  [glow, { opacity: 0, scaleX: 1, scaleY: 1 }],
+  [flash, { opacity: 0, scaleX: 1, scaleY: 1 }],
+  [mark, { x: homeX, y: homeY, scaleX: 1, scaleY: 1 }],
+  ...pieces.flatMap(({ piece, energy, x, y }) => [
+    [piece, { x, y, opacity: 1 }],
+    [energy, { opacity: 0 }],
+  ]),
+  ...letters.map(({ letter, x }) => [letter, { x, opacity: 1 }]),
+];
+const ready = anim(
+  'pronto',
+  1,
+  0,
+  REST.flatMap(([object, values]) => pose(object, values)),
 );
 
-const ring = (name, thickness) => {
-  const shape = add(T.Shape, { name, parentId: stage, rotation: Math.PI / 6, opacity: 0 });
-  const size = 230;
-  add(T.Polygon, {
-    parentId: shape,
-    pathWidth: size,
-    pathHeight: size,
-    polygonPoints: 6,
-    polygonRadius: size * 0.09,
-  });
-  const stroke = add(T.Stroke, { parentId: shape, thickness, strokeCap: 1 });
-  add(T.SolidColor, { parentId: stroke, colorValue: AMARELO });
-  return shape;
-};
-const rings = [5, 4, 3].map((thickness, k) => ring(`anel-${k + 1}`, thickness));
-const touchRing = ring('onda-toque', 4);
+const DRAW = 12; // o contorno começa
+const LIT = 34; // o raio acende
+const BEATS = [58, 86, 108]; // pulsos, cada vez mais perto
+const REACT = 124; // o raio encolhe
+const BURST = 136; // estica e descarrega
+const GONE = 143;
+const HOME = 176; // o símbolo sai do centro
+const NAME = 192; // a primeira letra
+const END = 246;
 
-const sparks = node('faiscas', stage, { opacity: 0 });
-for (let k = 0; k < 12; k++) {
-  const angle = (k * Math.PI) / 6;
-  const long = k % 2 === 0;
-  const shape = add(T.Shape, {
-    parentId: sparks,
-    x: Math.cos(angle) * 116,
-    y: Math.sin(angle) * 116,
-    rotation: angle,
+/** Liga e desliga em corte seco: [quadro, valor] vira degrau. */
+const steps = (frames) => frames.map(([frame, value]) => [frame, value, 'hold']);
+/** Na repetição, o logotipo some parado no lugar: só depois as formas vão para o ponto de partida. */
+const after = (home, frames) => [[0, home, 'hold'], [DRAW, frames[0][1], 'hold'], ...frames];
+const flicker = arcs.map((group, k) => {
+  const frames = [[0, 0]];
+  BEATS.forEach((beat, b) => {
+    // Cada pulso solta dois grupos, um depois do outro, com duas piscadas curtas.
+    const turn = k - b * 2;
+    if (turn !== 0 && turn !== 1) return;
+    const at = beat + turn * 4;
+    frames.push([at, 1], [at + 4, 0], [at + 6, 0.7], [at + 10, 0]);
   });
-  add(T.Rectangle, {
-    parentId: shape,
-    pathWidth: long ? 24 : 12,
-    pathHeight: 4,
-    cornerRadius: 2,
-  });
-  solidFill(shape, long ? AMARELO : CREME);
-}
-
-const halo = (name, strength) => {
-  const shape = add(T.Shape, { name, parentId: stage, opacity: 0 });
-  add(T.Ellipse, { parentId: shape, pathWidth: 300, pathHeight: 300 });
-  glowFill(shape, AMARELO, strength, 150);
-  return shape;
-};
-const glow = halo('halo', 0.3);
-const hoverGlow = halo('halo-ponteiro', 0.25);
-const flash = halo('clarao', 0.9);
-
-// ── Momentos ────────────────────────────────────────────────────────────────────────────────
-/** Símbolo pronto. Todo momento começa e termina aqui, e por isso qualquer troca encaixa. */
-const REST = [
-  [turn, { rotation: 0 }],
-  [bolt, { opacity: 1, scaleX: 1, scaleY: 1 }],
-  [boltColor, { color: CREME }],
-  [glow, { opacity: 0.6 }],
-  [flash, { opacity: 0 }],
-  [sparks, { opacity: 0, scaleX: 0.5, scaleY: 0.5 }],
-  ...rings.map((shape) => [shape, { opacity: 0, scaleX: 0.6, scaleY: 0.6 }]),
-  ...pieces.flatMap(({ iris, piece, energy, gloss, x, y }) => [
-    [iris, { rotation: 0 }],
-    [piece, { x, y, scaleX: 1, scaleY: 1, opacity: 1 }],
-    [energy, { opacity: 0 }],
-    [gloss, { opacity: 1 }],
+  return [group, 'opacity', steps(frames)];
+});
+const beatScale = (rest, peak) => [
+  ...BEATS.flatMap((beat, k) => [
+    [beat - 4, rest, easeOut],
+    [beat, rest + (peak - rest) * (0.6 + k * 0.2), ease],
+    [beat + 14, rest, ease],
   ]),
 ];
-/** Animação de um momento: o que ela não move fica com o valor de repouso, sem sobra da anterior. */
-const moment = (name, duration, loop, tracks) => {
-  const moved = new Set(tracks.map(([object, prop]) => `${object}.${prop}`));
-  const rest = REST.flatMap(([object, values]) => pose(object, values)).filter(
-    ([object, prop]) => !moved.has(`${object}.${prop}`),
-  );
-  return anim(name, duration, loop, [...tracks, ...rest]);
-};
-const ringWave = (shape, at, length, to) => [
-  [
-    shape,
-    'opacity',
-    [
-      [0, 0],
-      [at, 0],
-      [at + 1, 0.9, easeOut],
-      [at + length, 0],
-    ].slice(at ? 0 : 1),
-  ],
-  ...scale(
-    shape,
-    [
-      [at, 0.6],
-      [at + length, to],
-    ],
-    easeOut,
-  ),
-];
+const shake = (from, to, amplitude, phase) =>
+  Array.from({ length: (to - from) / 2 + 1 }, (_, k) => {
+    const t = (k * 2) / (to - from);
+    return [from + k * 2, t === 1 ? 0 : Math.sin(k * 2.4 + phase) * amplitude * t];
+  });
 
-const ready = moment('pronto', 1, 0, []);
-
-// Abertura: a íris fecha peça a peça e o encaixe da última acende o raio.
-const LIT = 50;
-const opening = moment('abertura', 100, 0, [
-  ...pieces.flatMap((pc) => {
-    const at = 6 + turnOf.get(pc) * 6;
-    const enter = (from, to) => [
-      [at, from],
-      [at + 34, to],
-    ];
-    return [
-      [pc.iris, 'rotation', enter(-2.1, 0), easeOut],
-      [pc.piece, 'x', enter(pc.x * 2.3, pc.x), easeOut],
-      [pc.piece, 'y', enter(pc.y * 2.3, pc.y), easeOut],
-      ...scale(pc.piece, enter(0.5, 1), easeOut),
-      [
-        pc.piece,
-        'opacity',
-        [
-          [at, 0],
-          [at + 10, 1],
-        ],
-      ],
-      [
-        pc.energy,
-        'opacity',
-        [
-          [LIT - 2, 0],
-          [LIT + 2, 0.75, easeOut],
-          [LIT + 34, 0],
-        ],
-      ],
-    ];
-  }),
+const sequence = anim('sequencia', END, 0, [
+  // 1. Aparece: a luz corre o contorno e o corpo acende.
   [
     bolt,
     'opacity',
+    steps([
+      [0, 0],
+      [DRAW, 1],
+      [GONE, 0],
+    ]),
+  ],
+  [
+    traceTrim,
+    'trimEnd',
     [
-      [LIT - 4, 0],
+      [DRAW, 0],
+      [LIT, 1],
+    ],
+    ease,
+  ],
+  [
+    traceTrim,
+    'trimStart',
+    [
+      [LIT, 0],
+      [LIT + 16, 1],
+    ],
+    ease,
+  ],
+  [
+    boltFace,
+    'opacity',
+    [
+      [LIT - 6, 0],
       [LIT, 1],
     ],
   ],
-  ...scale(
-    bolt,
-    [
-      [LIT - 4, 0.3],
-      [LIT + 18, 1],
-    ],
-    spring,
-  ),
+  // 2. Pulsa, com arcos nas pontas. 3. Encolhe, estica e some.
   [
     boltColor,
     'color',
     [
       [LIT, BRANCO],
-      [LIT + 40, CREME],
+      [LIT + 16, AMARELO],
+      ...BEATS.flatMap((beat) => [
+        [beat - 2, AMARELO],
+        [beat, CREME],
+        [beat + 14, AMARELO],
+      ]),
+      [REACT, AMARELO],
+      [BURST, BRANCO],
     ],
-    ease,
   ],
+  ...flicker,
+  [
+    bolt,
+    'scaleX',
+    [[0, 1], ...beatScale(1, 1.1), [REACT, 1, ease], [BURST - 3, 0.8, easeIn], [GONE, 0.02]],
+  ],
+  [
+    bolt,
+    'scaleY',
+    [[0, 1], ...beatScale(1, 1.1), [REACT, 1, ease], [BURST - 3, 0.8, easeIn], [GONE, 1.9]],
+  ],
+  [tremble, 'x', shake(REACT - 4, BURST, 4, 0)],
+  [tremble, 'y', shake(REACT - 4, BURST, 3, 1.7)],
   [
     glow,
     'opacity',
     [
-      [LIT - 4, 0],
-      [LIT + 10, 0.6],
+      [LIT - 6, 0],
+      [LIT + 4, 0.7, ease],
+      ...BEATS.flatMap((beat) => [
+        [beat - 4, 0.5, easeOut],
+        [beat, 1, ease],
+        [beat + 14, 0.5, ease],
+      ]),
+      [REACT, 0.5, ease],
+      [BURST, 1, easeOut],
+      [GONE + 24, 0],
     ],
   ],
+  ...scale(glow, [[0, 1], ...beatScale(1, 1.25), [REACT, 1]]),
   [
     flash,
     'opacity',
     [
-      [LIT - 4, 0],
-      [LIT + 1, 0.9, easeOut],
-      [LIT + 42, 0],
+      [BURST, 0],
+      [GONE - 2, 1, easeOut],
+      [GONE + 34, 0],
     ],
   ],
-  ...ringWave(rings[0], LIT, 46, 1.4),
-]);
-
-// Espera: um passo por peça. As chaves dão a volta no loop, então não há pausa na emenda.
-const STEP = 24;
-const LOOP = STEP * pieces.length;
-const periodic = (offset, value) =>
-  Array.from({ length: LOOP / 6 + 1 }, (_, k) => {
-    const phase = (((k * 6 - offset) % LOOP) + LOOP) % LOOP;
-    return [k * 6, value(phase)];
-  });
-const swell = (phase) => (phase < STEP * 2 ? Math.sin((phase / (STEP * 2)) * Math.PI) ** 2 : 0);
-const breathe = (low, high) =>
-  periodic(0, (phase) => low + (high - low) * (0.5 - 0.5 * Math.cos((phase / STEP) * Math.PI)));
-const waiting = moment('espera', LOOP, 1, [
-  ...pieces.flatMap((pc) => {
-    const at = turnOf.get(pc) * STEP;
-    const reach = 5 / Math.hypot(pc.x, pc.y);
-    return [
-      [pc.energy, 'opacity', periodic(at, (phase) => swell(phase) * 0.8)],
-      [pc.piece, 'x', periodic(at, (phase) => pc.x * (1 + reach * swell(phase)))],
-      [pc.piece, 'y', periodic(at, (phase) => pc.y * (1 + reach * swell(phase)))],
-    ];
-  }),
-  [
-    boltColor,
-    'color',
+  ...scale(
+    flash,
     [
-      [0, BRASA_FRIA],
-      [STEP, BRASA_QUENTE],
-      [STEP * 2, BRASA_FRIA],
-      [STEP * 3, BRASA_QUENTE],
-      [LOOP, BRASA_FRIA],
+      [BURST, 0.4],
+      [GONE + 10, 1],
     ],
-    ease,
-  ],
-  ...scale(bolt, [[0, 0.92]]),
-  [glow, 'opacity', breathe(0.25, 0.45)],
-]);
-
-// Conclusão: recolhe, descarrega e dá meia-volta. O fim é o começo do estado pronto.
-const FIRE = 12;
-const closing = moment('conclusao', 96, 0, [
-  [
-    turn,
-    'rotation',
-    [
-      // O símbolo tem simetria de 180°: o corte de meia-volta some no clarão, e o giro termina
-      // no ângulo de repouso.
-      [0, 0, ease],
-      [FIRE - 1, -0.14, 'hold'],
-      [FIRE, -0.14 - Math.PI, turnEase],
-      [FIRE + 52, 0],
-    ],
-  ],
+    easeOut,
+  ),
+  ...discharge.map((group, k) => [
+    group,
+    'opacity',
+    steps(
+      k
+        ? [
+            [0, 0],
+            [GONE + 4, 1],
+            [GONE + 9, 0],
+            [GONE + 12, 0.6],
+            [GONE + 16, 0],
+          ]
+        : [
+            [0, 0],
+            [GONE - 3, 1],
+            [GONE + 3, 0],
+          ],
+    ),
+  ]),
+  // 4. O símbolo surge da descarga, em volta do vazio do raio, e vai para o logotipo.
   ...pieces.flatMap((pc) => {
-    const travel = (value) => [
-      [0, value, ease],
-      [FIRE, value * 0.95, easeOut],
-      [FIRE + 14, value * 1.38, ease],
-      [FIRE + 24, value * 1.32, spring],
-      [FIRE + 58, value],
-    ];
+    const from = (value) =>
+      after(value, [
+        [GONE - 2, value * 0.45],
+        [GONE + 22, value],
+      ]);
     return [
-      [pc.piece, 'x', travel(pc.x)],
-      [pc.piece, 'y', travel(pc.y)],
+      [pc.piece, 'x', from(pc.x), spring],
+      [pc.piece, 'y', from(pc.y), spring],
+      [
+        pc.piece,
+        'opacity',
+        [
+          [0, 0],
+          [GONE - 2, 0],
+          [GONE + 3, 1],
+        ],
+      ],
       [
         pc.energy,
         'opacity',
         [
-          [FIRE - 5, 0],
-          [FIRE - 1, 1],
-          [FIRE + 4, 1, easeOut],
-          [FIRE + 46, 0],
-        ],
-      ],
-      // A luz do ponteiro some durante a meia-volta: ela giraria junto com as peças.
-      [
-        pc.gloss,
-        'opacity',
-        [
-          [0, 1],
-          [FIRE, 0],
-          [FIRE + 34, 0],
-          [FIRE + 60, 1],
+          [GONE - 2, 1],
+          [GONE + 3, 1, easeOut],
+          [GONE + 30, 0],
         ],
       ],
     ];
   }),
-  ...scale(bolt, [
-    [0, 1, ease],
-    [FIRE, 0.78, easeOut],
-    [FIRE + 10, 1.35, spring],
-    [FIRE + 44, 1],
-  ]),
   [
-    boltColor,
-    'color',
-    [
-      [0, CREME],
-      [FIRE, BRANCO],
-      [FIRE + 30, BRANCO],
-      [96, CREME],
-    ],
+    mark,
+    'x',
+    after(homeX, [
+      [HOME, 0],
+      [HOME + 36, homeX],
+    ]),
+    travel,
   ],
   [
-    flash,
-    'opacity',
-    [
-      [FIRE - 2, 0],
-      [FIRE + 1, 1, easeOut],
-      [FIRE + 50, 0],
-    ],
-  ],
-  [
-    sparks,
-    'opacity',
-    [
-      [FIRE, 0],
-      [FIRE + 1, 1],
-      [FIRE + 20, 1, easeOut],
-      [FIRE + 52, 0],
-    ],
+    mark,
+    'y',
+    after(homeY, [
+      [HOME, 0],
+      [HOME + 36, homeY],
+    ]),
+    travel,
   ],
   ...scale(
-    sparks,
-    [
-      [FIRE, 0.5],
-      [FIRE + 52, 1.7],
-    ],
-    easeOut,
+    mark,
+    after(1, [
+      [GONE - 2, BIG * 0.8, easeOut],
+      [GONE + 22, BIG, travel],
+      [HOME, BIG, travel],
+      [HOME + 36, 1],
+    ]),
+    travel,
   ),
-  ...rings.flatMap((shape, k) => ringWave(shape, FIRE + k * 8, 54, 1.8 - k * 0.2)),
-]);
-
-// ── Reação ──────────────────────────────────────────────────────────────────────────────────
-const near = (name, from, to) => {
-  const span = (a, b) => [
-    [0, a + (b - a) * from],
-    [18, a + (b - a) * to],
-  ];
-  return anim(name, 18, 0, [
-    ...scale(lift, span(1, 1.06), easeOut),
-    [hoverGlow, 'opacity', span(0, 1), easeOut],
-    ...pieces.map((pc) => [pc.light, 'gradientOpacity', span(0, 1), easeOut]),
-  ]);
-};
-const leave = near('afastar', 1, 0);
-const approach = near('aproximar', 0, 1);
-
-const gazePose = (axis, sign) => {
-  const half = axis === 'x' ? W / 2 : H / 2;
-  const [start, end] = axis === 'x' ? ['startX', 'endX'] : ['startY', 'endY'];
-  return anim(`olhar-${axis}${sign < 0 ? '-' : '+'}`, 1, 0, [
-    ...pose(gaze, { [axis]: sign * 9 }),
-    ...pose(boltGaze, { [axis]: sign * 3 }),
-    ...pieces.flatMap((pc) => {
-      const light = sign * half * 0.75 - pc[axis];
-      return pose(pc.light, { [start]: light, [end]: light + (axis === 'x' ? 120 : 0) });
-    }),
-  ]);
-};
-const gazes = ['x', 'y'].map((axis) => [gazePose(axis, -1), gazePose(axis, 1)]);
-
-const calm = anim('calmo', 1, 0, [
-  ...pose(squeeze, { scaleX: 1, scaleY: 1 }),
-  ...pose(touchRing, { opacity: 0 }),
-]);
-const touch = anim('toque', 44, 0, [
-  ...scale(squeeze, [
-    [0, 1, easeOut],
-    [7, 0.9, spring],
-    [40, 1],
-  ]),
-  ...ringWave(touchRing, 0, 42, 1.35),
+  ...letters.flatMap(({ letter, x }, k) => {
+    const at = NAME + k * 3;
+    return [
+      [
+        letter,
+        'x',
+        after(x, [
+          [at, x - 26],
+          [at + 26, x],
+        ]),
+        easeOut,
+      ],
+      [
+        letter,
+        'opacity',
+        [
+          [0, 0],
+          [at, 0],
+          [at + 12, 1],
+        ],
+      ],
+    ];
+  }),
 ]);
 
 // ── State machine ───────────────────────────────────────────────────────────────────────────
-const data = scene.build('Momentos', ({ input, layer, state, when, fired, finished, gaze }) => {
-  input(T.StateMachineTrigger, 'abrir');
-  input(T.StateMachineBool, 'espera');
-  input(T.StateMachineTrigger, 'concluir');
-  input(T.StateMachineTrigger, 'toque');
-  input(T.StateMachineBool, 'hover');
-  input(T.StateMachineNumber, 'pointerX');
-  input(T.StateMachineNumber, 'pointerY');
-
-  // 3 pronto, 4 abertura, 5 espera, 6 conclusão. Abrir e concluir valem a partir de qualquer um.
-  layer('Momento', () => {
-    fired(6, 'concluir', 120);
-    fired(4, 'abrir', 180);
-  });
+const data = scene.build('Abertura', ({ input, layer, state, fired, finished }) => {
+  input(T.StateMachineTrigger, 'tocar');
+  // Dois estados iguais (4 e 5), para o gatilho recomeçar a sequência no meio dela.
+  layer('Sequencia');
   state(ready);
-  when(5, 'espera', true, 300);
-  state(opening);
+  fired(4, 'tocar', 180);
+  state(sequence);
+  fired(5, 'tocar', 120);
   finished(3);
-  state(waiting);
-  when(3, 'espera', false, 300);
-  state(closing);
-  finished(3);
-
-  layer('Ponteiro');
-  state(leave);
-  when(4, 'hover', true, 120);
-  state(approach);
-  when(3, 'hover', false, 120);
-
-  ['pointerX', 'pointerY'].forEach((name, k) => gaze(name, gazes[k]));
-
-  // Dois estados iguais (4 e 5), para um toque rápido recomeçar a onda.
-  layer('Toque');
-  state(calm);
-  fired(4, 'toque', 0);
-  state(touch);
-  fired(5, 'toque', 60);
-  finished(3);
-  state(touch);
-  fired(4, 'toque', 60);
+  state(sequence);
+  fired(4, 'tocar', 120);
   finished(3);
 });
 
@@ -473,6 +463,6 @@ await runCli({
   scene,
   width: W,
   height: H,
-  stateMachine: 'Momentos',
-  inputs: { pointerX: 0, pointerY: 0 },
+  stateMachine: 'Abertura',
+  inputs: {},
 });

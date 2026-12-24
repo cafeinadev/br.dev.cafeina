@@ -127,12 +127,11 @@ A seção `#rive-mark` de `/lab/interaction/` mostra o símbolo da Cafeína Dev 
 
 ### Brand motion em Rive
 
-A seção `#rive-motion` de `/lab/branding/` fica ao lado das versões em SVG e mostra o símbolo em quatro momentos num arquivo só.
+A seção `#rive-motion` de `/lab/branding/` fica ao lado das versões em SVG e mostra a abertura da marca: o raio aparece, pulsa com arcos elétricos, reage e some, e o logotipo horizontal entra no lugar.
 
-- **Arquivo gerado por código:** `scripts/rive/marca-motion.mjs` escreve `apps/lab/media/marca-motion.riv` com a state machine `Momentos` e as entradas `abrir`, `concluir` e `toque` (gatilhos), `espera` e `hover` (booleanos) e `pointerX`/`pointerY`. O formato binário, a leitura dos SVGs e o pôster ficam em `scripts/rive/riv.mjs`, usado também pelo `marca.mjs`. `npm run rive:build` regenera os dois arquivos e os pôsteres, e o `doctor` confere os dois.
-- **Momentos:** abertura (as peças fecham como uma íris e o raio acende), espera (a energia passa de peça em peça, em loop), reação (luz no ponteiro e onda no toque) e conclusão (descarga com meia-volta). Todos partem do mesmo estado `pronto`, e a espera passa para a conclusão de qualquer ponto do loop.
-- **Página:** `apps/lab/rive-motion.ts` só liga as entradas e lê o estado atual do arquivo para marcar o botão e escrever o `role="status"`. **Simular envio** encadeia espera e conclusão.
-- **Movimento e economia:** a abertura toca uma vez, quando o palco aparece. A espera só roda a pedido e tem o botão **Parar espera** (WCAG 2.2.2). Sem JavaScript, sem WASM ou com `prefers-reduced-motion` fica o pôster, com os botões desligados.
+- **Arquivo gerado por código:** `scripts/rive/marca-motion.mjs` escreve `apps/lab/media/marca-motion.riv` com a state machine `Abertura` e o gatilho `tocar`, a partir de `raio.svg` e `horizontal-principal.svg` (letras brancas, para o fundo escuro). O repouso e o último quadro são o logotipo oficial. O formato binário, a leitura dos SVGs e o pôster ficam em `scripts/rive/riv.mjs`, usado também pelo `marca.mjs`. `npm run rive:build` regenera os dois arquivos e os pôsteres, e o `doctor` confere os dois.
+- **Página:** `apps/lab/rive-motion.ts` toca a abertura uma vez, quando o palco aparece. **Repetir abertura** ou um clique no palco tocam de novo, e o `role="status"` avisa o começo e o fim.
+- **Movimento e economia:** a sequência dura quatro segundos, sem loop, e pausa fora da tela. Os arcos são finos e só a descarga clareia o palco, uma vez. Sem JavaScript, sem WASM ou com `prefers-reduced-motion` fica o pôster do logotipo, com o botão desligado.
 
 ### Regressão visual
 
