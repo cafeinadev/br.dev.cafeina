@@ -34,8 +34,8 @@ Ao final ele imprime a curadoria que continua com você. Depois de escrever o co
 
 ## 3. Integrar ao Lab
 
-- **Hub** (`apps/lab/index.html`): crie um card `studio-card` com `data-vt="<slug>"` no título e a regra `[data-vt='<slug>'] { view-transition-name: vt-<slug>; }` em `src/shared/experience.css`. O teste exige nomes únicos.
-- **Navegação por especialidade** (`apps/lab/partials/lab-specialty-nav.html`): o teste da #16 exige exatamente 5 grupos. Adicione o link num grupo existente.
+- **Hub** (`apps/lab/index.html`): crie um card `hub-card` no grupo certo de `#estudios` (Para negócios, Imagem e filme, 3D e código ou Marca e interação), com imagem, nome, uma frase e `data-vt="<slug>"` no título, a regra `[data-vt='<slug>'] { view-transition-name: vt-<slug>; }` em `src/shared/experience.css` e o total de estúdios no kicker. O teste exige nomes únicos.
+- **Menu da home** (`apps/lab/partials/lab-specialty-nav.html`): adicione um link no mesmo grupo e na mesma posição. O teste da #16 exige 4 grupos e um link por rota do `routes.json`.
 - **Command Palette** (`apps/lab/command-palette.ts`): crie uma entrada em `ROUTES` e uma por experimento em `EXPERIMENTS`.
 - **Engineering**: as listas de orçamentos e de rotas isoladas saem do `routes.json` (`npm run routes:engineering`). Não edite os blocos `routes:*` à mão.
 
