@@ -1,3 +1,5 @@
+import { initLabMenu } from '../menu-button';
+
 let loaded = false;
 const load = () => {
   if (loaded) return;
@@ -35,4 +37,4 @@ document.addEventListener('click', (e) => {
   openCmd(trigger);
 });
 
-export {};
+initLabMenu();

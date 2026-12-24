@@ -1,5 +1,5 @@
 /**
- * Runtime do Rive (#66), usado por rive-mark.ts e rive-motion.ts e isolado neste chunk sob demanda: o JS do @rive-app/canvas-lite e o WASM
+ * Runtime do Rive (#66), usado por rive-mark.ts, rive-motion.ts e lab-menu.ts e isolado neste chunk sob demanda: o JS do @rive-app/canvas-lite e o WASM
  * servidos pelo próprio site, sem CDN. Exceção documentada à regra de zero dependências (SPEC.md);
  * nunca entra na landing nem no JS inicial de rota.
  */
@@ -23,6 +23,8 @@ Rive.suppressDeprecationWarnings = ['state-machine-inputs', 'state-change-events
 export interface RiveFile {
   canvas: HTMLCanvasElement;
   src: string;
+  /** Artboard do arquivo; o padrão é "Marca". */
+  artboard?: string;
   stateMachine: string;
   /** Entradas sem as quais o arquivo não serve. As outras são opcionais. */
   required: readonly string[];
@@ -42,14 +44,23 @@ export interface RivePlayer {
   resize(): void;
 }
 
-/** Abre o artboard "Marca" de um .riv e expõe as entradas da state machine pelo nome. */
+/** Abre um artboard de um .riv e expõe as entradas da state machine pelo nome. */
 export function createRivePlayer(file: RiveFile): RivePlayer {
-  const { canvas, src, stateMachine, required, onReady, onError, onState } = file;
+  const {
+    canvas,
+    src,
+    artboard = 'Marca',
+    stateMachine,
+    required,
+    onReady,
+    onError,
+    onState,
+  } = file;
   const inputs = new Map<string, StateMachineInput>();
   const rive = new Rive({
     src,
     canvas,
-    artboard: 'Marca',
+    artboard,
     stateMachine,
     autoplay: true,
     layout: new Layout({ fit: Fit.Contain }),

@@ -110,6 +110,16 @@
   color: var(--cd-color-text-primary);
 }
 
+.experience-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cd-space-8);
+}
+
+.experience-menu-btn svg {
+  color: var(--cd-color-brand-energy);
+}
+
 .experience-cmd-btn kbd {
   margin-left: 0.25rem;
   color: var(--cd-color-brand-energy);

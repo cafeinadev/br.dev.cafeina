@@ -1,3 +1,5 @@
+import { initLabMenu } from '../menu-button';
+
 const section = document.querySelector<HTMLElement>('#css-experimental');
 
 if (section) {
@@ -30,4 +32,4 @@ document.addEventListener('click', (e) => {
   });
 });
 
-export {};
+initLabMenu();
