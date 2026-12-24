@@ -311,8 +311,8 @@ function predio(p) {
   );
   out.push(view(50, 710, 'Fachada leste (mar)'));
   // Corte de uma varanda.
-  const cxs = 500;
-  const kk = 62;
+  const cxs = 450;
+  const kk = 52;
   const by = 600;
   out.push(
     path(

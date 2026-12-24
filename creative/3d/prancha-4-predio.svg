@@ -73,19 +73,19 @@ text{font-family:Friends,'Helvetica Neue',Arial,sans-serif;fill:#e9e7de}
 <line class="d" x1="110" y1="660" x2="360" y2="660"/><line class="d" x1="110" y1="653" x2="110" y2="667"/><line class="d" x1="360" y1="653" x2="360" y2="667"/><text class="c" x="235" y="651" text-anchor="middle">10</text>
 <line class="d" x1="118.75" y1="128.5" x2="186.25" y2="128.5"/><line class="d" x1="118.75" y1="121.5" x2="118.75" y2="135.5"/><line class="d" x1="186.25" y1="121.5" x2="186.25" y2="135.5"/><text class="c" x="152.5" y="119.5" text-anchor="middle">vão 2,7</text>
 <text class="v" x="50" y="710" text-anchor="start">Fachada leste (mar)</text>
-<path class="f" d="M500 600H810V581.4H710.8V581.4H500Z"/>
-<path class="f" d="M500 414H810V395.4H500Z"/>
-<line class="l" x1="710.8" y1="581.4" x2="710.8" y2="414"/>
-<line class="l" x1="806" y1="581.4" x2="806" y2="516.3"/>
-<rect class="y" x="710.8" y="576.4" width="99.2" height="5"/>
-<line class="h2" x1="854" y1="314.8" x2="740.8" y2="581.4"/>
-<circle class="y" cx="860" cy="308.6" r="12"/>
-<text class="t" x="836" y="280.7" text-anchor="start">sol</text>
-<line class="d" x1="710.8" y1="640" x2="810" y2="640"/><line class="d" x1="710.8" y1="633" x2="710.8" y2="647"/><line class="d" x1="810" y1="633" x2="810" y2="647"/><text class="c" x="760.4" y="631" text-anchor="middle">1,6</text>
-<line class="d" x1="860" y1="516.3" x2="860" y2="581.4"/><line class="d" x1="853" y1="516.3" x2="867" y2="516.3"/><line class="d" x1="853" y1="581.4" x2="867" y2="581.4"/><text class="c" text-anchor="middle" transform="translate(850 548.85) rotate(-90)">1,05</text>
-<line class="d" x1="486" y1="414" x2="486" y2="600"/><line class="d" x1="479" y1="414" x2="493" y2="414"/><line class="d" x1="479" y1="600" x2="493" y2="600"/><text class="c" text-anchor="middle" transform="translate(476 507) rotate(-90)">3</text>
-<text class="t" x="514" y="513.2" text-anchor="start">sala</text>
-<text class="v" x="500" y="710" text-anchor="start">Corte da varanda</text>
+<path class="f" d="M450 600H710V584.4H626.8V584.4H450Z"/>
+<path class="f" d="M450 444H710V428.4H450Z"/>
+<line class="l" x1="626.8" y1="584.4" x2="626.8" y2="444"/>
+<line class="l" x1="706" y1="584.4" x2="706" y2="529.8"/>
+<rect class="y" x="626.8" y="579.4" width="83.2" height="5"/>
+<line class="h2" x1="754" y1="360.8" x2="656.8" y2="584.4"/>
+<circle class="y" cx="760" cy="355.6" r="12"/>
+<text class="t" x="736" y="332.2" text-anchor="start">sol</text>
+<line class="d" x1="626.8" y1="640" x2="710" y2="640"/><line class="d" x1="626.8" y1="633" x2="626.8" y2="647"/><line class="d" x1="710" y1="633" x2="710" y2="647"/><text class="c" x="668.4" y="631" text-anchor="middle">1,6</text>
+<line class="d" x1="760" y1="529.8" x2="760" y2="584.4"/><line class="d" x1="753" y1="529.8" x2="767" y2="529.8"/><line class="d" x1="753" y1="584.4" x2="767" y2="584.4"/><text class="c" text-anchor="middle" transform="translate(750 557.1) rotate(-90)">1,05</text>
+<line class="d" x1="436" y1="444" x2="436" y2="600"/><line class="d" x1="429" y1="444" x2="443" y2="444"/><line class="d" x1="429" y1="600" x2="443" y2="600"/><text class="c" text-anchor="middle" transform="translate(426 522) rotate(-90)">3</text>
+<text class="t" x="464" y="527.2" text-anchor="start">sala</text>
+<text class="v" x="450" y="710" text-anchor="start">Corte da varanda</text>
 <rect class="f" x="913" y="285.6" width="74" height="88.8" rx="0"/>
 <rect class="h2" x="831.6" y="270.8" width="44.4" height="74" rx="0"/>
 <rect class="s" x="938.9" y="407.7" width="66.6" height="29.6" rx="0"/>
