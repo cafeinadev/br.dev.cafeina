@@ -571,6 +571,104 @@
   }
 }
 
+/* Maquete 3D (#171): o palco só aparece com JavaScript; os botões dos cômodos ficam por cima do
+   canvas, na posição projetada pela câmera, e são o caminho do teclado e do leitor de tela. */
+.plan3d {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--cd-space-12);
+  margin-top: var(--cd-space-24);
+}
+
+.plan3d__stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--cd-radius-md);
+  background: radial-gradient(120% 90% at 50% 20%, #34362f 0%, var(--cd-color-background-deep) 70%);
+  aspect-ratio: 16 / 10;
+}
+
+.plan3d:not([data-backend]) .plan3d__stage {
+  display: none;
+}
+
+.plan3d canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.plan3d canvas:focus-visible {
+  outline: 2px solid var(--cd-color-brand-energy);
+  outline-offset: -2px;
+}
+
+.plan3d__rooms button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  min-height: 32px;
+  padding: 2px var(--cd-space-8);
+  border: 1px solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-pill);
+  background: var(--cd-color-background-page);
+  color: var(--cd-color-text-primary);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.plan3d__rooms button[aria-pressed='true'] {
+  border-color: var(--cd-color-brand-energy);
+  background: var(--cd-color-brand-energy);
+  color: var(--cd-color-neutral-black);
+}
+
+.plan3d__rooms button:focus-visible {
+  outline: 2px solid var(--cd-color-brand-energy);
+  outline-offset: 2px;
+}
+
+.plan3d__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cd-space-12) var(--cd-space-24);
+}
+
+.plan3d__controls label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cd-space-8);
+}
+
+.plan3d__controls input {
+  accent-color: var(--cd-color-brand-energy);
+  min-height: 44px;
+}
+
+.plan3d[hidden],
+.plan3d [hidden] {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .plan3d__stage {
+    aspect-ratio: 1;
+  }
+
+  .plan3d__rooms button {
+    min-height: 26px;
+    padding: 0 var(--cd-space-4);
+    font-size: 0.68rem;
+  }
+}
+
 @media (max-width: 960px) {
   .listing__plans {
     grid-template-columns: minmax(0, 1fr);

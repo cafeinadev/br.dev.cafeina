@@ -1086,7 +1086,7 @@
       "url": "https://design-system.cafeina.dev.br/lab/real-estate/",
       "entry": "apps/lab/real-estate/index.html",
       "title": "Real Estate",
-      "description": "Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript.",
+      "description": "Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, maquete 3D, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript.",
       "sections": [
         {
           "id": "real-estate-search",
@@ -1230,7 +1230,8 @@
         "/lab/interaction/",
         "/lab/vfx/",
         "/lab/ai-studio/",
-        "/lab/film/"
+        "/lab/film/",
+        "/lab/real-estate/"
       ]
     },
     {
@@ -1538,7 +1539,8 @@
           "commerce-studio",
           "ai-matrix",
           "ai-inspector",
-          "estate-listing"
+          "estate-listing",
+          "estate-3d-scene"
         ]
       },
       "webVitals": {

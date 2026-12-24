@@ -202,7 +202,7 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 
 ### Real Estate (/lab/real-estate/)
 https://design-system.cafeina.dev.br/lab/real-estate/
-Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript.
+Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas alternáveis, maquete 3D, comparador de tipologias e mapa sob demanda. Funciona sem JavaScript.
 Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Busca com mapa: https://design-system.cafeina.dev.br/lab/real-estate/#real-estate-search
@@ -289,7 +289,7 @@ Contraste auditado (WCAG):
 - <form> + :user-invalid: Validação HTML nativa com :user-invalid e aria-live. Rotas: /, /lab/branding/, /lab/typography/, /lab/automation/, /lab/interaction/, /lab/commerce/, /lab/ai-studio/, /lab/film/, /lab/real-estate/.
 - <output>: Resultados calculados anunciados por tecnologia assistiva. Rotas: /lab/commerce/, /lab/ai-studio/.
 - <table>: Tabela semântica como alternativa acessível a gráficos. Rotas: /lab/commerce/, /lab/ai-studio/, /lab/real-estate/, /engineering/.
-- <canvas>: Canvas 2D/WebGL com alternativa estática. Rotas: /lab/, /lab/spatial/, /lab/interaction/, /lab/vfx/, /lab/ai-studio/, /lab/film/.
+- <canvas>: Canvas 2D/WebGL com alternativa estática. Rotas: /lab/, /lab/spatial/, /lab/interaction/, /lab/vfx/, /lab/ai-studio/, /lab/film/, /lab/real-estate/.
 - <filter>: Filtros SVG (refração, gooey, displacement). Rotas: /lab/branding/, /lab/showcase/, /lab/ai-studio/, /lab/native/.
 
 ## Tratamentos tipográficos (Kinetic Typography)

@@ -2802,6 +2802,37 @@ test.describe('Real Estate (/lab/real-estate/)', () => {
     }
   });
 
+  test('maquete 3D sob demanda: cômodos, teclado, troca de planta e axe (#171)', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/lab/real-estate/#ficha-plantas');
+    const root = page.locator('[data-plan3d]');
+    const status = root.locator('[data-plan3d-status]');
+    await expect(root.locator('canvas')).toBeHidden();
+    await root.getByRole('button', { name: 'Ver maquete 3D' }).click();
+    await expect(root).toHaveAttribute('data-backend', /WebGPU|WebGL2/, { timeout: 30_000 });
+    await expect(root.locator('canvas')).toBeFocused();
+    const rooms = root.locator('.plan3d__rooms button');
+    await expect(rooms).toHaveCount(9);
+    await root.getByRole('button', { name: /^Suíte, / }).click();
+    await expect(status).toHaveText(/^Suíte, \d+,\d m²\.$/);
+    await root.locator('canvas').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(root).toHaveAttribute('data-azimuth', '350');
+    await page.keyboard.press('0');
+    await expect(root).toHaveAttribute('data-azimuth', '335');
+    await page.locator('#real-estate').getByRole('radio', { name: 'Opção 3' }).check();
+    await expect(root).toHaveAttribute('data-plan', '3');
+    await expect(rooms).toHaveCount(10);
+    await root.getByLabel('Altura das paredes').fill('100');
+    await expect(status).toHaveText('Paredes em 100% do pé-direito.');
+    expect((await new AxeBuilder({ page }).include('[data-plan3d]').analyze()).violations).toEqual(
+      [],
+    );
+  });
+
   test('ficha completa sem JavaScript, com troca de plantas por CSS', async ({ browser }) => {
     const ctx = await browser.newContext({
       javaScriptEnabled: false,
@@ -2814,6 +2845,7 @@ test.describe('Real Estate (/lab/real-estate/)', () => {
       await expect(section.locator('.listing__gallery img')).toHaveCount(3);
       await expect(section.locator('.plan:visible')).toHaveCount(1);
       await expect(section.locator('[data-plan="1"]')).toBeVisible();
+      await expect(section.locator('[data-plan3d]')).toBeHidden();
       await section.getByRole('radio', { name: 'Opção 4' }).check();
       await expect(section.locator('[data-plan="4"]')).toBeVisible();
       await expect(section.locator('[data-plan="1"]')).toBeHidden();
