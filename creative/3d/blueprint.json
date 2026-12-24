@@ -154,5 +154,23 @@
       "Oclusão assada no Cycles",
       "Cor do céu pela altura do sol"
     ]
+  },
+  "redoma": {
+    "titulo": "Do grão ao raio",
+    "unidade": "dm",
+    "raioBase": 1.52,
+    "alturaBase": 0.34,
+    "raioPoca": 1.02,
+    "raioVidro": 1.3,
+    "alturaVidro": 2.75,
+    "campo": { "centro": 1.24, "metade": 1, "voxels": 80, "passo": 0.00048828125 },
+    "gotas": [
+      [0.78, -0.62, 0.3, 0.1],
+      [-0.7, 0.62, 0.34, 0.075],
+      [0.08, -0.98, 0.1, 0.06]
+    ],
+    "formas": ["grao", "cafeteira", "xicara", "raio"],
+    "camera": { "alvo": 1.1, "distancia": 7.8, "giro": -24, "inclinacao": 17, "abertura": 32 },
+    "luz": { "posicao": [-2.2, 4.2, 2.6], "forca": 2.4, "cor": "#fff4e0" }
   }
 }

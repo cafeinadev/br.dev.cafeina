@@ -260,3 +260,69 @@
   height: 100%;
   object-fit: cover;
 }
+
+/* Do grão ao raio: pôster do Blender antes do clique; o canvas entra por cima dele. */
+#ray-cafe [hidden] {
+  display: none;
+}
+
+.rc-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--cd-radius-md);
+  background: radial-gradient(
+    ellipse 60% 75% at 50% 42%,
+    color-mix(in srgb, var(--cd-color-surface-elevated-dark), white 8%),
+    var(--cd-color-background-deep)
+  );
+}
+
+.rc-stage img,
+.rc-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rc-stage canvas {
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.rc-stage[data-dragging] canvas {
+  cursor: grabbing;
+}
+
+.rc-stage canvas:focus-visible {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+  outline-offset: calc(-1 * var(--cd-stroke-focus));
+}
+
+.rc-forms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8) var(--cd-space-16);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.rc-forms legend {
+  width: 100%;
+  margin-bottom: var(--cd-space-4);
+  padding: 0;
+}
+
+.rc-forms label,
+.experiment__controls .rc-tour {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cd-space-8);
+  min-height: 2.75rem;
+}
+
+.rc-forms:disabled {
+  opacity: 0.55;
+}

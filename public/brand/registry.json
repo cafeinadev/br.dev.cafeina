@@ -871,6 +871,10 @@
         {
           "id": "sdf-studio",
           "title": "Texto SDF e ray marching"
+        },
+        {
+          "id": "ray-cafe",
+          "title": "Do grão ao raio"
         }
       ],
       "area": "creative-lab",
@@ -1489,6 +1493,7 @@
           "vfx-particles",
           "sdf-field",
           "sdf-studio",
+          "ray-cafe",
           "before-after",
           "spatial-audio",
           "product-3d",

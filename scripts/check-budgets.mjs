@@ -185,9 +185,9 @@ for (const file of jsFiles) {
   }
 }
 
-// Modelos 3D (#71): cada GLB publicado cabe no teto próprio.
+// Modelos 3D (#71) e campos de distância (#ray-cafe): cada arquivo cabe no teto próprio.
 const modelLines = [];
-for (const file of readdirSync(ASSETS_DIR).filter((name) => name.endsWith('.glb'))) {
+for (const file of readdirSync(ASSETS_DIR).filter((name) => /\.(glb|sdf)$/.test(name))) {
   const bytes = statSync(join(ASSETS_DIR, file)).size;
   if (bytes > modelBytes) {
     console.error(`Modelo 3D acima do teto em ${file}: ${bytes} B (limite ${modelBytes} B).`);
@@ -197,7 +197,8 @@ for (const file of readdirSync(ASSETS_DIR).filter((name) => name.endsWith('.glb'
     `  - ${file}: ${formatKb(bytes)} (${Math.round((bytes / modelBytes) * 100)}% do teto de modelo)`,
   );
 }
-if (modelLines.length) reportLines.push('Modelos glTF (meshopt):', ...modelLines);
+if (modelLines.length)
+  reportLines.push('Modelos glTF (meshopt) e campos de distância:', ...modelLines);
 
 // WASM do Rive (#66): teto próprio, e é o único .wasm permitido no build.
 for (const file of readdirSync(ASSETS_DIR).filter((name) => name.endsWith('.wasm'))) {

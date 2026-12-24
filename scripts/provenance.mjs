@@ -14,6 +14,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 
 export const ROOT = resolve(import.meta.dirname, '..');
 export const LOCK_PATH = join(ROOT, 'scripts', 'pipelines.lock.json');
@@ -220,6 +221,17 @@ export function describeGlb(buffer) {
       ? { min: min.map(round6), max: max.map(round6) }
       : { min: [0, 0, 0], max: [0, 0, 0] },
   };
+}
+
+/** Cabeçalho e alcance do campo de distância CSDF (scripts/blender/redoma.py). */
+export function describeSdf(buffer) {
+  assert(buffer[0] === 0x1f && buffer[1] === 0x8b, 'SDF sem gzip');
+  const data = gunzipSync(buffer);
+  assert(data.toString('ascii', 0, 4) === 'CSDF', 'SDF inválido (magic)');
+  const size = data.readUInt16LE(4);
+  const channels = data.readUInt16LE(6);
+  assert(data.length === 12 + channels * size ** 3 * 2, 'SDF truncado');
+  return { size, channels, step: data.readFloatLE(8), rawBytes: data.length };
 }
 
 // --- comparação de pixels WebP (via ffmpeg) e de geometria GLB ---
@@ -528,6 +540,7 @@ function verifyModelBuild(manifest, lock, root) {
   for (const required of [
     'public/brand/logos/simbolo-amarelo.svg',
     'public/brand/logos/vertical-principal.png',
+    'public/brand/logos/raio.svg',
     'apps/lab/scroll-narrative-shots.json',
     'apps/lab/studio-lights.json',
     'creative/3d/blueprint.json',
@@ -548,6 +561,9 @@ function verifyModelBuild(manifest, lock, root) {
     'caneca-poster.webp',
     'estudio-poster.webp',
     'insolacao-poster.webp',
+    'redoma.glb',
+    'redoma-poster.webp',
+    'cafe-formas.sdf',
   ]) {
     assert(names.includes(required), `Saída obrigatória ausente no manifesto: ${required}`);
   }
@@ -584,6 +600,8 @@ function verifyOutputs(manifest, manifestPath, root, lock) {
     if (output.kind === 'glb') {
       const geometry = describeGlb(buffer);
       assert(same(geometry, output.geometry), `Geometria divergente em ${output.file}`);
+    } else if (output.kind === 'sdf') {
+      assert(same(describeSdf(buffer), output.field), `Campo divergente em ${output.file}`);
     } else {
       const size = parseWebpSize(buffer);
       assert(
@@ -607,6 +625,8 @@ function verifyOutputs(manifest, manifestPath, root, lock) {
     for (const file of files) {
       const tracked =
         file.endsWith('.glb') ||
+        file.endsWith('.sdf') ||
+        file === 'redoma-poster.webp' ||
         /^narrativa-.*\.webp$/.test(file) ||
         file === 'caneca-poster.webp' ||
         file === 'estudio-poster.webp' ||

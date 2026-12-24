@@ -205,6 +205,18 @@ A seção `#sdf-studio` de `/lab/vfx/` (#67) desenha, num só canvas, dois usos 
 - **Qualidade adaptativa:** a cada 40 quadros o componente mede o tempo e troca resolução (50%, 75% ou 100%, dpr até 1,5) e passos de marcha (48, 80 ou 128). Quadros parados vão sempre na qualidade máxima.
 - **Movimento e economia:** botão de pausa, pausa fora da viewport e com a aba oculta, e, com `prefers-reduced-motion`, quadros parados que só redesenham quando um controle muda. `sdf-studio` está na lista de módulos proibidos no JS inicial e nunca entra na landing.
 
+### Do grão ao raio: ray marching com Blender (Three.js + TSL)
+
+A seção `#ray-cafe` de `/lab/vfx/` mostra um café líquido sob uma redoma de vidro que passa por quatro formas: grão, cafeteira, xícara e raio. É a segunda opção de ray marching do Lab, ao lado do Texto SDF, que segue sem bibliotecas.
+
+- **Formas do Blender, sem malha no navegador:** `scripts/blender/redoma.py` modela as quatro formas e mede a distância com sinal até cada uma numa grade de 80³ pontos. `cafe-formas.sdf` guarda os quatro campos (magia `CSDF`, resíduos de um preditor 3D, gzip) em cerca de 500 kB, e `apps/lab/ray-cafe-field.ts` abre o arquivo. No shader, os quatro campos ocupam os quatro canais de uma textura 3D: uma leitura basta para misturar qualquer par de formas.
+- **Malha e raio juntos:** a base, a poça e o vidro vêm em `redoma.glb`. O café, o reflexo dele na poça e a sombra na base marcham pelo mesmo campo. O shader é escrito uma vez em TSL e vira WGSL (WebGPU) ou GLSL (WebGL2).
+- **Medidas, câmera e luz:** bloco `redoma` de `creative/3d/blueprint.json`, lido pelo Blender e pela cena. O pôster sai do Cycles com a mesma câmera.
+- **Controles:** forma, passagem entre formas, percurso automático e modo de ver (café, campo de distância, passos por pixel e normais). O ponteiro puxa uma gota, arrastar gira e o clique dá um pulso. No teclado, setas giram, `+`/`-` aproximam, `1`–`4` escolhem a forma, `Enter`/`Espaço` pulsam e `0` volta ao início.
+- **Marca:** o raio aparece sozinho, como última forma. O logo nunca divide a cena com ele.
+- **Movimento e economia:** o chunk `ray-cafe-scene`, o modelo e o campo só chegam depois do clique. A cena pausa fora da viewport, com a aba oculta e no botão. Se 40 quadros passam de 22 ms em média, ela baixa a resolução e os passos. Com `prefers-reduced-motion` o café fica parado e a troca de forma é direta.
+- **Regenerar:** `npm run model:build -- --only redoma.glb` refaz só estes arquivos e mantém os outros no manifesto, com a plataforma desta rodada anotada em `builtOn`.
+
 ### Som espacial (Web Audio)
 
 Camada sonora opcional das experiências imersivas, evolução do Sonic Lab: 0 KB de áudio, tudo sintetizado e posicionado por `PannerNode` em HRTF (`apps/lab/spatial-audio.ts`).

@@ -120,7 +120,7 @@ allOk =
         violations.push(`${file}: ${(size / (1024 * 1024)).toFixed(2)} MiB (> ${VIDEO_LIMIT})`);
       } else if (file.endsWith('.svg') && size > MAX_SVG_BYTES) {
         violations.push(`${file}: ${Math.round(size / 1024)} KiB (> ${MAX_SVG_BYTES / 1024} KiB)`);
-      } else if (file.endsWith('.glb') && size > MAX_GLB_BYTES) {
+      } else if (/\.(glb|sdf)$/.test(file) && size > MAX_GLB_BYTES) {
         violations.push(`${file}: ${Math.round(size / 1024)} KiB (> ${MAX_GLB_BYTES / 1024} KiB)`);
       }
     }
