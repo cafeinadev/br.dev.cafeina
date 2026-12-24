@@ -16,6 +16,14 @@ Na raiz do monorepo, rode `npm ci` e `npm run dev:tech-creator`. Abra [localhost
 
 Os commits registram as versões no Git. Se duas abas ou um agente editarem o mesmo arquivo, o editor detecta a divergência ao salvar. Copie o texto pendente antes de recarregar para comparar com a nova versão.
 
+## Figma via MCP
+
+O piloto [Do prompt ao post](content/do-prompt-ao-post/publication.json) tem um arquivo de Design no Figma com seis frames nativos e editáveis. O vínculo entre os arquivos do Git e as camadas do Figma fica em [figma.json](content/do-prompt-ao-post/figma.json).
+
+Antes de uma sincronização, rode `npm run figma:check`. O comando valida a edição, a ordem dos cards e a presença dos IDs de frame, título e corpo. Use `npm run figma:manifest` para gerar o payload que o agente envia ao MCP. O agente deve alterar somente o card solicitado, conferir overflow e guardar uma versão nomeada no Figma depois da revisão.
+
+O texto e a ordem continuam versionados no Git. O Figma preserva composição, tipografia, arte e ajustes manuais. A conta Figma usada no piloto não oferece Friends, então o arquivo registra Barlow Condensed como fallback visual até a fonte ser disponibilizada.
+
 ## Editar diretamente no repositório
 
 Cada pasta em `content/` contém uma edição. Em [publication.json](content/do-prompt-ao-post/publication.json), `order` define a sequência dos IDs. Cada ID aponta para `cards/<id>.json`. Assim, trocar a ordem preserva a identidade de cada card.
