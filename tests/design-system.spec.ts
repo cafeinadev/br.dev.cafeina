@@ -2839,6 +2839,24 @@ test.describe('Cinema Studio (/lab/cinema/)', () => {
     await expect(video).toHaveJSProperty('paused', true);
   });
 
+  test('as duas versões do Expresso Noturno têm controle próprio e não tocam juntas', async ({
+    page,
+  }) => {
+    await page.goto('/lab/cinema/');
+    const versions = page.locator('#expresso-noturno figure');
+    await expect(versions).toHaveCount(2);
+    const flow = versions.nth(0);
+    const muse = versions.nth(1);
+    await flow.locator('button').click();
+    await expect(flow.locator('video')).toHaveJSProperty('paused', false);
+    await expect(muse.locator('video')).toHaveJSProperty('paused', true);
+    await muse.locator('button').click();
+    await expect(muse.locator('video')).toHaveJSProperty('paused', false);
+    await expect(muse.locator('button')).toHaveText('Pausar');
+    await expect(flow.locator('video')).toHaveJSProperty('paused', true);
+    await expect(flow.locator('button')).toHaveText('Continuar com som');
+  });
+
   test('mantém o filme e a descrição acessíveis sem JavaScript', async ({ browser }) => {
     const page = await browser.newPage({ javaScriptEnabled: false });
     await page.goto('/lab/cinema/');

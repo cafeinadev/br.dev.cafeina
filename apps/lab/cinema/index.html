@@ -176,7 +176,9 @@
         id="expresso-noturno"
         aria-labelledby="expresso-title"
       >
-        <p class="experience-kicker">Estudo 02 &nbsp; / &nbsp; 9:16 &nbsp; / &nbsp; 8 s</p>
+        <p class="experience-kicker">
+          Estudo 02 &nbsp; / &nbsp; 9:16 &nbsp; / &nbsp; 2 versões de 8 s
+        </p>
         <div class="cinema-heading">
           <h2 id="expresso-title">Expresso Noturno<span aria-hidden="true">.</span></h2>
           <p>
@@ -184,40 +186,81 @@
             dourado.
           </p>
         </div>
-        <figure>
-          <video
-            controls
-            playsinline
-            muted
-            preload="none"
-            width="1080"
-            height="1920"
-            src="../media/cinema-expresso/expresso-noturno-1080.mp4"
-            poster="../media/cinema-expresso/expresso-noturno-poster-528.webp"
-            aria-label="Expresso Noturno, estudo vertical 9:16 sem diálogos"
-            aria-describedby="credito-expresso"
-          >
-            <track kind="captions" label="Português" srclang="pt-BR" src="./expresso-sons.vtt" />
-          </video>
-          <figcaption class="cinema-heading">
-            <button type="button" hidden>Assistir com som</button>
-            <span id="credito-expresso">Cafeína Dev · Nano Banana + Veo 3.1 Lite · 9:16</span>
-          </figcaption>
-        </figure>
+        <div class="cinema-versions">
+          <figure>
+            <video
+              controls
+              playsinline
+              muted
+              preload="none"
+              width="1080"
+              height="1920"
+              src="../media/cinema-expresso/expresso-noturno-1080.mp4"
+              poster="../media/cinema-expresso/expresso-noturno-poster-528.webp"
+              aria-label="Expresso Noturno, versão do Google Flow, sem diálogos"
+              aria-describedby="credito-expresso"
+            >
+              <track kind="captions" label="Português" srclang="pt-BR" src="./expresso-sons.vtt" />
+            </video>
+            <figcaption class="cinema-heading">
+              <button type="button" aria-describedby="credito-expresso" hidden>
+                Assistir com som
+              </button>
+              <span id="credito-expresso">Google Flow · Veo 3.1 Lite · gerado com IA</span>
+            </figcaption>
+          </figure>
+          <figure>
+            <video
+              controls
+              playsinline
+              muted
+              preload="none"
+              width="720"
+              height="1280"
+              src="../media/cinema-expresso-muse/expresso-noturno-muse-720.mp4"
+              poster="../media/cinema-expresso-muse/expresso-noturno-muse-poster-528.webp"
+              aria-label="Expresso Noturno, versão do Muse Video 2, sem diálogos"
+              aria-describedby="credito-expresso-muse"
+            >
+              <track
+                kind="captions"
+                label="Português"
+                srclang="pt-BR"
+                src="./expresso-muse-sons.vtt"
+              />
+            </video>
+            <figcaption class="cinema-heading">
+              <button type="button" aria-describedby="credito-expresso-muse" hidden>
+                Assistir com som
+              </button>
+              <span id="credito-expresso-muse">Higgsfield · Muse Video 2 · gerado com IA</span>
+            </figcaption>
+          </figure>
+        </div>
         <details>
           <summary>Descrição da cena e dos sons</summary>
           <p>
             Uma xícara de cerâmica grafite repousa sobre madeira escura. A superfície do café
             espelha uma rua noturna molhada iluminada em âmbar. Uma única gota cai do alto e rompe o
-            reflexo em ondas concêntricas. Do impacto irrompe um raio de plasma dourado com
-            micro-arcos e faíscas incandescentes, iluminando o vapor, a borda da xícara e a mesa. O
-            som acompanha a queda líquida, um grave ressonante e os estalos elétricos.
+            reflexo em ondas concêntricas.
+          </p>
+          <p>
+            Na versão do Flow, o raio de plasma dourado desce pronto do alto, com micro-arcos finos,
+            faíscas e muito vapor. O som acompanha a queda líquida, um grave ressonante e os estalos
+            elétricos.
+          </p>
+          <p>
+            Na versão do Muse, o café acende por dentro e o raio nasce desse brilho, com faíscas
+            saindo da xícara e ramos mais grossos. O som tem uma gota curta, o impacto e uma
+            descarga que diminui até o fim.
           </p>
         </details>
         <p>
-          O frame inicial e o frame final eletrizante foram gerados no Nano Banana nativo a partir
-          do <code>raio.png</code> oficial da Cafeína Dev. A transição Início → Fim foi animada em
-          9:16 no Google Flow (Veo 3.1 Lite) e o áudio foi normalizado para -14 LUFS.
+          Na versão do Flow, o frame inicial e o frame final foram gerados no Nano Banana nativo a
+          partir do <code>raio.png</code> oficial da Cafeína Dev, e a transição Início → Fim foi
+          animada no Google Flow (Veo 3.1 Lite). A versão do Muse Video 2, no Higgsfield, usou como
+          referência o primeiro e o último quadro do vídeo do Flow, com um prompt reescrito a partir
+          da descrição da cena.
         </p>
       </section>
       <section

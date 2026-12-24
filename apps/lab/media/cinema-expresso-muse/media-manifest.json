@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-12-24T11:18:34.193Z",
+  "publicBase": "/apps/lab/media/cinema-expresso-muse",
+  "caps": {
+    "photoBytes": 92160,
+    "videoBytes": 2097152
+  },
+  "entries": [
+    {
+      "source": "Expresso-Noturno-Muse.mp4",
+      "kind": "video",
+      "width": 720,
+      "height": 1280,
+      "bytes": 9075821,
+      "inputHash": "bfd629a42b40fc4d5f71e9e3c6f717c1f33829a530e2482ce0aa9c6665fb1aac",
+      "ok": true,
+      "variants": [
+        {
+          "file": "expresso-noturno-muse-poster-528.webp",
+          "width": 528,
+          "height": 938,
+          "key": "930d57180f845e9c0e215649f61bd40b91cf20a013693835adf73047c2580ec2",
+          "bytes": 52118,
+          "sha256": "0537ad0b6946ec296feb39df9cd3f04ab561403473a0e2e471103f12cd9a212e",
+          "ok": true,
+          "quality": 82
+        }
+      ],
+      "video": {
+        "file": "expresso-noturno-muse-720.mp4",
+        "width": 720,
+        "height": 1280,
+        "key": "5e1b2bca6b0c0e398e3d0df64e6c77de57b6bbe2db2f4d6eac9a1815c7b82bbf",
+        "bytes": 1901709,
+        "sha256": "7b4857da69e1b78e07faedb30cade4a9d3bd79e8a422e02d123ab99de967eb37",
+        "ok": true,
+        "crf": 24
+      },
+      "snippet": "<!-- Ofereça um controle de pausa e respeite prefers-reduced-motion (AGENTS.md). -->\n<video\n  src=\"/apps/lab/media/cinema-expresso-muse/expresso-noturno-muse-720.mp4\"\n  poster=\"/apps/lab/media/cinema-expresso-muse/expresso-noturno-muse-poster-528.webp\"\n  width=\"720\"\n  height=\"1280\"\n  preload=\"none\"\n  muted\n  playsinline\n  controls\n></video>"
+    }
+  ]
+}
