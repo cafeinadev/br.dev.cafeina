@@ -23,7 +23,7 @@
     "registry:export": "node scripts/export-registry.mjs",
     "spec:export": "node scripts/spec-export.mjs",
     "sdf:posters": "node scripts/sdf/posters.mjs",
-    "rive:build": "node scripts/rive/marca.mjs && node scripts/rive/marca.mjs --poster",
+    "rive:build": "node scripts/rive/marca.mjs && node scripts/rive/marca.mjs --poster && node scripts/rive/marca-motion.mjs && node scripts/rive/marca-motion.mjs --poster",
     "og:export": "node scripts/og-export.mjs",
     "vitals:report": "node scripts/web-vitals-report.mjs",
     "release:prepare": "node scripts/release.mjs",

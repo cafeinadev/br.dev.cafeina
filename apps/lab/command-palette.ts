@@ -364,6 +364,14 @@ const EXPERIMENTS: CmdItem[] = [
     href: '/lab/cinema/#cinema',
   },
   {
+    id: 'e-rive-motion',
+    category: 'experiment',
+    title: 'Brand motion em Rive (#rive-motion)',
+    meta: 'Abertura, espera, reação e conclusão do símbolo',
+    keywords: 'rive marca logo loader carregamento state machine',
+    href: '/lab/branding/#rive-motion',
+  },
+  {
     id: 'e-ind',
     category: 'experiment',
     title: 'Industrial Pilot (#industrial-pilot)',

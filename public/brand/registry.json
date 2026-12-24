@@ -725,6 +725,10 @@
           "title": "SVG & Motion Branding"
         },
         {
+          "id": "rive-motion",
+          "title": "Brand motion em Rive"
+        },
+        {
           "id": "art-direction",
           "title": "Art Direction Studio"
         },
@@ -1236,6 +1240,7 @@
       "routes": [
         "/lab/",
         "/lab/spatial/",
+        "/lab/branding/",
         "/lab/interaction/",
         "/lab/vfx/",
         "/lab/ai-studio/",
@@ -1544,6 +1549,7 @@
           "three-runtime",
           "rive-runtime",
           "rive-mark",
+          "rive-motion",
           "depth-parallax",
           "commerce-studio",
           "ai-matrix",

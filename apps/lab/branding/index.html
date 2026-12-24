@@ -71,6 +71,7 @@
           <div class="experience-index__links">
             <a href="/lab/">← Todos os estúdios (/lab/)</a>
             <a href="#motion-branding" lang="en">SVG &amp; Motion Branding</a>
+            <a href="#rive-motion">Brand motion em Rive</a>
             <a href="#art-direction" lang="en">Art Direction Studio</a>
             <a href="#industrial-pilot" lang="en">Industrial Pilot</a>
           </div>
@@ -647,6 +648,67 @@ gsap.timeline({ defaults: { ease: 'expo.out' } })
   .from('#mb-inline-wordmark &gt; *', { y: 10, scale: 0.92, opacity: 0, stagger: 0.038 }, 0.18);</code></pre>
             </details>
           </div>
+        </div>
+      </section>
+
+      <section class="experiment" id="rive-motion" aria-labelledby="rive-motion-title">
+        <div class="experiment__intro">
+          <h2 id="rive-motion-title"><span lang="en">Brand motion</span> em Rive</h2>
+          <p>
+            O símbolo em quatro momentos ligados num arquivo só. A abertura monta a marca, a espera
+            serve de carregamento, a reação responde ao ponteiro e a conclusão confirma uma ação. O
+            raio ocupa o espaço que as peças já deixam entre si.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Quando usar Rive</dt>
+            <dd>
+              Quando a marca precisa mudar de estado no meio do movimento. A espera passa para a
+              conclusão de qualquer ponto do loop, e quem cuida da troca é a
+              <em lang="en">state machine</em> do arquivo.
+            </dd>
+            <dt>Quando ficar no SVG</dt>
+            <dd>
+              Numa entrada curta, que toca e termina. O SVG autocontido acima pesa 8,7&nbsp;kB e não
+              pede JavaScript. Este arquivo tem 18&nbsp;kB, mais cerca de 460&nbsp;kB (gzip) do
+              runtime.
+            </dd>
+            <dt>Movimento e economia</dt>
+            <dd>
+              O runtime só chega perto da seção, e a animação pausa fora da tela. Sem JavaScript ou
+              com <code>prefers-reduced-motion</code> fica o símbolo pronto, estático.
+            </dd>
+          </dl>
+        </div>
+        <div class="experiment__panel">
+          <div
+            class="experiment__stage rm-stage"
+            id="rm-stage"
+            role="img"
+            aria-label="Símbolo da Cafeína Dev com o raio aceso no centro"
+          >
+            <img
+              id="rm-poster"
+              src="../media/marca-motion-poster.webp"
+              width="960"
+              height="600"
+              loading="lazy"
+              decoding="async"
+              alt=""
+            />
+            <canvas id="rm-canvas" width="480" height="300" aria-hidden="true" hidden></canvas>
+          </div>
+          <div class="experiment__controls" role="group" aria-label="Momentos do símbolo">
+            <button type="button" class="mb-btn--ghost" data-rm="abertura" disabled>Abertura</button>
+            <button type="button" class="mb-btn--ghost" data-rm="espera" disabled>Espera</button>
+            <button type="button" class="mb-btn--ghost" data-rm="toque" disabled>Reação</button>
+            <button type="button" class="mb-btn--ghost" data-rm="conclusao" disabled>
+              Conclusão
+            </button>
+            <button type="button" data-rm="envio" disabled>Simular envio</button>
+          </div>
+          <p class="experiment__note" id="rm-status" role="status" aria-live="polite">
+            Símbolo pronto, em imagem estática.
+          </p>
         </div>
       </section>
 

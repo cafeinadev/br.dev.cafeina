@@ -1,273 +1,18 @@
 #!/usr/bin/env node
 /**
- * Gera apps/lab/media/marca.riv: o símbolo da Cafeína Dev em Rive, com uma state
- * machine interativa (#66). O arquivo é escrito direto no formato binário do runtime do Rive
- * (cabeçalho "RIVE" 7.x, objetos com typeKey e propriedades), a partir dos SVGs oficiais em
- * public/brand/logos/. Os números de tipo e propriedade vêm dos *_base.hpp gerados do
- * rive-runtime (MIT). Um .riv feito no editor do Rive pode substituir este arquivo, desde que
- * mantenha o artboard "Marca", a state machine "Interacao" e as entradas "hover" e "pulse". As
- * outras entradas são opcionais: "idle" (flutuação), "press" (carga ao segurar), "burst"
- * (descarga) e "pointerX"/"pointerY" (olhar, espessura e luz, de -100 a 100).
+ * Gera apps/lab/media/marca.riv: o símbolo da Cafeína Dev em Rive, com uma state machine
+ * interativa (#66). O formato do arquivo e a leitura dos SVGs oficiais ficam em riv.mjs. Um .riv
+ * feito no editor do Rive pode substituir este arquivo, desde que mantenha o artboard "Marca", a
+ * state machine "Interacao" e as entradas "hover" e "pulse". As outras entradas são opcionais:
+ * "idle" (flutuação), "press" (carga ao segurar), "burst" (descarga) e "pointerX"/"pointerY"
+ * (olhar, espessura e luz, de -100 a 100).
  *
  * Uso: node scripts/rive/marca.mjs [--check | --poster]
  *   --check   falha se o .riv versionado não for o que o gerador escreve (build e doctor).
  *   --poster  renderiza no Chromium, com o runtime do Rive, o estado final do destaque e grava
  *             marca-poster.webp (pôster sem JavaScript e com movimento reduzido).
  */
-import { readFileSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { resolve } from 'node:path';
-
-const ROOT = resolve(import.meta.dirname, '..', '..');
-const OUT = resolve(ROOT, 'apps/lab/media/marca.riv');
-const POSTER = resolve(ROOT, 'apps/lab/media/marca-poster.webp');
-
-// ── Formato ─────────────────────────────────────────────────────────────────────────────────
-const T = {
-  Backboard: 23,
-  Artboard: 1,
-  Node: 2,
-  Shape: 3,
-  Ellipse: 4,
-  PointsPath: 16,
-  StraightVertex: 5,
-  CubicDetachedVertex: 6,
-  Rectangle: 7,
-  Polygon: 51,
-  TrimPath: 47,
-  RadialGradient: 17,
-  GradientStop: 19,
-  Fill: 20,
-  Stroke: 24,
-  SolidColor: 18,
-  CubicEaseInterpolator: 28,
-  LinearAnimation: 31,
-  KeyedObject: 25,
-  KeyedProperty: 26,
-  KeyFrameDouble: 30,
-  KeyFrameColor: 37,
-  StateMachine: 53,
-  StateMachineNumber: 56,
-  StateMachineBool: 59,
-  StateMachineTrigger: 58,
-  StateMachineLayer: 57,
-  AnimationState: 61,
-  BlendState1D: 76,
-  BlendAnimation1D: 75,
-  EntryState: 63,
-  AnyState: 62,
-  ExitState: 64,
-  StateTransition: 65,
-  TransitionBoolCondition: 71,
-  TransitionTriggerCondition: 68,
-};
-// [chave, tipo]: u = varuint, f = float32, s = string, c = cor (uint32), b = bool (byte).
-const P = {
-  name: [4, 's'],
-  parentId: [5, 'u'],
-  width: [7, 'f'],
-  height: [8, 'f'],
-  originX: [11, 'f'],
-  originY: [12, 'f'],
-  x: [13, 'f'],
-  y: [14, 'f'],
-  rotation: [15, 'f'],
-  scaleX: [16, 'f'],
-  scaleY: [17, 'f'],
-  opacity: [18, 'f'],
-  pathWidth: [20, 'f'],
-  pathHeight: [21, 'f'],
-  cornerRadius: [31, 'f'],
-  polygonPoints: [125, 'u'],
-  polygonRadius: [126, 'f'],
-  startX: [42, 'f'],
-  startY: [33, 'f'],
-  endX: [34, 'f'],
-  endY: [35, 'f'],
-  gradientOpacity: [46, 'f'],
-  stopColor: [38, 'c'],
-  stopPosition: [39, 'f'],
-  trimStart: [114, 'f'],
-  trimEnd: [115, 'f'],
-  trimMode: [117, 'u'],
-  vertexX: [24, 'f'],
-  vertexY: [25, 'f'],
-  isClosed: [32, 'b'],
-  colorValue: [37, 'c'],
-  thickness: [47, 'f'],
-  strokeCap: [48, 'u'],
-  objectId: [51, 'u'],
-  propertyKey: [53, 'u'],
-  animationName: [55, 's'],
-  fps: [56, 'u'],
-  duration: [57, 'u'],
-  loopValue: [59, 'u'],
-  x1: [63, 'f'],
-  y1: [64, 'f'],
-  x2: [65, 'f'],
-  y2: [66, 'f'],
-  frame: [67, 'u'],
-  interpolationType: [68, 'u'],
-  interpolatorId: [69, 'u'],
-  keyValue: [70, 'f'],
-  inRotation: [84, 'f'],
-  inDistance: [85, 'f'],
-  outRotation: [86, 'f'],
-  outDistance: [87, 'f'],
-  colorKeyValue: [88, 'c'],
-  smName: [138, 's'],
-  animationId: [149, 'u'],
-  stateToId: [151, 'u'],
-  transitionFlags: [152, 'u'],
-  inputId: [155, 'u'],
-  blendInputId: [167, 'u'],
-  blendAnimationId: [165, 'u'],
-  blendValue: [166, 'f'],
-  opValue: [156, 'u'],
-  transitionDuration: [158, 'u'],
-  exitTime: [160, 'u'],
-};
-const KEY = {
-  x: 13,
-  y: 14,
-  rotation: 15,
-  scaleX: 16,
-  scaleY: 17,
-  opacity: 18,
-  color: 37,
-  startX: 42,
-  startY: 33,
-  endX: 34,
-  endY: 35,
-  gradientOpacity: 46,
-  trimEnd: 115,
-};
-
-class Writer {
-  bytes = [];
-  varuint(n) {
-    let v = n >>> 0;
-    do {
-      let b = v & 0x7f;
-      v >>>= 7;
-      if (v) b |= 0x80;
-      this.bytes.push(b);
-    } while (v);
-  }
-  f32(n) {
-    const b = Buffer.alloc(4);
-    b.writeFloatLE(n);
-    this.bytes.push(...b);
-  }
-  u32(n) {
-    const b = Buffer.alloc(4);
-    b.writeUInt32LE(n >>> 0);
-    this.bytes.push(...b);
-  }
-  string(s) {
-    const b = Buffer.from(s, 'utf8');
-    this.varuint(b.length);
-    this.bytes.push(...b);
-  }
-  object(type, props = {}) {
-    this.varuint(type);
-    for (const [name, value] of Object.entries(props)) {
-      if (value === undefined) continue;
-      const [key, kind] = P[name];
-      this.varuint(key);
-      if (kind === 'u') this.varuint(value);
-      else if (kind === 'f') this.f32(value);
-      else if (kind === 's') this.string(value);
-      else if (kind === 'c') this.u32(value);
-      else if (kind === 'b') this.bytes.push(value ? 1 : 0);
-    }
-    this.varuint(0);
-  }
-}
-
-// ── SVG → vértices cúbicos ──────────────────────────────────────────────────────────────────
-function parsePath(d) {
-  const tokens = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g);
-  const segs = [];
-  let i = 0;
-  let cmd = '';
-  let cx = 0;
-  let cy = 0;
-  let sx = 0;
-  let sy = 0;
-  let lastC2 = null;
-  const num = () => Number(tokens[i++]);
-  while (i < tokens.length) {
-    if (/[a-zA-Z]/.test(tokens[i])) cmd = tokens[i++];
-    const rel = cmd === cmd.toLowerCase();
-    const ox = rel ? cx : 0;
-    const oy = rel ? cy : 0;
-    switch (cmd.toUpperCase()) {
-      case 'M': {
-        cx = ox + num();
-        cy = oy + num();
-        sx = cx;
-        sy = cy;
-        cmd = rel ? 'l' : 'L';
-        lastC2 = null;
-        break;
-      }
-      case 'L':
-      case 'H':
-      case 'V': {
-        const up = cmd.toUpperCase();
-        const nx = up === 'V' ? cx : ox + num();
-        const ny = up === 'H' ? cy : (up === 'V' ? oy : oy) + num();
-        const p = up === 'H' ? [nx, cy] : up === 'V' ? [cx, ny] : [nx, ny];
-        segs.push({ from: [cx, cy], c1: [cx, cy], c2: p, to: p });
-        [cx, cy] = p;
-        lastC2 = null;
-        break;
-      }
-      case 'C':
-      case 'S': {
-        let c1;
-        if (cmd.toUpperCase() === 'S') {
-          c1 = lastC2 ? [2 * cx - lastC2[0], 2 * cy - lastC2[1]] : [cx, cy];
-        } else {
-          c1 = [ox + num(), oy + num()];
-        }
-        const c2 = [ox + num(), oy + num()];
-        const to = [ox + num(), oy + num()];
-        segs.push({ from: [cx, cy], c1, c2, to });
-        [cx, cy] = to;
-        lastC2 = c2;
-        break;
-      }
-      case 'Z': {
-        if (Math.hypot(cx - sx, cy - sy) > 1e-3) {
-          segs.push({ from: [cx, cy], c1: [cx, cy], c2: [sx, sy], to: [sx, sy] });
-        }
-        cx = sx;
-        cy = sy;
-        lastC2 = null;
-        break;
-      }
-      default:
-        throw new Error(`comando SVG não suportado: ${cmd}`);
-    }
-  }
-  return segs;
-}
-
-/** Vértices com tangentes de entrada e saída (coordenadas absolutas do SVG). */
-function vertices(segs) {
-  const n = segs.length;
-  return segs.map((seg, k) => {
-    const prev = segs[(k - 1 + n) % n];
-    return { p: seg.from, in: prev.c2, out: seg.c1 };
-  });
-}
-
-const svgPaths = (file) =>
-  [
-    ...readFileSync(resolve(ROOT, 'public/brand/logos', file), 'utf8').matchAll(/ d="([^"]+)"/g),
-  ].map((m) => vertices(parsePath(m[1])));
+import { T, alpha, center, createScene, pose, runCli, scale, svgPaths } from './riv.mjs';
 
 // ── Cena ────────────────────────────────────────────────────────────────────────────────────
 const W = 480;
@@ -276,7 +21,6 @@ const AMARELO = 0xfffdda0d;
 const LATERAL = 0xff8f7900; // espessura das peças: o amarelo da marca na sombra
 const CREME = 0xfffff4c2;
 const BRANCO = 0xffffffff;
-const alpha = (color, a) => ((Math.round(a * 255) << 24) | (color & 0xffffff)) >>> 0;
 const SCALE = 2.8;
 const SPREAD = 1.24; // quanto as peças se afastam no destaque
 const LAYERS = 6; // cópias empilhadas que formam a espessura
@@ -286,65 +30,14 @@ const POSE = [-45, -55];
 
 const symbol = svgPaths('simbolo-amarelo.svg');
 const raio = svgPaths('raio.svg')[0];
-const center = (pts) => {
-  const xs = pts.map((v) => v.p[0]);
-  const ys = pts.map((v) => v.p[1]);
-  return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
-};
 const symbolCenter = center(symbol.flat());
 
-const objects = []; // objetos do artboard; índice 0 é o próprio artboard
-const add = (type, props) => objects.push({ type, props }) - 1;
-const node = (name, parentId, props = {}) => add(T.Node, { name, parentId, ...props });
-
-const artboard = add(T.Artboard, { name: 'Marca', width: W, height: H, originX: 0, originY: 0 });
+const scene = createScene('Marca', W, H);
+const { artboard, add, node, outline, solidFill, glowFill, anim } = scene;
 const ease = add(T.CubicEaseInterpolator, { x1: 0.42, y1: 0, x2: 0.58, y2: 1 });
 const easeOut = add(T.CubicEaseInterpolator, { x1: 0.16, y1: 1, x2: 0.3, y2: 1 });
 const easeIn = add(T.CubicEaseInterpolator, { x1: 0.5, y1: 0, x2: 0.9, y2: 0.6 });
 const spring = add(T.CubicEaseInterpolator, { x1: 0.34, y1: 1.7, x2: 0.5, y2: 1 }); // passa do ponto
-
-/** Contorno do SVG centrado na origem da forma; cantos sem tangente viram vértices retos. */
-const outline = (shape, verts, scale) => {
-  const c = center(verts);
-  const path = add(T.PointsPath, { parentId: shape, isClosed: true });
-  for (const v of verts) {
-    const vertexX = (v.p[0] - c[0]) * scale;
-    const vertexY = (v.p[1] - c[1]) * scale;
-    const polar = (q) => {
-      const dx = (q[0] - c[0]) * scale - vertexX;
-      const dy = (q[1] - c[1]) * scale - vertexY;
-      return [Math.atan2(dy, dx), Math.hypot(dx, dy)];
-    };
-    const [inRotation, inDistance] = polar(v.in);
-    const [outRotation, outDistance] = polar(v.out);
-    const base = { parentId: path, vertexX, vertexY };
-    if (inDistance < 1e-3 && outDistance < 1e-3) add(T.StraightVertex, base);
-    else {
-      add(T.CubicDetachedVertex, { ...base, inRotation, inDistance, outRotation, outDistance });
-    }
-  }
-};
-const solidFill = (shape, colorValue) =>
-  add(T.SolidColor, { parentId: add(T.Fill, { parentId: shape }), colorValue });
-/** Gradiente radial da cor até o transparente. */
-const glowFill = (shape, color, strength, radius, opacity = 1) => {
-  const gradient = add(T.RadialGradient, {
-    parentId: add(T.Fill, { parentId: shape }),
-    startX: 0,
-    startY: 0,
-    endX: radius,
-    endY: 0,
-    gradientOpacity: opacity,
-  });
-  for (const [stopPosition, a] of [
-    [0, strength],
-    [0.45, strength * 0.4],
-    [1, 0],
-  ]) {
-    add(T.GradientStop, { parentId: gradient, stopColor: alpha(color, a), stopPosition });
-  }
-  return gradient;
-};
 
 // O Rive desenha primeiro o que vem por último na hierarquia: o raio entra antes das peças para
 // ficar na frente delas, e anéis, faíscas e halo entram por último para ficar atrás de tudo.
@@ -439,17 +132,6 @@ const chargeHalo = halo('halo-carga', 0.5);
 const flash = halo('clarao', 0.9);
 
 // ── Animações ───────────────────────────────────────────────────────────────────────────────
-const FPS = 60;
-const animations = [];
-const anim = (name, duration, loop, tracks) =>
-  animations.push({ name, duration, loop, tracks }) - 1;
-// track: [objeto, propriedade, [[frame, valor, interpolador?], ...], interpolador padrão?]
-const pose = (object, values) =>
-  Object.entries(values).map(([prop, value]) => [object, prop, [[0, value]]]);
-const scale = (object, frames, interp) => [
-  [object, 'scaleX', frames, interp],
-  [object, 'scaleY', frames, interp],
-];
 
 // Flutuação (entrada idle): único movimento contínuo do arquivo.
 const still = anim('parado', 1, 0, pose(mark, { y: 0, rotation: 0 }));
@@ -697,47 +379,8 @@ const burst = anim('descarga', 84, 0, [
 ]);
 
 // ── Escrita ─────────────────────────────────────────────────────────────────────────────────
-function build() {
-  const w = new Writer();
-  w.bytes.push(...Buffer.from('RIVE'));
-  w.varuint(7); // major
-  w.varuint(0); // minor
-  w.varuint(0x4ca4e1); // fileId
-  w.varuint(0); // sem tabela de propriedades desconhecidas
-  w.object(T.Backboard);
-  for (const { type, props } of objects) w.object(type, props);
-  for (const a of animations) {
-    w.object(T.LinearAnimation, {
-      animationName: a.name,
-      fps: FPS,
-      duration: a.duration,
-      loopValue: a.loop,
-    });
-    const byObject = Map.groupBy(a.tracks, ([object]) => object);
-    for (const [id, tracks] of byObject) {
-      w.object(T.KeyedObject, { objectId: id });
-      for (const [, prop, frames, interp] of tracks) {
-        w.object(T.KeyedProperty, { propertyKey: KEY[prop] });
-        for (const [frame, value, own = interp] of frames) {
-          const timing = {
-            frame,
-            interpolationType: own === undefined ? 1 : 2,
-            interpolatorId: own,
-          };
-          if (prop === 'color') w.object(T.KeyFrameColor, { ...timing, colorKeyValue: value });
-          else w.object(T.KeyFrameDouble, { ...timing, keyValue: value });
-        }
-      }
-    }
-  }
-
-  // State machine "Interacao": uma camada por movimento, somadas pela hierarquia de nós.
-  w.object(T.StateMachine, { animationName: 'Interacao' });
-  const inputs = {};
-  const input = (type, smName) => {
-    inputs[smName] = Object.keys(inputs).length;
-    w.object(type, { smName });
-  };
+// State machine "Interacao": uma camada por movimento, somadas pela hierarquia de nós.
+const data = scene.build('Interacao', ({ input, layer, state, when, fired, finished, gaze }) => {
   input(T.StateMachineBool, 'hover');
   input(T.StateMachineTrigger, 'pulse');
   input(T.StateMachineBool, 'idle');
@@ -745,28 +388,6 @@ function build() {
   input(T.StateMachineTrigger, 'burst');
   input(T.StateMachineNumber, 'pointerX');
   input(T.StateMachineNumber, 'pointerY');
-
-  // Toda camada começa com entry (0), any (1) e exit (2); o primeiro estado próprio é o 3.
-  const layer = (smName, anyTransitions = () => {}) => {
-    w.object(T.StateMachineLayer, { smName });
-    w.object(T.EntryState);
-    w.object(T.StateTransition, { stateToId: 3 });
-    w.object(T.AnyState);
-    anyTransitions();
-    w.object(T.ExitState);
-  };
-  const state = (animationId) => w.object(T.AnimationState, { animationId });
-  const when = (stateToId, name, on, transitionDuration) => {
-    w.object(T.StateTransition, { stateToId, transitionDuration });
-    // opValue 0: verdadeiro; 1: falso.
-    w.object(T.TransitionBoolCondition, { inputId: inputs[name], opValue: on ? 0 : 1 });
-  };
-  const fired = (stateToId, name, transitionDuration) => {
-    w.object(T.StateTransition, { stateToId, transitionDuration });
-    w.object(T.TransitionTriggerCondition, { inputId: inputs[name] });
-  };
-  const finished = (stateToId) =>
-    w.object(T.StateTransition, { stateToId, transitionFlags: 4 | 8, exitTime: 100 });
 
   layer('Flutuar');
   state(still);
@@ -781,16 +402,7 @@ function build() {
   state(open);
   when(3, 'hover', false, 140);
 
-  // O runtime mistura as duas poses em sequência sobre o valor atual. A camada de base repõe a
-  // primeira pose a cada quadro, e assim a mistura é linear e o centro fica mesmo sem desvio.
-  ['pointerX', 'pointerY'].forEach((name, k) => {
-    layer(`Base ${name}`);
-    state(gazes[k][0]);
-    layer(`Olhar ${name}`);
-    w.object(T.BlendState1D, { blendInputId: inputs[name] });
-    w.object(T.BlendAnimation1D, { blendAnimationId: gazes[k][0], blendValue: -100 });
-    w.object(T.BlendAnimation1D, { blendAnimationId: gazes[k][1], blendValue: 100 });
-  });
+  ['pointerX', 'pointerY'].forEach((name, k) => gaze(name, gazes[k]));
 
   layer('Carga');
   state(empty);
@@ -814,82 +426,14 @@ function build() {
   state(burst);
   fired(4, 'pulse', 60);
   finished(3);
-  return Buffer.from(w.bytes);
-}
+});
 
-async function renderPoster() {
-  const files = {
-    '/rive.js': [resolve(ROOT, 'node_modules/@rive-app/canvas-lite/rive.js'), 'text/javascript'],
-    '/rive.wasm': [
-      resolve(ROOT, 'node_modules/@rive-app/canvas-lite/rive.wasm'),
-      'application/wasm',
-    ],
-    '/marca.riv': [OUT, 'application/octet-stream'],
-  };
-  const page = `<!doctype html><body style="margin:0;background:transparent">
-<canvas id="c" width="${W * 2}" height="${H * 2}"></canvas><script src="/rive.js"></script><script>
-rive.RuntimeLoader.setWasmUrl('/rive.wasm');
-rive.RuntimeLoader.setWasmFallbackUrl(null);
-const r = new rive.Rive({ src: '/marca.riv', canvas: document.getElementById('c'), stateMachine: 'Interacao',
-  autoplay: true, onLoad: () => { const set = (name, value) => { r.stateMachineInputs('Interacao').find((i) => i.name === name).value = value; };
-  set('hover', true); set('idle', false); set('pointerX', ${POSE[0]}); set('pointerY', ${POSE[1]}); window.ready = true; } });
-</script>`;
-  const server = createServer((req, res) => {
-    const file = files[req.url];
-    if (!file) {
-      res.writeHead(200, { 'content-type': 'text/html' }).end(page);
-      return;
-    }
-    res.writeHead(200, { 'content-type': file[1] }).end(readFileSync(file[0]));
-  });
-  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-  const { chromium } = await import('playwright');
-  const browser = await chromium.launch(
-    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
-      ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }
-      : {},
-  );
-  try {
-    const tab = await browser.newPage();
-    await tab.goto(`http://127.0.0.1:${server.address().port}/`);
-    await tab.waitForFunction(() => window.ready);
-    await tab.waitForTimeout(2000); // abertura e mistura terminadas
-    // Fundo opaco com a cor do palco: o halo em alfa sem perdas passaria do teto por foto.
-    const background = readFileSync(resolve(ROOT, 'src/shared/tokens.css'), 'utf8').match(
-      /--cd-color-background-deep:\s*(#[0-9a-f]{6})/i,
-    )[1];
-    const url = await tab.evaluate((color) => {
-      const source = document.getElementById('c');
-      const flat = document.createElement('canvas');
-      flat.width = source.width;
-      flat.height = source.height;
-      const context = flat.getContext('2d');
-      context.fillStyle = color;
-      context.fillRect(0, 0, flat.width, flat.height);
-      context.drawImage(source, 0, 0);
-      return flat.toDataURL('image/webp', 0.9);
-    }, background);
-    writeFileSync(POSTER, Buffer.from(url.split(',')[1], 'base64'));
-    console.log(`marca-poster.webp: ${readFileSync(POSTER).length} bytes`);
-  } finally {
-    await browser.close();
-    server.close();
-  }
-}
-
-const data = build();
-if (process.argv.includes('--check')) {
-  const current = readFileSync(OUT);
-  if (!current.equals(data)) {
-    console.error('✗ marca.riv desatualizado: rode node scripts/rive/marca.mjs');
-    process.exit(1);
-  }
-  console.log('✓ marca.riv sincronizado com o gerador.');
-} else if (process.argv.includes('--poster')) {
-  await renderPoster();
-} else {
-  writeFileSync(OUT, data);
-  console.log(
-    `marca.riv: ${data.length} bytes, ${objects.length} objetos, ${animations.length} animações`,
-  );
-}
+await runCli({
+  name: 'marca',
+  data,
+  scene,
+  width: W,
+  height: H,
+  stateMachine: 'Interacao',
+  inputs: { hover: true, idle: false, pointerX: POSE[0], pointerY: POSE[1] },
+});
