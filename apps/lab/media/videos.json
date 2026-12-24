@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "issue": 194,
+  "accountId": "8cf70581cea03a8db5c88433fd948bd0",
+  "bucket": "cafeina-media",
+  "publicOrigin": "https://media.cafeina.dev.br",
+  "cacheControl": "public, max-age=31536000, immutable",
+  "cors": [
+    {
+      "AllowedOrigins": [
+        "https://lab.cafeina.dev.br",
+        "https://cafeina.dev.br",
+        "https://design-system.cafeina.dev.br"
+      ],
+      "AllowedMethods": ["GET", "HEAD"],
+      "AllowedHeaders": ["Range"],
+      "ExposeHeaders": ["Accept-Ranges", "Content-Length", "Content-Range", "ETag"],
+      "MaxAgeSeconds": 86400
+    }
+  ],
+  "videos": [
+    {
+      "id": "aneis",
+      "localPath": "apps/lab/media/aneis.mp4",
+      "key": "videos/aneis.f25a22dd59e1.mp4",
+      "url": "https://media.cafeina.dev.br/videos/aneis.f25a22dd59e1.mp4",
+      "bytes": 1954965,
+      "sha256": "f25a22dd59e1de48f0af88870dee2231ed25953c8e080e42d7e64c1d9bc30dc6",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 6,
+      "contentType": "video/mp4",
+      "hosted": "local"
+    },
+    {
+      "id": "luz-de-estudio",
+      "localPath": "apps/lab/media/luz-de-estudio.mp4",
+      "key": "videos/luz-de-estudio.270761766527.mp4",
+      "url": "https://media.cafeina.dev.br/videos/luz-de-estudio.270761766527.mp4",
+      "bytes": 1453347,
+      "sha256": "2707617665276940bae8c7bb2504afe9aad70714d79c308b4ce6c816123cee67",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 8,
+      "contentType": "video/mp4",
+      "hosted": "local"
+    },
+    {
+      "id": "reflexos-1344",
+      "localPath": "apps/lab/media/cinema/reflexos-1344.mp4",
+      "key": "videos/reflexos-1344.cb4fafaca956.mp4",
+      "url": "https://media.cafeina.dev.br/videos/reflexos-1344.cb4fafaca956.mp4",
+      "bytes": 1332420,
+      "sha256": "cb4fafaca956296d595e2762e119c6e02898320bdcba18005c9e478c4731e719",
+      "width": 1344,
+      "height": 562,
+      "durationSeconds": 8.5,
+      "contentType": "video/mp4",
+      "hosted": "local"
+    },
+    {
+      "id": "expresso-noturno-1080",
+      "localPath": "apps/lab/media/cinema-expresso/expresso-noturno-1080.mp4",
+      "key": "videos/expresso-noturno-1080.237c1a5447f1.mp4",
+      "url": "https://media.cafeina.dev.br/videos/expresso-noturno-1080.237c1a5447f1.mp4",
+      "bytes": 1452057,
+      "sha256": "237c1a5447f129b5f89d04aededfca663af890a04c7c49ea2de7660d3282e3c2",
+      "width": 1080,
+      "height": 1920,
+      "durationSeconds": 8,
+      "contentType": "video/mp4",
+      "hosted": "local"
+    },
+    {
+      "id": "expresso-noturno-muse-720",
+      "localPath": "apps/lab/media/cinema-expresso-muse/expresso-noturno-muse-720.mp4",
+      "key": "videos/expresso-noturno-muse-720.7b4857da69e1.mp4",
+      "url": "https://media.cafeina.dev.br/videos/expresso-noturno-muse-720.7b4857da69e1.mp4",
+      "bytes": 1901709,
+      "sha256": "7b4857da69e1b78e07faedb30cade4a9d3bd79e8a422e02d123ab99de967eb37",
+      "width": 720,
+      "height": 1280,
+      "durationSeconds": 8,
+      "contentType": "video/mp4",
+      "hosted": "local"
+    },
+    {
+      "id": "a-ultima-sessao-540",
+      "localPath": "apps/lab/media/cinema-ultima-sessao/a-ultima-sessao-540.mp4",
+      "key": "videos/a-ultima-sessao-540.3be852f83f44.mp4",
+      "url": "https://media.cafeina.dev.br/videos/a-ultima-sessao-540.3be852f83f44.mp4",
+      "bytes": 2095376,
+      "sha256": "3be852f83f44dd35f37f7e8783f9673a1075aa147d46cbc54949dbd8838979c3",
+      "width": 540,
+      "height": 960,
+      "durationSeconds": 35.106,
+      "contentType": "video/mp4",
+      "hosted": "local"
+    }
+  ]
+}
