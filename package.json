@@ -18,6 +18,7 @@
     "doctor": "node scripts/doctor.mjs",
     "lab:new": "node scripts/lab-new.mjs",
     "media:ingest": "node scripts/media-ingest.mjs",
+    "media:upload": "node scripts/media-upload.mjs",
     "sync:design": "node scripts/sync-design.mjs",
     "tokens:export": "node scripts/export-tokens.mjs",
     "registry:export": "node scripts/export-registry.mjs",
