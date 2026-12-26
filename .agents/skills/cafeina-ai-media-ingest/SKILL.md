@@ -39,3 +39,4 @@ Ela reduz a qualidade até cada foto caber em **90 KiB** e cada vídeo em **2 Mi
 - Identifique na legenda que a imagem foi gerada com IA, como pede o `DESIGN.md`.
 - Mídia dentro de `apps/lab/media/` também passa pela auditoria do `npm run doctor`: 90 KiB por WebP e 2 MiB por MP4.
 - Vídeos precisam de controle de pausa e alternativa estática com `prefers-reduced-motion`.
+- Vídeos do Lab não entram no Git: registre em `apps/lab/media/videos.json` e envie ao R2 como descreve o [README](../../../README.md#vídeos-no-cloudflare-r2).
