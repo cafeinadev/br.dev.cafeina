@@ -1,0 +1,10 @@
+{
+  "name": "@cafeina/video",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HyperFrames isolado: fora dos workspaces, para não pesar no npm ci dos sites nem na CI.",
+  "dependencies": {
+    "hyperframes": "0.10.75"
+  }
+}

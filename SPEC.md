@@ -54,6 +54,16 @@ Decisão do Thiago em 24/12/2026: objeto, ambiente ou prédio em 3D é modelado 
 - **Custo por quadro:** a sombra em tempo real só é refeita quando algo que projeta sombra muda (`shadow.autoUpdate = false`), e os shaders são compilados com `compileAsync` antes do primeiro quadro. A cena só troca o pôster quando a GPU termina esse quadro (`gpuIdle`), para o primeiro clique não esperar por ele. Sem placa de vídeo (`isSoftwareGpu`), a caneca, a maquete e o prédio desenham em meia resolução, e a sombra da maquete e do prédio cai para 1024 px; com GPU, a qualidade é sempre a cheia.
 - **O que não muda:** 3D fora da landing e do JS inicial, carregado por clique ou aproximação da seção, com pôster renderizado do mesmo modelo, movimento reduzido, teclado, queda para WebGL2 e procedência em `model-manifest.json`.
 
+### Vídeos (HyperFrames)
+
+Decisão do Thiago em 26/12/2026: o [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache 2.0) faz parte do kit para produzir vídeos em HTML e CSS, como reels, aberturas e cartelas.
+
+- **Fora dos sites:** é ferramenta de produção, isolada em `creative/video/` com `package.json` e lockfile próprios, fora dos workspaces. Nenhum site depende dele, e a CI não o instala. Versão fixa.
+- **Animação interativa continua no Rive.** O HyperFrames gera o arquivo de vídeo e pode usar os `.riv` da marca, posicionados no tempo por `creative/video/rive-tempo.js`.
+- **Nada de vídeo no Git:** planos, trilhas e renders ficam locais, com a origem em `midia.json`. O que for ao Lab segue as regras de mídia e o Cloudflare R2.
+- **Telemetria desligada** pelo `npm run video`, que também usa o Chromium do Playwright em vez de baixar outro.
+- **Antes de entregar:** `npm run video -- conferir <slug>` sem erros.
+
 ### Mídia gerada com IA e preparação offline
 
 - Fotos e vídeos gerados com IA passam por `npm run media:ingest` (WebP responsivo, pôster e tetos de peso) e são rotulados como IA.

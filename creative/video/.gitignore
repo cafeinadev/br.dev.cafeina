@@ -1,0 +1,8 @@
+# Cópias da marca, bibliotecas e vídeos: npm run video refaz tudo. Vídeo nunca entra no Git.
+node_modules/
+assets/
+renders/
+snapshots/
+.hyperframes/
+*.mp4
+*.wav

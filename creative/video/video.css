@@ -1,0 +1,97 @@
+/* Estilo comum aos vídeos verticais (1080 × 1920). Os tokens vêm de assets/marca/tokens.css. */
+html,
+body {
+  margin: 0;
+  background: var(--cd-color-background-deep);
+}
+#root {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: var(--cd-color-background-deep);
+  color: var(--cd-color-text-primary);
+  font-family: var(--cd-font-family-brand);
+}
+.clip {
+  position: absolute;
+  inset: 0;
+}
+.plano {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.plano video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Plano deslocado para cima: a base se dissolve no fundo, sem borda. */
+.plano--alto {
+  mask-image: linear-gradient(#000 80%, transparent);
+}
+/* Sombra atrás da legenda: garante o contraste sobre qualquer plano. */
+.sombra {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1080px;
+  background: linear-gradient(
+    transparent,
+    rgba(17, 18, 9, 0.82) 26%,
+    rgba(17, 18, 9, 0.82) 42%,
+    rgba(17, 18, 9, 0.35) 100%
+  );
+}
+/* Área livre comum a Reels, TikTok e Shorts: 288 a 1248 px na vertical e 120 a 888 px na horizontal. */
+.legenda {
+  position: absolute;
+  left: 120px;
+  width: 768px;
+  bottom: 696px;
+  margin: 0;
+  font-size: 104px;
+  font-weight: var(--cd-font-weight-ultrabold);
+  line-height: var(--cd-line-height-tight);
+  letter-spacing: -0.03em;
+}
+.linha {
+  display: block;
+  overflow: hidden;
+  padding: 0.06em 0 0.14em;
+  margin-bottom: -0.14em;
+}
+.linha > span {
+  display: inline-block;
+}
+.destaque {
+  color: var(--cd-color-brand-energy);
+}
+.selo {
+  position: absolute;
+  top: 300px;
+  left: 120px;
+  margin: 0;
+  padding: 14px 26px;
+  border-radius: var(--cd-radius-pill);
+  background: rgba(17, 18, 9, 0.78);
+  font-size: 32px;
+  font-weight: var(--cd-font-weight-semibold);
+}
+.marca {
+  position: absolute;
+  left: 90px;
+  top: 500px;
+  width: 900px;
+  height: 563px;
+  /* O brilho passa da altura do desenho: a máscara evita a borda reta. */
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+.endereco {
+  position: absolute;
+  inset: 1010px 0 auto;
+  margin: 0;
+  text-align: center;
+  font-size: 54px;
+  font-weight: var(--cd-font-weight-semibold);
+}
