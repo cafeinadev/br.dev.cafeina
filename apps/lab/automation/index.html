@@ -29,6 +29,7 @@
     />
     <style>
       @import '../../../src/shared/experience.css';
+      @import '../code.css';
       @import '../automation-studio.css';
     </style>
     <script type="module" src="./automation.ts"></script>
@@ -362,7 +363,7 @@ Uma mesma fonte CSS gera peças multiformato, JSON DTCG e auditoria WCAG.</texta
             </ul>
             <details>
               <summary>Pipeline de build e verificação automática (DTCG + WCAG)</summary>
-              <pre><code>npm run sync:design       # sincroniza tokens.css → DESIGN.md
+              <pre><code data-lang="shell">npm run sync:design       # sincroniza tokens.css → DESIGN.md
 npm run tokens:export     # gera public/brand/tokens.json + gate WCAG AA
 npm run build:design-system  # verifica sync, DTCG --check, TypeScript estrito e Vite</code></pre>
             </details>

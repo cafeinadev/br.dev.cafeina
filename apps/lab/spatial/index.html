@@ -29,6 +29,7 @@
     />
     <style>
       @import '../../../src/shared/experience.css';
+      @import '../code.css';
       @import './spatial.css';
       @import '../audio-control.css';
     </style>
@@ -120,7 +121,7 @@
           </dl>
           <details>
             <summary>Fragment shader GLSL (iluminação, especular e Fresnel)</summary>
-            <pre><code>float ndotl = max(dot(normal, lightDir), 0.0);
+            <pre><code data-lang="glsl">float ndotl = max(dot(normal, lightDir), 0.0);
 float spec = pow(max(dot(normal, halfVec), 0.0), uShininess) * uSpecStrength;
 float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 2.6) * uFresnelStrength;
 vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive

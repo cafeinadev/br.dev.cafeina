@@ -1,0 +1,12 @@
+/* Papéis do realce de sintaxe gerado no build por scripts/code-highlight.mjs. */
+.hl-c {
+  color: var(--cd-color-text-muted-on-dark);
+}
+
+.hl-k {
+  color: var(--cd-color-brand-energy);
+}
+
+.hl-v {
+  color: color-mix(in srgb, var(--cd-color-brand-energy) 45%, var(--cd-color-neutral-white));
+}

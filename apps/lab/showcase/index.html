@@ -29,6 +29,7 @@
     />
     <style>
       @import '../../../src/shared/experience.css';
+      @import '../code.css';
       @import './showcase.css';
     </style>
     <script type="module" src="./showcase.ts"></script>
@@ -164,8 +165,8 @@
             <summary>Código da iluminação @property + cortina WAAPI</summary>
             <pre
               tabindex="0"
-            ><code>@property --sr-spot-angle { syntax: '&lt;angle&gt;'; inherits: true; initial-value: 128deg; }
-curtain.animate([
+            ><code data-lang="css">@property --sr-spot-angle { syntax: '&lt;angle&gt;'; inherits: true; initial-value: 128deg; }</code>
+<code data-lang="js">curtain.animate([
   { opacity: 1, clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)' },
   { opacity: 0.9, clipPath: 'polygon(14% 0, 100% 0, 86% 100%, 0 100%)' },
   { opacity: 0, clipPath: 'polygon(100% 0, 100% 0, 100% 100%, 100% 100%)' }

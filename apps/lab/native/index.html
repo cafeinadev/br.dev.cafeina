@@ -29,6 +29,7 @@
     />
     <style>
       @import '../../../src/shared/experience.css';
+      @import '../code.css';
       @import '../native-base.css';
       @import '../native-css.css';
       @import '../native-glass.css';
@@ -176,7 +177,7 @@
             </p>
             <details>
               <summary>Ver CSS da perspectiva</summary>
-              <pre><code>.cena { perspective: var(--native-fov, 38rem); }
+              <pre><code data-lang="css">.cena { perspective: var(--native-fov, 38rem); }
 .pilha { transform-style: preserve-3d; }
 .frente { transform: translateZ(var(--native-depth, 36px)); }</code></pre>
             </details>
@@ -220,7 +221,7 @@
             </div>
             <details>
               <summary>Ver CSS do layout</summary>
-              <pre><code>.contêiner { container-type: inline-size; }
+              <pre><code data-lang="css">.contêiner { container-type: inline-size; }
 @container (min-width: 15rem) {
   .amostra { grid-template-columns: 1fr 1fr; }
 }
@@ -283,7 +284,7 @@
               </p>
               <details>
                 <summary>Ver CSS de @layer, @property e oklch()</summary>
-                <pre><code>@layer lab-native, lab-native-override;
+                <pre><code data-lang="css">@layer lab-native, lab-native-override;
 @property --native-oklch-l { syntax: '&lt;number&gt;'; inherits: true; initial-value: 0.88; }
 @property --native-oklch-h { syntax: '&lt;number&gt;'; inherits: true; initial-value: 0; }
 .destaque { background: oklch(var(--native-oklch-l) var(--native-oklch-c) calc(99deg + var(--native-oklch-h) * 1deg)); }
@@ -336,15 +337,15 @@
               </p>
               <details>
                 <summary>Ver CSS do vidro líquido</summary>
-                <pre><code>.lente {
+                <pre><code data-lang="css">.lente {
   backdrop-filter: url(#refracao) saturate(1.5) brightness(1.08);
 }
 /* Safari e Firefox: */
 .lente { backdrop-filter: blur(10px) saturate(1.6); }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .lente { backdrop-filter: none; background: var(--cd-color-surface-elevated-dark); }
-}
-&lt;feDisplacementMap in="SourceGraphic" in2="mapa" scale="48"
+}</code>
+<code data-lang="html">&lt;feDisplacementMap in="SourceGraphic" in2="mapa" scale="48"
   xChannelSelector="R" yChannelSelector="G" /&gt;</code></pre>
               </details>
             </div>
@@ -418,7 +419,7 @@
               </p>
               <details>
                 <summary>Ver CSS do escalonamento</summary>
-                <pre><code>.letra {
+                <pre><code data-lang="css">.letra {
   animation: subir 700ms var(--cd-motion-easing-spring) both;
   animation-delay: calc((sibling-index() - 1) * 55ms);
 }
@@ -445,7 +446,7 @@
               </p>
               <details>
                 <summary>Ver CSS da rolagem</summary>
-                <pre><code>@property --native-reveal {
+                <pre><code data-lang="css">@property --native-reveal {
   syntax: '&lt;percentage&gt;';
   inherits: false;
   initial-value: 100%;

@@ -147,6 +147,14 @@ O botão **Menu** do topo do Lab abre uma colmeia em tela cheia, com um hexágon
 - **Hero:** `apps/lab/hero-rings.ts` desenha ao vivo, em canvas 2D, a escultura de anéis de `aneis.webp`. Ela gira ao entrar e repousa. O ponteiro a inclina e acende os anéis próximos, o clique solta um pulso, e cada grupo do menu abaixo dá outra forma a ela. Só redesenha enquanto algo muda. Sem JavaScript ou com `prefers-reduced-motion` fica a foto.
 - **Menu de estúdios:** `apps/lab/partials/lab-specialty-nav.html` é gerado por `scripts/rive/menu.mjs` a partir de `lab-menu-data.ts`, com os mesmos ícones da colmeia em SVG. Não edite o HTML à mão: rode `npm run rive:build`. O `doctor` confere se ele está em dia.
 
+### Código colorido no Lab (Shiki)
+
+Os trechos de código fixos do Lab recebem as cores no build, com o [Shiki](https://shiki.style) em `devDependencies`. A página sai com `<span>` prontos, sem JavaScript extra.
+
+- **Uso:** escreva `<pre><code data-lang="css">…</code></pre>` com o texto escapado e importe `apps/lab/code.css` no `<style>` da página. As linguagens são `css`, `glsl`, `html`, `js` e `shell`. Um trecho com duas linguagens usa um `<code>` para cada uma, no mesmo `<pre>`.
+- **Cores:** `scripts/code-highlight.mjs` reduz o Shiki a três papéis (`hl-k` para palavras-chave e seletores, `hl-v` para valores e `hl-c` para comentários), e `code.css` os pinta com os tokens da marca.
+- **Fora do realce:** o código que o JavaScript reescreve na página (gerador de motion, tipografia cinética, Sonic Lab, shaders do VFX Bench e saídas do AI Studio) continua em uma cor, porque colorir ali exigiria um realçador no navegador ou trechos duplicados no JS.
+
 ### Regressão visual
 
 `tests/visual.spec.ts` compara a primeira dobra da landing e de cada rota do `routes.json`, em `390 px` e `1440 px`, com movimento reduzido e `document.fonts.ready`, contra as baselines versionadas em `tests/visual/`. Vídeo, canvas e iframes ficam mascarados. Abaixo da primeira dobra, `tests/visual-sections.json` lista seções com estado ou pôster fixo (storyboard de Film, palco do Produto 3D, vitrine antes/depois e pôsteres do Rive), capturadas como `section-<nome>-<largura>.png` (#121). O limiar é explícito: até 1% dos pixels pode variar (`maxDiffPixelRatio: 0.01`), com tolerância de cor `0,2`. Como fontes e antialias mudam entre sistemas, as baselines são geradas na imagem Docker oficial do Playwright (`mcr.microsoft.com/playwright:v<versão>-noble`), a mesma usada pelo job `Visual diff` da CI. Esse projeto só roda com `PW_VISUAL=1`, então `npm run test:e2e` não o inclui.
