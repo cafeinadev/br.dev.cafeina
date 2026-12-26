@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Vídeo Cafeína Dev</title>
+    <link rel="stylesheet" href="assets/marca/tokens.css" />
+    <link rel="stylesheet" href="assets/lib/video.css" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <script src="assets/lib/rive-tempo.js"></script>
+  </head>
+  <body>
+    <!-- data-duration é a duração do vídeo, em segundos. Cada .clip diz quando entra e quanto dura. -->
+    <div
+      id="root"
+      data-composition-id="video"
+      data-start="0"
+      data-duration="6"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+    >
+      <!-- Um plano em vídeo entra assim, com o arquivo em assets/planos/ e a origem em midia.json:
+      <div class="plano">
+        <video id="plano-1" src="assets/planos/plano-1.mp4" data-start="0" data-duration="2.5" muted playsinline></video>
+      </div> -->
+
+      <div class="clip" id="legenda-1" data-start="0" data-duration="2.5" data-track-index="1">
+        <p class="legenda">
+          <span class="linha"><span>Escreva aqui</span></span>
+          <span class="linha"><span class="destaque" id="palavra">a sua frase.</span></span>
+        </p>
+      </div>
+
+      <div class="clip" id="fim" data-start="2.5" data-duration="3.5" data-track-index="1">
+        <canvas class="marca" id="logo" width="1080" height="675"></canvas>
+        <p class="endereco">
+          <span class="linha"><span id="endereco">cafeina.dev.br</span></span>
+        </p>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      // A abertura começa aqui, com o raio prestes a virar o logo.
+      const LOGO_DE = 2.15;
+
+      riveNoTempo(document.getElementById('logo'), {
+        src: 'assets/marca/abertura.riv',
+        animacao: 'sequencia',
+      }).then((logo) => {
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo(
+          '#palavra',
+          { yPercent: 125 },
+          { yPercent: 0, duration: 0.6, ease: 'back.out(1.6)' },
+          0.4,
+        );
+
+        const cabeca = { t: LOGO_DE };
+        tl.fromTo(
+          cabeca,
+          { t: LOGO_DE },
+          {
+            t: LOGO_DE + 3.5,
+            duration: 3.5,
+            ease: 'none',
+            onUpdate: () => logo(semCruzar(cabeca.t)),
+          },
+          2.5,
+        );
+        logo(LOGO_DE);
+        tl.fromTo(
+          '#endereco',
+          { yPercent: 125 },
+          { yPercent: 0, duration: 0.45, ease: 'power3.out' },
+          3.3,
+        );
+
+        // A chave é o data-composition-id; registre só depois de montar a timeline inteira.
+        window.__timelines.video = tl;
+      });
+    </script>
+  </body>
+</html>

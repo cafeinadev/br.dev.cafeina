@@ -1,0 +1,14 @@
+{
+  "$comment": "De onde vem cada arquivo de assets/planos/. Os vídeos ficam fora do Git; npm run video -- preparar reel-lab refaz os trechos e a trilha, e -- gravar reel-lab refaz os planos do Lab.",
+  "gravados": ["hero.mp4", "caneca.mp4", "cafe.mp4"],
+  "trechos": [
+    {
+      "arquivo": "refil.mp4",
+      "origem": "inputs/cinema/natal-reset-2026/natal-refil-reel-v02.mp4",
+      "inicio": 18.2,
+      "duracao": 3.2,
+      "nota": "Refil de Natal v02: os grãos caem no moinho e a câmera entra no grão. Cena feita com IA."
+    }
+  ],
+  "gerados": [{ "arquivo": "trilha.wav", "script": "trilha.mjs" }]
+}

@@ -303,6 +303,29 @@ Os vídeos do Lab ficam fora do Git, no bucket R2 `cafeina-media`, e são servid
 
 Um vídeo alterado ganha hash e URL novos. Não sobrescreva uma chave publicada, porque o cache dela é imutável. O preview local não está no CORS, então vídeos com `crossorigin` só tocam nos domínios publicados; os testes do Cinema acrescentam o cabeçalho.
 
+## Vídeos com o HyperFrames
+
+`creative/video/` guarda os vídeos feitos em HTML, CSS e GSAP com o [HyperFrames](https://hyperframes.heygen.com). Precisa de Node 22.19 ou mais novo e do FFmpeg. A ferramenta é instalada no primeiro uso e fica fora dos sites.
+
+```sh
+npm run video -- novo <slug>       # cria o projeto a partir do modelo vertical
+npm run video -- ver <slug>        # abre o editor no navegador
+npm run video -- conferir <slug>   # estrutura, área livre das redes, contraste e som
+npm run video -- render <slug>     # grava dist/video/<slug>.mp4
+```
+
+Os comandos copiam as fontes, os tokens, a abertura em Rive e as bibliotecas para `assets/` do projeto, que fica fora do Git, e cortam os trechos listados em `midia.json`.
+
+O primeiro projeto é o `reel-lab` (20 s, 1080 × 1920), que apresenta o Lab. Para refazer do zero:
+
+```sh
+npm run build:creative-lab
+npm run video -- gravar reel-lab   # Hero, caneca e "Do grão ao raio", quadro a quadro
+npm run video -- render reel-lab
+```
+
+O `gravar` abre o build do Lab num relógio controlado, então a gravação não perde quadros. O trecho do Refil de Natal vem do original em `inputs/`, que só existe no computador do Thiago, e a trilha é sintetizada por `trilha.mjs`.
+
 ## Integridade dos lotes de mídia
 
 Use uma pasta de saída dedicada por lote e mantenha os originais fora do Git. Instale FFmpeg e ffprobe com suporte a libwebp e libx264 para executar as verificações completas.

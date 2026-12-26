@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Uma coisa vira outra — Cafeína Lab</title>
+    <link rel="stylesheet" href="assets/marca/tokens.css" />
+    <link rel="stylesheet" href="assets/lib/video.css" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <script src="assets/lib/rive-tempo.js"></script>
+    <style>
+      /* O raio abre o vídeo maior que o logo que fecha. */
+      #raio {
+        left: -360px;
+        top: 0;
+        width: 1800px;
+        height: 1125px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="reel-lab"
+      data-start="0"
+      data-duration="20"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+    >
+      <!-- 0 a 2 s: o raio da abertura. O logo só entra no fim, no mesmo desenho. -->
+      <!-- Hero, 3 s -->
+      <div class="plano plano--alto" id="p-hero">
+        <video
+          id="hero"
+          src="assets/planos/hero.mp4"
+          data-start="2"
+          data-duration="3"
+          data-media-start="0.3"
+          data-track-index="0"
+          muted
+          playsinline
+        ></video>
+      </div>
+      <!-- Caneca, 4 s -->
+      <div class="plano" id="p-caneca">
+        <video
+          id="caneca"
+          src="assets/planos/caneca.mp4"
+          data-start="5"
+          data-duration="4"
+          data-media-start="0.35"
+          data-track-index="0"
+          muted
+          playsinline
+        ></video>
+      </div>
+      <!-- Refil de Natal, 3 s: termina dentro do grão, na luz -->
+      <div class="plano" id="p-refil">
+        <video
+          id="refil"
+          src="assets/planos/refil.mp4"
+          data-start="9"
+          data-duration="3"
+          data-media-start="0.1"
+          data-track-index="0"
+          muted
+          playsinline
+        ></video>
+      </div>
+      <!-- Do grão ao raio, 4,5 s: a luz do plano anterior se abre no grão -->
+      <div class="plano plano--alto" id="p-cafe">
+        <video
+          id="cafe"
+          src="assets/planos/cafe.mp4"
+          data-start="12"
+          data-duration="4.5"
+          data-media-start="0.2"
+          data-track-index="0"
+          muted
+          playsinline
+        ></video>
+      </div>
+
+      <div class="clip" id="c-sombra" data-start="2" data-duration="14.5" data-track-index="1">
+        <div class="sombra"></div>
+      </div>
+      <div class="clip" id="c-luz" data-start="11.6" data-duration="1.2" data-track-index="2">
+        <div id="luz" style="position: absolute; inset: 0; background: #fdeecb; opacity: 0"></div>
+      </div>
+
+      <div class="clip" id="c-raio" data-start="0" data-duration="2" data-track-index="2">
+        <canvas class="marca" id="raio" width="1800" height="1125"></canvas>
+      </div>
+
+      <div class="clip" id="l-1" data-start="0" data-duration="2" data-track-index="3">
+        <p class="legenda">
+          <span class="linha"><span>No nosso Lab,</span></span>
+          <span class="linha"><span>uma coisa</span></span>
+          <span class="linha"><span class="destaque">vira outra.</span></span>
+        </p>
+      </div>
+      <div class="clip" id="l-2" data-start="2" data-duration="3" data-track-index="3">
+        <p class="legenda">
+          <span class="linha"><span>Linha vira</span></span>
+          <span class="linha"><span class="destaque">escultura.</span></span>
+        </p>
+      </div>
+      <div class="clip" id="l-3" data-start="5" data-duration="4" data-track-index="3">
+        <p class="legenda">
+          <span class="linha"><span>Desenho vira</span></span>
+          <span class="linha"><span class="destaque">caneca.</span></span>
+        </p>
+      </div>
+      <div class="clip" id="l-4" data-start="9" data-duration="3" data-track-index="3">
+        <p class="selo">Cena feita com IA</p>
+        <p class="legenda">
+          <span class="linha"><span>Café vira</span></span>
+          <span class="linha"><span class="destaque">filme.</span></span>
+        </p>
+      </div>
+      <div class="clip" id="l-5" data-start="12.5" data-duration="4" data-track-index="3">
+        <p class="legenda">
+          <span class="linha"><span>E grão vira</span></span>
+          <span class="linha"><span class="destaque">energia.</span></span>
+        </p>
+      </div>
+
+      <div class="clip" id="c-logo" data-start="16.5" data-duration="3.5" data-track-index="2">
+        <canvas class="marca" id="logo" width="1080" height="675"></canvas>
+        <p class="endereco">
+          <span class="linha"><span>lab.cafeina.dev.br</span></span>
+        </p>
+      </div>
+
+      <audio
+        id="trilha"
+        src="assets/planos/trilha.wav"
+        data-start="0"
+        data-duration="20"
+        data-track-index="4"
+      ></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const ABERTURA = { src: 'assets/marca/abertura.riv', animacao: 'sequencia' };
+      // O raio do café corta para o raio da marca, que então dá lugar ao logo.
+      const LOGO_DE = 2.15;
+
+      Promise.all([
+        riveNoTempo(document.getElementById('raio'), ABERTURA),
+        riveNoTempo(document.getElementById('logo'), ABERTURA),
+      ]).then(([raio, logo]) => {
+        const tl = gsap.timeline({ paused: true });
+
+        const cabeca = { abertura: 0, fim: 0 };
+        tl.fromTo(
+          cabeca,
+          { abertura: 0.6 },
+          { abertura: 2.1, duration: 2, ease: 'none', onUpdate: () => raio(cabeca.abertura) },
+          0,
+        );
+        tl.fromTo(
+          cabeca,
+          { fim: LOGO_DE },
+          {
+            fim: LOGO_DE + 3.5,
+            duration: 3.5,
+            ease: 'none',
+            onUpdate: () => logo(semCruzar(cabeca.fim)),
+          },
+          16.5,
+        );
+        raio(0.6);
+        logo(LOGO_DE);
+
+        // Legendas: a primeira linha entra no corte e a palavra que muda vem depois, com mais peso.
+        const entra = (id, inicio, fim, espera = 0.35) => {
+          const linhas = document.getElementById(id).querySelectorAll('.linha > span');
+          linhas.forEach((linha, i) => {
+            const ultima = i === linhas.length - 1;
+            const em = inicio + 0.08 + i * 0.1 + (ultima ? espera : 0);
+            tl.fromTo(
+              linha,
+              { yPercent: 125 },
+              {
+                yPercent: 0,
+                duration: ultima ? 0.6 : 0.45,
+                ease: ultima ? 'back.out(1.6)' : 'power3.out',
+              },
+              em,
+            );
+          });
+          if (fim)
+            tl.to(
+              linhas,
+              { yPercent: -125, duration: 0.22, ease: 'power2.in', stagger: 0.03 },
+              fim - 0.28,
+            );
+        };
+        // O quadro zero é a capa: as duas primeiras linhas já estão na tela.
+        const capa = document.getElementById('l-1').querySelectorAll('.linha > span');
+        tl.fromTo(
+          capa[2],
+          { yPercent: 125 },
+          { yPercent: 0, duration: 0.6, ease: 'back.out(1.6)' },
+          0.4,
+        );
+        tl.to(capa, { yPercent: -125, duration: 0.22, ease: 'power2.in', stagger: 0.03 }, 1.72);
+        entra('l-2', 2, 5);
+        entra('l-3', 5, 9, 1.1);
+        entra('l-4', 9, 11.9, 0.4);
+        entra('l-5', 12.5, 16.5, 1.9);
+        entra('c-logo', 17.2, 0, 0);
+
+        // Aproximação lenta em cada plano, para o corte nunca cair numa imagem parada.
+        tl.fromTo(
+          '#p-hero',
+          { scale: 1.1, y: -250 },
+          { scale: 1, y: -250, duration: 3, ease: 'power1.out' },
+          2,
+        );
+        tl.fromTo('#p-refil', { scale: 1 }, { scale: 1.06, duration: 3, ease: 'power1.in' }, 9);
+        tl.fromTo(
+          '#p-cafe',
+          { scale: 1.35, y: -170 },
+          { scale: 1.02, y: -250, duration: 4.5, ease: 'power2.out' },
+          12,
+        );
+
+        // Da luz do grão ao grão da redoma.
+        tl.fromTo('#luz', { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.in' }, 11.62);
+        tl.to('#luz', { opacity: 0, duration: 0.6, ease: 'power2.out' }, 12.02);
+
+        window.__timelines['reel-lab'] = tl;
+      });
+    </script>
+  </body>
+</html>

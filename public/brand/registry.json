@@ -1610,6 +1610,11 @@
       "name": "cafeina-studio-scaffold",
       "description": "Cria e integra uma nova rota de estúdio do Creative Lab (/lab/<slug>/) no Design System da Cafeína Dev. Use ao adicionar um estúdio, experimento ou rota MPA nova ao Lab.",
       "path": ".agents/skills/cafeina-studio-scaffold/SKILL.md"
+    },
+    {
+      "name": "cafeina-video",
+      "description": "Cria, confere e renderiza vídeos da Cafeína Dev (reels, aberturas e cartelas) em HTML e CSS com o HyperFrames, com a abertura da marca em Rive e planos gravados do Lab. Use ao montar ou alterar um vídeo em creative/video/.",
+      "path": ".agents/skills/cafeina-video/SKILL.md"
     }
   ]
 }
