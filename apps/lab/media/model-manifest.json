@@ -3,9 +3,9 @@
   "pipeline": {
     "name": "model-build",
     "script": "scripts/model-build.mjs",
-    "sha256": "0ae1c60d60648de4932b4337671c5fede779a3195350c54fdc7550b5fb529e45"
+    "sha256": "65dc521a07c03d0509808c9e53e280fe9c6c0dd44cc8a5b79dd87c39c6fd6d24"
   },
-  "generatedAt": "2026-12-24T12:37:02Z",
+  "generatedAt": "2026-12-26T23:10:18Z",
   "tools": {
     "blender": "5.3.1",
     "gltfpack": "1.3.0",
@@ -106,6 +106,15 @@
       "bytes": 13720
     },
     {
+      "id": "computador",
+      "role": "computador e teclado do HTML vivo",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/computador.py",
+      "revision": "b8c213702ef57552a9b4f3482d2f8e01778a50934701f51d4bff96adc8bc213a",
+      "sha256": "b8c213702ef57552a9b4f3482d2f8e01778a50934701f51d4bff96adc8bc213a",
+      "bytes": 14247
+    },
+    {
       "id": "lab3d",
       "role": "materiais, primitivas, bake e luz comuns",
       "license": "projeto Cafeína Dev (código do repositório)",
@@ -164,8 +173,15 @@
       "path": "creative/3d/blueprint.json",
       "license": "projeto Cafeína Dev (medidas das cenas)",
       "note": "medidas, câmera e sol das cenas",
-      "bytes": 6083,
-      "sha256": "30bce2ba3c8e62a6af401f72a1e56747e9d05f6f72070897010305a7779fef0d"
+      "bytes": 7117,
+      "sha256": "f9a948e0d64148c8241173566e96ebe030ef18986957c907887b55efd8e701f7"
+    },
+    {
+      "path": "creative/3d/html-vivo-pagina.png",
+      "license": "projeto Cafeína Dev (captura da própria página)",
+      "note": "formulário do HTML vivo na tela do pôster, capturado em 790 × 593 px",
+      "bytes": 65545,
+      "sha256": "dcfb5f388a9158a516f2a710dcdb08a13a47616efef6d0f59bdd22420fc7813b"
     }
   ],
   "parameters": {
@@ -179,7 +195,8 @@
         "caneca": 48,
         "estudio": 96,
         "insolacao": 160,
-        "redoma": 128
+        "redoma": 128,
+        "html-vivo": 96
       },
       "storyboardSamples": 48,
       "bakeSamples": {
@@ -188,7 +205,8 @@
         "estudio-luz-e-oclusao": 256,
         "moveis-oclusao": 192,
         "predio-oclusao": 160,
-        "redoma-oclusao": 256
+        "redoma-oclusao": 256,
+        "computador-oclusao": 256
       },
       "posterResolution": [
         1280,
@@ -229,6 +247,11 @@
           "-kn"
         ],
         "redoma.glb": [
+          "-cc",
+          "-kn",
+          "-km"
+        ],
+        "computador.glb": [
           "-cc",
           "-kn",
           "-km"
@@ -384,6 +407,77 @@
             0.948274,
             0.48274,
             1
+          ]
+        }
+      }
+    },
+    {
+      "file": "computador.glb",
+      "kind": "glb",
+      "role": "computador e teclado do HTML vivo",
+      "bytes": 344944,
+      "sha256": "fb8b66b5dd4dd0f3979facfac2d5cbe4c404413b9e11803690f98c43150bff5a",
+      "builtOn": {
+        "node": "v26.15.0",
+        "platform": "darwin-arm64",
+        "ffmpeg": "9.1"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "gltfpack": [
+          "-cc",
+          "-kn",
+          "-km"
+        ]
+      },
+      "geometry": {
+        "nodeCount": 8,
+        "nodeNames": [
+          "",
+          "",
+          "",
+          "",
+          "Sombra",
+          "computador",
+          "teclado",
+          "vidro"
+        ],
+        "materials": [
+          "caixa",
+          "fenda",
+          "moldura",
+          "acento",
+          "led",
+          "sombra",
+          "teclado-caixa",
+          "teclado-fenda",
+          "teclado-acento",
+          "teclado-tecla",
+          "teclado-modificadora",
+          "teclado-borracha",
+          "vidro"
+        ],
+        "meshCount": 4,
+        "primitiveCount": 13,
+        "vertices": 21265,
+        "triangles": 28199,
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "EXT_texture_webp",
+          "KHR_materials_emissive_strength",
+          "KHR_mesh_quantization",
+          "KHR_texture_transform"
+        ],
+        "bounds": {
+          "min": [
+            -3.4,
+            -0.005104,
+            -2.8
+          ],
+          "max": [
+            3.4,
+            3.137349,
+            4
           ]
         }
       }
@@ -558,6 +652,27 @@
             3.700286
           ]
         }
+      }
+    },
+    {
+      "file": "html-vivo-poster.webp",
+      "kind": "webp",
+      "role": "pôster do HTML vivo",
+      "width": 1280,
+      "height": 720,
+      "bytes": 77558,
+      "sha256": "ae292a918c7e7fe614a28ad6a0665dd249e8803795c8681f674c358d76fbcdb4",
+      "builtOn": {
+        "node": "v26.15.0",
+        "platform": "darwin-arm64",
+        "ffmpeg": "9.1"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "codec": "libwebp",
+        "quality": 82,
+        "alpha": true,
+        "alphaStep": 1
       }
     },
     {

@@ -1,0 +1,328 @@
+.hv {
+  padding-block: var(--cd-space-32) var(--cd-space-64);
+}
+
+.hv [hidden] {
+  display: none !important;
+}
+
+.hv-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.hv-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cd-space-16);
+}
+
+.hv-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--cd-radius-md);
+  background: radial-gradient(
+    ellipse 65% 80% at 50% 38%,
+    color-mix(in srgb, var(--cd-color-surface-elevated-dark), white 10%),
+    var(--cd-color-background-deep)
+  );
+}
+
+.hv-stage > :is(img, canvas) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hv-stage canvas {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.hv-stage[data-shot='tela'] canvas {
+  cursor: default;
+}
+
+.hv-stage[data-dragging] canvas {
+  cursor: grabbing;
+}
+
+.hv-stage canvas:focus-visible {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+  outline-offset: calc(-1 * var(--cd-stroke-focus));
+}
+
+/* A página: a mesma dentro da tela 3D e, sem a API, ao lado da cena. */
+.hv-page {
+  --paper: #f6f1e2;
+  --ink: #191b16;
+  --line: #6d6b60;
+  --action: #191b16;
+  --on-action: #ffffff;
+  container-type: inline-size;
+  display: grid;
+  box-sizing: border-box;
+  align-content: space-between;
+  gap: 0.9rem;
+  overflow: auto;
+  padding: 1.1rem 1.7rem 1.5rem;
+  border-radius: var(--cd-radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  cursor: auto;
+  user-select: text;
+}
+
+.hv-page[data-finish='amarelo'] {
+  --paper: #fdda0d;
+  --line: #5d5310;
+}
+
+.hv-page[data-finish='branco'] {
+  --paper: #22241f;
+  --ink: #ffffff;
+  --line: #a3a499;
+  --action: #fdda0d;
+  --on-action: #191b16;
+  color-scheme: dark;
+}
+
+.hv-page ::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.hv-page__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.hv-page__bar img {
+  width: 1.7rem;
+  height: auto;
+  padding: 0.25rem;
+  border-radius: var(--cd-radius-sm);
+  background: #191b16;
+}
+
+.hv-page__bar .hv-switch {
+  margin-inline-start: auto;
+  font-weight: var(--cd-font-weight-regular);
+}
+
+.hv-page h3 {
+  margin: 0;
+  font-size: clamp(1.9rem, 7.4cqi, 3.6rem);
+  font-weight: var(--cd-font-weight-ultrabold);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.hv-page p {
+  max-width: 34rem;
+  margin: 0.6rem 0 0;
+  font-size: clamp(1rem, 2.3cqi, 1.2rem);
+  line-height: 1.45;
+}
+
+.hv-field span,
+.hv-swatches legend {
+  display: block;
+  margin-bottom: 0.35rem;
+  padding: 0;
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.hv-field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.3rem 0.8rem;
+  border: 2px solid var(--line);
+  border-radius: var(--cd-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: var(--cd-font-weight-ultrabold);
+}
+
+.hv-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.hv-swatches label,
+.hv-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.hv-swatches label {
+  padding: 0 0.9rem;
+  border: 2px solid var(--line);
+  border-radius: var(--cd-radius-pill);
+}
+
+.hv-swatches label:has(:checked) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.hv-page :is(input[type='radio'], input[type='checkbox']) {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.hv-swatches :checked {
+  accent-color: var(--paper);
+}
+
+.hv-send {
+  justify-self: start;
+  min-height: 2.9rem;
+  padding: 0 1.4rem;
+  border: 0;
+  border-radius: var(--cd-radius-pill);
+  background: var(--action);
+  color: var(--on-action);
+  font: inherit;
+  font-weight: var(--cd-font-weight-semibold);
+  cursor: pointer;
+}
+
+.hv-page :focus-visible,
+.hv-swatches label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.hv-stage .hv-page {
+  border-radius: 0;
+}
+
+.hv-label {
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  width: 200px;
+  height: 50px;
+  color: #fdda0d;
+  font-size: 33px;
+  font-weight: var(--cd-font-weight-ultrabold);
+  line-height: 1;
+  white-space: nowrap;
+  user-select: text;
+}
+
+.hv-label[data-finish='amarelo'] {
+  color: #333530;
+}
+
+/* Amarelo sobre branco não tem contraste: o nome sai em grafite. */
+.hv-label[data-finish='branco'] {
+  color: #333530;
+}
+
+.hv-controls {
+  margin-top: var(--cd-space-16);
+}
+
+.hv-controls button {
+  min-height: 2.75rem;
+  padding: var(--cd-space-8) var(--cd-space-16);
+  border: 0;
+  border-radius: var(--cd-radius-pill);
+  background: var(--cd-color-brand-energy);
+  color: var(--cd-color-neutral-black);
+  font: inherit;
+  font-weight: var(--cd-font-weight-semibold);
+  cursor: pointer;
+}
+
+.hv-controls button:focus-visible {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-neutral-white);
+  outline-offset: 3px;
+}
+
+.hv-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-4) var(--cd-space-16);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hv-effects legend {
+  float: left;
+  margin-inline-end: var(--cd-space-16);
+  padding: 0;
+  line-height: 2.75rem;
+}
+
+.hv-effects label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cd-space-8);
+  min-height: 2.75rem;
+}
+
+.hv-notes {
+  display: grid;
+  gap: var(--cd-space-24);
+  margin: var(--cd-space-32) 0 0;
+}
+
+.hv-notes dt {
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.hv-notes dd {
+  margin: var(--cd-space-8) 0 0;
+  color: var(--cd-color-text-muted-on-dark);
+  line-height: var(--cd-line-height-relaxed);
+}
+
+.hv-notes a {
+  color: var(--cd-color-brand-energy);
+}
+
+@media (min-width: 48rem) {
+  .hv-notes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hv-layout[data-live='false'] {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+
+  .hv-layout[data-live='false'] .hv-stage {
+    aspect-ratio: auto;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .hv-stage {
+    aspect-ratio: 1;
+  }
+}

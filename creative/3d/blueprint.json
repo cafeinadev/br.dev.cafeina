@@ -172,5 +172,34 @@
     "formas": ["grao", "cafeteira", "xicara", "raio"],
     "camera": { "alvo": 1.1, "distancia": 7.8, "giro": -24, "inclinacao": 17, "abertura": 32 },
     "luz": { "posicao": [-2.2, 4.2, 2.6], "forca": 2.4, "cor": "#fff4e0" }
+  },
+  "computador": {
+    "titulo": "Computador com página viva",
+    "unidade": "dm",
+    "caixa": { "largura": 3.36, "altura": 2.96, "profundidade": 2.9, "raio": 0.3 },
+    "tela": { "largura": 2.6, "altura": 1.95, "centro": [0, 1.93, 0.985], "abaulado": 0.05 },
+    "inclinacao": 5,
+    "pe": 0.2,
+    "teclado": { "largura": 3.5, "profundidade": 1.24, "centro": [-0.2, 2.12] },
+    "caneca": [2.32, 1.75, 10],
+    "materiais": [
+      ["Caixa", "#e6dfce", "Plástico creme, acetinado"],
+      ["Moldura da tela", "#24251f", "Plástico escuro fosco"],
+      ["Teclas", "#f1ece0", "PBT claro, com modificadoras em grafite"],
+      ["Acento", "#fdda0d", "Botão, Esc, Enter e marca em relevo"]
+    ],
+    "luz": [
+      "Softboxes do estúdio",
+      "Luz da tela, na cor da página",
+      "Reflexo da cena no tampo, em tempo real",
+      "Oclusão de cada peça assada no Cycles"
+    ],
+    "camera": {
+      "alvo": [0.5, 1.3, 0.55],
+      "distancia": 10.4,
+      "giro": 17,
+      "inclinacao": 14,
+      "abertura": 30
+    }
   }
 }

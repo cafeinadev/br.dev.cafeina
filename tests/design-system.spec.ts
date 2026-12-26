@@ -1741,7 +1741,7 @@ test.describe('Menu do Lab em Rive', () => {
     await expect(menu).toBeVisible();
     await expect(comb).toHaveAttribute('data-live', '', { timeout: 15_000 });
     await expect(comb.locator('img')).toBeHidden();
-    await expect(menu.locator('.lab-menu__studio')).toHaveCount(15);
+    await expect(menu.locator('.lab-menu__studio')).toHaveCount(16);
 
     // Começa no estúdio da página e anda pela colmeia com as setas.
     await expect(studio('Typography')).toBeFocused();
@@ -1749,9 +1749,12 @@ test.describe('Menu do Lab em Rive', () => {
     await page.keyboard.press('ArrowRight');
     await expect(studio('Interaction')).toBeFocused();
     await page.keyboard.press('ArrowRight');
-    await expect(studio('Interaction')).toBeFocused();
+    await expect(studio('HTML vivo')).toBeFocused();
+    // No fim da linha, a seta não anda.
+    await page.keyboard.press('ArrowRight');
+    await expect(studio('HTML vivo')).toBeFocused();
     await page.keyboard.press('ArrowUp');
-    await expect(studio('Interaction')).not.toBeFocused();
+    await expect(studio('HTML vivo')).not.toBeFocused();
     await studio('Film').hover();
     await expect(studio('Film')).toHaveAttribute('data-active', '');
     await expect(menu.locator('[data-active]')).toHaveCount(1);
@@ -3346,5 +3349,115 @@ test.describe('Real Estate (/lab/real-estate/)', () => {
       );
       await expect(section.locator('.listing__map')).toBeFocused();
     }
+  });
+});
+
+test.describe('HTML vivo (/lab/html-vivo/)', () => {
+  const open = async (page: Page) => {
+    await page.goto('/lab/html-vivo/');
+    await page.locator('#html-vivo').scrollIntoViewIfNeeded();
+    await page.locator('#hv-load').click();
+    await expect(page.locator('#hv-stage')).toHaveAttribute('data-backend', /^(WebGPU|WebGL2)$/, {
+      timeout: 45_000,
+    });
+  };
+
+  test('sem JavaScript ficam o pôster e o formulário, sem sobra lateral e com axe zero', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/html-vivo/');
+    await expect(noJsPage.locator('#hv-poster')).toBeVisible();
+    await expect(noJsPage.locator('#hv-name')).toBeVisible();
+    await expect(noJsPage.locator('#hv-canvas')).toBeHidden();
+    await expect(noJsPage.locator('#hv-load')).toBeHidden();
+    await noJsContext.close();
+
+    const requested: string[] = [];
+    page.on('request', (req) => requested.push(req.url()));
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/lab/html-vivo/');
+      await expect(page.locator('#hv-load')).toBeVisible();
+      await assertNoHorizontalOverflow(page);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    }
+    // A rota segue sem Three.js até o clique.
+    expect(requested.filter((url) => /html-canvas-scene|three-runtime|\.glb/.test(url))).toEqual(
+      [],
+    );
+  });
+
+  test('o formulário entra na tela, recebe mouse e teclado e muda a caneca', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page);
+    await expect(page.locator('#hv-layout')).toHaveAttribute('data-live', 'true');
+    await expect(page.locator('#hv-canvas #hv-page')).toHaveCount(1);
+    await expect(page.locator('#hv-stage')).toHaveAttribute('data-shot', 'mesa');
+
+    // O navegador acerta o campo pela posição dele na tela inclinada do computador.
+    const target = () =>
+      page.locator('#hv-name').evaluate((input) => {
+        const { x, y, width, height } = input.getBoundingClientRect();
+        const point = { x: x + width / 2, y: y + height / 2, width };
+        return { ...point, hit: document.elementFromPoint(point.x, point.y)?.id };
+      });
+    await expect.poll(async () => (await target()).hit).toBe('hv-name');
+    const { x, y } = await target();
+    await page.mouse.click(x, y, { clickCount: 3 });
+    await page.keyboard.type('Ana');
+    await expect(page.locator('#hv-name')).toHaveValue('Ana');
+    await expect(page.locator('#hv-label')).toHaveText('Ana');
+
+    // Pelo teclado, a câmera chega perto do que está em foco e o Esc volta à mesa.
+    const before = (await target()).width;
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#hv-page input[value="grafite"]')).toBeFocused();
+    await expect(page.locator('#hv-stage')).toHaveAttribute('data-shot', 'tela');
+    await expect.poll(async () => (await target()).width).toBeGreaterThan(before * 1.3);
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#hv-label')).toHaveAttribute('data-finish', 'amarelo');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#hv-stage')).toHaveAttribute('data-shot', 'mesa');
+
+    await page.locator('#hv-canvas').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#hv-stage')).toHaveAttribute('data-yaw', /\d/);
+    await page.getByLabel('Tubo').check();
+    expect((await new AxeBuilder({ page }).include('#html-vivo').analyze()).violations).toEqual([]);
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(page);
+    }
+  });
+
+  test('sem a API, o formulário fica fora do canvas e controla a mesma cena', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.addInitScript(() => {
+      delete (HTMLCanvasElement.prototype as { updateElementGeometry?: unknown })
+        .updateElementGeometry;
+    });
+    await open(page);
+    await expect(page.locator('#hv-layout')).toHaveAttribute('data-live', 'false');
+    await expect(page.locator('#hv-canvas #hv-page')).toHaveCount(0);
+    await expect(page.locator('#hv-status')).toContainText('ainda não tem HTML-in-Canvas');
+    await page.locator('#hv-name').fill('Ana');
+    await page.locator('#hv-page').getByLabel('Amarelo').check();
+    await expect(page.locator('#hv-page')).toHaveAttribute('data-finish', 'amarelo');
+    expect((await new AxeBuilder({ page }).include('#html-vivo').analyze()).violations).toEqual([]);
+  });
+
+  test('sem o modelo, ficam o pôster, o formulário e o motivo', async ({ page }) => {
+    await page.route(/computador-.*\.glb$/, (route) => route.abort());
+    await page.goto('/lab/html-vivo/');
+    await page.locator('#hv-load').click();
+    await expect(page.locator('#hv-status')).toContainText('Imagem estática:', { timeout: 30_000 });
+    await expect(page.locator('#hv-poster')).toBeVisible();
+    await expect(page.locator('#hv-name')).toBeVisible();
+    await expect(page.locator('#hv-canvas')).toBeHidden();
   });
 });
