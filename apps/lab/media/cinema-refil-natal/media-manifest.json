@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-12-26T19:11:00.738Z",
+  "publicBase": "/apps/lab/media/cinema-refil-natal",
+  "caps": {
+    "photoBytes": 92160,
+    "videoBytes": 2097152
+  },
+  "entries": [
+    {
+      "source": "refil-de-natal.mp4",
+      "kind": "video",
+      "width": 540,
+      "height": 960,
+      "bytes": 17058839,
+      "inputHash": "fcf929a08254fe4879c7928c6c60ce17b90bbc6ce83324496618ef47c3c90736",
+      "ok": true,
+      "variants": [
+        {
+          "file": "refil-de-natal-poster-528.webp",
+          "width": 528,
+          "height": 938,
+          "key": "87822f924b6624198007a8ed2e1020bcf53b2a4b57eaf61a5318938cf43928c6",
+          "bytes": 60154,
+          "sha256": "4388d9af61b0312a214d7126a5b1107ea45acbdeade59c11ebd73e41c6c155b2",
+          "ok": true,
+          "quality": 82
+        }
+      ],
+      "video": {
+        "file": "refil-de-natal-540.mp4",
+        "width": 540,
+        "height": 960,
+        "key": "ff498a9342da163cebc5ff073a97a7aec7f136d29c4473bf4f0772e99a7a7909",
+        "bytes": 1672462,
+        "sha256": "78ce913af3d99ce0aa3be341b3daead7cc56e3fd7de80a19e6f7a74ccf9661ea",
+        "ok": true,
+        "crf": 32
+      },
+      "snippet": "<!-- Ofereça um controle de pausa e respeite prefers-reduced-motion (AGENTS.md). -->\n<video\n  src=\"/apps/lab/media/cinema-refil-natal/refil-de-natal-540.mp4\"\n  poster=\"/apps/lab/media/cinema-refil-natal/refil-de-natal-poster-528.webp\"\n  width=\"540\"\n  height=\"960\"\n  preload=\"none\"\n  muted\n  playsinline\n  controls\n></video>"
+    }
+  ]
+}
