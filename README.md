@@ -287,6 +287,22 @@ Em `/lab/imaging/#real-estate-studio`, **Uma sala, dois usos** compara um ambien
 
 Em `/lab/real-estate/`, a vertical imobiliária (#175) junta uma busca com mapa por região de Pernambuco (#170) e a ficha de um empreendimento fictício (#169). Filtros, contagem e troca de planta usam rádios e `:has()`, sem JavaScript. A maquete 3D (#171) usa as medidas da própria planta SVG (um retângulo por cômodo, em metros) para montar no Three.js as paredes cortadas na altura escolhida, com portas, janelas, porta de correr e guarda-corpo. Os 19 móveis e os três pisos vêm de `moveis.glb`, um arquivo só para as quatro plantas, modelado por `scripts/blender/moveis.py` com cor e oclusão assadas em textura; `apps/lab/estate-3d-layout.ts` diz onde cada peça fica. O chunk `estate-3d-scene` e o modelo só chegam depois do clique, dividem o `three-runtime` com as outras cenas e ficam na lista de módulos proibidos no JS inicial, junto com `estate-listing`. Os cômodos são botões HTML posicionados pela câmera: `Tab` percorre, e clique ou `Enter` separa o cômodo da maquete, com o piso e a mobília, e anuncia a área. No canvas, as setas giram e inclinam, `+`/`-` aproximam e `0` reinicia. Sem JavaScript ou sem GPU, ficam a planta e a tabela. A narrativa **Do mar à varanda** (#172) leva da praia ao apartamento em quatro cenas de um panorama SVG único: a câmera anda com a rolagem só com CSS (`animation-timeline: view()`), e com movimento reduzido ou sem suporte cada cena mostra o próprio quadro do mesmo desenho (`<use>`). O **estudo de luz** mostra o prédio fictício modelado no Blender (`scripts/blender/predio.py`, `predio.glb`), com cor e oclusão assadas e o sol em tempo real na posição calculada para a latitude do litoral sul. O piso das varandas fica amarelo só onde o sol bate direto. O prédio abre por andar: os pavimentos de cima somem do desenho, mas continuam fazendo sombra, então a luz que entra no apartamento é a do prédio inteiro. A cena (`estate-sun-scene`) chega quando a seção se aproxima e só redesenha quando a hora, a data, o andar ou o tamanho mudam. Sem GPU ou sem JavaScript ficam o pôster, renderizado no Cycles às 8h de 21 de junho com a mesma câmera, e a tabela de horários de sol por fachada, calculada com a mesma latitude e as mesmas medidas de varanda. Os geradores do catálogo, das plantas e da narrativa estão em `creative/real-estate/ficha/`.
 
+## Vídeos no Cloudflare R2
+
+Os vídeos do Lab ficam fora do Git, no bucket R2 `cafeina-media`, e são servidos por `https://media.cafeina.dev.br` (#194). `apps/lab/media/videos.json` registra cada um: chave, URL, bytes, SHA-256, dimensões e duração. O pôster e as legendas continuam no repositório.
+
+**Configuração no Cloudflare:** a conta é a de `accountId` no manifesto. O bucket usa o domínio próprio `media.cafeina.dev.br` (TLS 1.2 ou mais novo), e o CORS libera `GET`, `HEAD` e `Range` para os domínios listados em `cors`. O cache imutável de `/videos/*` vem de uma Response Header Transform Rule na zona `cafeina.dev.br`.
+
+**Para publicar um vídeo novo:**
+
+1. Gere o MP4 e o pôster com `npm run media:ingest`, com saída em `apps/lab/media/<pasta>` (teto de 2 MiB por vídeo; use `--keep-audio` se houver som).
+2. Acrescente a entrada em `videos.json` com `"hosted": "local"`. A chave é `videos/<id>.<12 primeiros caracteres do SHA-256>.mp4`. Confira com `npm run media:upload -- --check` e atualize a contagem em `scripts/media-r2.test.mjs`.
+3. Envie com `npm run media:upload -- --only <id>`, que precisa de `CLOUDFLARE_API_TOKEN` com escrita no R2. Com o `cf` já autenticado nessa conta, a alternativa é `cf r2 objects put <chave> --bucket-name cafeina-media --content-type video/mp4 --file <arquivo>`.
+4. Apague o MP4 local, mude a entrada para `"hosted": "r2"` e rode `npm run media:upload -- --verify`, que confere `Range`, tipo, cache e CORS.
+5. Use a URL do manifesto no `<video>`, com `crossorigin="anonymous"` quando houver `<track>`.
+
+Um vídeo alterado ganha hash e URL novos. Não sobrescreva uma chave publicada, porque o cache dela é imutável. O preview local não está no CORS, então vídeos com `crossorigin` só tocam nos domínios publicados; os testes do Cinema acrescentam o cabeçalho.
+
 ## Integridade dos lotes de mídia
 
 Use uma pasta de saída dedicada por lote e mantenha os originais fora do Git. Instale FFmpeg e ffprobe com suporte a libwebp e libx264 para executar as verificações completas.
