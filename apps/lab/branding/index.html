@@ -29,6 +29,7 @@
     />
     <style>
       @import '../../../src/shared/experience.css';
+      @import '../code.css';
       @import '../motion-branding.css';
       @import '../art-direction.css';
       @import '../industrial-pilot.css';
@@ -608,7 +609,7 @@
               <summary>
                 Código dos três padrões (WAAPI, clip-path e SVG autocontido) e equivalente GSAP
               </summary>
-              <pre><code>// 1. Estruturado: cada lâmina entra pelo próprio vetor, depois letras e "dev"
+              <pre><code data-lang="js">// 1. Estruturado: cada lâmina entra pelo próprio vetor, depois letras e "dev"
 isotypePaths.forEach((path, i) =&gt; {
   const [dx, dy] = VETORES[i];
   path.animate(
@@ -634,14 +635,14 @@ mascara.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)'
   fill: 'backwards',
 });
 
-/* 3. Autocontido: dentro do próprio logo-animado.svg */
-&lt;style&gt;
+/* 3. Autocontido: dentro do próprio logo-animado.svg */</code>
+<code data-lang="html">&lt;style&gt;
   .isotipo &gt; * { animation: entrar 0.54s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .isotipo &gt; :nth-child(2) { animation-delay: 70ms; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
-&lt;/style&gt;
+&lt;/style&gt;</code>
 
-// Equivalente com GSAP Timeline
+<code data-lang="js">// Equivalente com GSAP Timeline
 gsap.timeline({ defaults: { ease: 'expo.out' } })
   .from('#mb-inline-isotype path', { x: (i) =&gt; VETORES[i][0], y: (i) =&gt; VETORES[i][1],
     scale: 0.85, opacity: 0, duration: 0.54, stagger: 0.07 })

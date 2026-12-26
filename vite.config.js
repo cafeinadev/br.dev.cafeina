@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { highlightCode } from './scripts/code-highlight.mjs';
 import { loadRoutes, sitemapXml } from './scripts/routes.mjs';
 import { PHOTO_LIMIT, VIDEO_LIMIT } from './scripts/media-limits.mjs';
 import { defineConfig } from 'vite';
@@ -158,6 +159,13 @@ export function collapseHtmlIndentation(html) {
   );
 }
 
+function codeHighlightPlugin() {
+  return {
+    name: 'cafeina-code-highlight',
+    transformIndexHtml: { order: 'pre', handler: highlightCode },
+  };
+}
+
 function htmlIndentationPlugin() {
   return {
     name: 'cafeina-html-indentation',
@@ -209,6 +217,7 @@ export default defineConfig({
   appType: 'mpa',
   plugins: [
     !isLanding && htmlPartialsPlugin(resolve(root, 'apps/lab/partials')),
+    (isLab || app === 'integration') && codeHighlightPlugin(),
     htmlIndentationPlugin(),
     !isLanding && !isLab && sitePagePaths(),
     app !== 'integration' && siteMetadata(),
