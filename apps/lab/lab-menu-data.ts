@@ -104,6 +104,11 @@ export const GROUPS: readonly { name: string; studios: readonly Studio[] }[] = [
         lang: 'en',
         about: 'Símbolo interativo, busca rápida e som.',
       },
+      {
+        slug: 'html-vivo',
+        name: 'HTML vivo',
+        about: 'Uma página de verdade na tela de um computador 3D.',
+      },
     ],
   },
 ];

@@ -61,6 +61,12 @@
       "sha256": "d77bbc38016b1242f46a38ef202302b3de13515d5e6e1feb14500638e1a95e79",
       "input": "9ed63d3585bc7c550162a5901c5ef4732dbb95bb3f7d3e51932039477c51853c"
     },
+    "lab-html-vivo": {
+      "route": "/lab/html-vivo/",
+      "file": "lab-html-vivo.8420e99e9c.jpg",
+      "sha256": "8420e99e9cf771f9780793fba69390797fcb8f606e771d829365b8ca91afdc11",
+      "input": "38e61bcf09ff250b57040ad59c5345766f215f96faae021e288c01d248034df8"
+    },
     "lab-imaging": {
       "route": "/lab/imaging/",
       "file": "lab-imaging.6d5940b44c.jpg",

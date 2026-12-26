@@ -237,7 +237,18 @@ A seção `#ray-cafe` de `/lab/vfx/` mostra um café líquido sob uma redoma de 
 - **Controles:** forma, passagem entre formas, percurso automático e modo de ver (café, campo de distância, passos por pixel e normais). O ponteiro puxa uma gota, arrastar gira e o clique dá um pulso. No teclado, setas giram, `+`/`-` aproximam, `1`–`4` escolhem a forma, `Enter`/`Espaço` pulsam e `0` volta ao início.
 - **Marca:** o raio aparece sozinho, como última forma. O logo nunca divide a cena com ele.
 - **Movimento e economia:** o chunk `ray-cafe-scene`, o modelo e o campo só chegam depois do clique. A cena pausa fora da viewport, com a aba oculta e no botão. Se 40 quadros passam de 22 ms em média, ela baixa a resolução e os passos. Com `prefers-reduced-motion` o café fica parado e a troca de forma é direta.
-- **Regenerar:** `npm run model:build -- --only redoma.glb` refaz só estes arquivos e mantém os outros no manifesto, com a plataforma desta rodada anotada em `builtOn`.
+- **Regenerar:** `npm run model:build -- --only redoma.glb` refaz só estes arquivos e mantém os outros no manifesto, com a plataforma desta rodada (e o FFmpeg, se for outro) anotada em `builtOn`.
+
+### HTML vivo (HTML-in-Canvas + Three.js)
+
+A rota `/lab/html-vivo/` põe um formulário HTML de verdade na tela de um computador 3D. O nome digitado sai impresso na caneca, a cor escolhida muda a caneca, a página e a luz da tela, e o botão manda um pulso que ondula a página.
+
+- **A API:** no Chrome e no Edge 157 ou mais novos, `canvas.content = "drawable"` deixa o formulário morar dentro do `<canvas>`. O navegador entrega os pixels dele à GPU no evento `paint` e continua cuidando de foco, seleção, digitação e leitor de tela. `updateElementGeometry` diz onde ele aparece na cena, então o clique acerta o campo na tela inclinada. O nome da caneca é um segundo elemento vivo.
+- **Envio próprio:** o `HTMLTexture` do Three.js 0.187 ainda usa os nomes do período de testes, que saíram do Chrome. Por isso `apps/lab/html-canvas-texture.ts` envia os pixels por conta própria, em WebGPU ou WebGL2.
+- **Sem a API:** no Firefox e no Safari o formulário fica fora do canvas e controla a mesma cena, com um cartão simples na tela. Sem JavaScript, ou se a cena falhar, ficam o pôster e o formulário.
+- **Modelo:** `scripts/blender/computador.py` modela o computador e o teclado, com as medidas do bloco `computador` de `creative/3d/blueprint.json`. O pôster usa a `caneca.glb` publicada e `creative/3d/html-vivo-pagina.png`, uma captura do próprio formulário em 790 × 593 px: refaça a captura se o formulário mudar. `npm run model:build -- --only computador.glb` regenera só estes arquivos.
+- **Controles:** arrastar ou as setas giram, `Enter` aproxima da tela e `Esc` volta à mesa. Pelo `Tab`, a câmera se aproxima do campo em foco.
+- **Economia:** o chunk `html-canvas-scene` e os modelos só chegam depois do clique, e a cena pausa fora da viewport e com a aba oculta. Com `prefers-reduced-motion`, a câmera muda de lugar sem deslizar.
 
 ### Som espacial (Web Audio)
 

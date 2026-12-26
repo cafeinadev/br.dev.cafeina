@@ -49,6 +49,14 @@ const ROUTES: CmdItem[] = [
     href: '/lab/interaction/',
   },
   {
+    id: 'r-html',
+    category: 'route',
+    title: 'HTML vivo (/lab/html-vivo/)',
+    meta: 'Formulário HTML na tela de um computador 3D',
+    keywords: 'html in canvas drawable three.js formulario caneca computador webgpu',
+    href: '/lab/html-vivo/',
+  },
+  {
     id: 'r-img',
     category: 'route',
     title: 'Photography & AI Imaging (/lab/imaging/)',

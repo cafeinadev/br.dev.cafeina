@@ -304,6 +304,21 @@
             "cls": 0.1,
             "inpMs": 200
           }
+        },
+        {
+          "path": "/html-vivo/",
+          "htmlCss": {
+            "rawBytes": 85000,
+            "gzipBytes": 18000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
         }
       ]
     }
@@ -338,7 +353,8 @@
         "estate-3d-scene-",
         "estate-sun-scene-",
         "spatial-three-",
-        "ray-cafe-scene-"
+        "ray-cafe-scene-",
+        "html-canvas-scene-"
       ],
       "rawBytes": 150000,
       "gzipBytes": 50000,
@@ -378,6 +394,7 @@
       "sdf-field",
       "sdf-studio",
       "ray-cafe",
+      "html-canvas",
       "before-after",
       "spatial-audio",
       "product-3d",

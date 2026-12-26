@@ -1078,6 +1078,30 @@
       }
     },
     {
+      "path": "/lab/html-vivo/",
+      "url": "https://design-system.cafeina.dev.br/lab/html-vivo/",
+      "entry": "apps/lab/html-vivo/index.html",
+      "title": "HTML vivo",
+      "description": "Uma página de verdade na tela de um computador 3D: digite, selecione o texto e veja o nome sair impresso na caneca, com a HTML-in-Canvas do Chrome.",
+      "sections": [
+        {
+          "id": "html-vivo",
+          "title": "Uma página dentro da cena"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/html-vivo/",
+        "htmlCssRawBytes": 85000,
+        "htmlCssGzipBytes": 18000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
+      }
+    },
+    {
       "path": "/engineering/",
       "url": "https://design-system.cafeina.dev.br/engineering/",
       "entry": "apps/design-system/engineering/index.html",
@@ -1165,7 +1189,8 @@
         "/lab/commerce/",
         "/lab/ai-studio/",
         "/lab/film/",
-        "/lab/real-estate/"
+        "/lab/real-estate/",
+        "/lab/html-vivo/"
       ]
     },
     {
@@ -1175,7 +1200,8 @@
       "routes": [
         "/lab/commerce/",
         "/lab/ai-studio/",
-        "/lab/real-estate/"
+        "/lab/real-estate/",
+        "/lab/html-vivo/"
       ]
     },
     {
@@ -1201,7 +1227,8 @@
         "/lab/vfx/",
         "/lab/ai-studio/",
         "/lab/film/",
-        "/lab/real-estate/"
+        "/lab/real-estate/",
+        "/lab/html-vivo/"
       ]
     },
     {
@@ -1498,6 +1525,7 @@
           "sdf-field",
           "sdf-studio",
           "ray-cafe",
+          "html-canvas",
           "before-after",
           "spatial-audio",
           "product-3d",

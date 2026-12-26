@@ -514,6 +514,10 @@ fieldset.experiment__controls {
   view-transition-name: vt-native;
 }
 
+[data-vt='html-vivo'] {
+  view-transition-name: vt-html-vivo;
+}
+
 [data-vt='creative-automation'] {
   view-transition-name: vt-creative-automation;
 }

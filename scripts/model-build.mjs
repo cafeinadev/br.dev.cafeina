@@ -5,8 +5,8 @@
 //      node scripts/model-build.mjs --only redoma.glb (só um gerador; as outras saídas ficam como estão)
 //      node scripts/model-build.mjs --manifest-only (só reescreve o manifesto, sem Blender)
 // Gera os .glb da lista JOBS (comprimidos com gltfpack -cc, EXT_meshopt_compression), os pôsteres
-// caneca-poster.webp, estudio-poster.webp, insolacao-poster.webp e redoma-poster.webp, o campo de
-// distância cafe-formas.sdf (#ray-cafe) e os quadros narrativa-<cena>.webp do storyboard da narrativa de
+// caneca-poster.webp, estudio-poster.webp, insolacao-poster.webp, redoma-poster.webp e
+// html-vivo-poster.webp, o campo de distância cafe-formas.sdf (#ray-cafe) e os quadros narrativa-<cena>.webp do storyboard da narrativa de
 // rolagem (#73), todos renderizados no Cycles a partir do próprio modelo.
 // Escreve também model-manifest.json com versões das ferramentas, hashes das entradas e
 // saídas, dimensões, parâmetros, semente e a política de determinismo do scripts/pipelines.lock.json.
@@ -71,6 +71,7 @@ const MODELS = [
   ['moveis', 'móveis e pisos da maquete', 'scripts/blender/moveis.py'],
   ['predio', 'prédio do estudo de luz', 'scripts/blender/predio.py'],
   ['redoma', 'redoma e formas do café em ray marching', 'scripts/blender/redoma.py'],
+  ['computador', 'computador e teclado do HTML vivo', 'scripts/blender/computador.py'],
   ['lab3d', 'materiais, primitivas, bake e luz comuns', 'scripts/blender/lab3d.py'],
   ['web-prep', 'recorte de faces ocultas', 'scripts/blender/web_prep.py'],
 ].map(([id, role, source]) => {
@@ -119,6 +120,11 @@ const INPUTS = [
     license: 'projeto Cafeína Dev (medidas das cenas)',
     note: 'medidas, câmera e sol das cenas',
   },
+  {
+    path: 'creative/3d/html-vivo-pagina.png',
+    license: 'projeto Cafeína Dev (captura da própria página)',
+    note: 'formulário do HTML vivo na tela do pôster, capturado em 790 × 593 px',
+  },
 ].map((input) => {
   const buffer = readFileSync(join(ROOT, input.path));
   return {
@@ -140,6 +146,8 @@ const TOLERANCE_OUTPUTS = new Set([
   'insolacao-poster.webp',
   'redoma.glb',
   'redoma-poster.webp',
+  'computador.glb',
+  'html-vivo-poster.webp',
 ]);
 
 const work = MANIFEST_ONLY ? '' : mkdtempSync(join(tmpdir(), 'cafeina-model-'));
@@ -197,6 +205,14 @@ const JOBS = [
     args: [raw('redoma.glb'), raw('cafe-formas.sdf'), raw('redoma-poster.png')],
     options: ['-cc', '-kn', '-km'],
     role: 'redoma do café em ray marching',
+  },
+  {
+    // O pôster usa a caneca.glb já publicada. -km separa o vidro e o LED, que a cena troca.
+    file: 'computador.glb',
+    script: 'scripts/blender/computador.py',
+    args: [raw('computador.glb'), raw('html-vivo-poster.png')],
+    options: ['-cc', '-kn', '-km'],
+    role: 'computador e teclado do HTML vivo',
   },
 ];
 const FIELDS = [
@@ -306,6 +322,7 @@ if (MANIFEST_ONLY) {
       ['estudio-poster', { role: 'pôster do estúdio' }],
       ['insolacao-poster', { role: 'pôster do estudo de luz' }],
       ['redoma-poster', { alpha: true, role: 'pôster do café em ray marching' }],
+      ['html-vivo-poster', { alpha: true, role: 'pôster do HTML vivo' }],
     ];
     for (const [id, settings] of posters) {
       if (existsSync(raw(`${id}.png`))) toWebp(raw(`${id}.png`), `${id}.webp`, settings);
@@ -340,12 +357,14 @@ if (MANIFEST_ONLY) {
     if (ONLY) {
       const kept = previousOutputs();
       // O manifesto guarda uma versão de cada ferramenta: a rodada parcial precisa bater com ela.
-      for (const tool of ['blender', 'gltfpack', 'ffmpeg']) {
+      for (const tool of ['blender', 'gltfpack']) {
         if (tools[tool] !== kept.previous.tools[tool])
           throw new Error(`${tool} ${tools[tool]} difere do manifesto; rode o pipeline inteiro.`);
       }
-      // Node e plataforma podem mudar: ficam anotados nas saídas desta rodada.
+      // Node, plataforma e FFmpeg (que só converte o pôster) podem mudar: ficam anotados nas saídas
+      // desta rodada.
       const builtOn = { node: tools.node, platform: tools.platform };
+      if (tools.ffmpeg !== kept.previous.tools.ffmpeg) builtOn.ffmpeg = tools.ffmpeg;
       for (const item of [...gltfOutputs, ...webpOutputs, ...fieldOutputs]) item.builtOn = builtOn;
       const merge = (before, now) => [
         ...before.filter(({ file }) => !now.some((item) => item.file === file)),
@@ -459,7 +478,7 @@ function buildManifest(tools, gltfOutputs, webpOutputs, fieldOutputs) {
         seed: 0,
         useAnimatedSeed: false,
         useDenoising: true,
-        posterSamples: { caneca: 48, estudio: 96, insolacao: 160, redoma: 128 },
+        posterSamples: { caneca: 48, estudio: 96, insolacao: 160, redoma: 128, 'html-vivo': 96 },
         storyboardSamples: 48,
         // Texturas assadas: amostras por passada.
         bakeSamples: {
@@ -469,6 +488,7 @@ function buildManifest(tools, gltfOutputs, webpOutputs, fieldOutputs) {
           'moveis-oclusao': 192,
           'predio-oclusao': 160,
           'redoma-oclusao': 256,
+          'computador-oclusao': 256,
         },
         posterResolution: [1280, 720],
         storyboardResolution: [960, 540],
