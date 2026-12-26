@@ -2992,6 +2992,21 @@ test.describe('CSS nativo em rota própria (/lab/native/) (#54)', () => {
 });
 
 test.describe('Cinema Studio (/lab/cinema/)', () => {
+  // O R2 só libera CORS para os domínios publicados; o preview local precisa do cabeçalho.
+  test.beforeEach(async ({ context }) => {
+    await context.route('https://media.cafeina.dev.br/**', async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({
+        response,
+        headers: { ...response.headers(), 'access-control-allow-origin': '*' },
+      });
+    });
+  });
+
+  test.afterEach(async ({ context }) => {
+    await context.unrouteAll({ behavior: 'ignoreErrors' });
+  });
+
   test('reprodução opcional por teclado e pausa ao reduzir movimento', async ({ page }) => {
     await page.goto('/lab/cinema/');
     const video = page.locator('#cinema video');
@@ -3021,11 +3036,32 @@ test.describe('Cinema Studio (/lab/cinema/)', () => {
     await flow.locator('button').click();
     await expect(flow.locator('video')).toHaveJSProperty('paused', false);
     await expect(muse.locator('video')).toHaveJSProperty('paused', true);
+    // O vídeo vem da rede: espere o primeiro quadro antes de trocar de versão.
+    await expect
+      .poll(() => flow.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime))
+      .toBeGreaterThan(0);
     await muse.locator('button').click();
     await expect(muse.locator('video')).toHaveJSProperty('paused', false);
     await expect(muse.locator('button')).toHaveText('Pausar');
     await expect(flow.locator('video')).toHaveJSProperty('paused', true);
     await expect(flow.locator('button')).toHaveText('Continuar com som');
+  });
+
+  test('Refil de Natal toca do R2 com som, legenda e pausa', async ({ page }) => {
+    await page.goto('/lab/cinema/');
+    const figure = page.locator('#refil-de-natal figure');
+    const video = figure.locator('video');
+    const button = figure.locator('button');
+    await expect(video).toHaveJSProperty('paused', true);
+    await expect(video.locator('track[kind=captions]')).toHaveCount(1);
+    await button.click();
+    await expect
+      .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+      .toBeGreaterThan(0);
+    await expect(button).toHaveText('Pausar');
+    await button.click();
+    await expect(video).toHaveJSProperty('paused', true);
+    await expect(button).toHaveText('Continuar com som');
   });
 
   test('mantém o filme e a descrição acessíveis sem JavaScript', async ({ browser }) => {

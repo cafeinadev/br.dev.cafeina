@@ -137,7 +137,8 @@ allOk =
         throw Error('Manifesto ausente em ' + dir);
     }
     for (const file of files) verifyManifest(dirname(file));
-    return files.length + ' lotes';
+    execNode('node', ['scripts/media-upload.mjs', '--check']);
+    return files.length + ' lotes + manifesto R2 de vídeos';
   }) && allOk;
 
 allOk =

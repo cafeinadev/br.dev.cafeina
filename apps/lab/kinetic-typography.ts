@@ -7,7 +7,7 @@ import type {
   KineticUnit,
 } from './kinetic-snippets';
 import luzPosterSrc from './media/luz-de-estudio-poster.webp';
-import luzVideoSrc from './media/luz-de-estudio.mp4';
+const luzVideoSrc = 'https://media.cafeina.dev.br/videos/luz-de-estudio.270761766527.mp4';
 import bravoSrc from './media/industrial/bravo-wide.webp';
 import particulasSrc from './media/particulas.svg';
 
