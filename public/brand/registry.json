@@ -1023,6 +1023,10 @@
         {
           "id": "ultima-sessao",
           "title": "A Última Sessão."
+        },
+        {
+          "id": "refil-de-natal",
+          "title": "Refil de Natal."
         }
       ],
       "area": "creative-lab",

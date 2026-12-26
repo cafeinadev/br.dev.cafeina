@@ -96,6 +96,19 @@
       "durationSeconds": 35.106,
       "contentType": "video/mp4",
       "hosted": "r2"
+    },
+    {
+      "id": "refil-de-natal-540",
+      "localPath": "apps/lab/media/cinema-refil-natal/refil-de-natal-540.mp4",
+      "key": "videos/refil-de-natal-540.78ce913af3d9.mp4",
+      "url": "https://media.cafeina.dev.br/videos/refil-de-natal-540.78ce913af3d9.mp4",
+      "bytes": 1672462,
+      "sha256": "78ce913af3d99ce0aa3be341b3daead7cc56e3fd7de80a19e6f7a74ccf9661ea",
+      "width": 540,
+      "height": 960,
+      "durationSeconds": 33.5,
+      "contentType": "video/mp4",
+      "hosted": "r2"
     }
   ]
 }
