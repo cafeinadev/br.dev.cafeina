@@ -142,6 +142,16 @@ O botão **Menu** do topo do Lab abre uma colmeia em tela cheia, com um hexágon
 - **Página:** `apps/lab/lab-menu.ts` monta um `<dialog>`. Ponteiro e foco acendem o hexágono, as setas andam para o vizinho, `Esc` fecha e o foco volta ao botão. O estúdio da página atual já abre em destaque.
 - **Economia:** nada do menu entra no JS inicial. O Rive chega quando o ponteiro alcança o botão ou o menu abre. Sem WASM ou com `prefers-reduced-motion` fica o pôster, com um anel no estúdio em destaque. Sem JavaScript, o botão leva à grade de estúdios da home.
 
+### Navegação antecipada no Lab (Speculation Rules)
+
+Cada página do Lab declara um `<script type="speculationrules">`, e o Chrome e o Edge baixam o HTML do estúdio antes do clique (#201). As regras ficam em `scripts/speculation.mjs`, o Vite as escreve no build com as rotas do `routes.json`, e o `site:audit` recusa página do Lab sem elas ou com regras diferentes.
+
+- **Ponteiro:** `moderate`, com cerca de 200 ms sobre um link da home, da colmeia ou da Command Palette, ou o toque.
+- **Teclado:** `moderate` não reage ao foco. Uma segunda regra, `immediate`, antecipa o link com foco visível e a opção selecionada na paleta, sem espera.
+- **Só o documento:** é `prefetch`, não `prerender`. Nenhum módulo do destino roda, e vídeos e modelos continuam esperando o gesto ou a viewport. **Menu** e **Buscar** ficam de fora, porque abrem um diálogo.
+- **Paleta:** os resultados que levam a uma página são links. A paleta fecha só na troca de página, porque o navegador descarta o prefetch de um link escondido.
+- **Sem suporte:** Firefox e Safari ignoram as regras e navegam como antes. Com economia de dados ligada, o próprio Chrome desliga a antecipação. Nada disso usa JavaScript inicial.
+
 ### Home do Lab: Hero e menu de estúdios
 
 - **Hero:** `apps/lab/hero-rings.ts` controla a escultura de `aneis.webp`, desenhada em Canvas 2D. Ela gira ao entrar e repousa. O ponteiro a inclina e acende os anéis próximos, o clique solta um pulso, e cada grupo do menu abaixo dá outra forma a ela. Só redesenha enquanto algo muda. O botão “Pausar anéis” congela a escultura. Sem JavaScript ou com `prefers-reduced-motion` fica a foto.

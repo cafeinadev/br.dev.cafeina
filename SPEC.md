@@ -9,7 +9,7 @@ Documentos vizinhos: [DESIGN.md](DESIGN.md) (identidade visual e tokens), [READM
 1. **Conteúdo primeiro.** Toda página funciona sem JavaScript, com HTML semântico. O JavaScript melhora a experiência, mas nunca é a única forma de chegar ao conteúdo.
 2. **A landing é leve.** HTML e CSS puros, zero JavaScript de módulo, sem Three.js, GSAP, Rive ou shaders. Experimentos moram no Lab.
 3. **Plataforma antes de biblioteca.** Use CSS (incluindo scroll-driven animations e view transitions), WAAPI, Web Audio, WebGL2 e WebGPU antes de qualquer dependência.
-4. **Tudo sob demanda.** Código pesado só chega com um gesto do usuário (clique) ou quando a seção entra na viewport, num chunk com orçamento próprio.
+4. **Tudo sob demanda.** Código pesado só chega com um gesto do usuário (clique) ou quando a seção entra na viewport, num chunk com orçamento próprio. A navegação antecipada do Lab baixa só o HTML do destino (`prefetch`, nunca `prerender`), com as regras de `scripts/speculation.mjs`.
 5. **Movimento é opcional.** `prefers-reduced-motion: reduce` sempre leva a um estado final imediato ou a um quadro estático.
 
 ## Dependências de produção
