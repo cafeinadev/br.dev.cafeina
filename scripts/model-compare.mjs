@@ -2,7 +2,9 @@
 // mesma luz, para conferir se o navegador entrega o que foi modelado.
 // Uso: npm run build:creative-lab && npm run model:compare [-- --out <pasta>]
 // Para cada cena grava <cena>.png (Blender, navegador e diferença ampliada 4×) em
-// dist/model-compare/ e imprime a diferença média por canal. É só um relatório: a revisão é visual.
+// dist/model-compare/ e imprime a diferença média por canal. Com --baseline <pasta> também valida a mudança entre quadros.
+import { execFileSync } from 'node:child_process';
+import { compareRgba, loadLock } from './provenance.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
@@ -10,6 +12,9 @@ import { preview } from 'vite';
 
 const outIndex = process.argv.indexOf('--out');
 const OUT = resolve(outIndex > 0 ? process.argv[outIndex + 1] : 'dist/model-compare');
+const baselineIndex = process.argv.indexOf('--baseline');
+const baseline = baselineIndex > 0 && resolve(process.argv[baselineIndex + 1]);
+if (baseline === OUT) throw new Error('Escolha pastas diferentes para --baseline e --out.');
 const SIZE = { width: 1280, height: 720 };
 
 const SCENES = [
@@ -112,6 +117,36 @@ async function compare(browser, origin, scene) {
   const file = join(OUT, `${scene.id}.png`);
   writeFileSync(file, Buffer.from(result.png, 'base64'));
   await page.close();
+  // O centro do tríptico é o primeiro quadro da cena. Compare versões dele
+  // sob a mesma GPU, com o limite de pixels do pipeline, sem confundir com
+  // a diferença de iluminação entre o Cycles e o navegador.
+  if (baseline) {
+    const frame = (path) =>
+      execFileSync(
+        'ffmpeg',
+        [
+          '-v',
+          'error',
+          '-i',
+          path,
+          '-vf',
+          `crop=${SIZE.width}:${SIZE.height}:${SIZE.width}:0`,
+          '-f',
+          'rawvideo',
+          '-pix_fmt',
+          'rgba',
+          '-',
+        ],
+        { maxBuffer: SIZE.width * SIZE.height * 4 },
+      );
+    const delta = compareRgba(
+      frame(join(baseline, `${scene.id}.png`)),
+      frame(file),
+      loadLock().tolerance.webp,
+    );
+    console.log(scene.id, delta);
+    if (!delta.ok) process.exitCode = 1;
+  }
   return `${scene.id}: diferença média de ${result.mean.toFixed(1)}/255 por canal (${file})`;
 }
 
@@ -120,12 +155,12 @@ process.env.APP = 'creative-lab';
 const server = await preview({
   configFile: resolve('vite.config.js'),
   root: resolve('apps/lab'),
-  preview: { port: 4599, host: '127.0.0.1', strictPort: true },
+  preview: { port: 4599, host: '127.0.0.1' },
 });
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 try {
   for (const scene of SCENES) {
-    console.log(await compare(browser, 'http://127.0.0.1:4599', scene));
+    console.log(await compare(browser, server.resolvedUrls.local[0].replace(/\/$/, ''), scene));
   }
 } finally {
   await browser.close();

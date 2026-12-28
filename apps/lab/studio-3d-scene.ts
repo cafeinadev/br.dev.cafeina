@@ -124,7 +124,7 @@ export async function createStudioScene(
   fill.position.set(2.4, 1, 2.8);
   scene.add(key, key.target, rim, fill);
 
-  const gltf = await loadGltf(modelUrl);
+  const gltf = await loadGltf(modelUrl, Promise.resolve(renderer));
   scene.add(gltf.scene);
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((child) => {

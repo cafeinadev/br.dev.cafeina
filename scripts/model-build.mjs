@@ -24,6 +24,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { atlasModels, packAtlas } from './model-atlas.mjs';
 import { loadRoutes } from './routes.mjs';
 import {
   describeGlb,
@@ -90,6 +91,11 @@ const MODELS = [
 
 // Entradas de marca e roteiro lidas pelos scripts do Blender.
 const INPUTS = [
+  {
+    path: 'scripts/model-atlas.mjs',
+    license: 'projeto Cafeína Dev (código do repositório)',
+    note: 'compressão KTX2 dos atlas após meshopt',
+  },
   {
     path: 'public/brand/logos/simbolo-amarelo.svg',
     license: 'projeto Cafeína Dev (marca)',
@@ -252,6 +258,7 @@ const tools = MANIFEST_ONLY
   ? null
   : {
       blender: blenderVersion(),
+      basisu: LOCK.tools.basisu.version,
       gltfpack: JSON.parse(readFileSync(resolve('node_modules/gltfpack/package.json'), 'utf8'))
         .version,
       ffmpeg: ffmpegVersion(),
@@ -271,7 +278,13 @@ if (MANIFEST_ONLY) {
     mkdirSync(OUT_DIR, { recursive: true });
     const gltfOutputs = ACTIVE.map(({ file, role, options }) => {
       const path = join(OUT_DIR, file);
-      run(GLTFPACK, ['-i', raw(file), '-o', path, ...options]);
+      const atlas = atlasModels.includes(file);
+      const packed = atlas ? raw('meshopt.glb') : path;
+      run(GLTFPACK, ['-i', raw(file), '-o', packed, ...options]);
+      if (atlas) {
+        const glb = packAtlas(readFileSync(packed), work, LOCK.tools.basisu);
+        writeFileSync(path, glb);
+      }
       return { file, role, options, path };
     });
 
@@ -357,11 +370,11 @@ if (MANIFEST_ONLY) {
     if (ONLY) {
       const kept = previousOutputs();
       // O manifesto guarda uma versão de cada ferramenta: a rodada parcial precisa bater com ela.
-      for (const tool of ['blender', 'gltfpack']) {
+      for (const tool of ['blender', 'gltfpack', 'basisu']) {
         if (tools[tool] !== kept.previous.tools[tool])
           throw new Error(`${tool} ${tools[tool]} difere do manifesto; rode o pipeline inteiro.`);
       }
-      // Node, plataforma e FFmpeg (que só converte o pôster) podem mudar: ficam anotados nas saídas
+      // Node, plataforma e FFmpeg (que converte o pôster e os atlas) podem mudar: ficam anotados nas saídas
       // desta rodada.
       const builtOn = { node: tools.node, platform: tools.platform };
       if (tools.ffmpeg !== kept.previous.tools.ffmpeg) builtOn.ffmpeg = tools.ffmpeg;
@@ -410,7 +423,10 @@ function buildManifest(tools, gltfOutputs, webpOutputs, fieldOutputs) {
       sha256: sha256Buffer(buffer),
       ...(item.builtOn ? { builtOn: item.builtOn } : {}),
       determinism: TOLERANCE_OUTPUTS.has(item.file) ? 'tolerance' : 'hash',
-      parameters: { gltfpack: item.options },
+      parameters: {
+        gltfpack: item.options,
+        ...(atlasModels.includes(item.file) ? { basisu: LOCK.tools.basisu } : {}),
+      },
       geometry: describeGlb(buffer),
     });
   }

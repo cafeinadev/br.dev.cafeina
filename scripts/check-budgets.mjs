@@ -17,6 +17,8 @@ const {
   threeRuntime,
   riveRuntime,
   riveWasm,
+  basisWasm,
+  basisRuntime,
   modelBytes,
   optInVendorPrefixes,
 } = manifest.bundles;
@@ -192,7 +194,11 @@ for (const file of jsFiles) {
 
   // Cena 3D (Blender + Three.js) tem teto próprio, maior que o dos outros módulos.
   const isScene3d = scene3d.chunkPrefixes.some((prefix) => file.startsWith(prefix));
-  const limit = isScene3d ? scene3d : lazyModule;
+  const limit = file.startsWith(basisRuntime.chunkPrefix)
+    ? basisRuntime
+    : isScene3d
+      ? scene3d
+      : lazyModule;
   if (!isOptInVendor && (rawBytes > limit.rawBytes || gzipBytes > limit.gzipBytes)) {
     console.error(
       `Orçamento de ${isScene3d ? 'cena 3D' : 'módulo'} excedido em ${file}: ${rawBytes} B raw / ${gzipBytes} B gzip (limite ${limit.rawBytes} B / ${limit.gzipBytes} B).`,
@@ -216,24 +222,24 @@ for (const file of readdirSync(ASSETS_DIR).filter((name) => /\.(glb|sdf)$/.test(
 if (modelLines.length)
   reportLines.push('Modelos glTF (meshopt) e campos de distância:', ...modelLines);
 
-// WASM do Rive (#66): teto próprio, e é o único .wasm permitido no build.
-for (const file of readdirSync(ASSETS_DIR).filter((name) => name.endsWith('.wasm'))) {
+// Somente Rive e o transcoder local do KTX2Loader podem emitir WASM.
+const wasmFiles = readdirSync(ASSETS_DIR).filter((name) => name.endsWith('.wasm'));
+for (const file of wasmFiles) {
+  const limit = [riveWasm, basisWasm].find(({ filePrefix }) => file.startsWith(filePrefix));
+  if (!limit) throw new Error(`WASM não permitido: ${file}`);
   const buf = readFileSync(join(ASSETS_DIR, file));
   const gzipBytes = gzipSync(buf).length;
-  if (!file.startsWith(riveWasm.filePrefix)) {
-    console.error(`WASM fora da exceção do Rive: ${file}.`);
-    process.exit(1);
-  }
-  if (buf.length > riveWasm.rawBytes || gzipBytes > riveWasm.gzipBytes) {
-    console.error(
-      `WASM do Rive acima do teto em ${file}: ${buf.length} B raw / ${gzipBytes} B gzip (limite ${riveWasm.rawBytes} B / ${riveWasm.gzipBytes} B).`,
+  if (buf.length > limit.rawBytes || gzipBytes > limit.gzipBytes)
+    throw new Error(
+      `WASM acima do teto em ${file}: ${buf.length} B raw / ${gzipBytes} B gzip (limite ${limit.rawBytes} B / ${limit.gzipBytes} B).`,
     );
-    process.exit(1);
-  }
-  reportLines.push(
-    `WASM do Rive: ${file}: ${formatKb(buf.length)} raw | ${formatKb(gzipBytes)} gzip (${Math.round((gzipBytes / riveWasm.gzipBytes) * 100)}% do teto)`,
-  );
+  reportLines.push(`WASM: ${file}: ${formatKb(buf.length)} raw | ${formatKb(gzipBytes)} gzip`);
 }
+if (
+  !wasmFiles.some((name) => name.startsWith(basisWasm.filePrefix)) ||
+  !jsFiles.some((name) => name.startsWith(basisRuntime.chunkPrefix))
+)
+  throw new Error('Transcoder local KTX2 ausente (JS ou WASM).');
 
 // Landing (#50): HTML + CSS sem JavaScript de módulo e imagens dentro do teto de mídia.
 const LANDING_ROOT = resolve('dist/landing');

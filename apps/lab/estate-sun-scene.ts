@@ -60,9 +60,13 @@ export async function createSunScene(
   forceWebGL: boolean,
   options: { instant: boolean },
 ): Promise<SunScene> {
+  const setup = createRenderer(canvas, forceWebGL);
   const [{ renderer, backend }, gltf] = await Promise.all([
-    createRenderer(canvas, forceWebGL),
-    loadGltf(modelUrl),
+    setup,
+    loadGltf(
+      modelUrl,
+      setup.then((created) => created.renderer),
+    ),
   ]);
   const modest = isSoftwareGpu();
   if (modest) renderer.setPixelRatio(0.5);

@@ -416,9 +416,13 @@ export async function createEstateScene(
   forceWebGL: boolean,
   options: { instant: boolean; rooms: Room[]; onFrame(): void },
 ): Promise<EstateScene> {
+  const setup = createRenderer(canvas, forceWebGL);
   const [{ renderer, backend }, gltf] = await Promise.all([
-    createRenderer(canvas, forceWebGL),
-    loadGltf(modelUrl),
+    setup,
+    loadGltf(
+      modelUrl,
+      setup.then((created) => created.renderer),
+    ),
   ]);
   const modest = isSoftwareGpu();
   if (modest) renderer.setPixelRatio(0.5);

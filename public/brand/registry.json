@@ -1536,6 +1536,7 @@
           "scroll-narrative",
           "studio-3d",
           "three-runtime",
+          "basis_transcoder",
           "rive-runtime",
           "rive-mark",
           "rive-motion",
