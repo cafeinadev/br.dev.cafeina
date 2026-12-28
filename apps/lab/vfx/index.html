@@ -370,7 +370,8 @@
             Até <strong>100 mil partículas</strong> integradas na GPU por um
             <code>@compute</code> WGSL a cada quadro, sem ida e volta à CPU: um campo de fluxo
             analítico (ou um vórtice) move cada partícula, e um <em>render pass</em> as desenha como
-            quads instanciados em âmbar com mistura aditiva.
+            quads instanciados em âmbar com mistura aditiva. Em GPU de software, usa pontos em
+            meia resolução para manter a página responsiva.
           </p>
           <dl class="experiment__notes">
             <dt>Meta de desempenho</dt>
