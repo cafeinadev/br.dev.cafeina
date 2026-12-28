@@ -522,7 +522,7 @@ function ensureDialog(): HTMLDialogElement {
       <button type="button" class="cmd-filter" data-cmd-cat="snippet" aria-pressed="false">Snippets</button>
     </div>
     <div class="cmd-body">
-      <ul id="cd-cmd-list" class="cmd-list" role="listbox" aria-label="Comandos disponíveis"></ul>
+      <div id="cd-cmd-list" class="cmd-list" role="listbox" aria-label="Comandos disponíveis"></div>
       <p id="cd-cmd-empty" class="cmd-empty" hidden>Nenhum comando encontrado para esta busca.</p>
     </div>
     <div class="cmd-foot">
@@ -534,13 +534,13 @@ function ensureDialog(): HTMLDialogElement {
   dialogEl = dlg;
 
   const input = dlg.querySelector<HTMLInputElement>('#cd-cmd-input')!;
-  const list = dlg.querySelector<HTMLUListElement>('#cd-cmd-list')!;
+  const list = dlg.querySelector<HTMLDivElement>('#cd-cmd-list')!;
   const empty = dlg.querySelector<HTMLParagraphElement>('#cd-cmd-empty')!;
   const live = dlg.querySelector<HTMLParagraphElement>('#cd-cmd-live')!;
   const filters = Array.from(dlg.querySelectorAll<HTMLButtonElement>('[data-cmd-cat]'));
 
   const syncSelectionDom = () => {
-    const options = Array.from(list.querySelectorAll<HTMLLIElement>('[role="option"]'));
+    const options = Array.from(list.querySelectorAll<HTMLElement>('[role="option"]'));
     options.forEach((opt, i) => {
       const selected = i === activeIndex;
       opt.setAttribute('aria-selected', String(selected));
@@ -582,7 +582,10 @@ function ensureDialog(): HTMLDialogElement {
         const dot = item.swatch
           ? `<span class="cmd-swatch" style="background:${item.swatch}" aria-hidden="true"></span>`
           : '';
-        return `<li class="cmd-option" role="option" id="cd-cmd-opt-${idx}" aria-selected="${idx === activeIndex}" data-cmd-idx="${idx}"><div class="cmd-option__main"><span class="cmd-option__title">${dot}${item.title}</span><span class="cmd-option__meta">${item.meta}</span></div><span class="cmd-option__badge">${BADGE_LABEL[item.category]}</span></li>`;
+        // Links nativos entram nas regras de prefetch. O foco permanece no combobox.
+        const tag = item.href ? 'a' : 'div';
+        const link = item.href ? ` href="${publicHref(item.href)}" tabindex="-1"` : '';
+        return `<${tag}${link} class="cmd-option" role="option" id="cd-cmd-opt-${idx}" aria-selected="${idx === activeIndex}" data-cmd-idx="${idx}"><div class="cmd-option__main"><span class="cmd-option__title">${dot}${item.title}</span><span class="cmd-option__meta">${item.meta}</span></div><span class="cmd-option__badge">${BADGE_LABEL[item.category]}</span></${tag}>`;
       })
       .join('');
 
@@ -597,7 +600,6 @@ function ensureDialog(): HTMLDialogElement {
       live.textContent = msg;
       onExecuteObserver?.(msg);
       closeDialog();
-      window.location.assign(publicHref(item.href));
       return;
     }
     if (item.payload) {
@@ -625,7 +627,7 @@ function ensureDialog(): HTMLDialogElement {
   dlg.querySelector('#cd-cmd-close')?.addEventListener('click', closeDialog);
   dlg.addEventListener('click', (e) => {
     if (e.target === dlg) closeDialog();
-    const option = (e.target as HTMLElement).closest<HTMLLIElement>('[data-cmd-idx]');
+    const option = (e.target as HTMLElement).closest<HTMLElement>('[data-cmd-idx]');
     if (option) {
       const idx = Number(option.dataset.cmdIdx);
       activeIndex = idx;
@@ -672,7 +674,7 @@ function ensureDialog(): HTMLDialogElement {
       syncSelectionDom();
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      void executeItem(currentFiltered[activeIndex]);
+      list.querySelector<HTMLElement>('[aria-selected="true"]')?.click();
     } else if (e.key === 'Escape') {
       e.preventDefault();
       closeDialog();

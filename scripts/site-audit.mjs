@@ -22,6 +22,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { OG_FILE } from './og-export.mjs';
 import { loadRoutes } from './routes.mjs';
@@ -79,6 +80,24 @@ const decode = (value) =>
 
 // ---------------------------------------------------------------------------------------------
 // Extração
+
+function labPrefetchError(html, paths) {
+  const body = html.replace(/<!--[\s\S]*?-->/g, '');
+  const scripts = [
+    ...body.matchAll(
+      /<script\b[^>]*\stype\s*=\s*["']speculationrules["'][^>]*>([\s\S]*?)<\/script>/gi,
+    ),
+  ];
+  if (scripts.length !== 1) return 'esperado um script speculationrules';
+  const expected = { prefetch: [{ where: { href_matches: paths }, eagerness: 'moderate' }] };
+  try {
+    if (!isDeepStrictEqual(JSON.parse(scripts[0][1]), expected))
+      return 'speculationrules deve limitar o prefetch moderado às rotas do Lab';
+  } catch {
+    return 'JSON de speculationrules inválido';
+  }
+  return null;
+}
 
 /** Referências de uma página HTML: { kind, value }. */
 export function htmlRefs(html) {
@@ -346,7 +365,9 @@ const globMatch = (pattern, value) => patternMatches(pattern, value);
 
 /** Roda a auditoria e devolve o relatório por site e por rota. */
 export function audit({ distRoot, root = ROOT, siteIds = null, config = loadConfig(root) } = {}) {
-  const sites = siteList(loadRoutes(root)).map((site) => ({
+  const manifest = loadRoutes(root);
+  const labPaths = manifest.apps['creative-lab'].routes.map(({ path }) => path);
+  const sites = siteList(manifest).map((site) => ({
     ...site,
     loaded: loadSite(distRoot, site),
   }));
@@ -383,6 +404,10 @@ export function audit({ distRoot, root = ROOT, siteIds = null, config = loadConf
       routes[route] = entry;
       mark(site, file);
       const html = readFileSync(join(loaded.root, file), 'utf8');
+      if (site.id === 'creative-lab') {
+        const error = labPrefetchError(html, labPaths);
+        if (error) entry.errors.push(error);
+      }
       const refs = htmlRefs(html);
       const ogImages = new Map();
       for (const ref of refs) {

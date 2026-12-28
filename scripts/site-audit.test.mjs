@@ -7,6 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
+import { loadRoutes } from './routes.mjs';
 import {
   audit,
   checkExternal,
@@ -236,6 +237,29 @@ test('o Lab é lido do próprio build quando existe', () => {
   assert.deepEqual(localErrors(run(root)), []);
   const report = run(root, baseConfig(), null);
   assert.ok(report.sites['creative-lab'].routes['/film/']);
+});
+
+test('o Lab exige speculationrules válido e apenas prefetch moderado nas rotas do manifesto', () => {
+  const root = fixture('prefetch', { labDist: 'creative-lab' });
+  const paths = loadRoutes().apps['creative-lab'].routes.map(({ path }) => path);
+  const rule = { where: { href_matches: paths }, eagerness: 'moderate' };
+  const script = (rules) => `<script type="speculationrules">${JSON.stringify(rules)}</script>`;
+  const valid = script({ prefetch: [rule] });
+  const errors = (html) => {
+    write(root, 'creative-lab/film/index.html', html);
+    return run(root, baseConfig(), null).sites['creative-lab'].routes['/film/'].errors;
+  };
+  assert.deepEqual(errors(valid), []);
+  for (const html of [
+    '<!--' + valid + '-->',
+    valid + valid,
+    '<script type="speculationrules">{</script>',
+    script({ prerender: [rule] }),
+    script({ prefetch: [{ ...rule, eagerness: 'eager' }] }),
+    script({ prefetch: [{ ...rule, where: { href_matches: ['/*'] } }] }),
+  ]) {
+    assert.match(errors(html).join(' '), /speculationrules/);
+  }
 });
 
 test('links externos: 404 é quebra; rede, timeout, 429 e 5xx são indisponibilidade transitória', async () => {

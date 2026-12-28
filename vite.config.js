@@ -56,6 +56,27 @@ function publicLinks(html) {
     );
 }
 
+// O prefetch baixa apenas o documento. O navegador decide se antecipa a navegação
+// (inclusive em economia de dados), sem executar os módulos do destino nem baixar mídia.
+function labPrefetchPlugin() {
+  const routes = manifest.apps['creative-lab'].routes;
+  const files = new Set(routes.map(({ file }) => resolve(root, file)));
+  const paths = routes.map((route) => (isLab ? route.path : route.integrationPath));
+  const rules = { prefetch: [{ where: { href_matches: paths }, eagerness: 'moderate' }] };
+  return {
+    name: 'cafeina-lab-prefetch',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { filename }) {
+        if (!files.has(filename)) return html;
+        return [
+          { tag: 'script', attrs: { type: 'speculationrules' }, children: JSON.stringify(rules) },
+        ];
+      },
+    },
+  };
+}
+
 function siteMetadata() {
   const { origin } = site;
   return {
@@ -218,6 +239,7 @@ export default defineConfig({
   plugins: [
     !isLanding && htmlPartialsPlugin(resolve(root, 'apps/lab/partials')),
     (isLab || app === 'integration') && codeHighlightPlugin(),
+    (isLab || app === 'integration') && labPrefetchPlugin(),
     htmlIndentationPlugin(),
     !isLanding && !isLab && sitePagePaths(),
     app !== 'integration' && siteMetadata(),
