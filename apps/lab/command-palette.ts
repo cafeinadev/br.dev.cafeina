@@ -599,7 +599,10 @@ function ensureDialog(): HTMLDialogElement {
       const msg = `Navegando para ${item.title} (${item.href}).`;
       live.textContent = msg;
       onExecuteObserver?.(msg);
-      closeDialog();
+      // Em outra página, a paleta fecha só na troca (abaixo): um link escondido antes disso faz o
+      // navegador descartar o prefetch dele.
+      if (new URL(publicHref(item.href), location.href).pathname === location.pathname)
+        closeDialog();
       return;
     }
     if (item.payload) {
@@ -623,6 +626,9 @@ function ensureDialog(): HTMLDialogElement {
     e.preventDefault();
     closeDialog();
   });
+
+  // pageswap vem antes da captura da View Transition; pagehide cobre quem não tem o evento.
+  for (const type of ['pageswap', 'pagehide']) addEventListener(type, closeDialog);
 
   dlg.querySelector('#cd-cmd-close')?.addEventListener('click', closeDialog);
   dlg.addEventListener('click', (e) => {

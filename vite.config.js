@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { highlightCode } from './scripts/code-highlight.mjs';
 import { loadRoutes, sitemapXml } from './scripts/routes.mjs';
+import { labSpeculationRules } from './scripts/speculation.mjs';
 import { PHOTO_LIMIT, VIDEO_LIMIT } from './scripts/media-limits.mjs';
 import { defineConfig } from 'vite';
 
@@ -62,16 +63,14 @@ function labPrefetchPlugin() {
   const routes = manifest.apps['creative-lab'].routes;
   const files = new Set(routes.map(({ file }) => resolve(root, file)));
   const paths = routes.map((route) => (isLab ? route.path : route.integrationPath));
-  const rules = { prefetch: [{ where: { href_matches: paths }, eagerness: 'moderate' }] };
+  const rules = JSON.stringify(labSpeculationRules(paths));
   return {
     name: 'cafeina-lab-prefetch',
     transformIndexHtml: {
       order: 'post',
       handler(html, { filename }) {
         if (!files.has(filename)) return html;
-        return [
-          { tag: 'script', attrs: { type: 'speculationrules' }, children: JSON.stringify(rules) },
-        ];
+        return [{ tag: 'script', attrs: { type: 'speculationrules' }, children: rules }];
       },
     },
   };

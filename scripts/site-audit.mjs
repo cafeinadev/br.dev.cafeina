@@ -27,6 +27,7 @@ import { pathToFileURL } from 'node:url';
 import { OG_FILE } from './og-export.mjs';
 import { loadRoutes } from './routes.mjs';
 import { parseRedirects, resolveRedirect } from './site-dist.mjs';
+import { labSpeculationRules } from './speculation.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 export const CONFIG_FILE = 'site-audit.json';
@@ -89,10 +90,9 @@ function labPrefetchError(html, paths) {
     ),
   ];
   if (scripts.length !== 1) return 'esperado um script speculationrules';
-  const expected = { prefetch: [{ where: { href_matches: paths }, eagerness: 'moderate' }] };
   try {
-    if (!isDeepStrictEqual(JSON.parse(scripts[0][1]), expected))
-      return 'speculationrules deve limitar o prefetch moderado às rotas do Lab';
+    if (!isDeepStrictEqual(JSON.parse(scripts[0][1]), labSpeculationRules(paths)))
+      return 'speculationrules difere das regras de scripts/speculation.mjs para as rotas do Lab';
   } catch {
     return 'JSON de speculationrules inválido';
   }
