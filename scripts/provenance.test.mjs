@@ -130,7 +130,7 @@ test('manifestos reais validam offline, sem pesos nem credenciais', () => {
   const model = verifyManifest(MODEL_MANIFEST, { checkGit: false, lock });
   assert.equal(model.pipeline, 'model-build');
   assert.equal(model.outputs, 19);
-  assert.equal(model.inputs, 7);
+  assert.equal(model.inputs, 8);
   assert.ok(verifyTrackedFiles(ROOT, lock) > 0);
 });
 
@@ -238,6 +238,7 @@ test('lock fixa Python 3.13, Blender, FFmpeg, gltfpack e tolerâncias', () => {
   assert.equal(lock.tools.blender.version, '5.3.1');
   assert.equal(lock.tools.ffmpeg.version, '9.0.2');
   assert.equal(lock.tools.gltfpack.version, '1.3.0');
+  assert.equal(lock.tools.basisu.version, '2.50.0');
   assert.ok(lock.tolerance.webp.changedPixelRatioMax <= 0.01);
   assert.ok(lock.tolerance.glb.boundsAbsMax <= 0.001);
 });
@@ -260,5 +261,28 @@ test('model-build --manifest-only refaz o manifesto sem Blender e sem mudar o co
     assert.deepEqual(strip(rewritten), strip(manifest));
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('atlas da maquete, prédio e estúdio incluem KTX2 com mipmaps e codec apropriado', () => {
+  for (const file of ['estudio.glb', 'moveis.glb', 'predio.glb']) {
+    const glb = readFileSync(join(ROOT, 'apps/lab/media', file));
+    const end = 20 + glb.readUInt32LE(12);
+    const json = JSON.parse(glb.subarray(20, end));
+    assert.ok(json.extensionsRequired.includes('KHR_texture_basisu'));
+    assert.ok(!json.extensionsUsed.includes('EXT_texture_webp'));
+    assert.ok(json.images.length);
+    for (const { name, mimeType, bufferView } of json.images) {
+      assert.equal(mimeType, 'image/ktx2');
+      const view = json.bufferViews[bufferView];
+      const start = end + 8 + view.byteOffset;
+      const ktx = glb.subarray(start, start + view.byteLength);
+      assert.equal(ktx.subarray(0, 12).toString('hex'), 'ab4b5458203230bb0d0a1a0a');
+      const size = Math.max(ktx.readUInt32LE(20), ktx.readUInt32LE(24));
+      assert.equal(ktx.readUInt32LE(40), Math.log2(size) + 1);
+      const dfd = ktx.readUInt32LE(48);
+      // KHR_DF_MODEL_UASTC / KHR_DF_MODEL_ETC1S.
+      assert.equal(ktx[dfd + 12], /^(luz-|normal|terreno$)/.test(name) ? 166 : 163);
+    }
   }
 });

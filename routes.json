@@ -344,7 +344,17 @@
       "filePrefix": "rive-",
       "rawBytes": 1000000,
       "gzipBytes": 420000,
-      "note": "WASM do Rive (#66): único .wasm permitido no build."
+      "note": "WASM do Rive (#66)."
+    },
+    "basisWasm": {
+      "filePrefix": "basis_transcoder-",
+      "rawBytes": 540000,
+      "gzipBytes": 260000
+    },
+    "basisRuntime": {
+      "chunkPrefix": "basis_transcoder-",
+      "rawBytes": 60000,
+      "gzipBytes": 20000
     },
     "scene3d": {
       "chunkPrefixes": [
@@ -401,6 +411,7 @@
       "scroll-narrative",
       "studio-3d",
       "three-runtime",
+      "basis_transcoder",
       "rive-runtime",
       "rive-mark",
       "rive-motion",

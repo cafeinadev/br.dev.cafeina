@@ -2052,13 +2052,22 @@ test.describe('Estúdio 3D navegável (/lab/spatial/) (#74)', () => {
     await expect(page.locator('#st-load')).toBeVisible({ timeout: SPATIAL_MOUNT_TIMEOUT });
     // A cena e o modelo do estúdio só depois do clique; o three-runtime pode já ter vindo com
     // o Spatial Design, que usa o Three.js como motor padrão.
-    expect(requested.filter((url) => /studio-3d-scene|estudio-.*\.glb/.test(url))).toEqual([]);
+    expect(
+      requested.filter((url) => /studio-3d-scene|basis_transcoder|estudio-.*\.glb/.test(url)),
+    ).toEqual([]);
     expect((await new AxeBuilder({ page }).include('#studio-3d').analyze()).violations).toEqual([]);
 
     await page.locator('#st-load').click();
     const stage = page.locator('#st-stage');
     await expect(stage).toHaveAttribute('data-backend', /^(WebGPU|WebGL2)$/, { timeout: 30_000 });
     expect(requested.some((url) => /estudio-.*\.glb/.test(url))).toBe(true);
+    const basis = requested
+      .filter((url) => url.includes('basis_transcoder-'))
+      .map((url) => new URL(url));
+    expect(basis.every((url) => url.origin === new URL(page.url()).origin)).toBe(true);
+    for (const extension of ['.js', '.wasm']) {
+      expect(basis.some((url) => url.pathname.endsWith(extension))).toBe(true);
+    }
     await expect(page.locator('#st-poster')).toBeHidden();
     const hotspots = page.locator('.st-hotspot');
     await expect(hotspots).toHaveCount(6);
@@ -3171,12 +3180,18 @@ test.describe('Real Estate (/lab/real-estate/)', () => {
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1280, height: 900 });
+    const requested: string[] = [];
+    page.on('request', (request) => requested.push(request.url()));
     await page.goto('/lab/real-estate/#ficha-plantas');
     const root = page.locator('[data-plan3d]');
     const status = root.locator('[data-plan3d-status]');
     await expect(root.locator('canvas')).toBeHidden();
+    // Os móveis e os atlas em KTX2 só chegam depois do clique (#203).
+    expect(requested.filter((url) => /estate-3d-scene|moveis-.*\.glb/.test(url))).toEqual([]);
     await root.getByRole('button', { name: 'Ver maquete 3D' }).click();
     await expect(root).toHaveAttribute('data-backend', /WebGPU|WebGL2/, { timeout: 30_000 });
+    expect(requested.some((url) => /moveis-.*\.glb/.test(url))).toBe(true);
+    expect(requested.some((url) => /basis_transcoder-.*\.wasm/.test(url))).toBe(true);
     await expect(root.locator('canvas')).toBeFocused();
     const rooms = root.locator('.plan3d__rooms button');
     await expect(rooms).toHaveCount(9);

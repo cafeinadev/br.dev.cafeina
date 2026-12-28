@@ -9,6 +9,7 @@ import {
   type Camera,
   Color,
   DoubleSide,
+  FileLoader,
   Mesh,
   MeshBasicMaterial,
   NeutralToneMapping,
@@ -21,6 +22,7 @@ import {
   WebGPURenderer,
 } from 'three/webgpu';
 import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 // Mesmos painéis dos pôsteres do Blender: as faixas compridas desenham o brilho do esmalte.
 import lights from './studio-lights.json';
@@ -83,10 +85,26 @@ export async function createRenderer(
  * Carrega um glTF comprimido com meshopt (gltfpack -cc). O loader e o decoder vivem neste
  * módulo para ficarem no chunk three-runtime, e não num chunk solto, em toda rota que usa 3D.
  */
-export function loadGltf(url: string): Promise<GLTF> {
+export async function loadGltf(
+  url: string,
+  /** Só para modelos com atlas KTX2: o formato da textura depende da GPU deste renderer. */
+  renderer?: Promise<WebGPURenderer>,
+): Promise<GLTF> {
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
-  return loader.loadAsync(url);
+  if (!renderer) return loader.loadAsync(url);
+  // O modelo baixa enquanto o renderer inicia. O transcoder só vem depois, com os URLs locais que o
+  // Vite resolve no próprio KTX2Loader.
+  const [model, ready] = await Promise.all([
+    new FileLoader().setResponseType('arraybuffer').loadAsync(url),
+    renderer,
+  ]);
+  const ktx = new KTX2Loader().setWorkerLimit(2).detectSupport(ready);
+  try {
+    return await loader.setKTX2Loader(ktx).parseAsync(model as ArrayBuffer, '');
+  } finally {
+    ktx.dispose();
+  }
 }
 
 /** Ilumina a cena com o estúdio de softboxes pré-filtrado (PMREM); devolve o gerador para descarte. */

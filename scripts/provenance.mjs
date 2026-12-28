@@ -9,6 +9,7 @@
 // lock, hashes e dimensões dos arquivos resultantes, entradas, licenças e ausência de pesos ou
 // credenciais no repositório. compare aplica hash exato quando possível e, se o output marcar
 // determinismo "tolerance", mede a diferença visual (WebP via ffmpeg) ou geométrica (GLB).
+import { atlasModels } from './model-atlas.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -518,6 +519,12 @@ function verifyModelBuild(manifest, lock, root) {
     manifest.tools.gltfpack === lock.tools.gltfpack.version,
     `gltfpack ${manifest.tools.gltfpack} difere do lock`,
   );
+  assert(manifest.tools.basisu === lock.tools.basisu.version, 'basisu difere do lock');
+  for (const file of atlasModels) {
+    const model = manifest.outputs.find((item) => item.file === file);
+    assert(same(model?.parameters.basisu, lock.tools.basisu), `basisu divergente em ${file}`);
+    assert(model.geometry.extensionsUsed.includes('KHR_texture_basisu'), `KTX2 ausente em ${file}`);
+  }
   // Um bump do gltfpack no npm muda a compressão dos .glb: o instalado precisa bater com o lock.
   const installedGltfpack = join(root, 'node_modules', 'gltfpack', 'package.json');
   if (existsSync(installedGltfpack)) {
@@ -540,6 +547,7 @@ function verifyModelBuild(manifest, lock, root) {
   for (const required of [
     'public/brand/logos/simbolo-amarelo.svg',
     'public/brand/logos/vertical-principal.png',
+    'scripts/model-atlas.mjs',
     'public/brand/logos/raio.svg',
     'apps/lab/scroll-narrative-shots.json',
     'apps/lab/studio-lights.json',
