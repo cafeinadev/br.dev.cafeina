@@ -154,7 +154,8 @@ Cada página do Lab declara um `<script type="speculationrules">`, e o Chrome e 
 
 ### Home do Lab: Hero e menu de estúdios
 
-- **Hero:** `apps/lab/hero-rings.ts` desenha ao vivo, em canvas 2D, a escultura de anéis de `aneis.webp`. Ela gira ao entrar e repousa. O ponteiro a inclina e acende os anéis próximos, o clique solta um pulso, e cada grupo do menu abaixo dá outra forma a ela. Só redesenha enquanto algo muda. Sem JavaScript ou com `prefers-reduced-motion` fica a foto.
+- **Hero:** `apps/lab/hero-rings.ts` controla a escultura de `aneis.webp`, desenhada em Canvas 2D. Ela gira ao entrar e repousa. O ponteiro a inclina e acende os anéis próximos, o clique solta um pulso, e cada grupo do menu abaixo dá outra forma a ela. Só redesenha enquanto algo muda. O botão “Pausar anéis” congela a escultura. Sem JavaScript ou com `prefers-reduced-motion` fica a foto.
+- **Renderização em worker (#202):** a escultura e as partículas WebGPU do VFX usam `OffscreenCanvas` em workers dedicados. O botão de pausa, a saída da viewport e a aba oculta suspendem cada loop. Em `canvas[data-renderer]`, `worker` identifica esse caminho, `main` indica que o navegador precisou executar o mesmo motor na página e `static` indica que o motor falhou também na página. Sem WebGPU no worker, a página tenta usar o próprio adaptador. Os limites de cada script estão em `bundles.workers` no `routes.json`.
 - **Menu de estúdios:** `apps/lab/partials/lab-specialty-nav.html` é gerado por `scripts/rive/menu.mjs` a partir de `lab-menu-data.ts`, com os mesmos ícones da colmeia em SVG. Não edite o HTML à mão: rode `npm run rive:build`. O `doctor` confere se ele está em dia.
 
 ### Código colorido no Lab (Shiki)

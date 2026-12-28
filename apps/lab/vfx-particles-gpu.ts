@@ -1,7 +1,7 @@
 /**
  * Partículas em compute shader WGSL (2.9 / #58), carregado sob demanda só quando o navegador
  * expõe navigator.gpu. Um compute pass integra até 100 mil partículas num campo de fluxo e um
- * render pass desenha cada uma como um quad instanciado com mistura aditiva.
+ * render pass usa quads instanciados (pontos em GPU de software) com mistura aditiva.
  */
 
 /** Identificação do shader no manifesto (registry:export lê este objeto). */
@@ -104,6 +104,13 @@ fn vs(@builtin(vertex_index) v: u32, @builtin(instance_index) i: u32) -> VOut {
   return out;
 }
 
+// Em GPU de software, um ponto por partícula evita serializar 100 mil instâncias.
+@vertex
+fn vsSoftware(@builtin(vertex_index) v: u32) -> VOut {
+  let p = particles[v];
+  return VOut(vec4f(p.pos, 0.0, 1.0), vec2f(0.0), clamp(length(p.vel) * 1.6, 0.0, 1.0));
+}
+
 @fragment
 fn fs(in: VOut) -> @location(0) vec4f {
   let falloff = 1.0 - smoothstep(0.35, 1.0, length(in.corner));
@@ -127,10 +134,11 @@ export interface ParticleFrame {
 
 export interface ParticleEngine {
   adapterLabel: string;
+  software: boolean;
   lost: Promise<string>;
   compilationErrors(): Promise<string[]>;
   /** Simula e desenha um quadro no canvas. */
-  frame(state: ParticleFrame, width: number, height: number): void;
+  frame(state: ParticleFrame, width: number, height: number): Promise<void>;
   /** Só simula (sem desenhar): usado para assentar o quadro estático do movimento reduzido. */
   step(state: ParticleFrame, steps: number, width?: number, height?: number): void;
   /** Lê as primeiras partículas (pos.xy, vel.xy) de volta para a CPU. */
@@ -162,7 +170,11 @@ export function seedParticles(count: number, seed = 42): Float32Array {
   return data;
 }
 
-export async function createParticleEngine(canvas: HTMLCanvasElement): Promise<ParticleResult> {
+export async function createParticleEngine(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+  /** Força um dos caminhos de desenho. Sem valor, vale o tipo do adaptador. */
+  forceSoftware?: boolean,
+): Promise<ParticleResult> {
   if (!navigator.gpu) return { reason: 'navigator.gpu ausente neste navegador' };
   const adapter = await navigator.gpu.requestAdapter().catch(() => null);
   if (!adapter) return { reason: 'requestAdapter() não encontrou um adaptador de GPU' };
@@ -200,13 +212,16 @@ export async function createParticleEngine(canvas: HTMLCanvasElement): Promise<P
     ],
   });
 
+  const software =
+    forceSoftware ??
+    (adapter.info?.isFallbackAdapter || adapter.info?.architecture === 'swiftshader');
   const renderPipelines = new Map<GPUTextureFormat, [GPURenderPipeline, GPUBindGroup]>();
   const renderFor = (format: GPUTextureFormat) => {
     let entry = renderPipelines.get(format);
     if (!entry) {
       const pipeline = device.createRenderPipeline({
         layout: 'auto',
-        vertex: { module: renderModule, entryPoint: 'vs' },
+        vertex: { module: renderModule, entryPoint: software ? 'vsSoftware' : 'vs' },
         fragment: {
           module: renderModule,
           entryPoint: 'fs',
@@ -220,12 +235,12 @@ export async function createParticleEngine(canvas: HTMLCanvasElement): Promise<P
             },
           ],
         },
-        primitive: { topology: 'triangle-list' },
+        primitive: { topology: software ? 'point-list' : 'triangle-list' },
       });
       const group = device.createBindGroup({
         layout: pipeline.getBindGroupLayout(0),
         entries: [
-          { binding: 0, resource: { buffer: paramsBuffer } },
+          ...(software ? [] : [{ binding: 0, resource: { buffer: paramsBuffer } }]),
           { binding: 1, resource: { buffer: particles } },
         ],
       });
@@ -279,7 +294,8 @@ export async function createParticleEngine(canvas: HTMLCanvasElement): Promise<P
     });
     pass.setPipeline(pipeline);
     pass.setBindGroup(0, group);
-    pass.draw(6, count);
+    if (software) pass.draw(count);
+    else pass.draw(6, count);
     pass.end();
   };
 
@@ -296,6 +312,7 @@ export async function createParticleEngine(canvas: HTMLCanvasElement): Promise<P
 
   return {
     engine: {
+      software,
       adapterLabel: adapter.info?.vendor || adapter.info?.architecture || 'GPU',
       lost: device.lost.then((info) => `${info.reason}: ${info.message || 'sem detalhe'}`),
       async compilationErrors() {
@@ -320,6 +337,7 @@ export async function createParticleEngine(canvas: HTMLCanvasElement): Promise<P
         encodeCompute(encoder, count);
         encodeRender(encoder, ctx.getCurrentTexture().createView(), canvasFormat, count);
         device.queue.submit([encoder.finish()]);
+        return device.queue.onSubmittedWorkDone();
       },
       step(state, steps, width = 640, height = 360) {
         // writeBuffer entra na fila antes de cada submit: cada passo vê o próprio tempo.
