@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-12-28T18:04:19.669Z",
+  "publicBase": "/apps/lab/media/cinema-ela-e-indie",
+  "caps": {
+    "photoBytes": 92160,
+    "videoBytes": 2097152
+  },
+  "entries": [
+    {
+      "source": "ela-e-indie-poster.png",
+      "kind": "image",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 4111810,
+      "inputHash": "c571ed752f5646b6190d69289cce620277ca14f8b6549f68279c2fdd3ca8be76",
+      "ok": true,
+      "variants": [
+        {
+          "file": "ela-e-indie-poster-528.webp",
+          "width": 528,
+          "height": 938,
+          "key": "2759b877e61a3ae3765c7efece0136da1ba7a2568c0a9cd944e9d49db64e2574",
+          "bytes": 84608,
+          "sha256": "cdff4776f8183faee7d4d42840818a21f023ee162e502a99f11ae258d1928c79",
+          "ok": true,
+          "quality": 50
+        }
+      ],
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/apps/lab/media/cinema-ela-e-indie/ela-e-indie-poster-528.webp\"\n  srcset=\"\n    /apps/lab/media/cinema-ela-e-indie/ela-e-indie-poster-528.webp 528w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"528\"\n  height=\"938\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    }
+  ]
+}

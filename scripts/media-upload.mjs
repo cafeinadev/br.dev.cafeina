@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { maxHostedVideoBytes } from './media-limits.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 export const VIDEOS_MANIFEST = resolve(ROOT, 'apps/lab/media/videos.json');
@@ -97,6 +98,10 @@ export function validateVideosManifest(manifest, root = ROOT) {
     }
     if (!Number.isInteger(video.bytes) || video.bytes <= 0) {
       errors.push(`${label}: bytes inválido (${video.bytes}).`);
+    } else if (video.bytes > maxHostedVideoBytes(video.durationSeconds)) {
+      errors.push(
+        `${label}: ${video.bytes} bytes, acima do teto de ${maxHostedVideoBytes(video.durationSeconds)} para ${video.durationSeconds} s.`,
+      );
     }
     if (!['local', 'r2'].includes(video.hosted)) {
       errors.push(`${label}: hosted inválido (${video.hosted}; use "local" ou "r2").`);

@@ -8,9 +8,17 @@ const players: HTMLVideoElement[] = [];
 for (const figure of document.querySelectorAll<HTMLElement>('section.cinema figure')) {
   const video = figure.querySelector<HTMLVideoElement>('video');
   const action = figure.querySelector<HTMLButtonElement>('button');
-  if (!video || !action) continue;
+  if (!video) continue;
 
   players.push(video);
+  video.addEventListener('play', () => {
+    for (const other of players) {
+      if (other !== video && !other.paused) other.pause();
+    }
+  });
+
+  // Filme sem som não tem botão: ficam só os controles do navegador.
+  if (!action) continue;
   action.hidden = false;
 
   const syncCaptions = () => {
@@ -36,12 +44,6 @@ for (const figure of document.querySelectorAll<HTMLElement>('section.cinema figu
         : 'Pausar';
     syncCaptions();
   };
-
-  video.addEventListener('play', () => {
-    for (const other of players) {
-      if (other !== video && !other.paused) other.pause();
-    }
-  });
 
   for (const ev of ['pointerenter', 'focusin', 'touchstart'] as const) {
     action.addEventListener(

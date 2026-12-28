@@ -109,6 +109,19 @@
       "durationSeconds": 33.5,
       "contentType": "video/mp4",
       "hosted": "r2"
+    },
+    {
+      "id": "ela-e-indie-540",
+      "localPath": "apps/lab/media/cinema-ela-e-indie/ela-e-indie-540.mp4",
+      "key": "videos/ela-e-indie-540.cfc01c360ce2.mp4",
+      "url": "https://media.cafeina.dev.br/videos/ela-e-indie-540.cfc01c360ce2.mp4",
+      "bytes": 17474534,
+      "sha256": "cfc01c360ce278ef1f74e2704b633b65461597a4e24931c50a096ce2545b25ce",
+      "width": 540,
+      "height": 960,
+      "durationSeconds": 296,
+      "contentType": "video/mp4",
+      "hosted": "r2"
     }
   ]
 }

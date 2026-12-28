@@ -3,3 +3,10 @@ export const MAX_VIDEO_BYTES = 2 * 1024 * 1024;
 export const PHOTO_LIMIT = `${MAX_PHOTO_BYTES / 1024} KiB`;
 export const VIDEO_LIMIT = `${MAX_VIDEO_BYTES / 1024 ** 2} MiB`;
 export const MAX_SVG_BYTES = 32 * 1024;
+
+// Filme com mais de 1 minuto, só no R2 e com preload="none": 60 KiB por segundo, a mesma
+// taxa dos reels de 35 s que cabem em 2 MiB.
+export const LONG_VIDEO_SECONDS = 60;
+export const LONG_VIDEO_BYTES_PER_SECOND = 60 * 1024;
+export const maxHostedVideoBytes = (seconds) =>
+  seconds > LONG_VIDEO_SECONDS ? seconds * LONG_VIDEO_BYTES_PER_SECOND : MAX_VIDEO_BYTES;
