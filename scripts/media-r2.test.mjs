@@ -14,7 +14,7 @@ test('manifesto R2 de vídeos é válido e bate com os arquivos locais', () => {
   assert.deepEqual(errors, []);
   assert.equal(manifest.bucket, 'cafeina-media');
   assert.equal(manifest.publicOrigin, 'https://media.cafeina.dev.br');
-  assert.equal(manifest.videos.length, 7);
+  assert.equal(manifest.videos.length, 8);
   for (const video of manifest.videos) {
     assert.equal(video.key, expectedKey(video));
     assert.equal(video.url, `${manifest.publicOrigin}/${video.key}`);
@@ -49,6 +49,15 @@ test('validateVideosManifest recusa hash divergente, URL sem HTTPS e sobra local
   const missingLocal = structuredClone(base);
   missingLocal.videos[0].hosted = 'local';
   assert.ok(validateVideosManifest(missingLocal).some((e) => e.includes('ausente')));
+
+  const heavyShort = structuredClone(base);
+  heavyShort.videos[0].bytes = 2 * 1024 * 1024 + 1;
+  assert.ok(validateVideosManifest(heavyShort).some((e) => e.includes('acima do teto')));
+
+  const heavyFilm = structuredClone(base);
+  const film = heavyFilm.videos.find((v) => v.id === 'ela-e-indie-540');
+  film.bytes = film.durationSeconds * 60 * 1024 + 1;
+  assert.ok(validateVideosManifest(heavyFilm).some((e) => e.includes('acima do teto')));
 
   const leftover = structuredClone(base);
   leftover.videos[0].hosted = 'r2';

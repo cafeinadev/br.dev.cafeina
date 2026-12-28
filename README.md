@@ -306,7 +306,7 @@ Os vídeos do Lab ficam fora do Git, no bucket R2 `cafeina-media`, e são servid
 
 **Para publicar um vídeo novo:**
 
-1. Gere o MP4 e o pôster com `npm run media:ingest`, com saída em `apps/lab/media/<pasta>` (teto de 2 MiB por vídeo; use `--keep-audio` se houver som).
+1. Gere o MP4 e o pôster com `npm run media:ingest`, com saída em `apps/lab/media/<pasta>` (teto de 2 MiB por vídeo; use `--keep-audio` se houver som). Filme com mais de 1 minuto não cabe nesse teto: codifique com `ffmpeg` em até 60 KiB por segundo e use o `media:ingest` só no pôster.
 2. Acrescente a entrada em `videos.json` com `"hosted": "local"`. A chave é `videos/<id>.<12 primeiros caracteres do SHA-256>.mp4`. Confira com `npm run media:upload -- --check` e atualize a contagem em `scripts/media-r2.test.mjs`.
 3. Envie com `npm run media:upload -- --only <id>`, que precisa de `CLOUDFLARE_API_TOKEN` com escrita no R2. Com o `cf` já autenticado nessa conta, a alternativa é `cf r2 objects put <chave> --bucket-name cafeina-media --content-type video/mp4 --file <arquivo>`.
 4. Apague o MP4 local, mude a entrada para `"hosted": "r2"` e rode `npm run media:upload -- --verify`, que confere `Range`, tipo, cache e CORS.

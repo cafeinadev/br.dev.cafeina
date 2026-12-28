@@ -3067,6 +3067,21 @@ test.describe('Cinema Studio (/lab/cinema/)', () => {
     await expect(button).toHaveText('Continuar com som');
   });
 
+  test('Ela É Indie toca do R2 sem som e pausa quando outro filme começa', async ({ page }) => {
+    await page.goto('/lab/cinema/');
+    const video = page.locator('#ela-e-indie video');
+    await expect(video).toHaveJSProperty('paused', true);
+    await expect(video).toHaveAttribute('preload', 'none');
+    await expect(page.locator('#ela-e-indie button')).toHaveCount(0);
+    await video.scrollIntoViewIfNeeded();
+    await video.evaluate((v: HTMLVideoElement) => v.play());
+    await expect
+      .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+      .toBeGreaterThan(0);
+    await page.locator('#refil-de-natal button').evaluate((b: HTMLButtonElement) => b.click());
+    await expect(video).toHaveJSProperty('paused', true);
+  });
+
   test('mantém o filme e a descrição acessíveis sem JavaScript', async ({ browser }) => {
     const page = await browser.newPage({ javaScriptEnabled: false });
     await page.goto('/lab/cinema/');
