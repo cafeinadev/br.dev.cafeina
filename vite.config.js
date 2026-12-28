@@ -227,7 +227,14 @@ export default defineConfig({
     emptyOutDir: true,
     target: 'es2022',
     // Todos os navegadores-alvo têm modulepreload nativo: o polyfill só pesava no JS inicial (#54).
-    modulePreload: { polyfill: false },
+    modulePreload: {
+      polyfill: false,
+      // O suporte aos workers é resolvido nos imports dos dois módulos sob demanda,
+      // sem acrescentar URLs de chunks ao mapa de preload do JS inicial (#202).
+      resolveDependencies(filename, deps) {
+        return /\/(hero-rings|vfx-particles)-/.test(filename) ? [] : deps;
+      },
+    },
     rolldownOptions: {
       input: [...pages.values()].map((entry) => resolve(appRoot, entry)),
     },

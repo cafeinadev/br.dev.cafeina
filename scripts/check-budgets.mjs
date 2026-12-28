@@ -12,6 +12,7 @@ const ASSETS_DIR = resolve(DIST_ROOT, 'assets');
 const manifest = loadRoutes();
 const {
   lazyModule,
+  workers,
   scene3d,
   threeRuntime,
   riveRuntime,
@@ -144,6 +145,13 @@ const reportLines = [
   `Route comparison /lab/ -> /lab/typography/: HTML+CSS+initJS ${formatKb(labMetrics.totalRaw)} (${formatKb(labMetrics.totalGzip)} gzip) -> ${formatKb(typoMetrics.totalRaw)} (${formatKb(typoMetrics.totalGzip)} gzip)`,
 ];
 
+for (const { chunkPrefix } of workers) {
+  if (!jsFiles.some((file) => file.startsWith(chunkPrefix))) {
+    console.error(`Worker ausente no build: ${chunkPrefix}.`);
+    process.exit(1);
+  }
+}
+
 for (const file of jsFiles) {
   const fullPath = join(ASSETS_DIR, file);
   const rawBytes = statSync(fullPath).size;
@@ -155,6 +163,14 @@ for (const file of jsFiles) {
   reportLines.push(
     `  - ${file}: ${formatKb(rawBytes)} raw | ${formatKb(gzipBytes)} gzip${isOptInVendor ? ' [opt-in vendor]' : ''}${isThreeChunk ? ` [Three.js sob demanda, ${Math.round((gzipBytes / threeRuntime.gzipBytes) * 100)}% do limite]` : ''}${isRiveChunk ? ` [Rive sob demanda, ${Math.round((gzipBytes / riveRuntime.gzipBytes) * 100)}% do limite]` : ''}`,
   );
+
+  const worker = workers.find(({ chunkPrefix }) => file.startsWith(chunkPrefix));
+  if (worker && (rawBytes > worker.rawBytes || gzipBytes > worker.gzipBytes)) {
+    console.error(
+      `Worker acima do teto em ${file}: ${rawBytes} B raw / ${gzipBytes} B gzip (limite ${worker.rawBytes} B / ${worker.gzipBytes} B).`,
+    );
+    process.exit(1);
+  }
 
   if (isRiveChunk) {
     if (rawBytes > riveRuntime.rawBytes || gzipBytes > riveRuntime.gzipBytes) {

@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { chromium, expect, test, type Page } from '@playwright/test';
 import { readBudgets } from '../scripts/export-registry.mjs';
 import { loadRoutes } from '../scripts/routes.mjs';
+import { PRESENTED_WEBGPU_ARGS } from './fixtures/webgpu-args';
 
 /**
  * Web Vitals de laboratório (2.9 / #53, #121): LCP, CLS e INP medidos com PerformanceObserver,
@@ -71,6 +72,40 @@ type Action = {
 };
 
 const ACTIONS: Record<string, Action> = {
+  'design-system /lab/': {
+    label: 'pausa da escultura de anéis',
+    target: '.hub-hero__pause',
+    run: async (page) => {
+      const pause = page.locator('.hub-hero__pause');
+      await pause.scrollIntoViewIfNeeded();
+      await expect(page.locator('.hub-hero__art canvas')).toHaveAttribute(
+        'data-renderer',
+        'worker',
+      );
+      await pause.click();
+    },
+    verify: async (page) => {
+      await expect(page.locator('.hub-hero__pause')).toHaveText('Retomar anéis');
+    },
+  },
+  'design-system /lab/vfx/': {
+    label: 'atalho de busca na seção de partículas',
+    target: '#vp-title',
+    run: async (page) => {
+      // Sem adaptador, o Chrome deste projeto mostra a alternativa estática.
+      const title = page.locator('#vp-title');
+      await title.scrollIntoViewIfNeeded();
+      await expect(page.locator('#vp-canvas')).toHaveAttribute(
+        'data-renderer',
+        /^(static|main|worker)$/,
+      );
+      await title.click();
+      await page.keyboard.press('Control+k');
+    },
+    verify: async (page) => {
+      await expect(page.locator('#cd-cmd-dialog')).toHaveJSProperty('open', true);
+    },
+  },
   'design-system /lab/film/': {
     label: 'índice da narrativa → cena Material',
     target: '.narrative__index a[href="#cena-material"]',
@@ -361,5 +396,34 @@ test.describe('Web Vitals de laboratório (#53)', () => {
         );
       }
     });
+  }
+});
+
+// O projeto chromium padrão não oferece adaptador. Mede também o botão com WebGPU
+// ativo, sem substituir a medição da rota inteira nem o relatório por rota.
+test('INP ao pausar 100 mil partículas em worker (#202)', async ({ baseURL }) => {
+  const browser = await chromium.launch({
+    channel: 'chromium',
+    args: PRESENTED_WEBGPU_ARGS,
+  });
+  try {
+    const page = await browser.newPage({ baseURL, viewport: VIEWPORT });
+    const budget = budgets.find(({ route }) => route === '/lab/vfx/')!;
+    await page.addInitScript(installObservers);
+    await page.goto(budget.route);
+    await page.locator('.vp-stage').scrollIntoViewIfNeeded();
+    await expect(page.locator('#vp-canvas')).toHaveAttribute('data-renderer', 'worker');
+    await expect(page.locator('#vp-readout')).toContainText('fps · 100.000 partículas', {
+      timeout: 10000,
+    });
+    const play = page.locator('#vp-play');
+    await play.click();
+    await expect(play).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(async () => (await readVitals(page)).firstInput).not.toBeNull();
+    const inp = inpOf(await readVitals(page));
+    console.log(`[web-vitals] Pausa de 100 mil partículas · INP ${inp.ms} ms`);
+    expect(inp.ms ?? Infinity).toBeLessThanOrEqual(budget.inpMs);
+  } finally {
+    await browser.close();
   }
 });

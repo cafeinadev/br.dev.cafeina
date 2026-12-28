@@ -328,6 +328,10 @@
       "rawBytes": 25000,
       "gzipBytes": 9000
     },
+    "workers": [
+      { "chunkPrefix": "hero-rings-worker-", "rawBytes": 4000, "gzipBytes": 2000 },
+      { "chunkPrefix": "vfx-particles-worker-", "rawBytes": 10000, "gzipBytes": 4500 }
+    ],
     "threeRuntime": {
       "chunkPrefix": "three-runtime-",
       "rawBytes": 1100000,
@@ -417,6 +421,7 @@
       "rive-motion",
       "lab-menu",
       "hero-rings",
+      "canvas-renderer",
       "depth-parallax",
       "commerce-studio",
       "ai-matrix",
