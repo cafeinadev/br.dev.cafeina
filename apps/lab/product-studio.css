@@ -267,12 +267,21 @@
   min-width: 0;
 }
 
-.lamp-scroll__stage video {
+.lamp-scroll__stage :is(video, canvas) {
   display: block;
   width: 100%;
   height: auto;
   border-radius: var(--cd-radius-md);
   background: var(--cd-color-background-deep);
+}
+
+/* Sem ponteiro: o aquecimento de metadados ao passar o mouse baixaria o filme pela segunda vez. */
+.lamp-scroll__stage video {
+  pointer-events: none;
+}
+
+.lamp-scroll__stage [hidden] {
+  display: none;
 }
 
 .lamp-scroll__progress {

@@ -46,6 +46,19 @@
       "hosted": "r2"
     },
     {
+      "id": "luz-de-estudio-gop12",
+      "localPath": "apps/lab/media/luz-de-estudio-gop12.mp4",
+      "key": "videos/luz-de-estudio-gop12.a2908efb0db7.mp4",
+      "url": "https://media.cafeina.dev.br/videos/luz-de-estudio-gop12.a2908efb0db7.mp4",
+      "bytes": 1940631,
+      "sha256": "a2908efb0db7a186b59efea16cb6f8f78012f97900f222c05b93453c4504d135",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 8,
+      "contentType": "video/mp4",
+      "hosted": "r2"
+    },
+    {
       "id": "reflexos-1344",
       "localPath": "apps/lab/media/cinema/reflexos-1344.mp4",
       "key": "videos/reflexos-1344.cb4fafaca956.mp4",

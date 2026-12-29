@@ -284,15 +284,15 @@
                   width="1280"
                   height="720"
                   poster="../media/luz-de-estudio-poster.webp"
-                  src="https://media.cafeina.dev.br/videos/luz-de-estudio.270761766527.mp4"
+                  src="https://media.cafeina.dev.br/videos/luz-de-estudio-gop12.a2908efb0db7.mp4"
                   aria-label="Luz de estúdio conduzido pela rolagem, sem áudio"
                 >
-                  <a href="https://media.cafeina.dev.br/videos/luz-de-estudio.270761766527.mp4">Abrir o filme Luz de estúdio</a>
+                  <a href="https://media.cafeina.dev.br/videos/luz-de-estudio-gop12.a2908efb0db7.mp4">Abrir o filme Luz de estúdio</a>
                 </video>
                 <div class="lamp-scroll__progress" aria-hidden="true"><span></span></div>
               </div>
               <aside class="lamp-scroll__hud" aria-label="Capítulos da tomada Luz de estúdio">
-                <p class="lamp-scroll__eyebrow">Scroll-driven Video · GSAP + ScrollTrigger</p>
+                <p class="lamp-scroll__eyebrow">Scroll-driven Video · WebCodecs + GSAP</p>
                 <h4 id="lamp-scroll-caption-title">Silhueta</h4>
                 <p id="lamp-scroll-caption-text">
                   A luz lateral desenha o contorno inteiro da luminária sobre a mesa texturizada.
@@ -308,6 +308,7 @@
                 </nav>
                 <button type="button" id="lamp-scroll-exit">Voltar ao player manual</button>
                 <p class="experiment__note" id="lamp-scroll-time">0.0 s / 8.0 s</p>
+                <p class="experiment__note" id="lamp-scroll-engine" role="status"></p>
               </aside>
             </div>
           </div>
@@ -324,8 +325,8 @@
               <span>ImageGen, Nano Banana Pro, Veo 3.1 Lite e WebGL2.</span>
             </li>
             <li>
-              <strong>GSAP sob demanda</strong>
-              <span>Carregado apenas ao clicar em Explorar pela rolagem.</span>
+              <strong>Quadro exato</strong>
+              <span>GSAP e WebCodecs só carregam ao clicar em Explorar pela rolagem.</span>
             </li>
           </ul>
           <div class="ad-offers" aria-label="Pipeline multimodelo de produto">
