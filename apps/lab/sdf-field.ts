@@ -7,7 +7,8 @@
  * segurar 60 fps, pausa fora da tela e com a aba oculta, e mostra um quadro estático com
  * prefers-reduced-motion.
  */
-import { SDF_GLSL_FRAGMENT, SDF_GLSL_VERTEX, SDF_UNIFORM_FLOATS } from './sdf-field-shaders';
+import { SDF_SHADER } from './sdf-field-shaders';
+import { GLSL_VERTEX, glUniforms, toGlsl, uniformFloats } from './shader-source';
 import type { SdfGpuRenderer } from './sdf-field-gpu';
 import { mountAudioControl, PENTATONIC } from './spatial-audio';
 
@@ -76,8 +77,8 @@ function createGl(canvas: HTMLCanvasElement): Renderer | string {
   };
   const program = gl.createProgram()!;
   try {
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, SDF_GLSL_VERTEX));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, SDF_GLSL_FRAGMENT));
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, GLSL_VERTEX));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, toGlsl(SDF_SHADER)));
   } catch (error) {
     return error instanceof Error ? error.message : 'GLSL não compilou';
   }
@@ -88,8 +89,7 @@ function createGl(canvas: HTMLCanvasElement): Renderer | string {
   gl.useProgram(program);
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
-  const ua = gl.getUniformLocation(program, 'u_a');
-  const ub = gl.getUniformLocation(program, 'u_b');
+  const setUniforms = glUniforms(gl, program, SDF_SHADER);
   return {
     backend: 'WebGL2',
     render(uniforms, width, height) {
@@ -98,8 +98,7 @@ function createGl(canvas: HTMLCanvasElement): Renderer | string {
         canvas.height = height;
       }
       gl.viewport(0, 0, width, height);
-      gl.uniform4f(ua, uniforms[0], uniforms[1], uniforms[2], uniforms[3]);
-      gl.uniform4f(ub, uniforms[4], uniforms[5], uniforms[6], uniforms[7]);
+      setUniforms(uniforms);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     dispose() {
@@ -134,7 +133,7 @@ export async function mountSdfField(
   if (!canvas) return null;
   const { toggle, onStatus, onStats, energySource, onPointer, onPulse } = options;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const uniforms = new Float32Array(SDF_UNIFORM_FLOATS);
+  const uniforms = new Float32Array(uniformFloats(SDF_SHADER));
 
   let renderer: Renderer | null = null;
   let fallbackReason = '';

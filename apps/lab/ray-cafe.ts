@@ -4,7 +4,7 @@
  * de distância são baixados depois do clique. Sem JavaScript, com falha de GPU ou antes do clique,
  * fica o pôster renderizado no Blender.
  */
-import { mountFlowSound, type FlowSound } from './flow-sound';
+import type { FlowSound } from './flow-sound';
 import { webGpuUnavailableReason } from './gpu-support';
 import { dissolve, overlay } from './poster-dissolve';
 import type { CafeOrbit, CafeScene, RayView } from './ray-cafe-scene';
@@ -260,15 +260,6 @@ export async function mountRayCafe(section: HTMLElement): Promise<void> {
     dissolve(poster, canvas, reduced.matches);
     loadBtn.hidden = true;
     forms.disabled = courseIn.disabled = viewIn.disabled = reset.disabled = false;
-    const audio = $<HTMLElement>('.audio-control');
-    if (audio) {
-      sound = mountFlowSound(audio, {
-        mix: FORM_SOUND[0],
-        energy: 0.18,
-        tension: 0.15,
-        hint: 'Som contínuo ligado: ele muda enquanto o café passa de uma forma para outra.',
-      });
-    }
     showCourse(0);
     turn({});
     setPlaying(true);
@@ -281,6 +272,19 @@ export async function mountRayCafe(section: HTMLElement): Promise<void> {
       `Cena 3D ativa em ${via}. ${reduced.matches ? 'Café parado (movimento reduzido); escolha a forma.' : 'O café passa por grão, cafeteira, xícara e raio.'}`,
     );
     canvas.focus({ preventScroll: true });
+
+    const audio = $<HTMLElement>('.audio-control');
+    // Só com a cena aberta, e sem pesar no mapa de chunks do JS inicial. Se falhar, a cena segue muda.
+    const flow = audio && (await import('./flow-sound').catch(() => null));
+    if (audio && flow) {
+      sound = flow.mountFlowSound(audio, {
+        mix: FORM_SOUND[0],
+        energy: 0.18,
+        tension: 0.15,
+        hint: 'Som contínuo ligado: ele muda enquanto o café passa de uma forma para outra.',
+      });
+      playFusion(scene.course());
+    }
   };
 
   loadBtn.hidden = false;
