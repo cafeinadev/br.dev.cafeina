@@ -3,7 +3,7 @@
  * (product-3d-scene) é baixado depois do clique em "Carregar cena 3D". Sem JavaScript, com
  * falha de GPU ou antes do clique, fica o pôster renderizado no Blender.
  */
-import { webGpuUnavailableReason } from './gpu-support';
+import { reportBackend, webGpuUnavailableReason } from './gpu-support';
 import { dissolve, overlay } from './poster-dissolve';
 import type { FinishId, ProductScene, ProductView } from './product-3d-scene';
 
@@ -154,6 +154,7 @@ export function mountProduct3d(section: HTMLElement): void {
     canvas.hidden = true;
     poster.hidden = false;
     stage.dataset.backend = 'poster';
+    reportBackend('poster', why);
     loadBtn.hidden = true;
     setStatus(`Pôster estático: ${why}.`);
   };
@@ -190,6 +191,7 @@ export function mountProduct3d(section: HTMLElement): void {
     dissolve(poster, canvas, reduced.matches);
     loadBtn.hidden = true;
     stage.dataset.backend = scene.backend;
+    reportBackend(scene.backend, reason);
     stage.dataset.interactive = '';
     finishSet.disabled = false;
     spinBtn.disabled = false;

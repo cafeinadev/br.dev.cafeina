@@ -9,6 +9,7 @@
  * que ainda respondem aos controles.
  */
 import textUrl from './media/sdf-text.png';
+import { reportBackend, webGpuUnavailableReason } from './gpu-support';
 import { SDF_STUDIO_SHADER } from './sdf-studio-shaders';
 import { GLSL_VERTEX, glUniforms, toGlsl, uniformFloats } from './shader-source';
 import type { SdfStudioGpuRenderer } from './sdf-studio-gpu';
@@ -182,8 +183,8 @@ export async function mountSdfStudio(section: HTMLElement): Promise<void> {
 
   let renderer: Renderer | null = null;
   let fallbackReason = '';
-  const adapter = navigator.gpu ? await navigator.gpu.requestAdapter().catch(() => null) : null;
-  if (adapter) {
+  const noGpu = await webGpuUnavailableReason();
+  if (!noGpu) {
     const gpu = await createGpu(canvas, text).catch((error: unknown) =>
       error instanceof Error ? error.message : 'falha ao iniciar o WebGPU',
     );
@@ -194,11 +195,13 @@ export async function mountSdfStudio(section: HTMLElement): Promise<void> {
     if (fallbackReason) canvas = swapCanvas(canvas);
     const gl = createGl(canvas, text);
     if (typeof gl === 'string') {
+      reportBackend('poster', fallbackReason || gl);
       say(`Pôster estático: ${fallbackReason || gl}.`);
       return;
     }
     renderer = gl;
   }
+  reportBackend(renderer.backend, fallbackReason || noGpu || '');
 
   let active: Renderer = renderer;
   const uniforms = new Float32Array(uniformFloats(SDF_STUDIO_SHADER));
@@ -319,10 +322,12 @@ export async function mountSdfStudio(section: HTMLElement): Promise<void> {
       syncControls();
       if (toggle) toggle.hidden = true;
       showPoster();
+      reportBackend('poster', reason);
       say(`Pôster estático: ${reason}; ${next}.`);
       return;
     }
     active = next;
+    reportBackend('WebGL2', reason);
     canvas.hidden = false;
     say(`WebGL2 ativo · o WebGPU caiu (${reason}).`);
     draw();

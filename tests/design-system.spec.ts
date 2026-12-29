@@ -3216,7 +3216,9 @@ test.describe('Real Estate (/lab/real-estate/)', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto('/lab/real-estate/#lancamento');
+    // Sem a âncora na URL: ela dispara uma rolagem suave, e o Chrome soma o resto dela ao scrollTo
+    // abaixo quando a máquina está lenta.
+    await page.goto('/lab/real-estate/');
     const section = page.locator('#lancamento');
     await expect(section.locator('.launch__scene h3')).toHaveText([
       'A praia',
@@ -3229,12 +3231,16 @@ test.describe('Real Estate (/lab/real-estate/)', () => {
     await expect(stage).toBeVisible();
     await expect(section.locator('.launch__frame').first()).toBeHidden();
     const camera = section.locator('.launch__camera');
-    const story = await section.locator('.launch__story').boundingBox();
+    const story = section.locator('.launch__story');
     const at = async (fraction: number) => {
-      await page.evaluate(
-        ([top, height, f]) => window.scrollTo(0, window.scrollY + top + f * (height - 900)),
-        [story!.y, story!.height, fraction],
-      );
+      // Medida e rolagem no mesmo passo, sem a rolagem suave da página.
+      await story.evaluate((el, f) => {
+        const { top, height } = el.getBoundingClientRect();
+        window.scrollTo({
+          top: window.scrollY + top + f * (height - innerHeight),
+          behavior: 'instant',
+        });
+      }, fraction);
       await page.evaluate(
         () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))),
       );

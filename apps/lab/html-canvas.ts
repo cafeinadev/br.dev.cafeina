@@ -3,7 +3,7 @@
  * o próprio formulário vai para dentro do canvas e aparece na tela do computador; nos outros
  * navegadores ele fica ao lado da cena. O Three.js e os modelos só chegam depois do clique.
  */
-import { webGpuUnavailableReason } from './gpu-support';
+import { reportBackend, webGpuUnavailableReason } from './gpu-support';
 import type { Effect, Finish, HtmlScene, Shot } from './html-canvas-scene';
 import { dissolve, overlay } from './poster-dissolve';
 
@@ -146,13 +146,16 @@ export function mountHtmlCanvas(section: HTMLElement): void {
       scene = null;
       layout.append(page, label);
       label.hidden = canvas.hidden = loadBtn.hidden = true;
-      say(`Imagem estática: ${error instanceof Error ? error.message : 'a cena não abriu'}.`);
+      const why = error instanceof Error ? error.message : 'a cena não abriu';
+      reportBackend('poster', why);
+      say(`Imagem estática: ${why}.`);
       return;
     } finally {
       stage.removeAttribute('aria-busy');
     }
     layout.dataset.live = String(scene.live);
     stage.dataset.backend = scene.backend;
+    reportBackend(scene.backend, reason);
     if (!scene.live) label.hidden = true;
     scene.resize();
     bind(canvas);

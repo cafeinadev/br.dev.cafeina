@@ -27,19 +27,9 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 // Mesmos painéis dos pôsteres do Blender: as faixas compridas desenham o brilho do esmalte.
 import lights from './studio-lights.json';
 
-export type Backend = 'WebGPU' | 'WebGL2';
+export { isSoftwareGpu } from './gpu-support';
 
-/**
- * O navegador desenha sem placa de vídeo (SwiftShader, llvmpipe)? As cenas pesadas usam isso para
- * baixar a resolução e a sombra; com GPU a qualidade é sempre a cheia.
- */
-export function isSoftwareGpu(): boolean {
-  const gl = document.createElement('canvas').getContext('webgl2');
-  const info = gl?.getExtension('WEBGL_debug_renderer_info');
-  const name = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
-  gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  return /swiftshader|llvmpipe|software|basic render/i.test(name);
-}
+export type Backend = 'WebGPU' | 'WebGL2';
 
 /**
  * Ajusta o renderer ao tamanho do canvas na página (ainda oculto, vale o palco em volta dele) e

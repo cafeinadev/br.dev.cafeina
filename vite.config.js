@@ -250,10 +250,15 @@ export default defineConfig({
     // Todos os navegadores-alvo têm modulepreload nativo: o polyfill só pesava no JS inicial (#54).
     modulePreload: {
       polyfill: false,
-      // O suporte aos workers é resolvido nos imports dos dois módulos sob demanda,
+      // Os workers e a métrica de campo resolvem o que importam nos próprios módulos sob demanda,
       // sem acrescentar URLs de chunks ao mapa de preload do JS inicial (#202).
-      resolveDependencies(filename, deps) {
-        return /\/(hero-rings|vfx-particles)-/.test(filename) ? [] : deps;
+      resolveDependencies(filename, deps, { hostType }) {
+        if (/\/(hero-rings|vfx-particles|field-vitals)-/.test(filename)) return [];
+        // O menu já vem no HTML de toda página do Lab, e gpu-support e poster-dissolve
+        // têm menos de 1 kB: nos mapas de preload do JS inicial, os três só pesariam.
+        return hostType === 'js'
+          ? deps.filter((dep) => !/\/(menu-button|gpu-support|poster-dissolve)-/.test(dep))
+          : deps;
       },
     },
     rolldownOptions: {
