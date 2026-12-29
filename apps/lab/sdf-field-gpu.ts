@@ -3,7 +3,8 @@
  * buffer de uniforms de 32 bytes e um triângulo de tela cheia; snapshot() renderiza fora da tela
  * e lê os pixels, o caminho validado no E2E com WebGPU em software.
  */
-import { SDF_UNIFORM_FLOATS, SDF_WGSL } from './sdf-field-shaders';
+import { SDF_SHADER } from './sdf-field-shaders';
+import { toWgsl, uniformFloats } from './shader-source';
 
 // Flags pelos valores da especificação (a lib DOM do TypeScript não declara os namespaces).
 const BUFFER_UNIFORM = 0x40;
@@ -36,9 +37,9 @@ export async function createSdfGpu(
 
   const format = navigator.gpu.getPreferredCanvasFormat();
   context.configure({ device, format, alphaMode: 'opaque' });
-  const module = device.createShaderModule({ label: 'sdf-field', code: SDF_WGSL });
+  const module = device.createShaderModule({ label: SDF_SHADER.id, code: toWgsl(SDF_SHADER) });
   const uniformBuffer = device.createBuffer({
-    size: SDF_UNIFORM_FLOATS * 4,
+    size: uniformFloats(SDF_SHADER) * 4,
     usage: BUFFER_UNIFORM | BUFFER_COPY_DST,
   });
   const pipelines = new Map<GPUTextureFormat, GPURenderPipeline>();

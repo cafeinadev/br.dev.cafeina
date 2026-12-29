@@ -3,7 +3,8 @@
  * um buffer de uniforms de 48 bytes, a textura do texto e um triângulo de tela cheia; snapshot()
  * renderiza fora da tela e lê os pixels, o caminho validado no E2E com WebGPU em software.
  */
-import { SDF_STUDIO_UNIFORM_FLOATS, SDF_STUDIO_WGSL } from './sdf-studio-shaders';
+import { SDF_STUDIO_SHADER } from './sdf-studio-shaders';
+import { toWgsl, uniformFloats } from './shader-source';
 
 // Flags pelos valores da especificação (a lib DOM do TypeScript não declara os namespaces).
 const BUFFER_UNIFORM = 0x40;
@@ -39,7 +40,10 @@ export async function createSdfStudioGpu(
 
   const format = navigator.gpu.getPreferredCanvasFormat();
   context.configure({ device, format, alphaMode: 'opaque' });
-  const module = device.createShaderModule({ label: 'sdf-studio', code: SDF_STUDIO_WGSL });
+  const module = device.createShaderModule({
+    label: SDF_STUDIO_SHADER.id,
+    code: toWgsl(SDF_STUDIO_SHADER),
+  });
   const textTexture = device.createTexture({
     size: [text.width, text.height],
     format: 'rgba8unorm',
@@ -51,7 +55,7 @@ export async function createSdfStudioGpu(
   ]);
   const sampler = device.createSampler({ magFilter: 'linear', minFilter: 'linear' });
   const uniformBuffer = device.createBuffer({
-    size: SDF_STUDIO_UNIFORM_FLOATS * 4,
+    size: uniformFloats(SDF_STUDIO_SHADER) * 4,
     usage: BUFFER_UNIFORM | BUFFER_COPY_DST,
   });
   const pipelines = new Map<GPUTextureFormat, GPURenderPipeline>();
@@ -76,8 +80,8 @@ export async function createSdfStudioGpu(
       layout: pipeline.getBindGroupLayout(0),
       entries: [
         { binding: 0, resource: { buffer: uniformBuffer } },
-        { binding: 1, resource: sampler },
-        { binding: 2, resource: textTexture.createView() },
+        { binding: 1, resource: textTexture.createView() },
+        { binding: 2, resource: sampler },
       ],
     });
     const encoder = device.createCommandEncoder();
