@@ -28,6 +28,7 @@
     "rive:build": "node scripts/rive/marca.mjs && node scripts/rive/marca.mjs --poster && node scripts/rive/marca-motion.mjs && node scripts/rive/marca-motion.mjs --poster && node scripts/rive/menu.mjs && node scripts/rive/menu.mjs --poster",
     "og:export": "node scripts/og-export.mjs",
     "vitals:report": "node scripts/web-vitals-report.mjs",
+    "vitals:rum": "node scripts/vitals-rum.mjs",
     "release:prepare": "node scripts/release.mjs",
     "preview": "APP=landing vite preview",
     "typecheck:design-system": "tsc -p tsconfig.design-system.json",

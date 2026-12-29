@@ -4,7 +4,7 @@
  * estúdio 3D". Sobre cada objeto fica um <button> HTML posicionado pela projeção da câmera:
  * Tab percorre os objetos, o foco é desenhado sobre eles e o nome é anunciado.
  */
-import { webGpuUnavailableReason } from './gpu-support';
+import { reportBackend, webGpuUnavailableReason } from './gpu-support';
 import { dissolve, overlay } from './poster-dissolve';
 import type { ScreenBox, StudioScene } from './studio-3d-scene';
 import { mountAudioControl, PENTATONIC } from './spatial-audio';
@@ -177,6 +177,7 @@ export function mountStudio3d(section: HTMLElement): void {
     poster.hidden = false;
     loadBtn.hidden = true;
     stage.dataset.backend = 'poster';
+    reportBackend('poster', why);
     setStatus(`Pôster estático: ${why}. A lista abaixo traz todos os projetos.`);
   };
 
@@ -217,6 +218,7 @@ export function mountStudio3d(section: HTMLElement): void {
     loadBtn.hidden = true;
     resetBtn.hidden = false;
     stage.dataset.backend = scene.backend;
+    reportBackend(scene.backend, reason);
     const via = scene.backend === 'WebGPU' ? 'WebGPU' : `WebGL2 (WebGPU indisponível: ${reason})`;
     setStatus(`Estúdio 3D ativo em ${via}. Use Tab para percorrer os objetos.`);
     // O foco fica no palco (sem aproximar a câmera); o próximo Tab vai para o primeiro objeto.

@@ -6,7 +6,7 @@
  * latitude e as mesmas medidas.
  */
 import type { SunScene } from './estate-sun-scene';
-import { webGpuUnavailableReason } from './gpu-support';
+import { reportBackend, webGpuUnavailableReason } from './gpu-support';
 
 const MODEL_URL = new URL('./media/predio.glb', import.meta.url).href;
 const LATITUDE = -8.42;
@@ -70,14 +70,16 @@ export async function mountSunStudy(section: HTMLElement): Promise<void> {
   update();
 
   let scene: SunScene;
+  let reason = '';
   const options = { instant: matchMedia('(prefers-reduced-motion: reduce)').matches };
   try {
-    const reason = await webGpuUnavailableReason();
+    reason = (await webGpuUnavailableReason()) ?? '';
     const { createSunScene } = await import('./estate-sun-scene');
     try {
-      scene = await createSunScene(canvas, MODEL_URL, reason !== null, options);
+      scene = await createSunScene(canvas, MODEL_URL, reason !== '', options);
     } catch (error) {
       if (reason) throw error;
+      reason = error instanceof Error ? error.message : 'backend WebGPU recusado';
       // Um contexto webgpu recusado prende o canvas: o WebGL2 abre num canvas novo.
       const fresh = canvas.cloneNode() as HTMLCanvasElement;
       canvas.replaceWith(fresh);
@@ -85,7 +87,9 @@ export async function mountSunStudy(section: HTMLElement): Promise<void> {
       scene = await createSunScene(canvas, MODEL_URL, true, options);
     }
   } catch (error) {
-    status.textContent = `O estudo ficou no quadro estático (${error instanceof Error ? error.message : 'falha'}).`;
+    const why = error instanceof Error ? error.message : 'falha';
+    reportBackend('poster', why);
+    status.textContent = `O estudo ficou no quadro estático (${why}).`;
     return;
   }
 
@@ -104,6 +108,7 @@ export async function mountSunStudy(section: HTMLElement): Promise<void> {
   floors.closest('label')!.hidden = false;
   // O canvas entra por cima do pôster no mesmo enquadramento e aparece aos poucos (CSS).
   stage.dataset.backend = scene.backend;
+  reportBackend(scene.backend, reason);
   status.textContent = `Estudo de luz aberto em ${scene.backend}.`;
   section.addEventListener('input', (event) => {
     if (event.target === floors) return;

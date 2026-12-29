@@ -94,6 +94,7 @@ allOk =
     execNode('node', ['scripts/export-registry.mjs', '--check']);
     execNode('node', ['scripts/og-export.mjs', '--check']);
     execNode('node', ['scripts/web-vitals-report.mjs', '--check']);
+    execNode('node', ['scripts/vitals-rum.mjs', '--check']);
     execNode('node', ['scripts/spec-export.mjs', '--check']);
     execNode('node', ['scripts/engineering-routes.mjs', '--check']);
     execNode('node', ['scripts/rive/marca.mjs', '--check']);

@@ -10,6 +10,7 @@
 import { SDF_SHADER } from './sdf-field-shaders';
 import { GLSL_VERTEX, glUniforms, toGlsl, uniformFloats } from './shader-source';
 import type { SdfGpuRenderer } from './sdf-field-gpu';
+import { reportBackend, webGpuUnavailableReason } from './gpu-support';
 import { mountAudioControl, PENTATONIC } from './spatial-audio';
 
 export type SdfBackend = 'WebGPU' | 'WebGL2';
@@ -120,11 +121,6 @@ async function createGpu(canvas: HTMLCanvasElement): Promise<Renderer | string> 
   return { backend: 'WebGPU', lost: gpu.lost, render: gpu.render, dispose: gpu.dispose };
 }
 
-async function hasAdapter(): Promise<boolean> {
-  if (!navigator.gpu) return false;
-  return Boolean(await navigator.gpu.requestAdapter().catch(() => null));
-}
-
 export async function mountSdfField(
   host: HTMLElement,
   options: SdfFieldOptions = {},
@@ -137,7 +133,8 @@ export async function mountSdfField(
 
   let renderer: Renderer | null = null;
   let fallbackReason = '';
-  if (await hasAdapter()) {
+  const noGpu = await webGpuUnavailableReason();
+  if (!noGpu) {
     const gpu = await createGpu(canvas).catch((error: unknown) =>
       error instanceof Error ? error.message : 'falha ao iniciar o WebGPU',
     );
@@ -149,11 +146,13 @@ export async function mountSdfField(
     if (fallbackReason) canvas = swapCanvas(canvas);
     const gl = createGl(canvas);
     if (typeof gl === 'string') {
+      reportBackend('poster', gl);
       onStatus?.(`Gradiente CSS equivalente: ${gl}.`);
       return null;
     }
     renderer = gl;
   }
+  reportBackend(renderer.backend, fallbackReason || noGpu || '');
 
   let active: Renderer = renderer;
   let quality = 1;
@@ -281,10 +280,12 @@ export async function mountSdfField(
     if (typeof next === 'string') {
       canvas.hidden = true;
       destroyed = true;
+      reportBackend('poster', reason);
       onStatus?.(`Gradiente CSS equivalente: ${reason}; ${next}.`);
       return;
     }
     active = next;
+    reportBackend('WebGL2', reason);
     onStatus?.(`WebGL2 ativo · o WebGPU caiu (${reason}).`);
     settle();
     schedule();

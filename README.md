@@ -166,6 +166,18 @@ Os trechos de código fixos do Lab recebem as cores no build, com o [Shiki](http
 - **Cores:** `scripts/code-highlight.mjs` reduz o Shiki a três papéis (`hl-k` para palavras-chave e seletores, `hl-v` para valores e `hl-c` para comentários), e `code.css` os pinta com os tokens da marca.
 - **Fora do realce:** o código que o JavaScript reescreve na página (gerador de motion, tipografia cinética, Sonic Lab, shaders do VFX Bench e saídas do AI Studio) continua em uma cor, porque colorir ali exigiria um realçador no navegador ou trechos duplicados no JS.
 
+### Métricas de campo do Lab (`vitals:rum`)
+
+A tabela de `/engineering/#web-vitals` mede a CI. A seção logo abaixo dela, `#field-vitals`, mostra quem visita o Lab de verdade (#207). As duas nunca se misturam: cada resumo tem `kind` próprio (`lab` e `field`).
+
+- **Coleta:** `apps/lab/field-vitals.ts` junta LCP, CLS, INP, celular ou desktop (corte em 768 px), movimento reduzido e o backend gráfico, e envia um único registro de até 260 bytes quando a página sai da tela. O módulo é baixado à parte, só em `lab.cafeina.dev.br`, então preview e testes não enviam nada. O teto é `bundles.fieldVitals` no `routes.json`.
+- **Privacidade:** sem cookie, IP, navegador ou identificador. _Do Not Track_, _Global Privacy Control_ e navegador automatizado desligam o envio, e o Worker recusa de novo os dois primeiros. O motivo de uma queda de GPU é resumido numa lista fechada; a mensagem do driver não sai do navegador.
+- **INP:** `measured`, `below-threshold` e `no-input` têm o mesmo sentido do laboratório. `unsupported` é o navegador que não oferece a métrica.
+- **Backend:** cada cena que tenta WebGPU chama `reportBackend()` de `gpu-support.ts`, e a visita guarda o pior resultado: `WebGPU`, `WebGL2`, `software` ou `poster`. `none` é a visita em que nenhuma cena abriu, fora da proporção publicada. Uma cena nova com queda para WebGL2 precisa chamar essa função.
+- **Worker:** `apps/lab/worker/index.ts` só recebe `/_vitals` e endereços inexistentes. As páginas continuam servidas direto. Ele valida cada campo e grava no conjunto `cafeina_field_vitals` do Workers Analytics Engine, que guarda os dados por três meses.
+- **Consulta:** `npm run vitals:rum` precisa de `CLOUDFLARE_API_TOKEN` com a permissão **Account Analytics: Read** e imprime o p75 de 28 dias (`-- --days 7` muda o período). Com `-- --write`, grava `apps/design-system/engineering/field-vitals.json` e a seção do Engineering. Grupos com menos de 20 visitas não são publicados. O `doctor` confere sem rede se a seção bate com o arquivo.
+- **Limite:** a landing não tem JavaScript e o Design System não envia nada, então só o Lab entra na conta.
+
 ### Regressão visual
 
 `tests/visual.spec.ts` compara a primeira dobra da landing e de cada rota do `routes.json`, em `390 px` e `1440 px`, com movimento reduzido e `document.fonts.ready`, contra as baselines versionadas em `tests/visual/`. Vídeo, canvas e iframes ficam mascarados. Abaixo da primeira dobra, `tests/visual-sections.json` lista seções com estado ou pôster fixo (storyboard de Film, palco do Produto 3D, vitrine antes/depois e pôsteres do Rive), capturadas como `section-<nome>-<largura>.png` (#121). O limiar é explícito: até 1% dos pixels pode variar (`maxDiffPixelRatio: 0.01`), com tolerância de cor `0,2`. Como fontes e antialias mudam entre sistemas, as baselines são geradas na imagem Docker oficial do Playwright (`mcr.microsoft.com/playwright:v<versão>-noble`), a mesma usada pelo job `Visual diff` da CI. Esse projeto só roda com `PW_VISUAL=1`, então `npm run test:e2e` não o inclui.
