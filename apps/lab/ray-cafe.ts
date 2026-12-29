@@ -4,7 +4,7 @@
  * de distância são baixados depois do clique. Sem JavaScript, com falha de GPU ou antes do clique,
  * fica o pôster renderizado no Blender.
  */
-import { webGpuUnavailableReason } from './gpu-support';
+import { reportBackend, webGpuUnavailableReason } from './gpu-support';
 import { dissolve, overlay } from './poster-dissolve';
 import type { CafeOrbit, CafeScene, RayView } from './ray-cafe-scene';
 
@@ -220,7 +220,9 @@ export async function mountRayCafe(section: HTMLElement): Promise<void> {
       canvas.hidden = true;
       loadBtn.hidden = true;
       stage.dataset.backend = 'poster';
-      say(`Pôster estático: ${error instanceof Error ? error.message : 'a cena não abriu'}.`);
+      const why = error instanceof Error ? error.message : 'a cena não abriu';
+      reportBackend('poster', why);
+      say(`Pôster estático: ${why}.`);
       return;
     } finally {
       stage.removeAttribute('aria-busy');
@@ -233,6 +235,7 @@ export async function mountRayCafe(section: HTMLElement): Promise<void> {
     turn({});
     setPlaying(true);
     stage.dataset.backend = scene.backend;
+    reportBackend(scene.backend, reason);
     const via =
       scene.backend === 'WebGPU'
         ? 'WebGPU'

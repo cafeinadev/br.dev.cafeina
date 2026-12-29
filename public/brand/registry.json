@@ -1549,7 +1549,8 @@
           "ai-inspector",
           "estate-listing",
           "estate-3d-scene",
-          "estate-sun"
+          "estate-sun",
+          "field-vitals"
         ]
       },
       "webVitals": {
