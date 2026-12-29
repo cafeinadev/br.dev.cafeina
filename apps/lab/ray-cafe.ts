@@ -4,6 +4,7 @@
  * de distância são baixados depois do clique. Sem JavaScript, com falha de GPU ou antes do clique,
  * fica o pôster renderizado no Blender.
  */
+import { mountFlowSound, type FlowSound } from './flow-sound';
 import { webGpuUnavailableReason } from './gpu-support';
 import { dissolve, overlay } from './poster-dissolve';
 import type { CafeOrbit, CafeScene, RayView } from './ray-cafe-scene';
@@ -17,6 +18,13 @@ const VIEW_LABEL: Record<RayView, string> = {
   passos: 'Passos por pixel',
   normais: 'Normais',
 };
+/** Som de cada forma: grão e xícara são líquido, a cafeteira é metal e o raio é elétrico. */
+const FORM_SOUND = [
+  { fluid: 1, metal: 0, electric: 0 },
+  { fluid: 0.35, metal: 1, electric: 0 },
+  { fluid: 1, metal: 0.15, electric: 0 },
+  { fluid: 0.15, metal: 0, electric: 1 },
+] as const;
 const ROTATE_STEP = 15;
 const TILT_STEP = 6;
 const ZOOM_STEP = 1.15;
@@ -29,6 +37,9 @@ function courseText(value: number): string {
   if (part <= 0) return FORMS[from]!;
   return `${part}% de ${FORMS[from]} para ${FORMS[(from + 1) % FORMS.length]}`;
 }
+
+/** Quanto as duas formas estão fundidas: 0 em cada forma pronta, 1 no meio da passagem. */
+const fusionAt = (value: number) => Math.sin(Math.PI * (value % 1)) ** 2;
 
 export async function mountRayCafe(section: HTMLElement): Promise<void> {
   const $ = <T extends Element>(selector: string) => section.querySelector<T>(selector);
@@ -60,8 +71,24 @@ export async function mountRayCafe(section: HTMLElement): Promise<void> {
     status.textContent = text;
   };
 
+  let sound: FlowSound | null = null;
+  let heard = -1;
+  /** A passagem mistura o som das duas formas, e a fusão entre elas dá a energia (#206). */
+  const playFusion = (value: number) => {
+    if (!sound || Math.abs(value - heard) < 0.004) return;
+    heard = value;
+    const from = FORM_SOUND[Math.floor(value) % FORMS.length]!;
+    const to = FORM_SOUND[(Math.floor(value) + 1) % FORMS.length]!;
+    const part = value % 1;
+    const blend = (key: keyof typeof from) => from[key] + (to[key] - from[key]) * part;
+    const fusion = fusionAt(value);
+    sound.mix({ fluid: blend('fluid'), metal: blend('metal'), electric: blend('electric') });
+    sound.rest(0.18 + 0.62 * fusion, 0.15 + 0.5 * fusion);
+  };
+
   /** Controles acompanham a cena; o leitor de tela só ouve o que a pessoa pediu. */
   const showCourse = (value: number) => {
+    playFusion(value);
     if (target !== null && Math.abs(value - target) < 0.001) target = null;
     // A escolha fica marcada desde o clique, sem voltar para a forma de onde o café saiu.
     const nearest = target ?? Math.round(value) % FORMS.length;
@@ -111,6 +138,10 @@ export async function mountRayCafe(section: HTMLElement): Promise<void> {
     scene.setView('cafe');
     choose(0);
   };
+  const pulse = () => {
+    scene?.pulse();
+    sound?.gesture(0.9, 0.7, 0.3);
+  };
   let home: CafeOrbit = { azimuth: 0, elevation: 0, zoom: 1 };
 
   const bind = (el: HTMLCanvasElement) => {
@@ -150,7 +181,7 @@ export async function mountRayCafe(section: HTMLElement): Promise<void> {
     );
     const release = (event: PointerEvent) => {
       if (!grab || grab.id !== event.pointerId) return;
-      if (event.type === 'pointerup' && grab.moved < TAP_SLOP) scene?.pulse();
+      if (event.type === 'pointerup' && grab.moved < TAP_SLOP) pulse();
       grab = null;
       delete stage.dataset.dragging;
     };
@@ -179,7 +210,7 @@ export async function mountRayCafe(section: HTMLElement): Promise<void> {
       else if (key === '+' || key === '=') turn({ zoom: zoom * ZOOM_STEP });
       else if (key === '-' || key === '_') turn({ zoom: zoom / ZOOM_STEP });
       else if (key === '0') goHome();
-      else if (key === 'Enter' || key === ' ') scene.pulse();
+      else if (key === 'Enter' || key === ' ') pulse();
       else return;
       event.preventDefault();
     });
@@ -229,6 +260,15 @@ export async function mountRayCafe(section: HTMLElement): Promise<void> {
     dissolve(poster, canvas, reduced.matches);
     loadBtn.hidden = true;
     forms.disabled = courseIn.disabled = viewIn.disabled = reset.disabled = false;
+    const audio = $<HTMLElement>('.audio-control');
+    if (audio) {
+      sound = mountFlowSound(audio, {
+        mix: FORM_SOUND[0],
+        energy: 0.18,
+        tension: 0.15,
+        hint: 'Som contínuo ligado: ele muda enquanto o café passa de uma forma para outra.',
+      });
+    }
     showCourse(0);
     turn({});
     setPlaying(true);

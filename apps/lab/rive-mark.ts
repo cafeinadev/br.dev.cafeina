@@ -12,7 +12,11 @@
  * dirigem as mesmas entradas. O runtime (JS + WASM) só é baixado quando a seção chega perto da tela,
  * e nunca com prefers-reduced-motion: aí fica o pôster, com o logo aberto. Fora da viewport ou com
  * a aba oculta a animação pausa.
+ *
+ * O som contínuo (#206) é opcional e segue os mesmos gestos: a carga sobe com o raio, a descarga
+ * estala e o repouso fica num zumbido baixo.
  */
+import { mountFlowSound } from './flow-sound';
 import rivUrl from './media/marca.riv?url';
 
 /** Pose do pôster: o canvas parte dela, e a troca não dá salto. */
@@ -20,6 +24,8 @@ const POSTER_LOOK = { x: -45, y: -55 };
 /** Pose do foco por teclado, que não tem ponteiro para seguir. */
 const FOCUS_LOOK = { x: -35, y: -45 };
 const FOLLOW_MS = 90;
+/** Tempo de segurar até a carga completa, o mesmo da state machine. */
+const CHARGE_S = 1.5;
 
 export function mountRiveMark(section: HTMLElement): void {
   const stage = section.querySelector<HTMLButtonElement>('#rive-stage');
@@ -80,6 +86,16 @@ export function mountRiveMark(section: HTMLElement): void {
     else lookAt(0, 0);
   };
 
+  const audio = section.querySelector<HTMLElement>('.audio-control');
+  const sound =
+    audio &&
+    mountFlowSound(audio, {
+      mix: { electric: 1, metal: 0.25 },
+      energy: 0.12,
+      tension: 0.1,
+      hint: 'Som contínuo ligado: segure o símbolo para carregar.',
+    });
+
   // ── Carga: apertar começa, soltar decide entre pulso e descarga ──
   // Quem diz se a carga está completa é a state machine, ao entrar no estado "carregado".
   let pressed = false;
@@ -95,9 +111,11 @@ export function mountRiveMark(section: HTMLElement): void {
     if (!running() || pressed) return;
     pressed = true;
     mark?.set('press', true);
+    sound?.ramp(0.85, 0.75, CHARGE_S);
   };
   const pulse = () => {
     mark?.fire('pulse');
+    sound?.gesture(0.5, 0.4, 0.2);
     say('Pulso: anel de energia.');
   };
   const release = () => {
@@ -107,12 +125,14 @@ export function mountRiveMark(section: HTMLElement): void {
     releasedAt = performance.now();
     if (discharge) {
       mark?.fire('burst');
+      sound?.gesture(1, 1, 0.3);
       say('Descarga: o raio some e o logo volta.');
     } else pulse();
   };
   const cancel = () => {
     if (!pressed) return;
     endPress();
+    sound?.gesture(0, 0.1);
     say('Carga cancelada.');
   };
 

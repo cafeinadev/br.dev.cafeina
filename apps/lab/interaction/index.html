@@ -29,6 +29,7 @@
     />
     <style>
       @import '../../../src/shared/experience.css';
+      @import '../audio-control.css';
       @import './interaction.css';
     </style>
     <script type="module" src="./interaction.ts"></script>
@@ -348,6 +349,71 @@
           <p class="experiment__note" id="sonic-status" role="status" aria-live="polite">
             Áudio sintético mutado por padrão (opt-in). Clique em um timbre para visualizar o
             envelope ou ative o áudio acima.
+          </p>
+        </div>
+        <div class="experiment__intro">
+          <h3 id="sf-title">Som contínuo</h3>
+          <p>
+            Os timbres acima duram milissegundos. Este não para: um
+            <code>AudioWorkletProcessor</code> calcula cada amostra na thread de áudio e segue firme
+            mesmo se a página travar. Mova o ponteiro no visor: a velocidade dá a energia, a altura
+            dá a tensão e o lado posiciona o som.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Três matérias</dt>
+            <dd>
+              Zumbido de 60 Hz com estalos, seis modos de uma barra de metal e uma corrente com
+              bolhas cujo tom sobe até a superfície. Tudo calculado, sem amostras gravadas.
+            </dd>
+            <dt>Teclado</dt>
+            <dd>
+              <strong>Energia</strong> e <strong>Tensão</strong> são o repouso do som e fazem com as
+              setas o mesmo que o ponteiro.
+            </dd>
+            <dt>Quando ele para</dt>
+            <dd>
+              No botão, fora da tela, com a aba oculta e em <code>prefers-reduced-motion</code>. O
+              sintetizador só é baixado ao ligar, e a escolha não fica salva.
+            </dd>
+          </dl>
+        </div>
+        <div class="experiment__panel sonic-stage" id="sonic-flow">
+          <div class="sonic-canvas-wrap" hidden>
+            <canvas
+              id="sf-canvas"
+              width="640"
+              height="280"
+              role="img"
+              aria-label="Forma de onda e espectro do som contínuo em tempo real"
+            ></canvas>
+          </div>
+          <div class="experiment__controls" hidden>
+            <fieldset class="sf-textures">
+              <legend>Matéria</legend>
+              <label><input type="radio" name="sf-texture" value="electric" checked /> Elétrica</label>
+              <label><input type="radio" name="sf-texture" value="metal" /> Metal</label>
+              <label><input type="radio" name="sf-texture" value="fluid" /> Líquido</label>
+            </fieldset>
+            <label>
+              Energia
+              <input type="range" id="sf-energy" min="0" max="100" value="30" />
+            </label>
+            <label>
+              Tensão
+              <input type="range" id="sf-tension" min="0" max="100" value="30" />
+            </label>
+          </div>
+          <div class="audio-control" hidden>
+            <button type="button" class="audio-control__toggle">Ligar som contínuo</button>
+            <label>
+              Volume
+              <input class="audio-control__volume" type="range" min="0" max="100" value="60" />
+            </label>
+            <span class="audio-control__meter" aria-hidden="true"></span>
+            <p class="audio-control__caption" role="status"></p>
+          </div>
+          <p class="experiment__note" id="sf-readout" aria-hidden="true">
+            O som contínuo precisa de JavaScript.
           </p>
         </div>
       </section>
@@ -670,6 +736,11 @@
               botão <strong>Pausar flutuação</strong> interrompe o movimento contínuo, e o símbolo
               segue respondendo aos gestos.
             </dd>
+            <dt>Som contínuo, se você quiser</dt>
+            <dd>
+              Ligado no botão, um zumbido elétrico sobe com a carga e estala na descarga. Vem do
+              mesmo sintetizador do <a href="#sonic-lab">Sonic Lab</a>.
+            </dd>
           </dl>
         </div>
         <div class="experiment__panel">
@@ -693,6 +764,15 @@
           </button>
           <div class="experiment__controls">
             <button type="button" id="rive-idle" hidden>Pausar flutuação</button>
+          </div>
+          <div class="audio-control" hidden>
+            <button type="button" class="audio-control__toggle">Ligar som contínuo</button>
+            <label>
+              Volume
+              <input class="audio-control__volume" type="range" min="0" max="100" value="60" />
+            </label>
+            <span class="audio-control__meter" aria-hidden="true"></span>
+            <p class="audio-control__caption" role="status"></p>
           </div>
           <p class="experiment__note" id="rive-status" role="status" aria-live="polite">
             Sem JavaScript: pôster estático do logo aberto.
