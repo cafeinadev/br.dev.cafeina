@@ -254,8 +254,11 @@ export default defineConfig({
       // sem acrescentar URLs de chunks ao mapa de preload do JS inicial (#202).
       resolveDependencies(filename, deps, { hostType }) {
         if (/\/(hero-rings|vfx-particles|field-vitals)-/.test(filename)) return [];
-        // O menu já vem no HTML de toda página do Lab: antecipá-lo de novo só pesaria no mapa.
-        return hostType === 'js' ? deps.filter((dep) => !dep.includes('/menu-button-')) : deps;
+        // O menu já vem no HTML de toda página do Lab, e gpu-support e poster-dissolve
+        // têm menos de 1 kB: nos mapas de preload do JS inicial, os três só pesariam.
+        return hostType === 'js'
+          ? deps.filter((dep) => !/\/(menu-button|gpu-support|poster-dissolve)-/.test(dep))
+          : deps;
       },
     },
     rolldownOptions: {

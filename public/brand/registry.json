@@ -1304,12 +1304,12 @@
         {
           "language": "WGSL",
           "backend": "WebGPU",
-          "source": "apps/lab/vfx-wgsl.ts"
+          "source": "apps/lab/vfx-shaders.ts"
         },
         {
           "language": "GLSL ES",
           "backend": "WebGL2/WebGL1",
-          "source": "apps/lab/vfx-studio.ts"
+          "source": "apps/lab/vfx-shaders.ts"
         }
       ]
     },
@@ -1327,12 +1327,12 @@
         {
           "language": "WGSL",
           "backend": "WebGPU",
-          "source": "apps/lab/vfx-wgsl.ts"
+          "source": "apps/lab/vfx-shaders.ts"
         },
         {
           "language": "GLSL ES",
           "backend": "WebGL2/WebGL1",
-          "source": "apps/lab/vfx-studio.ts"
+          "source": "apps/lab/vfx-shaders.ts"
         }
       ]
     },
@@ -1350,12 +1350,12 @@
         {
           "language": "WGSL",
           "backend": "WebGPU",
-          "source": "apps/lab/vfx-wgsl.ts"
+          "source": "apps/lab/vfx-shaders.ts"
         },
         {
           "language": "GLSL ES",
           "backend": "WebGL2/WebGL1",
-          "source": "apps/lab/vfx-studio.ts"
+          "source": "apps/lab/vfx-shaders.ts"
         }
       ]
     },
@@ -1373,12 +1373,12 @@
         {
           "language": "WGSL",
           "backend": "WebGPU",
-          "source": "apps/lab/vfx-wgsl.ts"
+          "source": "apps/lab/vfx-shaders.ts"
         },
         {
           "language": "GLSL ES",
           "backend": "WebGL2/WebGL1",
-          "source": "apps/lab/vfx-studio.ts"
+          "source": "apps/lab/vfx-shaders.ts"
         }
       ]
     },
@@ -1524,7 +1524,9 @@
           "symptom-map",
           "vfx-studio",
           "vfx-webgpu",
-          "vfx-wgsl",
+          "vfx-shaders",
+          "shader-source",
+          "sdf-shapes",
           "vfx-particles",
           "sdf-field",
           "sdf-studio",

@@ -3,7 +3,13 @@
  * navigator.gpu. Um pipeline por shader WGSL, uniforms num buffer de 32 bytes e a mesma
  * textura tipográfica do backend WebGL2.
  */
-import { UNIFORM_FLOATS, wgslSource, type ShaderId } from './vfx-wgsl';
+import {
+  UNIFORM_FLOATS,
+  packUniforms,
+  wgslSource,
+  type ShaderId,
+  type VfxUniforms,
+} from './vfx-shaders';
 
 // Flags do WebGPU pelos valores da especificação: a lib DOM do TypeScript ainda não declara
 // os namespaces GPUBufferUsage, GPUShaderStage e GPUTextureUsage.
@@ -17,15 +23,6 @@ const TEXTURE_COPY_SRC = 0x01;
 const BUFFER_MAP_READ = 0x01;
 const MAP_READ = 0x1;
 const SNAPSHOT_FORMAT: GPUTextureFormat = 'rgba8unorm';
-
-export interface VfxUniforms {
-  time: number;
-  seed: number;
-  freq: number;
-  intensity: number;
-  pointerX: number;
-  pointerY: number;
-}
 
 export interface WebGpuRenderer {
   adapterLabel: string;
@@ -117,7 +114,6 @@ export async function createWebGpuRenderer(
     return pipeline;
   };
 
-  const data = new Float32Array(UNIFORM_FLOATS);
   const encodeFrame = (
     id: ShaderId,
     uniforms: VfxUniforms,
@@ -126,17 +122,7 @@ export async function createWebGpuRenderer(
     view: GPUTextureView,
     target: GPUTextureFormat,
   ) => {
-    data.set([
-      width,
-      height,
-      uniforms.pointerX,
-      uniforms.pointerY,
-      uniforms.time,
-      uniforms.seed,
-      uniforms.freq,
-      uniforms.intensity,
-    ]);
-    device.queue.writeBuffer(uniformBuffer, 0, data);
+    device.queue.writeBuffer(uniformBuffer, 0, packUniforms(uniforms, width, height));
     const encoder = device.createCommandEncoder();
     const pass = encoder.beginRenderPass({
       colorAttachments: [

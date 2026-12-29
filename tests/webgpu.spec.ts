@@ -1,5 +1,10 @@
 import { readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { SDF_SHADER } from '../apps/lab/sdf-field-shaders';
+import { SDF_STUDIO_SHADER } from '../apps/lab/sdf-studio-shaders';
+import { GLSL_VERTEX, toGlsl, toWgsl, type ShaderSource } from '../apps/lab/shader-source';
+import { vfxShader, type ShaderId } from '../apps/lab/vfx-shaders';
+import { compareBackends } from './fixtures/shader-parity';
 
 /**
  * Renderer WebGPU do VFX Bench com WebGPU real em software (SwiftShader, projeto
@@ -276,3 +281,55 @@ test('Produto 3D: WebGPURenderer do Three.js desenha em WebGPU ou cai para WebGL
   await expect(page.locator('#p3d-canvas')).toBeVisible();
   console.log(`[product-3d] ${await status.textContent()}`);
 });
+
+/** Um quadro por shader, com os floats na ordem de `uniforms`, depois de `res`. */
+const PARITY: [label: string, source: ShaderSource, values: number[]][] = [
+  ['fundo SDF', SDF_SHADER, [0.3, 0.2, 7.3, 0.2, 24, 0.8]],
+  ['texto SDF', SDF_STUDIO_SHADER, [0.2, 0, 48, 3, 0.6, 0.5, 0.35, 0.31, 0.2, -0.3]],
+  ['ray marching', SDF_STUDIO_SHADER, [2.2, 1, 48, 1, 0, 0.9, 1.35, 0.2, 0.2, 0.3]],
+  ...(['fbm', 'ribbed', 'bayer', 'bloom'] as ShaderId[]).map(
+    (id): [string, ShaderSource, number[]] => [id, vfxShader(id), [0.08, 0.04, 1.25, 42, 4.5, 1]],
+  ),
+];
+
+for (const [label, source, values] of PARITY)
+  test(`fonte única: ${label} sai igual em WGSL e GLSL (#204)`, async ({ page }) => {
+    await page.goto('/engineering/');
+    const size: [number, number] = [320, 180];
+    let at = 0;
+    const fields = source.uniforms.map(([name, type]) => {
+      const floats = type === 'vec2f' ? 2 : 1;
+      at += floats;
+      return { name: `u.${name}`, at: at - floats, size: floats } as const;
+    });
+    const wgsl = toWgsl(source);
+    // Com layout automático, o WebGPU recusa a textura que o shader não lê.
+    const texture = source.body.includes('texel(') && {
+      flip: source.texture === 'top',
+      bindings: [1, 2] as [number, number],
+    };
+    // O VFX Bench ainda aceita WebGL1, então o GLSL ES 1.00 dele também é comparado.
+    const targets = [{ vertex: GLSL_VERTEX, fragment: toGlsl(source) }];
+    if (source.texture === 'top')
+      targets.push({
+        vertex:
+          'attribute vec2 aPos; varying vec2 v_uv; void main() { v_uv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }',
+        fragment: toGlsl(source, 100),
+      });
+    for (const glsl of targets) {
+      const result = await compareBackends(page, {
+        wgsl,
+        ...glsl,
+        fields,
+        values: [...size, ...values],
+        texture: texture || undefined,
+        size,
+      });
+      expect(result.reason, 'adaptador WebGPU (SwiftShader)').toBeUndefined();
+      expect(result.errors).toEqual([]);
+      expect(result.colors, 'quadro com desenho').toBeGreaterThan(1);
+      expect(result.mean, 'diferença média por canal').toBeLessThan(0.5);
+      // Só o antialias da borda do texto (fwidth) muda um pouco entre os dois compiladores.
+      expect(result.changed, 'pixels diferentes').toBeLessThan(0.005);
+    }
+  });

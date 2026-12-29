@@ -9,12 +9,9 @@
  * que ainda respondem aos controles.
  */
 import textUrl from './media/sdf-text.png';
-import {
-  SDF_STUDIO_GLSL_FRAGMENT,
-  SDF_STUDIO_GLSL_VERTEX,
-  SDF_STUDIO_UNIFORM_FLOATS,
-} from './sdf-studio-shaders';
 import { reportBackend, webGpuUnavailableReason } from './gpu-support';
+import { SDF_STUDIO_SHADER } from './sdf-studio-shaders';
+import { GLSL_VERTEX, glUniforms, toGlsl, uniformFloats } from './shader-source';
 import type { SdfStudioGpuRenderer } from './sdf-studio-gpu';
 
 type Backend = 'WebGPU' | 'WebGL2';
@@ -60,8 +57,8 @@ function createGl(canvas: HTMLCanvasElement, text: HTMLImageElement): Renderer |
   };
   const program = gl.createProgram()!;
   try {
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, SDF_STUDIO_GLSL_VERTEX));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, SDF_STUDIO_GLSL_FRAGMENT));
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, GLSL_VERTEX));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, toGlsl(SDF_STUDIO_SHADER)));
   } catch (error) {
     return error instanceof Error ? error.message : 'GLSL não compilou';
   }
@@ -79,10 +76,8 @@ function createGl(canvas: HTMLCanvasElement, text: HTMLImageElement): Renderer |
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.uniform1i(gl.getUniformLocation(program, 'u_text'), 0);
-  const ua = gl.getUniformLocation(program, 'u_a');
-  const ub = gl.getUniformLocation(program, 'u_b');
-  const uc = gl.getUniformLocation(program, 'u_c');
+  gl.uniform1i(gl.getUniformLocation(program, 'tex'), 0);
+  const setUniforms = glUniforms(gl, program, SDF_STUDIO_SHADER);
   return {
     backend: 'WebGL2',
     render(u, width, height) {
@@ -91,9 +86,7 @@ function createGl(canvas: HTMLCanvasElement, text: HTMLImageElement): Renderer |
         canvas.height = height;
       }
       gl.viewport(0, 0, width, height);
-      gl.uniform4f(ua, u[0], u[1], u[2], u[3]);
-      gl.uniform4f(ub, u[4], u[5], u[6], u[7]);
-      gl.uniform4f(uc, u[8], u[9], u[10], u[11]);
+      setUniforms(u);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     dispose() {
@@ -211,7 +204,7 @@ export async function mountSdfStudio(section: HTMLElement): Promise<void> {
   reportBackend(renderer.backend, fallbackReason || noGpu || '');
 
   let active: Renderer = renderer;
-  const uniforms = new Float32Array(SDF_STUDIO_UNIFORM_FLOATS);
+  const uniforms = new Float32Array(uniformFloats(SDF_STUDIO_SHADER));
   let quality = 1;
   let playing = true;
   let inView = false;

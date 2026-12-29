@@ -167,82 +167,41 @@ function readTypography(root) {
   }));
 }
 
+/** Shaders de fonte única (#204): o mesmo arquivo gera o WGSL do WebGPU e o GLSL do fallback. */
+function fragmentShader([, id, name], source, { language, gl }) {
+  return {
+    id,
+    name,
+    stage: 'fragment',
+    route: '/lab/vfx/',
+    language,
+    languages: ['WGSL (WebGPU)', gl],
+    // Backends em ordem de preferência: WebGPU (WGSL) primeiro, GLSL como fallback (#56).
+    backends: [
+      { language: 'WGSL', backend: 'WebGPU', source },
+      { language: 'GLSL ES', backend: gl.match(/\((.+)\)/)[1], source },
+    ],
+  };
+}
+
 function readShaders(root) {
-  const source = read(root, `apps/lab/vfx-studio.ts`);
-  const block = source.slice(source.indexOf('const FRAG_BODIES'));
-  const wgslSource = read(root, `apps/lab/vfx-wgsl.ts`);
-  const wgsl = wgslSource.slice(wgslSource.indexOf('export const WGSL_BODIES'));
-  return Array.from(
-    block.matchAll(/^\s{2}'?([\w-]+)'?:\s*\{\s*name:\s*'([^']+)'/gm),
-    ([, id, name]) => {
-      const hasWgsl = new RegExp(`^  ${id}: \``, 'm').test(wgsl);
-      // Backends em ordem de preferência: WebGPU (WGSL) primeiro, GLSL como fallback (#56).
-      const backends = [
-        ...(hasWgsl
-          ? [{ language: 'WGSL', backend: 'WebGPU', source: `apps/lab/vfx-wgsl.ts` }]
-          : []),
-        { language: 'GLSL ES', backend: 'WebGL2/WebGL1', source: `apps/lab/vfx-studio.ts` },
-      ];
-      return {
-        id,
-        name,
-        stage: 'fragment',
-        route: '/lab/vfx/',
-        language: 'GLSL ES (WebGL2/WebGL1)',
-        languages: hasWgsl
-          ? ['WGSL (WebGPU)', 'GLSL ES (WebGL2/WebGL1)']
-          : ['GLSL ES (WebGL2/WebGL1)'],
-        backends,
-      };
-    },
-  )
-    .concat(readComputeShaders(root))
-    .concat(readSdfShaders(root))
-    .concat(readSdfStudioShaders(root));
-}
-
-/** Texto SDF e ray marching (#67): um shader, dois modos, em WGSL (WebGPU) e GLSL ES 3.0 (WebGL2). */
-function readSdfStudioShaders(root) {
-  const path = `apps/lab/sdf-studio-shaders.ts`;
-  if (!existsSync(resolve(root, path))) return [];
-  const match = read(root, path).match(/SDF_STUDIO_SHADER = \{ id: '([\w-]+)', name: '([^']+)' \}/);
-  if (!match) return [];
+  const bench = `apps/lab/vfx-shaders.ts`;
+  const gl = 'GLSL ES (WebGL2/WebGL1)';
+  const presets = read(root, bench).matchAll(/^  ([\w-]+): \{\s*name: '([^']+)'/gm);
   return [
-    {
-      id: match[1],
-      name: match[2],
-      stage: 'fragment',
-      route: '/lab/vfx/',
-      language: 'WGSL (WebGPU)',
-      languages: ['WGSL (WebGPU)', 'GLSL ES 3.0 (WebGL2)'],
-      backends: [
-        { language: 'WGSL', backend: 'WebGPU', source: path },
-        { language: 'GLSL ES', backend: 'WebGL2', source: path },
-      ],
-    },
+    ...Array.from(presets, (match) => fragmentShader(match, bench, { language: gl, gl })),
+    ...readComputeShaders(root),
+    ...readSdfShader(root, `apps/lab/sdf-field-shaders.ts`),
+    ...readSdfShader(root, `apps/lab/sdf-studio-shaders.ts`),
   ];
 }
 
-/** Fundo SDF reativo (#75): o mesmo campo em WGSL (WebGPU) e GLSL ES 3.0 (WebGL2). */
-function readSdfShaders(root) {
-  const path = `apps/lab/sdf-field-shaders.ts`;
+/** Fundo SDF reativo (#75) e Texto SDF com ray marching (#67). */
+function readSdfShader(root, path) {
   if (!existsSync(resolve(root, path))) return [];
-  const match = read(root, path).match(/SDF_SHADER = \{ id: '([\w-]+)', name: '([^']+)' \}/);
-  if (!match) return [];
-  return [
-    {
-      id: match[1],
-      name: match[2],
-      stage: 'fragment',
-      route: '/lab/vfx/',
-      language: 'WGSL (WebGPU)',
-      languages: ['WGSL (WebGPU)', 'GLSL ES 3.0 (WebGL2)'],
-      backends: [
-        { language: 'WGSL', backend: 'WebGPU', source: path },
-        { language: 'GLSL ES', backend: 'WebGL2', source: path },
-      ],
-    },
-  ];
+  const match = read(root, path).match(/: ShaderSource = \{\s*id: '([\w-]+)',\s*name: '([^']+)'/);
+  const [language, gl] = ['WGSL (WebGPU)', 'GLSL ES 3.0 (WebGL2)'];
+  return match ? [fragmentShader(match, path, { language, gl })] : [];
 }
 
 /** Compute shaders WGSL (#58): só WebGPU, com quadro estático como alternativa. */
