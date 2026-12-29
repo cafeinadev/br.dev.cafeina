@@ -105,7 +105,7 @@ test('cada shader lista linguagem e backend, com WGSL/WebGPU antes do GLSL (#56)
         source:
           shader.id === 'sdf-field' || shader.id === 'sdf-studio'
             ? `apps/lab/${shader.id}-shaders.ts`
-            : 'apps/lab/vfx-wgsl.ts',
+            : 'apps/lab/vfx-shaders.ts',
       });
     }
   }
