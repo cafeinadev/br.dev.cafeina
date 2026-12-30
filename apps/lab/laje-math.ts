@@ -428,6 +428,27 @@ export function serializeSlabParams(input: SlabInput): string {
   return `?vao=${input.span.toFixed(1)}&largura=${input.width.toFixed(1)}&altura=${input.height}&enchimento=${input.filling}`;
 }
 
+// Os nomes dos cômodos ficam no fragmento local. Nenhum campo de contato entra no link.
+export function serializeRooms(rooms: SlabRoom[]): string {
+  const params = new URLSearchParams();
+  for (const { name, plan } of rooms) {
+    params.append('pano', `${plan.span},${plan.width},${plan.height},${plan.filling},${name}`);
+  }
+  return params.toString();
+}
+
+export function parseRooms(spec: SlabSpec, hash: string): SlabRoom[] {
+  const rooms: SlabRoom[] = [];
+  for (const entry of new URLSearchParams(hash.replace(/^#/, '')).getAll('pano')) {
+    const values = entry.match(/^(\d+(?:\.\d+)?),(\d+(?:\.\d+)?),(\d+),(eps|ceramica),(.{1,40})$/);
+    if (!values) continue;
+    const [, span, width, height, filling, name] = values;
+    const input = parseSlabParams(spec, `vao=${span}&largura=${width}&altura=${height}&enchimento=${filling}`);
+    rooms.push({ id: `pano-${rooms.length + 1}`, name: name!, plan: planSlab(spec, input) });
+  }
+  return rooms;
+}
+
 /** Gera código determinístico curto da proposta (ex.: CF-2026-A3F9) via FNV-1a 32-bit. */
 export function proposalCode(rooms: SlabRoom[], dateIso: string): string {
   const day = dateIso.slice(0, 10);

@@ -10,8 +10,29 @@
     view-transition-name: hero-brand;
   }
 
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
+  .hero__title {
+    view-transition-name: experience-title;
+  }
+
+  #luz-de-estudio {
+    view-transition-name: vt-cinema-studio;
+  }
+
+  #case-commerce {
+    view-transition-name: vt-commerce;
+  }
+
+  #case-ai-studio {
+    view-transition-name: vt-ai-studio;
+  }
+
+  #case-real-estate {
+    view-transition-name: vt-real-estate;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation-duration: var(--cd-motion-duration-transition);
     animation-timing-function: var(--cd-motion-easing-standard);
   }
@@ -262,6 +283,27 @@
   flex-wrap: wrap;
   gap: var(--cd-space-12);
   margin-top: var(--cd-space-32);
+}
+
+.edge-cases {
+  display: none;
+}
+
+[data-edge-sector] .edge-cases {
+  display: flex;
+  flex-wrap: wrap;
+  reading-flow: flex-visual;
+  gap: var(--cd-space-12);
+  margin-bottom: var(--cd-space-24);
+}
+
+[data-edge-featured] {
+  order: -1;
+  border-color: var(--cd-color-brand-energy);
+}
+
+[data-edge-kicker] {
+  overflow-wrap: anywhere;
 }
 
 /* ---- Hero visual — raio + símbolo + órbita de "átomos" ---- */
@@ -1107,13 +1149,22 @@
   .hero__hex,
   .hero__orbiter,
   .hero__orbiter-raio,
-  .speed-bar__fill,
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
+  .speed-bar__fill {
     animation: none;
   }
 
-  .header__brand {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+
+  .header__brand,
+  .hero__title,
+  #luz-de-estudio,
+  #case-commerce,
+  #case-ai-studio,
+  #case-real-estate {
     view-transition-name: none;
   }
 }

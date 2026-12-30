@@ -1762,7 +1762,9 @@ test.describe('Menu do Lab em Rive', () => {
     await expect(menu).toBeVisible();
     await expect(comb).toHaveAttribute('data-live', '', { timeout: 15_000 });
     await expect(comb.locator('img')).toBeHidden();
-    await expect(menu.locator('.lab-menu__studio')).toHaveCount(17);
+    const studios = loadRoutes().apps['creative-lab'].routes.filter(({ path }) => path !== '/');
+    await expect(menu.locator('.lab-menu__studio')).toHaveCount(studios.length);
+    await expect(studio('Solar 3D')).toBeInViewport({ ratio: 1 });
 
     // Começa no estúdio da página e anda pela colmeia com as setas.
     await expect(studio('Typography')).toBeFocused();
@@ -3703,6 +3705,9 @@ test.describe('Laje em camadas (/lab/laje/)', () => {
   test('URL compartilhável, multi-cômodo, WebMCP e proposta em PDF 0-dep pronta para assinar (#247, #250)', async ({
     page,
   }) => {
+    const panel = await page.context().newPage();
+    await panel.goto('/lab/commerce/#plantao');
+    await expect(panel.locator('#pl-controls')).toBeVisible();
     await page.goto('/lab/laje/?vao=5.6&largura=4.0&altura=16&enchimento=eps');
     await expect(page.locator('#lj-form')).toHaveAttribute('toolname', 'calcular-laje');
     await expect(page.locator('output[for="lj-span"]')).toHaveText('5,6 m');
@@ -3730,6 +3735,10 @@ test.describe('Laje em camadas (/lab/laje/)', () => {
     expect(pdfText.startsWith('%PDF-1.4')).toBe(true);
     expect(pdfText).toContain('%%EOF');
     expect(pdfText).toContain('Construtora Horizonte');
+    const feed = panel.locator('#pl-feed .pl-item');
+    await expect(feed).toHaveCount(1);
+    await expect(feed).toContainText('Construtora Horizonte');
+    await panel.close();
     await expect(page.locator('#lj-post-actions')).toBeVisible();
     expect((await new AxeBuilder({ page }).include('#proposta').analyze()).violations).toEqual([]);
   });

@@ -26,6 +26,10 @@ export function mountSearch(section: HTMLElement): void {
   const status = section.querySelector<HTMLElement>('[data-search-status]');
   const map = section.querySelector<HTMLElement>('.search__map');
   if (!form) return;
+  const params = new URLSearchParams(location.search);
+  for (const input of form.querySelectorAll<HTMLInputElement>('input[type="radio"]')) {
+    if (params.get(input.name) === input.value) input.checked = true;
+  }
   const empty = document.createElement('p');
   empty.className = 'experiment__note';
   empty.hidden = true;
@@ -50,7 +54,11 @@ export function mountSearch(section: HTMLElement): void {
       el.textContent = el.dataset.count ? `(${n})` : String(n);
     }
     empty.hidden = total > 0;
-    if (announce && status) status.textContent = plural(total);
+    if (!announce) return;
+    if (status) status.textContent = plural(total);
+    const url = new URL(location.href);
+    for (const [key, value] of Object.entries(f)) url.searchParams.set(key, value);
+    history.replaceState(history.state, '', url);
   };
   form.addEventListener('change', () => update(true));
   form.addEventListener('submit', (event) => event.preventDefault());
@@ -70,7 +78,7 @@ export function mountSearch(section: HTMLElement): void {
   });
   const voiceBtn = form.querySelector<HTMLButtonElement>('#re-voice');
   if (voiceBtn && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
-    void import('./voice-parser').then(({ attachVoiceInput, parseVoiceEstate }) => {
+    void import('./voice-parser').then(({ attachVoiceInput, voiceFeedback, parseVoiceEstate }) => {
       attachVoiceInput(
         voiceBtn,
         (text) => {
@@ -93,7 +101,7 @@ export function mountSearch(section: HTMLElement): void {
           if (changed) {
             changed.dispatchEvent(new Event('change', { bubbles: true }));
             if (status) {
-              status.textContent = `Voz: "${parsed.raw}". Aplicado: ${parsed.matchedSummary}. ${status.textContent ?? ''}`;
+              status.textContent = `${voiceFeedback(parsed)} ${status.textContent ?? ''}`;
             }
           } else if (status) {
             status.textContent = `Voz: "${parsed.raw}". Não reconheci filtros.`;
@@ -252,6 +260,20 @@ export function mountListing(section: HTMLElement): void {
   const leadName = section.querySelector<HTMLInputElement>('#re-lead-name');
   const leadContact = section.querySelector<HTMLInputElement>('#re-lead-contact');
 
+  const initial = new URLSearchParams(location.search);
+  for (const input of section.querySelectorAll<HTMLInputElement>('input[name="planta"]')) {
+    if (initial.get('planta') === input.value) input.checked = true;
+  }
+  if (ventToggle && initial.has('vent')) ventToggle.checked = initial.get('vent') === '1';
+
+  const shareUrl = (planId: string) => {
+    const url = new URL(location.pathname, location.origin);
+    url.searchParams.set('planta', planId);
+    if (ventToggle?.checked) url.searchParams.set('vent', '1');
+    url.hash = 'ficha-plantas';
+    return url.href;
+  };
+
   const currentPlan = () =>
     section.querySelector<HTMLInputElement>('input[name="planta"]:checked')?.value ?? '1';
 
@@ -295,6 +317,7 @@ export function mountListing(section: HTMLElement): void {
       const balance = meta.price - reserve;
 
       downloadProposalPdf({
+        source: 'real-estate',
         filename: `proposta-mare-mansa-opcao-${planId}-${code.toLowerCase()}.pdf`,
         code,
         title: `FICHA E PROPOSTA — RESIDENCIAL MARÉ MANSA (OPÇÃO ${planId})`,
@@ -350,7 +373,7 @@ export function mountListing(section: HTMLElement): void {
         totalSubtext: `Referência ${fmtBrl(perSqm)}/m² · Pré-reserva estimada ${fmtBrl(reserve)}`,
         disclaimer:
           'Empreendimento e tabela de preços fictícios para demonstração do Cafeína Dev Creative Lab. Plantas ilustrativas sem escala de projeto executivo. Valores, disponibilidade e condições de reserva estão sujeitos a memorial descritivo e tabela vigente.',
-        shareUrl: window.location.href,
+        shareUrl: shareUrl(planId),
         drawSketch: (box, ops) => drawFloorplanSketch(box, ops, planId, rooms, encodeWinAnsi),
       });
       if (status) {

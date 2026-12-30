@@ -15,10 +15,6 @@
     {
       "url": "https://lab.cafeina.dev.br",
       "description": "Worker do Creative Lab (APIs stateless e OpenAPI)"
-    },
-    {
-      "url": "https://design-system.cafeina.dev.br",
-      "description": "Design System, registry e demos interativas 3D/PDF"
     }
   ],
   "paths": {
@@ -171,33 +167,73 @@
           "technical": {
             "type": "object",
             "properties": {
-              "joists": { "type": "integer" },
-              "joistLength": { "type": "number" },
-              "joistMeters": { "type": "number" },
-              "pieces": { "type": "integer" },
-              "edgePieces": { "type": "integer" },
-              "mesh": { "type": "number" },
-              "concrete": { "type": "number" },
-              "propLines": { "type": "integer" },
-              "propsPerLine": { "type": "integer" },
-              "props": { "type": "integer" },
-              "guideMeters": { "type": "number" },
-              "ribBoards": { "type": "integer" },
-              "ribBoardMeters": { "type": "number" },
-              "area": { "type": "number" },
-              "trussCm": { "type": "integer" },
-              "heightHintCm": { "type": ["integer", "null"] }
+              "joists": {
+                "type": "integer"
+              },
+              "joistLength": {
+                "type": "number"
+              },
+              "joistMeters": {
+                "type": "number"
+              },
+              "pieces": {
+                "type": "integer"
+              },
+              "edgePieces": {
+                "type": "integer"
+              },
+              "mesh": {
+                "type": "number"
+              },
+              "concrete": {
+                "type": "number"
+              },
+              "propLines": {
+                "type": "integer"
+              },
+              "propsPerLine": {
+                "type": "integer"
+              },
+              "props": {
+                "type": "integer"
+              },
+              "guideMeters": {
+                "type": "number"
+              },
+              "ribBoards": {
+                "type": "integer"
+              },
+              "ribBoardMeters": {
+                "type": "number"
+              },
+              "area": {
+                "type": "number"
+              },
+              "trussCm": {
+                "type": "integer"
+              },
+              "heightHintCm": {
+                "type": ["integer", "null"]
+              }
             }
           },
           "quote": {
             "type": "object",
             "properties": {
-              "totalBrl": { "type": "number" },
-              "perSqmBrl": { "type": "number" },
-              "area": { "type": "number" },
+              "totalBrl": {
+                "type": "number"
+              },
+              "perSqmBrl": {
+                "type": "number"
+              },
+              "area": {
+                "type": "number"
+              },
               "lines": {
                 "type": "array",
-                "items": { "type": "object" }
+                "items": {
+                  "type": "object"
+                }
               }
             }
           },
@@ -267,7 +303,16 @@
       },
       "SolarResponse": {
         "type": "object",
-        "required": ["input", "disclaimer", "sizing", "financial", "months", "quote", "shareUrl", "openapiUrl"],
+        "required": [
+          "input",
+          "disclaimer",
+          "sizing",
+          "financial",
+          "months",
+          "quote",
+          "shareUrl",
+          "openapiUrl"
+        ],
         "properties": {
           "input": {
             "$ref": "#/components/schemas/SolarRequest"
@@ -278,35 +323,75 @@
           "sizing": {
             "type": "object",
             "properties": {
-              "modules": { "type": "integer" },
-              "maxModules": { "type": "integer" },
-              "roofLimited": { "type": "boolean" },
-              "kwp": { "type": "number" },
-              "inverterKw": { "type": "number" },
-              "inverterLabel": { "type": "string" },
-              "roofAreaM2": { "type": "number" },
-              "arrayAreaM2": { "type": "number" },
-              "monthlyAvgKwh": { "type": "integer" },
-              "annualKwh": { "type": "integer" },
-              "coveragePct": { "type": "integer" },
-              "co2KgYear": { "type": "integer" }
+              "modules": {
+                "type": "integer"
+              },
+              "maxModules": {
+                "type": "integer"
+              },
+              "roofLimited": {
+                "type": "boolean"
+              },
+              "kwp": {
+                "type": "number"
+              },
+              "inverterKw": {
+                "type": "number"
+              },
+              "inverterLabel": {
+                "type": "string"
+              },
+              "roofAreaM2": {
+                "type": "number"
+              },
+              "arrayAreaM2": {
+                "type": "number"
+              },
+              "monthlyAvgKwh": {
+                "type": "integer"
+              },
+              "annualKwh": {
+                "type": "integer"
+              },
+              "coveragePct": {
+                "type": "integer"
+              },
+              "co2KgYear": {
+                "type": "integer"
+              }
             }
           },
           "financial": {
             "type": "object",
             "properties": {
-              "pricePerWp": { "type": "number" },
-              "investmentBrl": { "type": "number" },
-              "monthlySavingsBrl": { "type": "number" },
-              "annualSavingsBrl": { "type": "number" },
-              "paybackYears": { "type": "number" },
-              "savings25yBrl": { "type": "number" },
-              "net25yBrl": { "type": "number" }
+              "pricePerWp": {
+                "type": "number"
+              },
+              "investmentBrl": {
+                "type": "number"
+              },
+              "monthlySavingsBrl": {
+                "type": "number"
+              },
+              "annualSavingsBrl": {
+                "type": "number"
+              },
+              "paybackYears": {
+                "type": "number"
+              },
+              "savings25yBrl": {
+                "type": "number"
+              },
+              "net25yBrl": {
+                "type": "number"
+              }
             }
           },
           "months": {
             "type": "array",
-            "items": { "type": "object" }
+            "items": {
+              "type": "object"
+            }
           },
           "quote": {
             "type": "object"
@@ -334,18 +419,24 @@
   },
   "x-chatgpt-business": {
     "authentication": "none (stateless public demonstration API, zero PII, zero DB)",
-    "importUrl": "https://design-system.cafeina.dev.br/openapi.json",
+    "importUrl": "https://lab.cafeina.dev.br/openapi.json",
     "maxRequestBodyBytes": 4096,
     "contentNegotiation": {
       "header": "Accept: text/markdown",
-      "supportedPaths": ["/", "/lab/", "/lab/laje/", "/lab/solar/", "/lab/real-estate/", "/lab/commerce/"]
+      "supportedPaths": ["/", "/laje/", "/solar/", "/real-estate/", "/commerce/"]
     },
     "setupSteps": [
       "No ChatGPT Business, abra Custom GPTs → Create → Actions → Import from URL.",
-      "Informe https://design-system.cafeina.dev.br/openapi.json e mantenha Authentication como None.",
+      "Informe https://lab.cafeina.dev.br/openapi.json e mantenha Authentication como None.",
       "Nas instruções do GPT, oriente sempre destacar que os valores são demonstrativos e incluir o link shareUrl retornado pela API para o cliente abrir a cena 3D e emitir o PDF A4.",
-      "Para clientes MCP, exponha `estimateLaje` e `estimateSolar` como ferramentas stateless repassando diretamente o JSON validado."
-    ]
+      "Para MCP, conecte https://lab.cafeina.dev.br/api/agent/mcp via Streamable HTTP sem autenticação e confira as ferramentas estimateLaje e estimateSolar."
+    ],
+    "mcp": {
+      "url": "https://lab.cafeina.dev.br/api/agent/mcp",
+      "transport": "streamable-http",
+      "protocolVersion": "2025-06-18",
+      "tools": ["estimateLaje", "estimateSolar"]
+    }
   },
   "x-schema-org-templates": {
     "Service": {
@@ -359,7 +450,7 @@
       },
       "areaServed": "BR",
       "serviceType": "Creative Development & Web Engineering",
-      "url": "https://design-system.cafeina.dev.br/lab/"
+      "url": "https://lab.cafeina.dev.br/"
     },
     "Offer": {
       "@context": "https://schema.org",
@@ -373,7 +464,7 @@
         "maxPrice": 540
       },
       "availability": "https://schema.org/InStock",
-      "url": "https://design-system.cafeina.dev.br/lab/laje/"
+      "url": "https://lab.cafeina.dev.br/laje/"
     },
     "FAQPage": {
       "@context": "https://schema.org",

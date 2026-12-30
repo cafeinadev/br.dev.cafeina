@@ -47,7 +47,8 @@ export function isLeadAlertEvent(value: unknown): value is LeadAlertEvent {
     nonEmpty(r.summary) &&
     nonEmpty(r.total) &&
     nonEmpty(r.url) &&
-    nonEmpty(r.issuedAt)
+    nonEmpty(r.issuedAt) &&
+    Number.isFinite(Date.parse(r.issuedAt))
   );
 }
 
@@ -113,9 +114,7 @@ export async function requestNotificationPermission(): Promise<
   }
   try {
     const result = await Notification.requestPermission();
-    return result === 'granted' || result === 'denied' || result === 'default'
-      ? result
-      : 'default';
+    return result === 'granted' || result === 'denied' || result === 'default' ? result : 'default';
   } catch {
     return 'unsupported';
   }
@@ -143,7 +142,7 @@ export function notifyLocalAlert(event: LeadAlertEvent): boolean {
 function safeHref(raw: string): string {
   try {
     const u = new URL(raw, window.location.origin);
-    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : '#';
+    return u.origin === window.location.origin && /^https?:$/.test(u.protocol) ? u.href : '#';
   } catch {
     return '#';
   }
@@ -220,11 +219,13 @@ export function mountLiveAlertPanel(section: HTMLElement): void {
   const renderEvent = (event: LeadAlertEvent) => {
     if (!feed || seenIds.has(event.id)) return;
     seenIds.add(event.id);
+    notifyLocalAlert(event);
     if (empty) empty.hidden = true;
 
     const card = document.createElement('article');
     card.className = 'pl-item';
     card.dataset.plSource = event.source;
+    card.dataset.plId = event.id;
 
     const head = document.createElement('div');
     head.className = 'pl-item__head';
@@ -287,7 +288,9 @@ export function mountLiveAlertPanel(section: HTMLElement): void {
     feed.prepend(card);
 
     while (feed.children.length > MAX_FEED_ITEMS) {
-      feed.lastElementChild?.remove();
+      const oldest = feed.lastElementChild as HTMLElement;
+      seenIds.delete(oldest.dataset.plId!);
+      oldest.remove();
     }
 
     if (status) {
@@ -295,10 +298,7 @@ export function mountLiveAlertPanel(section: HTMLElement): void {
     }
   };
 
-  const unsubscribe = subscribeLeadAlerts((event) => {
-    renderEvent(event);
-    notifyLocalAlert(event);
-  });
+  const unsubscribe = subscribeLeadAlerts(renderEvent);
 
   window.addEventListener(
     'pagehide',
@@ -329,11 +329,9 @@ export function mountLiveAlertPanel(section: HTMLElement): void {
     const event = makeSimulatedEvent();
     const broadcastOk = publishLeadAlert(event);
     renderEvent(event);
-    const notified = notifyLocalAlert(event);
     if (status) {
       const channelNote = broadcastOk ? `canal ${LEAD_ALERT_CHANNEL}` : 'fila local';
-      const notifNote = notified ? ' · notificação disparada' : '';
-      status.textContent = `Alerta simulado ${event.code} enviado (${channelNote})${notifNote}.`;
+      status.textContent = `Alerta simulado ${event.code} enviado (${channelNote}).`;
     }
   });
 

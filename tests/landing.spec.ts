@@ -147,6 +147,51 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     await context.close();
   });
 
+  test('transições (#262): nomes únicos nos destaques e desativação ao reduzir movimento', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(LANDING);
+    const highlights = page.locator(
+      '.header__brand, .hero__title, #luz-de-estudio, #case-commerce, #case-ai-studio, #case-real-estate',
+    );
+    const names = () =>
+      highlights.evaluateAll((items) =>
+        items.map((item) => getComputedStyle(item).viewTransitionName),
+      );
+    expect(await names()).toEqual([
+      'hero-brand',
+      'experience-title',
+      'vt-cinema-studio',
+      'vt-commerce',
+      'vt-ai-studio',
+      'vt-real-estate',
+    ]);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await names()).toEqual(Array(6).fill('none'));
+  });
+
+  test('campanhas (#263): vitrine só na versão personalizada e destaque no início', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto(LANDING);
+    const cases = page.locator('.edge-cases');
+    await expect(cases).toBeHidden();
+    await expect(page.locator('[data-edge-cta]')).toHaveAttribute('href', '#contato');
+    for (const sector of ['solar', 'imobiliario', 'construcao']) {
+      const featured = cases.locator(`[data-edge-case="${sector}"]`);
+      await featured.evaluate((link, sector) => {
+        document.documentElement.dataset.edgeSector = sector;
+        document.querySelector('[data-edge-featured]')?.removeAttribute('data-edge-featured');
+        link.setAttribute('data-edge-featured', '');
+      }, sector);
+      await expect(featured).toBeVisible();
+      await expect(featured).toHaveCSS('order', '-1');
+      await assertNoHorizontalOverflow(page);
+    }
+  });
+
   test('velocidade (#262): comparador 0-JS acessível, sem overflow em 320 px e estado final em movimento reduzido', async ({
     browser,
   }, testInfo) => {

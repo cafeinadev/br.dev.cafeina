@@ -72,6 +72,16 @@
   container-type: inline-size;
 }
 
+/* O sexto estúdio ocupa a margem direita do desenho Rive. Reserve espaço
+   para ele sem deslocar os links em relação aos hexágonos. */
+@media (min-width: 48rem) {
+  .lab-menu__comb {
+    max-width: min(85%, 70rem);
+    min-width: min(85%, 44rem);
+    margin-inline-end: 15%;
+  }
+}
+
 /* O desenho sobra em volta da colmeia (BLEED), para a luz não ser cortada na borda. */
 .lab-menu__comb :is(canvas, img) {
   position: absolute;

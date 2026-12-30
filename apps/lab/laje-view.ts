@@ -9,8 +9,10 @@ import {
   type Filling,
   heightHint,
   materialList,
+  parseRooms,
   parseSlabParams,
   planSlab,
+  serializeRooms,
   serializeSlabParams,
   type SlabPlan,
   type SlabRoom,
@@ -74,8 +76,8 @@ export function mountSlab(section: HTMLElement): void {
   const sigCanvas = $$<HTMLCanvasElement>('#lj-sig');
   const sigClearBtn = $$<HTMLButtonElement>('#lj-sig-clear');
 
-  const rooms: SlabRoom[] = [];
-  let roomSeq = 1;
+  const rooms = parseRooms(SPEC, location.hash);
+  let roomSeq = rooms.length + 1;
   let lastCrmJson = '';
 
   const say = (text: string, delay = 0) => {
@@ -98,7 +100,11 @@ export function mountSlab(section: HTMLElement): void {
   const activeRooms = (): SlabRoom[] =>
     rooms.length ? rooms : [{ id: 'principal', name: 'Laje principal', plan }];
 
-  const shareUrl = () => new URL(serializeSlabParams(plan), location.href).href;
+  const shareUrl = () => {
+    const url = new URL(serializeSlabParams(plan), location.href);
+    url.hash = serializeRooms(rooms);
+    return url.href;
+  };
 
   const syncPreviewBadge = () => {
     const isDefault =
@@ -122,6 +128,7 @@ export function mountSlab(section: HTMLElement): void {
   };
 
   const renderRooms = () => {
+    if (location.hash.startsWith('#pano=')) history.replaceState(history.state, '', shareUrl());
     roomListEl.replaceChildren();
     for (const room of rooms) {
       const li = document.createElement('li');
@@ -647,10 +654,11 @@ export function mountSlab(section: HTMLElement): void {
   $<HTMLFieldSetElement>('#lj-measures').disabled = false;
   hydrateFromUrl();
   update(false);
+  renderRooms();
   copyBtn.hidden = shareBtn.hidden = roomsBox.hidden = loadBtn.hidden = false;
   const voiceBtn = form.querySelector<HTMLButtonElement>('#lj-voice');
   if (voiceBtn && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
-    void import('./voice-parser').then(({ attachVoiceInput, parseVoiceSlab }) => {
+    void import('./voice-parser').then(({ attachVoiceInput, voiceFeedback, parseVoiceSlab }) => {
       attachVoiceInput(
         voiceBtn,
         (text) => {
@@ -671,7 +679,7 @@ export function mountSlab(section: HTMLElement): void {
           }
           if (parsed.matchedSummary) {
             update(true);
-            say(`Voz: "${parsed.raw}". Aplicado: ${parsed.matchedSummary}.`);
+            say(voiceFeedback(parsed));
           } else {
             say(`Voz: "${parsed.raw}". Não reconheci medidas ou enchimento.`);
           }

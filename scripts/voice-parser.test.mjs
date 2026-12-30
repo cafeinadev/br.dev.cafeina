@@ -6,6 +6,7 @@ import {
   parseVoiceEstate,
   parseVoiceSlab,
   parseVoiceSolar,
+  voiceFeedback,
 } from '../apps/lab/voice-parser.ts';
 
 test('parseVoiceSlab entende números por extenso, e meio, altura e sinônimos', () => {
@@ -156,5 +157,81 @@ test('attachVoiceInput mantém botão oculto quando Web Speech API não existe',
   );
   assert.equal(ok, false);
   assert.equal(fakeButton.hidden, true);
-  assert.equal(attachVoiceInput(null, () => {}, () => {}), false);
+  assert.equal(
+    attachVoiceInput(
+      null,
+      () => {},
+      () => {},
+    ),
+    false,
+  );
+});
+
+test('feedback distingue os campos aplicados dos pedidos sem correspondência', () => {
+  const slab = parseVoiceSlab('cinco por quatro, altura de trinta e dois, enchimento de madeira');
+  assert.deepEqual(slab.unrecognizedFields, ['altura', 'enchimento']);
+  assert.equal(slab.span, 5);
+  assert.equal(slab.height, undefined);
+  assert.match(voiceFeedback(slab), /Não reconheci: altura, enchimento/);
+  const solar = parseVoiceSolar('conta de mil duzentos e cinquenta, telhado sul, inclinação baixa');
+  assert.deepEqual(solar.unrecognizedFields, ['orientação', 'inclinação']);
+  assert.equal(solar.billBrl, 1250);
+  const estate = parseVoiceEstate('sala comercial no bairro de Casa Forte, muitos quartos');
+  assert.equal(estate.tipo, 'comercial');
+  assert.equal(estate.regiao, 'rmr');
+  assert.deepEqual(estate.unrecognizedFields, ['quartos']);
+});
+
+test('valores solares anunciados respeitam os passos dos controles de conta e telhado', () => {
+  const a = parseVoiceSolar('conta de 840 reais e telhado de 7,4 por 6,2.');
+  assert.equal(a.billBrl, 850);
+  assert.equal(a.roofWidth, 7.5);
+  assert.equal(a.roofLength, 6);
+  assert.match(a.matchedSummary, /850.*7,5.*6,0/);
+});
+
+test('sem permissão de voz, o botão permite uma nova tentativa e ignora sessões antigas', () => {
+  const old = globalThis.window;
+  const sessions = [];
+  class Mock {
+    start() {
+      sessions.push(this);
+      this.onstart();
+    }
+  }
+  globalThis.window = { webkitSpeechRecognition: Mock };
+  try {
+    const button = {
+      textContent: 'Buscar por voz',
+      setAttribute(name, value) {
+        this[name] = value;
+      },
+      addEventListener(_, cb) {
+        this.click = cb;
+      },
+    };
+    const messages = [];
+    const words = [];
+    attachVoiceInput(
+      button,
+      (text) => words.push(text),
+      (text) => messages.push(text),
+    );
+    assert.equal(sessions.length, 0);
+    button.click();
+    assert.equal(sessions[0].lang, 'pt-BR');
+    sessions[0].onerror({ error: 'not-allowed' });
+    assert.match(messages.at(-1), /negada/);
+    assert.equal(button['aria-pressed'], 'false');
+    button.click();
+    sessions[0].onend();
+    sessions[0].onresult({ results: [[{ transcript: 'antiga' }]] });
+    sessions[1].onresult({ results: [[{ transcript: 'casa' }]] });
+    sessions[1].onend();
+    assert.deepEqual(words, ['casa']);
+    assert.equal(button.textContent, 'Buscar por voz');
+  } finally {
+    if (old === undefined) delete globalThis.window;
+    else globalThis.window = old;
+  }
 });

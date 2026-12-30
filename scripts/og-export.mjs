@@ -209,6 +209,51 @@ export function renderBlock(page) {
       `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`,
     );
   }
+  const steps = {
+    'lab-laje': [
+      'Informe vão, largura, altura e enchimento.',
+      'Confira as camadas e os materiais por cômodo.',
+      'Gere a proposta de referência em PDF.',
+    ],
+    'lab-solar': [
+      'Informe a conta de luz e a tarifa.',
+      'Defina as dimensões, a orientação e a inclinação do telhado.',
+      'Revise os módulos e a economia estimada antes de gerar o PDF.',
+    ],
+  }[page.slug];
+  if (steps || ['lab-commerce', 'lab-real-estate'].includes(page.slug)) {
+    const name = page.title.split(' | ')[0];
+    const description =
+      'Simulação demonstrativa com valores de referência, sem compromisso comercial.';
+    const graph = [
+      {
+        '@type': 'Service',
+        name,
+        url: page.url,
+        offers: { '@type': 'Offer', url: page.url, description },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: 'Os valores são definitivos?',
+            acceptedAnswer: { '@type': 'Answer', text: description },
+          },
+        ],
+      },
+    ];
+    if (steps)
+      graph.push({
+        '@type': 'HowTo',
+        name: 'Como simular o projeto de ' + (page.slug === 'lab-laje' ? 'laje' : 'energia solar'),
+        step: steps.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text })),
+      });
+    const data = { '@context': 'https://schema.org', url: page.url, '@graph': graph };
+    lines.push(
+      `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`,
+    );
+  }
   lines.push(BLOCK_END);
   return lines.map((line) => `    ${line}`).join('\n');
 }

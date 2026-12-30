@@ -180,3 +180,57 @@ test('notifyLocalAlert só dispara com Notification.permission === "granted"', (
     globalThis.Notification = prevNotif;
   }
 });
+
+test('o download publica um único alerta síncrono por proposta e preserva o endereço e a origem', async () => {
+  const { downloadProposalPdf } = await import('../apps/lab/proposal-pdf.ts');
+  resetMocks();
+  const previous = globalThis.BroadcastChannel;
+  const doc = globalThis.document;
+  globalThis.BroadcastChannel = MockBroadcastChannel;
+  let downloads = 0;
+  let events = 0;
+  globalThis.document = {
+    body: { appendChild() {} },
+    createElement: () => ({
+      click() {
+        downloads++;
+      },
+      remove() {},
+    }),
+    dispatchEvent: (event) => {
+      if (event.type === 'cafeina:pdf') events++;
+    },
+  };
+  const received = [];
+  const unsubscribe = subscribeLeadAlerts((event) => received.push(event));
+  try {
+    for (const source of ['laje', 'solar', 'commerce', 'real-estate']) {
+      const url = `https://lab.cafeina.dev.br/${source}/?largura=4#config`;
+      const sample = sampleEvent({ source, url });
+      downloadProposalPdf({
+        source,
+        filename: 'proposta.pdf',
+        title: sample.summary,
+        subtitle: 'Teste',
+        code: sample.code,
+        issuedAt: new Date(sample.issuedAt),
+        lead: { name: sample.client, contact: sample.contact },
+        summaryPairs: [],
+        rows: [],
+        totalLabel: 'Total',
+        totalValue: sample.total,
+        shareUrl: url,
+        disclaimer: 'Demonstração.',
+      });
+      assert.equal(received.length, downloads);
+      assert.equal(events, downloads);
+      assert.deepEqual(received.at(-1), { ...sample, id: received.at(-1).id });
+    }
+    assert.equal(received.length, 4);
+  } finally {
+    unsubscribe();
+    globalThis.BroadcastChannel = previous;
+    if (doc === undefined) delete globalThis.document;
+    else globalThis.document = doc;
+  }
+});

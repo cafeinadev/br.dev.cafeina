@@ -8,34 +8,42 @@ export type SlabFilling = 'ceramica' | 'eps';
 export type SolarOrientation = 'norte' | 'nordeste' | 'noroeste' | 'leste' | 'oeste';
 export type EstateDeal = 'comprar' | 'alugar';
 export type EstateRegion = 'rmr' | 'litoral-sul' | 'agreste' | 'sertao';
-export type EstateType = 'apartamento' | 'casa' | 'terreno';
+export type EstateType = 'apartamento' | 'casa' | 'terreno' | 'comercial';
 
-export interface VoiceSlabResult {
+interface VoiceResult {
+  matchedSummary: string;
+  raw: string;
+  unrecognizedFields: string[];
+}
+
+export function voiceFeedback(result: VoiceResult): string {
+  const pending = result.unrecognizedFields.length
+    ? ` Não reconheci: ${result.unrecognizedFields.join(', ')}.`
+    : '';
+  const applied = result.matchedSummary ? `Aplicado: ${result.matchedSummary}.` : '';
+  return `Voz: “${result.raw}”. ${applied}${pending}`.trim();
+}
+
+export interface VoiceSlabResult extends VoiceResult {
   span?: number;
   width?: number;
   height?: SlabHeight;
   filling?: SlabFilling;
-  matchedSummary: string;
-  raw: string;
 }
 
-export interface VoiceSolarResult {
+export interface VoiceSolarResult extends VoiceResult {
   billBrl?: number;
   orientation?: SolarOrientation;
   tiltDeg?: number;
   roofWidth?: number;
   roofLength?: number;
-  matchedSummary: string;
-  raw: string;
 }
 
-export interface VoiceEstateResult {
+export interface VoiceEstateResult extends VoiceResult {
   finalidade?: EstateDeal;
   regiao?: EstateRegion;
   tipo?: EstateType;
   quartos?: number;
-  matchedSummary: string;
-  raw: string;
 }
 
 interface SpeechAlternativeLike {
@@ -162,16 +170,16 @@ function normalizeBase(text: string): string {
   s = s.replace(/(\d)(cm|m|graus?|°)\b/g, '$1 $2');
   s = s.replace(/[°]/g, ' graus ');
   // Remove pontuação que não faça parte de números decimais nem de "r$".
-  s = s.replace(/(?<!\d)\.(?!\d)/g, ' ');
+  s = s.replace(/(?<!\d)\.|\.(?!\d)/g, ' ');
   s = s.replace(/[,;:!?()[\]{}"']/g, ' ');
   return s.replace(/\s+/g, ' ').trim();
 }
 
 function wordValue(tok: string): number | null {
   if (DIGIT_RE.test(tok)) return Number(tok);
-  if (tok in UNITS) return UNITS[tok]!;
-  if (tok in TENS) return TENS[tok]!;
-  if (tok in HUNDREDS) return HUNDREDS[tok]!;
+  if (Object.hasOwn(UNITS, tok)) return UNITS[tok]!;
+  if (Object.hasOwn(TENS, tok)) return TENS[tok]!;
+  if (Object.hasOwn(HUNDREDS, tok)) return HUNDREDS[tok]!;
   return null;
 }
 
@@ -182,6 +190,7 @@ function isHalf(tok: string | undefined): boolean {
 function canJoinWithE(left: number, right: number): boolean {
   if (!Number.isInteger(left) || !Number.isInteger(right) || right <= 0) return false;
   if (left >= 1000 && left % 1000 === 0 && right < 1000) return true;
+  if (left >= 1000) left %= 1000;
   if (left >= 100 && left < 1000 && left % 100 === 0 && right < 100) return true;
   if (left >= 20 && left < 100 && left % 10 === 0 && right < 10) return true;
   return false;
@@ -276,8 +285,7 @@ function consumeRemainder(
       const nVal = wordValue(next);
       if (nVal !== null) {
         // Suporta "mil e cento e cinquenta", "mil e duzentos", "vinte e cinco".
-        const prevUnit = val >= 1000 ? val % 1000 : val;
-        if (canJoinWithE(val, nVal) || (prevUnit > 0 && canJoinWithE(prevUnit, nVal))) {
+        if (canJoinWithE(val, nVal)) {
           val += nVal;
           i += 2;
           continue;
@@ -307,7 +315,7 @@ function snapHeight(value: number): SlabHeight {
 export function parseVoiceSlab(text: string): VoiceSlabResult {
   const raw = text.trim();
   const s = normalizeNumbers(raw);
-  const result: VoiceSlabResult = { matchedSummary: '', raw };
+  const result: VoiceSlabResult = { matchedSummary: '', raw, unrecognizedFields: [] };
   if (!s) return result;
 
   const summary: string[] = [];
@@ -342,7 +350,9 @@ export function parseVoiceSlab(text: string): VoiceSlabResult {
   }
 
   const hMatch =
-    s.match(/\baltura\s*(?:de\s+|da\s+laje\s*(?:de\s+)?)?(\d+(?:\.\d+)?)(?:\s*(?:cm|centimetros?))?\b/) ??
+    s.match(
+      /\baltura\s*(?:de\s+|da\s+laje\s*(?:de\s+)?)?(\d+(?:\.\d+)?)(?:\s*(?:cm|centimetros?))?\b/,
+    ) ??
     s.match(/\b(\d+(?:\.\d+)?)\s*(?:cm|centimetros?)\b/) ??
     s.match(/\bh\s*(\d+(?:\.\d+)?)\b/);
   if (hMatch) {
@@ -361,6 +371,12 @@ export function parseVoiceSlab(text: string): VoiceSlabResult {
     summary.push('lajota cerâmica');
   }
 
+  if (result.span === undefined && /\bvao\b/.test(s)) result.unrecognizedFields.push('vão');
+  if (result.width === undefined && /\blargura\b/.test(s))
+    result.unrecognizedFields.push('largura');
+  if (result.height === undefined && /\b(?:altura|cm|centimetros?)\b/.test(s))
+    result.unrecognizedFields.push('altura');
+  if (!result.filling && /\benchimento\b/.test(s)) result.unrecognizedFields.push('enchimento');
   result.matchedSummary = summary.join(', ');
   return result;
 }
@@ -376,7 +392,7 @@ const ORIENTATION_LABELS: Record<SolarOrientation, string> = {
 export function parseVoiceSolar(text: string): VoiceSolarResult {
   const raw = text.trim();
   const s = normalizeNumbers(raw);
-  const result: VoiceSolarResult = { matchedSummary: '', raw };
+  const result: VoiceSolarResult = { matchedSummary: '', raw, unrecognizedFields: [] };
   if (!s) return result;
 
   const summary: string[] = [];
@@ -390,7 +406,7 @@ export function parseVoiceSolar(text: string): VoiceSolarResult {
   if (billMatch) {
     const billVal = Number(billMatch[1]);
     if (Number.isFinite(billVal) && billVal > 0) {
-      result.billBrl = clampRound(billVal, 150, 5000, 0);
+      result.billBrl = clampRound(billVal / 50, 3, 100) * 50;
       summary.push(`conta ${fmtBrl(result.billBrl)}`);
     }
   }
@@ -436,14 +452,24 @@ export function parseVoiceSolar(text: string): VoiceSolarResult {
   }
 
   if (rawW !== undefined && Number.isFinite(rawW)) {
-    result.roofWidth = clampRound(rawW, 4, 20, 1);
+    result.roofWidth = clampRound(rawW * 2, 8, 40) / 2;
     summary.push(`largura ${fmtDec(result.roofWidth)} m`);
   }
   if (rawL !== undefined && Number.isFinite(rawL)) {
-    result.roofLength = clampRound(rawL, 4, 16, 1);
+    result.roofLength = clampRound(rawL * 2, 8, 32) / 2;
     summary.push(`comprimento ${fmtDec(result.roofLength)} m`);
   }
 
+  if (result.billBrl === undefined && /\b(?:conta|fatura|reais)\b/.test(s))
+    result.unrecognizedFields.push('conta');
+  if (!result.orientation && /\b(?:face|orientacao|sul|sudeste|sudoeste)\b/.test(s))
+    result.unrecognizedFields.push('orientação');
+  if (result.tiltDeg === undefined && /\b(?:inclinacao|graus?)\b/.test(s))
+    result.unrecognizedFields.push('inclinação');
+  if (result.roofWidth === undefined && /\blargura\b/.test(s))
+    result.unrecognizedFields.push('largura');
+  if (result.roofLength === undefined && /\bcomprimento\b/.test(s))
+    result.unrecognizedFields.push('comprimento');
   result.matchedSummary = summary.join(', ');
   return result;
 }
@@ -459,12 +485,13 @@ const TYPE_LABELS: Record<EstateType, string> = {
   apartamento: 'apartamento',
   casa: 'casa',
   terreno: 'terreno',
+  comercial: 'comercial',
 };
 
 export function parseVoiceEstate(text: string): VoiceEstateResult {
   const raw = text.trim();
   const s = normalizeNumbers(raw);
-  const result: VoiceEstateResult = { matchedSummary: '', raw };
+  const result: VoiceEstateResult = { matchedSummary: '', raw, unrecognizedFields: [] };
   if (!s) return result;
 
   const summary: string[] = [];
@@ -479,16 +506,20 @@ export function parseVoiceEstate(text: string): VoiceEstateResult {
 
   if (/\b(?:apartamentos?|aptos?|ap|flats?|studios?|cobertura)\b/.test(s)) {
     result.tipo = 'apartamento';
-  } else if (/\b(?:casas?|sobrados?)\b/.test(s)) {
+  } else if (/\b(?:casas?(?!\s+forte)|sobrados?)\b/.test(s)) {
     result.tipo = 'casa';
   } else if (/\b(?:terrenos?|lotes?)\b/.test(s)) {
     result.tipo = 'terreno';
+  } else if (/\b(?:comercial|lojas?|salas?|galpoes|galpao)\b/.test(s)) {
+    result.tipo = 'comercial';
   }
   if (result.tipo) summary.push(TYPE_LABELS[result.tipo]);
 
   if (/\b(?:litoral\s*sul|ipojuca|porto\s+de\s+galinhas|muro\s+alto|tamandare)\b/.test(s)) {
     result.regiao = 'litoral-sul';
-  } else if (/\b(?:rmr|recife|olinda|litoral\s*norte|boa\s+viagem|casa\s+forte|jaboatao)\b/.test(s)) {
+  } else if (
+    /\b(?:rmr|recife|olinda|litoral\s*norte|boa\s+viagem|casa\s+forte|jaboatao)\b/.test(s)
+  ) {
     result.regiao = 'rmr';
   } else if (/\b(?:agreste|caruaru|gravata|garanhuns)\b/.test(s)) {
     result.regiao = 'agreste';
@@ -502,10 +533,18 @@ export function parseVoiceEstate(text: string): VoiceEstateResult {
     const n = Number(bedsMatch[1]);
     if (Number.isFinite(n)) {
       result.quartos = n >= 4 ? 4 : n === 3 ? 3 : n === 2 ? 2 : 0;
-      summary.push(result.quartos === 0 ? 'qualquer número de quartos' : `${result.quartos}+ quartos`);
+      summary.push(
+        result.quartos === 0 ? 'qualquer número de quartos' : `${result.quartos}+ quartos`,
+      );
     }
   }
 
+  if (result.quartos === undefined && /\b(?:quartos?|dormitorios?)\b/.test(s))
+    result.unrecognizedFields.push('quartos');
+  if (!result.regiao && /\b(?:regiao|bairro|litoral)\b/.test(s))
+    result.unrecognizedFields.push('região');
+  if (!result.tipo && /\btipo\b/.test(s)) result.unrecognizedFields.push('tipo');
+  if (!result.finalidade && /\bfinalidade\b/.test(s)) result.unrecognizedFields.push('finalidade');
   result.matchedSummary = summary.join(', ');
   return result;
 }
@@ -537,41 +576,52 @@ export function attachVoiceInput(
 
   const defaultLabel = button.textContent?.trim() || 'Falar';
   let recognition: SpeechRecognitionLike | null = null;
-  let listening = false;
 
   button.hidden = false;
   button.setAttribute('aria-pressed', 'false');
 
   const reset = () => {
-    listening = false;
+    recognition = null;
     button.setAttribute('aria-pressed', 'false');
     button.textContent = defaultLabel;
   };
 
   button.addEventListener('click', () => {
-    if (listening && recognition) {
-      recognition.stop();
+    if (recognition) {
+      try {
+        recognition.stop();
+      } catch {
+        reset();
+        onStatus('Não foi possível encerrar o reconhecimento de voz.');
+      }
       return;
     }
 
-    const rec = new Ctor();
+    let rec: SpeechRecognitionLike;
+    try {
+      rec = new Ctor();
+    } catch {
+      onStatus('Não foi possível iniciar o reconhecimento de voz.');
+      return;
+    }
     recognition = rec;
     rec.lang = 'pt-BR';
     rec.interimResults = false;
     rec.maxAlternatives = 1;
 
     rec.onstart = () => {
-      listening = true;
+      if (recognition !== rec) return;
       button.setAttribute('aria-pressed', 'true');
       button.textContent = 'Ouvindo…';
       onStatus('Ouvindo em português… diga os dados desejados.');
     };
 
     rec.onend = () => {
-      reset();
+      if (recognition === rec) reset();
     };
 
     rec.onresult = (event) => {
+      if (recognition !== rec) return;
       const transcript = event.results?.[0]?.[0]?.transcript?.trim() ?? '';
       if (transcript) {
         onTranscript(transcript);
@@ -581,8 +631,10 @@ export function attachVoiceInput(
     };
 
     rec.onerror = (event) => {
+      if (recognition !== rec) return;
+      reset();
       const code = event.error ?? '';
-      if (code === 'aborted') return;
+      if (code === 'aborted') return onStatus('Ditado cancelado.');
       onStatus(ERROR_MESSAGES[code] ?? 'Não foi possível usar o microfone agora.');
     };
 

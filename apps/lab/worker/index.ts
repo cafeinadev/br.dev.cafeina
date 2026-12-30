@@ -5,6 +5,7 @@
  * - ?utm_campaign= / ?setor= / ?v=: personalização e A/B na borda via HTMLRewriter (0-JS).
  * - POST /api/agent/laje e POST /api/agent/solar: APIs stateless JSON para ChatGPT Business / MCP.
  */
+import api from '../../../public/openapi.json' with { type: 'json' };
 import blueprint from '../../../creative/3d/blueprint.json' with { type: 'json' };
 import manifest from '../../../routes.json' with { type: 'json' };
 import type { FieldVitals } from '../field-vitals';
@@ -27,17 +28,14 @@ import {
   type Orientation,
   type SolarInput,
 } from '../solar-math.ts';
-import {
-  createMarkdownResponse,
-  markdownForPath,
-  wantsMarkdown,
-} from './agent-negotiate.ts';
+import { createMarkdownResponse, markdownForPath, wantsMarkdown } from './agent-negotiate.ts';
 import {
   personalizeHtml,
   pickVariant,
   resolveCampaignCopy,
   sanitizeVariant,
   shouldPersonalize,
+  withAcceptVary,
 } from './edge-personalize.ts';
 
 export { sanitizeVariant };
@@ -60,7 +58,7 @@ const MAX_AGENT_BYTES = 4096;
 /** Valor gravado quando a métrica não existe: o Analytics Engine não aceita nulo. */
 const MISSING = -1;
 
-const SITE_ORIGIN = 'https://design-system.cafeina.dev.br';
+const SITE_ORIGIN = manifest.apps['creative-lab'].origin;
 const OPENAPI_URL = `${SITE_ORIGIN}/openapi.json`;
 
 const ROUTES = new Set(manifest.apps['creative-lab'].routes.map((route) => route.path));
@@ -79,7 +77,7 @@ const LAJE_HEIGHTS = new Set(LAJE_SPEC.alturas.map((item) => item.total));
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type, MCP-Protocol-Version',
 };
 
 const metric = (value: unknown, max: number) =>
@@ -109,11 +107,34 @@ export function toDataPoint(body: string): DataPoint | null {
     metric(inp, 600_000) &&
     hasInp === (inp !== null);
   if (!valid) return null;
+  const variant = sanitizeVariant(data.variant);
+  if (data.variant !== undefined && (!variant || variant !== data.variant)) return null;
+  if (
+    (data.cta !== undefined && typeof data.cta !== 'boolean') ||
+    (data.pdf !== undefined && typeof data.pdf !== 'boolean')
+  )
+    return null;
   // A ordem é lida por scripts/vitals-rum.mjs: mudar aqui exige mudar lá.
   return {
     indexes: [`${app} ${route}`],
-    blobs: [app, route, viewport, inpStatus, gpu, reason, reducedMotion ? 'reduce' : 'full'],
-    doubles: [lcp ?? MISSING, cls ?? MISSING, inp ?? MISSING],
+    blobs: [
+      app,
+      route,
+      viewport,
+      inpStatus,
+      gpu,
+      reason,
+      reducedMotion ? 'reduce' : 'full',
+      variant,
+    ],
+    doubles: [
+      lcp ?? MISSING,
+      cls ?? MISSING,
+      inp ?? MISSING,
+      Number(!!data.cta),
+      Number(gpu !== 'none' && gpu !== 'poster'),
+      Number(!!data.pdf),
+    ],
   };
 }
 
@@ -150,16 +171,20 @@ function readBoundedNumber(
   return { ok: true, value: raw };
 }
 
-function validateLajeInput(body: Record<string, unknown>):
-  | { ok: true; input: SlabInput }
-  | { ok: false; error: string } {
+function validateLajeInput(
+  body: Record<string, unknown>,
+): { ok: true; input: SlabInput } | { ok: false; error: string } {
   const span = readBoundedNumber(body.span, 'span', LAJE_MIN_SPAN, LAJE_MAX_SPAN);
   if (!span.ok) return span;
   const width = readBoundedNumber(body.width, 'width', LAJE_MIN_WIDTH, LAJE_MAX_WIDTH);
   if (!width.ok) return width;
 
   const heightRaw = body.height === undefined ? 12 : body.height;
-  if (typeof heightRaw !== 'number' || !Number.isInteger(heightRaw) || !LAJE_HEIGHTS.has(heightRaw)) {
+  if (
+    typeof heightRaw !== 'number' ||
+    !Number.isInteger(heightRaw) ||
+    !LAJE_HEIGHTS.has(heightRaw)
+  ) {
     return { ok: false, error: 'Campo "height" deve ser 12, 16 ou 20 (cm).' };
   }
 
@@ -179,9 +204,9 @@ function validateLajeInput(body: Record<string, unknown>):
   };
 }
 
-function validateSolarInput(body: Record<string, unknown>):
-  | { ok: true; input: SolarInput }
-  | { ok: false; error: string } {
+function validateSolarInput(
+  body: Record<string, unknown>,
+): { ok: true; input: SolarInput } | { ok: false; error: string } {
   const bill = readBoundedNumber(
     body.billBrl,
     'billBrl',
@@ -240,7 +265,8 @@ function validateSolarInput(body: Record<string, unknown>):
       : readBoundedNumber(body.hsp, 'hsp', SOLAR_LIMITS.hsp[0], SOLAR_LIMITS.hsp[1]);
   if (!hsp.ok) return hsp;
 
-  const oriRaw = body.orientation === undefined ? DEFAULT_SOLAR_INPUT.orientation : body.orientation;
+  const oriRaw =
+    body.orientation === undefined ? DEFAULT_SOLAR_INPUT.orientation : body.orientation;
   if (typeof oriRaw !== 'string' || !Object.prototype.hasOwnProperty.call(ORIENTATIONS, oriRaw)) {
     return {
       ok: false,
@@ -264,7 +290,10 @@ function validateSolarInput(body: Record<string, unknown>):
 
 async function handleAgentRequest(request: Request, pathname: string): Promise<Response> {
   if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: { ...CORS_HEADERS, 'Cache-Control': 'no-store' } });
+    return new Response(null, {
+      status: 204,
+      headers: { ...CORS_HEADERS, 'Cache-Control': 'no-store' },
+    });
   }
   if (request.method !== 'POST') {
     return json({ error: 'Método não permitido. Use POST.' }, 405, { Allow: 'POST, OPTIONS' });
@@ -273,8 +302,9 @@ async function handleAgentRequest(request: Request, pathname: string): Promise<R
   if (contentLength !== null && Number(contentLength) > MAX_AGENT_BYTES) {
     return json({ error: `Corpo excede o limite de ${MAX_AGENT_BYTES} bytes.` }, 413);
   }
-  const rawText = await request.text();
-  if (rawText.length > MAX_AGENT_BYTES) {
+  // Limite em bytes inclusive com Transfer-Encoding chunked e texto multibyte.
+  const rawText = await readAgentBody(request);
+  if (rawText === null) {
     return json({ error: `Corpo excede o limite de ${MAX_AGENT_BYTES} bytes.` }, 413);
   }
 
@@ -288,6 +318,88 @@ async function handleAgentRequest(request: Request, pathname: string): Promise<R
     return json({ error: 'Corpo deve ser um objeto JSON.' }, 400);
   }
 
+  if (pathname === '/api/agent/mcp') return handleMcp(parsed);
+  return calculate(pathname, parsed);
+}
+
+async function readAgentBody(request: Request): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return '';
+  const bytes = new Uint8Array(MAX_AGENT_BYTES);
+  let length = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) return new TextDecoder().decode(bytes.subarray(0, length));
+    if (length + value.length > MAX_AGENT_BYTES) {
+      void reader.cancel();
+      return null;
+    }
+    bytes.set(value, length);
+    length += value.length;
+  }
+}
+
+// Um contrato de entrada para Actions e MCP, sem duplicar limites ou cálculos.
+const tools = [
+  {
+    operation: api.paths['/api/agent/laje'].post,
+    schema: api.components.schemas.LajeRequest,
+    path: '/api/agent/laje',
+  },
+  {
+    operation: api.paths['/api/agent/solar'].post,
+    schema: api.components.schemas.SolarRequest,
+    path: '/api/agent/solar',
+  },
+];
+async function handleMcp(message: Record<string, unknown>): Promise<Response> {
+  const { id, method, params } = message;
+  const error = (code: number, message: string) =>
+    json({ jsonrpc: '2.0', id: id ?? null, error: { code, message } }, 200);
+  const reply = (result: unknown) => json({ jsonrpc: '2.0', id, result }, 200);
+  if (message.jsonrpc !== '2.0' || typeof method !== 'string')
+    return error(-32600, 'Requisição inválida');
+  if (id === undefined) return empty(202);
+  if (typeof id !== 'string' && typeof id !== 'number') return error(-32600, 'ID inválido');
+  switch (method) {
+    case 'initialize':
+      return reply({
+        protocolVersion: api['x-chatgpt-business'].mcp.protocolVersion,
+        capabilities: { tools: {} },
+        serverInfo: { name: 'cafeina', version: api.info.version },
+      });
+    case 'ping':
+      return reply({});
+    case 'tools/list':
+      return reply({
+        tools: tools.map(({ operation, schema }) => ({
+          name: operation.operationId,
+          description: operation.summary,
+          inputSchema: schema,
+          annotations: { readOnlyHint: true, openWorldHint: false },
+        })),
+      });
+    case 'tools/call': {
+      if (!isPlainObject(params) || !isPlainObject(params.arguments))
+        return error(-32602, 'Argumentos inválidos');
+      const tool = tools.find(({ operation }) => operation.operationId === params.name);
+      if (!tool) return error(-32602, 'Ferramenta desconhecida');
+      const response = calculate(tool.path, params.arguments);
+      return reply({
+        isError: !response.ok,
+        content: [{ type: 'text', text: await response.text() }],
+      });
+    }
+    default:
+      return error(-32601, 'Método desconhecido');
+  }
+}
+
+function calculate(pathname: string, parsed: Record<string, unknown>): Response {
+  const tool = tools.find((tool) => tool.path === pathname);
+  if (!tool || Object.keys(parsed).some((key) => !Object.hasOwn(tool.schema.properties, key))) {
+    return json({ error: 'Parâmetro desconhecido.' }, 400);
+  }
   if (pathname === '/api/agent/laje') {
     const validated = validateLajeInput(parsed);
     if (!validated.ok) return json({ error: validated.error }, 400);
@@ -312,7 +424,7 @@ async function handleAgentRequest(request: Request, pathname: string): Promise<R
           area: quote.area,
           lines: quote.lines,
         },
-        shareUrl: `${SITE_ORIGIN}/lab/laje/${serializeSlabParams(validated.input)}`,
+        shareUrl: `${SITE_ORIGIN}/laje/${serializeSlabParams(validated.input)}`,
         openapiUrl: OPENAPI_URL,
       },
       200,
@@ -353,7 +465,7 @@ async function handleAgentRequest(request: Request, pathname: string): Promise<R
       },
       months: plan.months,
       quote,
-      shareUrl: `${SITE_ORIGIN}/lab/solar/${serializeSolarParams(plan.input)}`,
+      shareUrl: `${SITE_ORIGIN}/solar/${serializeSolarParams(plan.input)}`,
       openapiUrl: OPENAPI_URL,
     },
     200,
@@ -377,7 +489,14 @@ export default {
       return empty(204);
     }
 
-    if (url.pathname === '/api/agent/laje' || url.pathname === '/api/agent/solar') {
+    if (url.pathname === '/api/agent/mcp') {
+      const origin = request.headers.get('Origin');
+      if (origin && origin !== url.origin && origin !== 'https://chatgpt.com') return empty(403);
+      const version = request.headers.get('MCP-Protocol-Version');
+      if (version && version !== api['x-chatgpt-business'].mcp.protocolVersion) return empty(400);
+      return handleAgentRequest(request, url.pathname);
+    }
+    if (tools.some((tool) => tool.path === url.pathname)) {
       return handleAgentRequest(request, url.pathname);
     }
 
@@ -386,21 +505,23 @@ export default {
         return env.ASSETS ? env.ASSETS.fetch(request) : empty(404);
       }
 
+      // Mesmo conteúdo nos caminhos do Worker independente e da montagem de integração.
+      const path = url.pathname.startsWith('/lab/') ? url.pathname : '/lab' + url.pathname;
+      const markdown = markdownForPath(path);
       if (wantsMarkdown(request)) {
-        const markdown = markdownForPath(url.pathname);
         if (markdown !== null) return createMarkdownResponse(markdown, request.method);
       }
 
       if (env.ASSETS) {
         const assetResponse = await env.ASSETS.fetch(request);
-        if (shouldPersonalize(url)) {
+        if (markdown !== null && request.method === 'GET' && shouldPersonalize(url)) {
           const cf = (request as CfRequest).cf;
           const city = typeof cf?.city === 'string' ? cf.city : undefined;
           const variant = pickVariant(request);
           const copy = resolveCampaignCopy(url, city);
           return personalizeHtml(assetResponse, copy, variant);
         }
-        return assetResponse;
+        return markdown === null ? assetResponse : withAcceptVary(assetResponse);
       }
     }
 

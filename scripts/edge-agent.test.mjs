@@ -39,7 +39,14 @@ test('wantsMarkdown interpreta Accept com rigor de quality-factor', () => {
 });
 
 test('markdownForPath devolve conteúdo estruturado para as 6 rotas principais', () => {
-  const required = ['/', '/lab/', '/lab/laje/', '/lab/solar/', '/lab/real-estate/', '/lab/commerce/'];
+  const required = [
+    '/',
+    '/lab/',
+    '/lab/laje/',
+    '/lab/solar/',
+    '/lab/real-estate/',
+    '/lab/commerce/',
+  ];
   for (const path of required) {
     const md = markdownForPath(path);
     assert.ok(md && md.startsWith('# '), `markdown ausente para ${path}`);
@@ -89,11 +96,13 @@ test('sanitizeVariant e pickVariant são determinísticos e sem PII', () => {
     ),
     'B',
   );
-  // 3) Hash de cf-ray é determinístico.
-  const rayReq = () =>
-    new Request(`${ORIGIN}/lab/`, { headers: { 'cf-ray': '9a8b7c6d5e4f-REC' } });
+  // 3) O identificador da requisição não interfere no sorteio.
+  const rayReq = () => new Request(`${ORIGIN}/lab/`, { headers: { 'cf-ray': '9a8b7c6d5e4f-REC' } });
   const v1 = pickVariant(rayReq(), fixedDate);
-  const v2 = pickVariant(rayReq(), fixedDate);
+  const v2 = pickVariant(
+    new Request(ORIGIN, { headers: { 'cf-ray': '9a8b7c6d5e4e-REC' } }),
+    fixedDate,
+  );
   assert.equal(v1, v2);
   assert.ok(v1 === 'A' || v1 === 'B');
   // 4) Bucket diário + User-Agent é determinístico.
@@ -187,11 +196,22 @@ test('personalizeHtml preserva resposta não-HTML e sem HTMLRewriter, e reescrev
       'B',
     );
     assert.equal(rewritten.headers.get('Vary'), 'Accept-Encoding, Accept, Cookie');
+    assert.equal(rewritten.headers.get('Cache-Control'), 'private, no-store');
+    assert.equal(
+      ops.find((o) => o.selector === '[data-edge-cta]').result.href,
+      ORIGIN + '/solar/?v=B&from=cta',
+    );
+    assert.ok(
+      'data-edge-featured' in ops.find((o) => o.selector === '[data-edge-case="solar"]').result,
+    );
     assert.deepEqual(ops.find((o) => o.selector === 'html').result, {
       'data-edge-variant': 'B',
       'data-edge-sector': 'solar',
     });
-    assert.equal(ops.find((o) => o.selector === '[data-edge-headline]').result._text, copy.headlineB);
+    assert.equal(
+      ops.find((o) => o.selector === '[data-edge-headline]').result._text,
+      copy.headlineB,
+    );
     assert.equal(ops.find((o) => o.selector === '[data-edge-headline]').result._html, false);
     assert.equal(ops.find((o) => o.selector === '[data-edge-cta]').result._text, copy.ctaLabelB);
     assert.match(ops.find((o) => o.selector === '[data-edge-kicker]').result._text, /Recife/);
@@ -236,7 +256,7 @@ test('worker negocia Markdown e expõe APIs stateless /api/agent/laje e /api/age
   const lajeJson = await lajeRes.json();
   assert.equal(lajeJson.technical.area, 12);
   assert.ok(lajeJson.quote.totalBrl > 0);
-  assert.match(lajeJson.shareUrl, /^https:\/\/design-system\.cafeina\.dev\.br\/lab\/laje\/\?/);
+  assert.match(lajeJson.shareUrl, /^https:\/\/lab\.cafeina\.dev\.br\/laje\/\?/);
   assert.match(lajeJson.disclaimer, /demonstrativa/i);
 
   // POST /api/agent/laje fora do limite.
@@ -264,7 +284,7 @@ test('worker negocia Markdown e expõe APIs stateless /api/agent/laje e /api/age
   assert.ok(solarJson.sizing.modules > 0);
   assert.ok(solarJson.sizing.kwp > 0);
   assert.equal(solarJson.months.length, 12);
-  assert.match(solarJson.shareUrl, /^https:\/\/design-system\.cafeina\.dev\.br\/lab\/solar\/\?/);
+  assert.match(solarJson.shareUrl, /^https:\/\/lab\.cafeina\.dev\.br\/solar\/\?/);
 
   // POST /api/agent/solar inválido.
   const solarBad = await worker.fetch(
@@ -346,4 +366,78 @@ test('buildSchemaOrgTemplates gera JSON-LD válido para Service, Offer, FAQPage 
   assert.equal(templates.Offer.priceCurrency, 'BRL');
   assert.ok(templates.FAQPage.mainEntity.length >= 2);
   assert.ok(templates.HowTo.step.length >= 3);
+});
+
+test('domínio independente negocia as verticais e separa caches por Accept', async () => {
+  const api = JSON.parse(readFileSync('public/openapi.json', 'utf8'));
+  const env = {
+    ASSETS: {
+      fetch: () =>
+        new Response('<html>original</html>', {
+          headers: { Vary: 'Accept-Encoding', 'Content-Type': 'text/html' },
+        }),
+    },
+  };
+  for (const path of api['x-chatgpt-business'].contentNegotiation.supportedPaths) {
+    const request = new Request(ORIGIN + path);
+    const response = await worker.fetch(request, env);
+    assert.equal(response.headers.get('Vary'), 'Accept-Encoding, Accept');
+    assert.equal(await response.text(), '<html>original</html>');
+    const md = await worker.fetch(
+      new Request(request, { headers: { Accept: 'text/markdown' } }),
+      env,
+    );
+    assert.equal(await md.text(), markdownForPath('/lab' + path));
+    assert.equal(md.headers.get('Vary'), 'Accept');
+  }
+});
+
+test('MCP negocia HTTP, expõe as entradas do OpenAPI e calcula sem sessão', async () => {
+  const api = JSON.parse(readFileSync('public/openapi.json', 'utf8'));
+  const { url, protocolVersion, tools } = api['x-chatgpt-business'].mcp;
+  const rpc = (method, params, headers = {}, id = 1) =>
+    worker.fetch(
+      new Request(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
+      }),
+      {},
+    );
+  assert.equal((await rpc('initialize', { protocolVersion })).status, 200);
+  assert.equal((await rpc('initialize', {}, { Origin: 'https://outro.example' })).status, 403);
+  assert.equal((await rpc('ping', {}, { 'MCP-Protocol-Version': 'unknown' })).status, 400);
+  assert.equal((await worker.fetch(new Request(url), {})).status, 405);
+  const notification = await worker.fetch(
+    new Request(url, {
+      method: 'POST',
+      body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }),
+    }),
+    {},
+  );
+  assert.equal(notification.status, 202);
+  const list = await (await rpc('tools/list')).json();
+  assert.deepEqual(
+    list.result.tools.map((t) => t.name),
+    tools,
+  );
+  for (const [name, parameters, kind] of [
+    ['estimateLaje', { span: 4, width: 5 }, 'Laje'],
+    ['estimateSolar', { billBrl: 700 }, 'Solar'],
+  ]) {
+    assert.deepEqual(
+      list.result.tools.find((t) => t.name === name).inputSchema,
+      api.components.schemas[kind + 'Request'],
+    );
+    const response = await (await rpc('tools/call', { name, arguments: parameters })).json();
+    assert.equal(response.result.isError, false);
+    const quote = JSON.parse(response.result.content[0].text);
+    assert.ok(quote.shareUrl.startsWith(ORIGIN + '/' + kind.toLowerCase() + '/?'));
+    assert.equal(quote.openapiUrl, api['x-chatgpt-business'].importUrl);
+    const invalid = await (
+      await rpc('tools/call', { name, arguments: { ...parameters, unknown: true } })
+    ).json();
+    assert.equal(invalid.result.isError, true);
+  }
+  assert.equal((await rpc('ping', { padding: 'á'.repeat(2100) })).status, 413);
 });

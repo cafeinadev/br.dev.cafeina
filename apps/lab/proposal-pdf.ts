@@ -4,6 +4,8 @@
  * croqui vetorial opcional, aviso normativo/demonstrativo e bloco de assinatura vetorial.
  */
 
+import { type LeadAlertSource, publishLeadAlert } from './live-alert.ts';
+
 /** Traços normalizados [0..1, 0..1] capturados no campo de assinatura. */
 export type SignatureStrokes = Array<Array<[number, number]>>;
 
@@ -24,6 +26,7 @@ export interface ProposalTableRow {
 }
 
 export interface ProposalPdfConfig {
+  source: Exclude<LeadAlertSource, 'simulado'>;
   filename: string;
   code: string;
   title: string;
@@ -581,30 +584,19 @@ export function downloadProposalPdf(config: ProposalPdfConfig): {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-  if (typeof BroadcastChannel !== 'undefined') {
-    void import('./live-alert')
-      .then(({ publishLeadAlert }) => {
-        const source = config.filename.includes('laje')
-          ? 'laje'
-          : config.filename.includes('solar')
-            ? 'solar'
-            : config.filename.includes('imovel') || config.filename.includes('mare')
-              ? 'real-estate'
-              : 'commerce';
-        publishLeadAlert({
-          id: `${config.code}-${Date.now()}`,
-          source,
-          code: config.code,
-          client: config.lead.name,
-          contact: config.lead.contact,
-          summary: config.title,
-          total: config.totalValue,
-          url: config.shareUrl,
-          issuedAt: (config.issuedAt ?? new Date()).toISOString(),
-        });
-      })
-      .catch(() => {});
+    // O publicador chega junto com este módulo sob demanda, sem nova espera após o clique.
+    publishLeadAlert({
+      id: `${config.code}-${Date.now()}`,
+      source: config.source,
+      code: config.code,
+      client: config.lead.name,
+      contact: config.lead.contact,
+      summary: config.title,
+      total: config.totalValue,
+      url: config.shareUrl,
+      issuedAt: (config.issuedAt ?? new Date()).toISOString(),
+    });
+    document.dispatchEvent(new Event('cafeina:pdf'));
   }
   return { filename: config.filename, code: config.code, bytes: pdf.byteLength };
 }

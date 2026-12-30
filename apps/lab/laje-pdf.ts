@@ -252,6 +252,7 @@ function buildSlabConfig(input: PdfProposalInput): ProposalPdfConfig {
   const firstRoom = input.rooms[0];
 
   return {
+    source: 'laje',
     filename: `proposta-laje-${code.toLowerCase()}.pdf`,
     code,
     title: 'PROPOSTA TÉCNICA E COMERCIAL — LAJE PRÉ-MOLDADA',

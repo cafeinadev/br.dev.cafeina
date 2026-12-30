@@ -5,7 +5,7 @@
 
 const SITE_ORIGIN = 'https://design-system.cafeina.dev.br';
 const LAB_ORIGIN = 'https://lab.cafeina.dev.br';
-const OPENAPI_URL = `${SITE_ORIGIN}/openapi.json`;
+const OPENAPI_URL = `${LAB_ORIGIN}/openapi.json`;
 const REGISTRY_URL = `${SITE_ORIGIN}/brand/registry.json`;
 
 function parseQuality(params: string[]): number {
@@ -31,7 +31,10 @@ export function wantsMarkdown(request: Request): boolean {
   let htmlQ = 0;
 
   for (const entry of accept.split(',')) {
-    const parts = entry.split(';').map((part) => part.trim()).filter(Boolean);
+    const parts = entry
+      .split(';')
+      .map((part) => part.trim())
+      .filter(Boolean);
     if (parts.length === 0) continue;
     const type = parts[0]!.toLowerCase();
     const q = parseQuality(parts.slice(1));
@@ -62,12 +65,12 @@ const MARKDOWN_PAGES: Record<string, string> = {
 - Arquitetura pronta para agentes: OpenAPI 3.1, manifest de tokens/rotas e negociação \`Accept: text/markdown\`.
 
 ## Faixas de referência demonstrativas
-- Landing page / institucional: consulte o configurador interativo em ${SITE_ORIGIN}/lab/commerce/
+- Landing page / institucional: consulte o configurador interativo em ${LAB_ORIGIN}/commerce/
 - Laje pré-moldada treliçada (2–6 m × 2–8 m): API stateless \`POST ${LAB_ORIGIN}/api/agent/laje\`
 - Energia solar fotovoltaica (550 Wp, conta R$ 150–5.000): API stateless \`POST ${LAB_ORIGIN}/api/agent/solar\`
 
 ## Links úteis
-- Creative Lab: ${SITE_ORIGIN}/lab/
+- Creative Lab: ${LAB_ORIGIN}/
 - Registry (JSON): ${REGISTRY_URL}
 - OpenAPI 3.1: ${OPENAPI_URL}
 - Contato: contato@cafeina.dev.br | https://wa.me/5581997070825
@@ -77,10 +80,10 @@ const MARKDOWN_PAGES: Record<string, string> = {
 > Coleção de 18 estúdios interativos em 3D WebGL/WebGPU, tipografia cinética, automação criativa e pilotos comerciais.
 
 ## Pilotos comerciais principais
-- **Laje em camadas** (${SITE_ORIGIN}/lab/laje/): configurador 3D de laje pré-moldada com lista de materiais e PDF A4.
-- **Energia Solar 3D** (${SITE_ORIGIN}/lab/solar/): encaixe de módulos 550 Wp, insolação 7h–17h, payback 25 anos e PDF A4.
-- **Real Estate** (${SITE_ORIGIN}/lab/real-estate/): busca com mapa, plantas, maquete 3D e estudo solar nas varandas.
-- **Commerce Studio** (${SITE_ORIGIN}/lab/commerce/): configurador B2B de escopo/cotação e simulador de ROI em SVG.
+- **Laje em camadas** (${LAB_ORIGIN}/laje/): configurador 3D de laje pré-moldada com lista de materiais e PDF A4.
+- **Energia Solar 3D** (${LAB_ORIGIN}/solar/): encaixe de módulos 550 Wp, insolação 7h–17h, payback 25 anos e PDF A4.
+- **Real Estate** (${LAB_ORIGIN}/real-estate/): busca com mapa, plantas, maquete 3D e estudo solar nas varandas.
+- **Commerce Studio** (${LAB_ORIGIN}/commerce/): configurador B2B de escopo/cotação e simulador de ROI em SVG.
 
 ## APIs stateless para agentes (OpenAPI 3.1)
 - \`POST ${LAB_ORIGIN}/api/agent/laje\` — quantitativo técnico e orçamento demonstrativo de laje.
@@ -105,7 +108,7 @@ const MARKDOWN_PAGES: Record<string, string> = {
 - **Aviso**: estimativa demonstrativa de compra; não substitui projeto estrutural nem ART.
 
 ## API stateless e demos
-- Demo interativa 3D + PDF: ${SITE_ORIGIN}/lab/laje/
+- Demo interativa 3D + PDF: ${LAB_ORIGIN}/laje/
 - Endpoint JSON: \`POST ${LAB_ORIGIN}/api/agent/laje\`
 - Contrato OpenAPI 3.1: ${OPENAPI_URL}
 - Registry: ${REGISTRY_URL}
@@ -126,7 +129,7 @@ const MARKDOWN_PAGES: Record<string, string> = {
 - **Aviso**: estimativa preliminar demonstrativa; sujeita a vistoria técnica e homologação na distribuidora.
 
 ## API stateless e demos
-- Demo interativa 3D + PDF: ${SITE_ORIGIN}/lab/solar/
+- Demo interativa 3D + PDF: ${LAB_ORIGIN}/solar/
 - Endpoint JSON: \`POST ${LAB_ORIGIN}/api/agent/solar\`
 - Contrato OpenAPI 3.1: ${OPENAPI_URL}
 - Registry: ${REGISTRY_URL}
@@ -146,8 +149,8 @@ const MARKDOWN_PAGES: Record<string, string> = {
 - Dados de empreendimentos e insolação demonstrativos para avaliação técnica e comercial.
 
 ## Links
-- Demo interativa 3D: ${SITE_ORIGIN}/lab/real-estate/
-- Creative Lab: ${SITE_ORIGIN}/lab/
+- Demo interativa 3D: ${LAB_ORIGIN}/real-estate/
+- Creative Lab: ${LAB_ORIGIN}/
 - OpenAPI 3.1: ${OPENAPI_URL}
 - Registry: ${REGISTRY_URL}
 `,
@@ -165,8 +168,8 @@ const MARKDOWN_PAGES: Record<string, string> = {
 - Os valores exibidos no configurador são referências demonstrativas de planejamento.
 
 ## Links
-- Demo interativa: ${SITE_ORIGIN}/lab/commerce/
-- Creative Lab: ${SITE_ORIGIN}/lab/
+- Demo interativa: ${LAB_ORIGIN}/commerce/
+- Creative Lab: ${LAB_ORIGIN}/
 - OpenAPI 3.1: ${OPENAPI_URL}
 - Registry: ${REGISTRY_URL}
 `,
@@ -208,7 +211,7 @@ export function buildSchemaOrgTemplates(): SchemaOrgTemplateSet {
       },
       areaServed: 'BR',
       serviceType: 'Creative Development & Web Engineering',
-      url: `${SITE_ORIGIN}/lab/`,
+      url: `${LAB_ORIGIN}/`,
     },
     Offer: {
       '@context': 'https://schema.org',
@@ -222,7 +225,7 @@ export function buildSchemaOrgTemplates(): SchemaOrgTemplateSet {
         maxPrice: 540,
       },
       availability: 'https://schema.org/InStock',
-      url: `${SITE_ORIGIN}/lab/laje/`,
+      url: `${LAB_ORIGIN}/laje/`,
     },
     FAQPage: {
       '@context': 'https://schema.org',

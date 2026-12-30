@@ -193,13 +193,21 @@ Os trechos de código fixos do Lab recebem as cores no build, com o [Shiki](http
 
 A tabela de `/engineering/#web-vitals` mede a CI. A seção logo abaixo dela, `#field-vitals`, mostra quem visita o Lab de verdade (#207). As duas nunca se misturam: cada resumo tem `kind` próprio (`lab` e `field`).
 
-- **Coleta:** `apps/lab/field-vitals.ts` junta LCP, CLS, INP, celular ou desktop (corte em 768 px), movimento reduzido e o backend gráfico, e envia um único registro de até 260 bytes quando a página sai da tela. O módulo é baixado à parte, só em `lab.cafeina.dev.br`, então preview e testes não enviam nada. O teto é `bundles.fieldVitals` no `routes.json`.
+- **Coleta:** `apps/lab/field-vitals.ts` junta LCP, CLS, INP, celular ou desktop (corte em 768 px), movimento reduzido e o backend gráfico, e envia um único registro de até 1 KiB quando a página sai da tela. O módulo é baixado à parte, só em `lab.cafeina.dev.br`, então preview e testes não enviam nada. O teto é `bundles.fieldVitals` no `routes.json`.
 - **Privacidade:** sem cookie, IP, navegador ou identificador. _Do Not Track_, _Global Privacy Control_ e navegador automatizado desligam o envio, e o Worker recusa de novo os dois primeiros. O motivo de uma queda de GPU é resumido numa lista fechada; a mensagem do driver não sai do navegador.
 - **INP:** `measured`, `below-threshold` e `no-input` têm o mesmo sentido do laboratório. `unsupported` é o navegador que não oferece a métrica.
 - **Backend:** cada cena que tenta WebGPU chama `reportBackend()` de `gpu-support.ts`, e a visita guarda o pior resultado: `WebGPU`, `WebGL2`, `software` ou `poster`. `none` é a visita em que nenhuma cena abriu, fora da proporção publicada. Uma cena nova com queda para WebGL2 precisa chamar essa função.
-- **Worker:** `apps/lab/worker/index.ts` só recebe `/_vitals` e endereços inexistentes. As páginas continuam servidas direto. Ele valida cada campo e grava no conjunto `cafeina_field_vitals` do Workers Analytics Engine, que guarda os dados por três meses.
+- **Worker:** `apps/lab/worker/index.ts` recebe `/_vitals`, as chamadas de agentes e as páginas comerciais indicadas no Wrangler. Mídia, fontes e scripts continuam servidos diretamente. Ele valida cada campo e grava no conjunto `cafeina_field_vitals` do Workers Analytics Engine, que guarda os dados por três meses.
 - **Consulta:** `npm run vitals:rum` precisa de `CLOUDFLARE_API_TOKEN` com a permissão **Account Analytics: Read** e imprime o p75 de 28 dias (`-- --days 7` muda o período). Com `-- --write`, grava `apps/design-system/engineering/field-vitals.json` e a seção do Engineering. Grupos com menos de 20 visitas não são publicados. O `doctor` confere sem rede se a seção bate com o arquivo.
 - **Limite:** a landing não tem JavaScript e o Design System não envia nada, então só o Lab entra na conta.
+
+### Demonstração comercial e ChatGPT Business
+
+- Abra o Plantão Comercial em uma segunda aba e emita uma proposta em PDF na primeira. As abas precisam estar no mesmo navegador, perfil e origem. O feed usa `BroadcastChannel`, sem banco ou envio a outro dispositivo. Notificações são opcionais. Use dados fictícios durante a demonstração.
+- O ditado só aparece com suporte do navegador. O parser é local, mas o reconhecimento de fala pode usar o serviço do navegador. Os controles manuais continuam disponíveis.
+- Compare `?utm_campaign=solar&v=A` e `?utm_campaign=solar&v=B` na home. O build inclui o Worker de Pages no inventário de publicação. A resposta personalizada é privada e a landing guarda só a letra da variante no cookie `cd_var` por 30 dias. No Lab, a métrica de campanha registra a chegada pelo CTA, o uso do motor gráfico e a emissão de PDF até o primeiro envio. Uma chegada não mede cliques abandonados antes do carregamento.
+- Após a publicação, confira o conteúdo com `curl -H 'Accept: text/markdown' https://cafeina.dev.br/`. No editor de um GPT, adicione uma Action sem autenticação e importe `https://lab.cafeina.dev.br/openapi.json`. Teste `estimateLaje` com `{"span":5,"width":4,"filling":"eps"}` e `estimateSolar` com `{"billBrl":800}`. Abra o `shareUrl` retornado e compare a simulação.
+- Para MCP, um administrador do ChatGPT Business pode habilitar o modo de desenvolvedor e criar um app privado com `https://lab.cafeina.dev.br/api/agent/mcp` (Streamable HTTP, sem autenticação). Confira as duas ferramentas em `tools/list` e repita os exemplos antes de publicar no workspace. Envie apenas parâmetros de simulação. Os valores são demonstrativos. [Guia da OpenAI](https://help.openai.com/pt-br/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
 
 ### Regressão visual
 

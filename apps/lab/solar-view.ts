@@ -396,6 +396,7 @@ export function mountSolar(section: HTMLElement): void {
     try {
       const { downloadProposalPdf } = await import('./proposal-pdf');
       const { filename } = downloadProposalPdf({
+        source: 'solar',
         filename: `proposta-solar-${code.toLowerCase()}.pdf`,
         code,
         title: 'PROPOSTA TECNICA — ENERGIA SOLAR',
@@ -445,7 +446,7 @@ export function mountSolar(section: HTMLElement): void {
   shareBtn.hidden = loadBtn.hidden = false;
   const voiceBtn = form.querySelector<HTMLButtonElement>('#sl-voice');
   if (voiceBtn && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
-    void import('./voice-parser').then(({ attachVoiceInput, parseVoiceSolar }) => {
+    void import('./voice-parser').then(({ attachVoiceInput, voiceFeedback, parseVoiceSolar }) => {
       attachVoiceInput(
         voiceBtn,
         (text) => {
@@ -462,7 +463,7 @@ export function mountSolar(section: HTMLElement): void {
           }
           if (parsed.matchedSummary) {
             render(true);
-            say(`Voz: "${parsed.raw}". Aplicado: ${parsed.matchedSummary}.`);
+            say(voiceFeedback(parsed));
           } else {
             say(`Voz: "${parsed.raw}". Não reconheci conta, orientação ou telhado.`);
           }

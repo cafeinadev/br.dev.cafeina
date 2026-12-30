@@ -79,13 +79,15 @@ test('o motor em WGSL repete a conta da referência em NumPy', async ({ page }) 
 
 /** O build aponta para o modelo de verdade: aqui o hash e o tamanho viram os do minúsculo. */
 async function serveTiny(page: Page, body: () => Buffer) {
-  await page.context().route(/\/assets\/local-depth-(?!worker)[^/]+\.js$/, async (route) => {
-    const response = await route.fetch();
-    const code = (await response.text())
-      .replaceAll(MODEL.sha256, createHash('sha256').update(TINY).digest('hex'))
-      .replaceAll(new RegExp(`\\b${MODEL.bytes}\\b`, 'g'), String(TINY.length));
-    await route.fulfill({ response, body: code });
-  });
+  await page
+    .context()
+    .route(/\/assets\/(?:ai-models-|local-depth-(?!worker))[^/]+\.js$/, async (route) => {
+      const response = await route.fetch();
+      const code = (await response.text())
+        .replaceAll(MODEL.sha256, createHash('sha256').update(TINY).digest('hex'))
+        .replaceAll(new RegExp(`\\b${MODEL.bytes}\\b`, 'g'), String(TINY.length));
+      await route.fulfill({ response, body: code });
+    });
   await page.context().route(MODEL.url, (route) =>
     route.fulfill({
       body: body(),

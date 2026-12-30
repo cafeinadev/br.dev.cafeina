@@ -9,9 +9,11 @@ import {
   estimateSlab,
   heightHint,
   materialList,
+  parseRooms,
   parseSlabParams,
   planSlab,
   proposalCode,
+  serializeRooms,
   serializeSlabParams,
 } from '../apps/lab/laje-math.ts';
 import { generateSlabPdf } from '../apps/lab/laje-pdf.ts';
@@ -260,4 +262,16 @@ test('a lista escrita no HTML é a do exemplo, para quem abre sem JavaScript', (
     cells.map((match) => match.slice(1).map((text) => text.replace(/\s+/g, ' ').trim())),
     materialList(spec, plan(4, 3)),
   );
+});
+
+test('o link local reabre todos os panos da proposta sem alterar o preço', () => {
+  const rooms = [
+    { id: 'pano-1', name: 'Cozinha, sala & jantar', plan: plan(4.5, 3.6) },
+    { id: 'pano-2', name: 'Suíte #2', plan: plan(5.6, 3, 20, 'eps') },
+  ];
+  const restored = parseRooms(spec, '#' + serializeRooms(rooms));
+  assert.deepEqual(restored, rooms);
+  assert.deepEqual(estimateCommercial(spec, restored), estimateCommercial(spec, rooms));
+  assert.deepEqual(parseRooms(spec, '#proposta'), []);
+  assert.deepEqual(parseRooms(spec, '#pano=inválido'), []);
 });

@@ -25,7 +25,10 @@ interface HtmlRewriterElement {
 }
 
 interface HtmlRewriterInstance {
-  on(selector: string, handler: { element(element: HtmlRewriterElement): void }): HtmlRewriterInstance;
+  on(
+    selector: string,
+    handler: { element(element: HtmlRewriterElement): void },
+  ): HtmlRewriterInstance;
   transform(response: Response): Response;
 }
 
@@ -65,7 +68,7 @@ function readCookie(header: string | null, name: string): string | null {
  * Escolhe variante A/B de forma determinística e sem PII:
  * 1) `?v=a|b` explícito na URL
  * 2) cookie `cd_var` existente
- * 3) hash de `cf-ray` ou balde diário + User-Agent
+ * 3) balde diário + User-Agent (cf-ray muda a cada requisição)
  * 4) fallback `'A'`
  */
 export function pickVariant(request: Request, now: Date = new Date()): Variant {
@@ -75,9 +78,6 @@ export function pickVariant(request: Request, now: Date = new Date()): Variant {
 
   const cookieVariant = sanitizeVariant(readCookie(request.headers.get('Cookie'), VARIANT_COOKIE));
   if (cookieVariant) return cookieVariant;
-
-  const cfRay = request.headers.get('cf-ray')?.trim();
-  if (cfRay) return fnv1a32(cfRay) % 2 === 0 ? 'A' : 'B';
 
   const ua = request.headers.get('user-agent')?.trim();
   if (ua) {
@@ -103,10 +103,16 @@ function detectSector(url: URL): SectorKey {
   const campaign = url.searchParams.get('utm_campaign')?.trim().toLowerCase() ?? '';
   const source = `${setor} ${campaign}`;
 
-  if (setor === 'construcao' || /(^|[^a-z])(constru\w*|laje\w*|obra\w*|premold\w*|engenh\w*)/.test(source)) {
+  if (
+    setor === 'construcao' ||
+    /(^|[^a-z])(constru\w*|laje\w*|obra\w*|premold\w*|engenh\w*)/.test(source)
+  ) {
     return 'construcao';
   }
-  if (setor === 'imobiliario' || /(^|[^a-z])(imob\w*|real[-_ ]?estate|apto\w*|lancamento\w*|varanda\w*)/.test(source)) {
+  if (
+    setor === 'imobiliario' ||
+    /(^|[^a-z])(imob\w*|real[-_ ]?estate|apto\w*|lancamento\w*|varanda\w*)/.test(source)
+  ) {
     return 'imobiliario';
   }
   if (setor === 'solar' || /(^|[^a-z])(solar|fotovolt\w*|energia|telhado\w*|kwp)/.test(source)) {
@@ -118,8 +124,8 @@ function detectSector(url: URL): SectorKey {
 const SECTOR_COPY: Record<SectorKey, Omit<CampaignCopy, 'sector' | 'regionalNote'>> = {
   construcao: {
     kicker: 'Construção · Configurador 3D + PDF A4',
-    headline: 'Orçamento de laje em segundos, direto no 3D.',
-    headlineB: 'Monte sua laje em 3D e feche com proposta em PDF.',
+    headline: 'Sua laje em 3D.',
+    headlineB: 'Simule sua laje.',
     subheadline:
       'Vigotas, enchimento cerâmico ou EPS, tela Q61 e concreto calculados pela mesma regra que desenha a cena.',
     ctaLabel: 'Montar minha laje',
@@ -127,8 +133,8 @@ const SECTOR_COPY: Record<SectorKey, Omit<CampaignCopy, 'sector' | 'regionalNote
   },
   imobiliario: {
     kicker: 'Imobiliário · Maquete 3D & Estudo Solar',
-    headline: 'Do catálogo à decisão sem carregar mapa antes da hora.',
-    headlineB: 'Mostre plantas, sol e fachada em 3D antes da visita.',
+    headline: 'Visite em 3D.',
+    headlineB: 'Veja o imóvel.',
     subheadline:
       'Busca por região, plantas comparáveis e insolação real nas varandas com carregamento rápido no celular.',
     ctaLabel: 'Explorar imóveis',
@@ -136,8 +142,8 @@ const SECTOR_COPY: Record<SectorKey, Omit<CampaignCopy, 'sector' | 'regionalNote
   },
   solar: {
     kicker: 'Energia Solar · Dimensionamento 3D',
-    headline: 'Dimensione seu telhado e simule o payback em 25 anos.',
-    headlineB: 'Descubra quantos módulos cabem no seu telhado em 3D.',
+    headline: 'Energia solar.',
+    headlineB: 'Simule o sol.',
     subheadline:
       'Encaixe de módulos 550 Wp, insolação de 7h às 17h e proposta comercial demonstrativa pronta para assinar.',
     ctaLabel: 'Dimensionar meu telhado',
@@ -145,8 +151,8 @@ const SECTOR_COPY: Record<SectorKey, Omit<CampaignCopy, 'sector' | 'regionalNote
   },
   default: {
     kicker: 'Cafeína Dev · Creative Lab',
-    headline: 'Experiências 3D rápidas e propostas técnicas sob demanda.',
-    headlineB: 'Web de alta performance com simuladores que vendem.',
+    headline: 'Simule em 3D.',
+    headlineB: 'Teste em 3D.',
     subheadline:
       'HTML semântico, zero JS desnecessário na carga inicial e ferramentas interativas para decisão comercial.',
     ctaLabel: 'Ver os estúdios',
@@ -176,6 +182,16 @@ export function shouldPersonalize(url: URL): boolean {
   );
 }
 
+export function withAcceptVary(response: Response): Response {
+  const headers = new Headers(response.headers);
+  appendVary(headers, ['Accept']);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 function appendVary(headers: Headers, tokens: string[]): void {
   const current = new Set(
     (headers.get('Vary') ?? '')
@@ -201,15 +217,21 @@ function appendVary(headers: Headers, tokens: string[]): void {
  * Reescreve pontos `data-edge-*` no HTML sem JavaScript no cliente.
  * Mantém a resposta original intacta se não for `text/html` ou se `HTMLRewriter` não existir.
  */
-export function personalizeHtml(response: Response, copy: CampaignCopy, variant: Variant): Response {
+export function personalizeHtml(
+  response: Response,
+  copy: CampaignCopy,
+  variant: Variant,
+): Response {
   const contentType = response.headers.get('Content-Type') ?? '';
-  if (!contentType.toLowerCase().includes('text/html')) return response;
+  if (response.status !== 200 || !contentType.toLowerCase().includes('text/html')) return response;
 
   const Rewriter = (globalThis as { HTMLRewriter?: HtmlRewriterCtor }).HTMLRewriter;
   if (typeof Rewriter !== 'function') return response;
 
   const headers = new Headers(response.headers);
   appendVary(headers, ['Accept', 'Cookie']);
+  headers.set('Cache-Control', 'private, no-store');
+  for (const key of ['Content-Length', 'ETag', 'Last-Modified']) headers.delete(key);
   const cloned = new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -220,7 +242,15 @@ export function personalizeHtml(response: Response, copy: CampaignCopy, variant:
   const headline = variant === 'B' ? copy.headlineB : copy.headline;
   const ctaLabel = variant === 'B' ? copy.ctaLabelB : copy.ctaLabel;
 
+  const target = { construcao: 'laje/', solar: 'solar/', imobiliario: 'real-estate/', default: '' }[
+    copy.sector
+  ];
   return new Rewriter()
+    .on(`[data-edge-case="${copy.sector}"]`, {
+      element(el) {
+        el.setAttribute('data-edge-featured', '');
+      },
+    })
     .on('html', {
       element(el) {
         el.setAttribute('data-edge-variant', variant);
@@ -229,11 +259,13 @@ export function personalizeHtml(response: Response, copy: CampaignCopy, variant:
     })
     .on('[data-edge-kicker]', {
       element(el) {
+        el.setAttribute('lang', 'pt-BR');
         el.setInnerContent(kicker, { html: false });
       },
     })
     .on('[data-edge-headline]', {
       element(el) {
+        el.setAttribute('lang', 'pt-BR');
         el.setInnerContent(headline, { html: false });
       },
     })
@@ -244,6 +276,10 @@ export function personalizeHtml(response: Response, copy: CampaignCopy, variant:
     })
     .on('[data-edge-cta]', {
       element(el) {
+        el.setAttribute(
+          'href',
+          `https://lab.cafeina.dev.br/${target}?v=${variant}&from=cta${target ? '' : '#estudios'}`,
+        );
         el.setInnerContent(ctaLabel, { html: false });
       },
     })

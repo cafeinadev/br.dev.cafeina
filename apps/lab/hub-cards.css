@@ -585,3 +585,7 @@
     padding: var(--cd-space-16);
   }
 }
+
+.hub-card[data-edge-featured] {
+  order: -1;
+}
