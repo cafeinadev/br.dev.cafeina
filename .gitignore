@@ -58,3 +58,6 @@ Thumbs.db
 __pycache__/
 *.pyc
 .wrangler/
+
+# USDZ da realidade aumentada (#209): ficam no Cloudflare R2
+*.usdz

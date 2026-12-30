@@ -165,6 +165,18 @@
   display: grid;
 }
 
+/* Realidade aumentada: só os dois modelos da planta escolhida. */
+#plan-ar {
+  grid-column: 1 / -1;
+}
+
+.listing:has(#planta-1:not(:checked)) [data-ar-plan='1'],
+.listing:has(#planta-2:not(:checked)) [data-ar-plan='2'],
+.listing:has(#planta-3:not(:checked)) [data-ar-plan='3'],
+.listing:has(#planta-4:not(:checked)) [data-ar-plan='4'] {
+  display: none;
+}
+
 .plan svg {
   width: 100%;
   height: auto;

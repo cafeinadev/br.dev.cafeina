@@ -1556,7 +1556,10 @@
           "ai-inspector",
           "estate-listing",
           "estate-3d-scene",
+          "estate-3d-model",
           "estate-sun",
+          "ar-view",
+          "ar-scene",
           "field-vitals"
         ]
       },

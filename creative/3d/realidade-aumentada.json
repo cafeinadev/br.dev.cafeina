@@ -1,0 +1,13 @@
+{
+  "$comment": "Escala dos modelos em realidade aumentada (#209). metrosPorUnidade converte a unidade do .glb para metros; escala é a redução da maquete e parede, a fração do pé-direito em que ela é cortada. scripts/ar-build.mjs gera os USDZ e apps/lab/ar-scene.ts abre os mesmos objetos em WebXR.",
+  "produtos": [
+    { "id": "caneca", "titulo": "Caneca clássica", "metrosPorUnidade": 0.1 },
+    { "id": "caneca-conica", "titulo": "Caneca cônica", "metrosPorUnidade": 0.1 },
+    { "id": "copo-termico", "titulo": "Copo térmico", "metrosPorUnidade": 0.166667 }
+  ],
+  "plantas": ["1", "2", "3", "4"],
+  "vistas": [
+    { "id": "mesa", "titulo": "Maquete na mesa", "escala": 0.02, "parede": 0.45 },
+    { "id": "real", "titulo": "Tamanho real", "escala": 1, "parede": 1 }
+  ]
+}

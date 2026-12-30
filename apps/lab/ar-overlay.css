@@ -1,0 +1,46 @@
+/* Só existe durante a sessão: o navegador a desenha por cima da câmera (dom-overlay). */
+.ar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: max(var(--cd-space-24), env(safe-area-inset-top)) var(--cd-space-16)
+    max(var(--cd-space-24), env(safe-area-inset-bottom));
+}
+
+.ar-overlay p {
+  margin: 0;
+  padding: var(--cd-space-8) var(--cd-space-16);
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-background-page);
+  color: var(--cd-color-text-primary);
+}
+
+.ar-overlay div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--cd-space-12);
+}
+
+.ar-overlay button {
+  min-height: 48px;
+  padding: var(--cd-space-8) var(--cd-space-16);
+  border: 2px solid var(--cd-color-brand-energy);
+  border-radius: var(--cd-radius-pill);
+  background: var(--cd-color-background-page);
+  color: var(--cd-color-text-primary);
+  font: inherit;
+}
+
+.ar-overlay button:focus-visible {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+  outline-offset: 3px;
+}
+
+.ar-overlay [hidden] {
+  display: none;
+}

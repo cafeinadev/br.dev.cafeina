@@ -15,6 +15,7 @@
     <style>
       @import '../../../src/shared/experience.css';
       @import './real-estate.css';
+      @import '../ar-view.css';
     </style>
     <script type="module" src="./real-estate.ts"></script>
     <!-- og:start (gerado por npm run og:export) -->
@@ -815,6 +816,130 @@
             <p class="experiment__note" role="status" data-plan3d-status>
               A maquete usa as mesmas medidas da planta e só carrega o Three.js depois do clique.
             </p>
+          </div>
+          <div class="ar" id="plan-ar">
+            <h4>A planta escolhida no seu espaço</h4>
+            <p class="experiment__note">
+              A maquete cabe na mesa. Em tamanho real, o apartamento tem cerca de 10 metros: use um
+              lugar aberto e olhe por onde anda.
+            </p>
+            <ul class="ar__models" data-ar-plan="1">
+              <li>
+                <a rel="ar" data-ar-model="planta-1-mesa" href="{{AR:planta-1-mesa}}"
+                  ><img
+                    src="../media/ar/planta-1-mesa.webp"
+                    width="480"
+                    height="360"
+                    loading="lazy"
+                    alt="Maquete da Opção 1 em realidade aumentada"
+                /></a>
+                <span><strong>Na mesa</strong>, maquete 1:50</span>
+              </li>
+              <li>
+                <a
+                  rel="ar"
+                  data-ar-model="planta-1-real"
+                  href="{{AR:planta-1-real}}#allowsContentScaling=0"
+                  ><img
+                    src="../media/ar/planta-1-real.webp"
+                    width="480"
+                    height="360"
+                    loading="lazy"
+                    alt="Apartamento da Opção 1 em tamanho real, em realidade aumentada"
+                /></a>
+                <span><strong>No chão</strong>, em tamanho real</span>
+              </li>
+            </ul>
+            <ul class="ar__models" data-ar-plan="2">
+              <li>
+                <a rel="ar" data-ar-model="planta-2-mesa" href="{{AR:planta-2-mesa}}"
+                  ><img
+                    src="../media/ar/planta-2-mesa.webp"
+                    width="480"
+                    height="360"
+                    loading="lazy"
+                    alt="Maquete da Opção 2 em realidade aumentada"
+                /></a>
+                <span><strong>Na mesa</strong>, maquete 1:50</span>
+              </li>
+              <li>
+                <a
+                  rel="ar"
+                  data-ar-model="planta-2-real"
+                  href="{{AR:planta-2-real}}#allowsContentScaling=0"
+                  ><img
+                    src="../media/ar/planta-2-real.webp"
+                    width="480"
+                    height="360"
+                    loading="lazy"
+                    alt="Apartamento da Opção 2 em tamanho real, em realidade aumentada"
+                /></a>
+                <span><strong>No chão</strong>, em tamanho real</span>
+              </li>
+            </ul>
+            <ul class="ar__models" data-ar-plan="3">
+              <li>
+                <a rel="ar" data-ar-model="planta-3-mesa" href="{{AR:planta-3-mesa}}"
+                  ><img
+                    src="../media/ar/planta-3-mesa.webp"
+                    width="480"
+                    height="360"
+                    loading="lazy"
+                    alt="Maquete da Opção 3 em realidade aumentada"
+                /></a>
+                <span><strong>Na mesa</strong>, maquete 1:50</span>
+              </li>
+              <li>
+                <a
+                  rel="ar"
+                  data-ar-model="planta-3-real"
+                  href="{{AR:planta-3-real}}#allowsContentScaling=0"
+                  ><img
+                    src="../media/ar/planta-3-real.webp"
+                    width="480"
+                    height="360"
+                    loading="lazy"
+                    alt="Apartamento da Opção 3 em tamanho real, em realidade aumentada"
+                /></a>
+                <span><strong>No chão</strong>, em tamanho real</span>
+              </li>
+            </ul>
+            <ul class="ar__models" data-ar-plan="4">
+              <li>
+                <a rel="ar" data-ar-model="planta-4-mesa" href="{{AR:planta-4-mesa}}"
+                  ><img
+                    src="../media/ar/planta-4-mesa.webp"
+                    width="480"
+                    height="360"
+                    loading="lazy"
+                    alt="Maquete da Opção 4 em realidade aumentada"
+                /></a>
+                <span><strong>Na mesa</strong>, maquete 1:50</span>
+              </li>
+              <li>
+                <a
+                  rel="ar"
+                  data-ar-model="planta-4-real"
+                  href="{{AR:planta-4-real}}#allowsContentScaling=0"
+                  ><img
+                    src="../media/ar/planta-4-real.webp"
+                    width="480"
+                    height="360"
+                    loading="lazy"
+                    alt="Apartamento da Opção 4 em tamanho real, em realidade aumentada"
+                /></a>
+                <span><strong>No chão</strong>, em tamanho real</span>
+              </li>
+            </ul>
+            <p class="experiment__note" role="status" data-ar-status>
+              No iPhone e no iPad, toque na imagem para ver a planta pela câmera.
+            </p>
+            <figure class="ar__qr">
+              <!-- @qr /real-estate/#plan-ar -->
+              <figcaption>
+                Está no computador? Aponte a câmera do celular para abrir esta seção.
+              </figcaption>
+            </figure>
           </div>
           <div class="listing__compare" role="region" aria-label="Comparar tipologias" tabindex="0">
             <table class="compare">

@@ -119,7 +119,7 @@ export function mountListing(section: HTMLElement): void {
 const PX_PER_M = 40;
 const OFFSET = 2;
 
-function readRooms(section: HTMLElement, plan: string): Room[] {
+export function readRooms(section: HTMLElement, plan: string): Room[] {
   const figure = section.querySelector<HTMLElement>(`[data-plan="${plan}"]`);
   if (!figure) return [];
   return [...figure.querySelectorAll<SVGRectElement>('rect[data-room]')].map((rect) => {

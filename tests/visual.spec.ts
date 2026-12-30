@@ -91,7 +91,7 @@ test.describe('Regressão visual (#55)', () => {
 
 // Abaixo da primeira dobra (#121): seções com estado ou pôster fixo, listadas em
 // tests/visual-sections.json (o scripts/visual.test.mjs confere as baselines da mesma lista).
-type Section = { name: string; path: string; selector: string; reason: string };
+type Section = { name: string; path: string; selector: string; hide?: string; reason: string };
 const { sections } = JSON.parse(
   readFileSync(new URL('./visual-sections.json', import.meta.url), 'utf8'),
 ) as { sections: Section[] };
@@ -107,6 +107,9 @@ test.describe('Regressão visual abaixo da dobra (#121)', () => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.setViewportSize(viewport);
         await page.goto(`${DS_ORIGIN}${section.path}`, { waitUntil: 'load' });
+        if (section.hide) {
+          await page.addStyleTag({ content: `${section.hide} { display: none !important }` });
+        }
         const target = page.locator(section.selector).first();
         await target.scrollIntoViewIfNeeded();
         // Imagens lazy da seção: decodificadas antes da captura, para não fotografar o vazio.
