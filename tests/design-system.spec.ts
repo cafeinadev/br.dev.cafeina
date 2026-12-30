@@ -2197,6 +2197,39 @@ test.describe('Narrativa de rolagem com câmera 3D (/lab/film/) (#73)', () => {
       await assertNoHorizontalOverflow(page);
     }
 
+    // Celular em pé: o texto da cena fica abaixo do palco e, ao sair, passa por trás dele.
+    for (const [width, height] of [
+      [390, 844],
+      [320, 568],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      const copy = page.locator('#cena-material .narrative__copy');
+      const stage = page.locator('#nv-stage');
+      const centerScene = (offset: number) =>
+        page.locator('#cena-material').evaluate((el, shift) => {
+          const rect = el.getBoundingClientRect();
+          window.scrollBy({
+            top: rect.top + rect.height / 2 - window.innerHeight / 2 + shift,
+            behavior: 'instant',
+          });
+        }, offset);
+      await centerScene(0);
+      const below = async () =>
+        (await copy.boundingBox())!.y -
+        ((await stage.boundingBox())!.y + (await stage.boundingBox())!.height);
+      expect(await below()).toBeGreaterThan(0);
+      await centerScene(height * 0.45);
+      expect(await below()).toBeLessThan(0);
+      const covered = await copy.evaluate((el) => {
+        const palco = document.querySelector('#nv-stage')!;
+        const text = el.getBoundingClientRect();
+        const box = palco.getBoundingClientRect();
+        const y = Math.min(text.bottom, box.bottom) - 4;
+        return palco.contains(document.elementFromPoint(box.left + box.width / 2, y));
+      });
+      expect(covered).toBe(true);
+    }
+
     // Voltar a reduzir o movimento devolve o storyboard.
     await setReducedMotion(page, 'reduce');
     await expect(section).not.toHaveAttribute('data-mode', 'film');
