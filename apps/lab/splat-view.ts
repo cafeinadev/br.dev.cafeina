@@ -3,7 +3,7 @@
  * controles; a captura e o motor só são baixados depois do clique. Sem JavaScript, sem GPU, com
  * falha de rede ou antes do clique, fica o pôster, desenhado pelo próprio motor.
  */
-import { reportBackend, isSoftwareGpu, webGpuUnavailableReason } from './gpu-support';
+import { reportBackend, isSoftwareGpu, webgl2Ready, webGpuUnavailableReason } from './gpu-support';
 import { dissolve, overlay } from './poster-dissolve';
 import { focalFor, viewMatrix, type SplatFrame, type SplatOrbit } from './splat-camera';
 import type { SplatCloud } from './splat-format';
@@ -276,6 +276,7 @@ export function mountSplat(section: HTMLElement): void {
       next = await start('gpu');
     } catch (error) {
       reason = why(error);
+      await webgl2Ready();
       next = await start('gl');
     }
     engine = next;

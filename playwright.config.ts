@@ -25,7 +25,16 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      testIgnore: /(webgpu|visual)\.spec\.ts/,
+      testIgnore: /(webgpu|visual|web-vitals)\.spec\.ts/,
+    },
+    {
+      // Medição, não interação: roda à parte (npm run test:vitals), uma página por vez. Ao lado de
+      // outro teste, as cenas 3D em GPU de software disputam a CPU e entram na conta da página.
+      name: 'web-vitals',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: /web-vitals\.spec\.ts/,
+      workers: 1,
+      outputDir: 'test-results/web-vitals-traces',
     },
     {
       // WebGPU em software (SwiftShader): compila o WGSL com o Tint e renderiza sem GPU física (#57).

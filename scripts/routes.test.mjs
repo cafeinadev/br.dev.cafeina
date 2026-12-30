@@ -192,3 +192,17 @@ test('as URLs servidas precisam responder 200 com HTML, sem redirecionar', async
     ],
   );
 });
+
+// Em ordem alfabética, dois PRs paralelos raramente inserem na mesma linha. No fim da lista, sempre.
+test('as listas de bundles que crescem a cada entrega ficam em ordem alfabética e sem repetição', () => {
+  const { forbiddenInitialModules, scene3d, workers } = real.bundles;
+  for (const [name, list] of Object.entries({
+    forbiddenInitialModules,
+    'scene3d.chunkPrefixes': scene3d.chunkPrefixes,
+    workers: workers.map(({ chunkPrefix }) => chunkPrefix),
+  })) {
+    const key = (item) => item.toLowerCase();
+    const sorted = [...new Set(list)].sort((a, b) => (key(a) < key(b) ? -1 : 1));
+    assert.deepEqual(list, sorted, `bundles.${name} fora de ordem`);
+  }
+});

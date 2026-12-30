@@ -10,7 +10,7 @@
 import { SDF_SHADER } from './sdf-field-shaders';
 import { GLSL_VERTEX, glUniforms, toGlsl, uniformFloats } from './shader-source';
 import type { SdfGpuRenderer } from './sdf-field-gpu';
-import { reportBackend, webGpuUnavailableReason } from './gpu-support';
+import { reportBackend, webgl2Ready, webGpuUnavailableReason } from './gpu-support';
 import { mountAudioControl, PENTATONIC } from './spatial-audio';
 
 export type SdfBackend = 'WebGPU' | 'WebGL2';
@@ -273,8 +273,11 @@ export async function mountSdfField(
           : `${active.backend} ativo · fundo pausado.`,
     );
 
-  const fallBackToGl = (reason: string) => {
+  const fallBackToGl = async (reason: string) => {
     if (destroyed || active.backend !== 'WebGPU') return;
+    stop();
+    await webgl2Ready();
+    if (destroyed) return;
     stop();
     const next = createGl((canvas = swapCanvas(canvas!)));
     if (typeof next === 'string') {

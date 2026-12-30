@@ -2,7 +2,15 @@
 // um dist/ mínimo numa pasta temporária, então não dependem de um build anterior.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -56,6 +64,7 @@ function fixture(name) {
   ]) {
     write(root, `${site}/brand/og/${slug}.0123456789.jpg`, `jpeg ${slug}`);
     write(root, `${site}/brand/tokens.json`, '{}');
+    write(root, `${site}/404.html`, '<!doctype html><meta name="robots" content="noindex" />');
     write(
       root,
       `${site}/_headers`,
@@ -122,14 +131,16 @@ test('o pacote completo passa e o inventário lista bytes e SHA-256 de cada arqu
   const root = fixture('ok');
   assert.deepEqual(checkDist(root), []);
   const files = inventory(root);
-  assert.equal(files.length, 17);
+  assert.equal(files.length, 19);
   assert.ok(files.every((file) => /^[0-9a-f]{64}$/.test(file.sha256) && file.bytes > 0));
   assert.equal(run(['--dist', root]).code, 0);
 });
 
 test('a verificação falha quando falta um arquivo obrigatório do deploy (#112)', () => {
   const required = SITES.flatMap((site) =>
-    ['index.html', 'sitemap.xml', 'robots.txt', '_redirects'].map((name) => `${site.dir}/${name}`),
+    ['index.html', '404.html', 'sitemap.xml', 'robots.txt', '_redirects'].map(
+      (name) => `${site.dir}/${name}`,
+    ),
   );
   for (const path of required) {
     const root = fixture('sem-' + path.replace(/\W/g, '-'));
@@ -212,7 +223,7 @@ test('o deploy recusa um artefato diferente do inventário aprovado (#112)', () 
 });
 
 /** Simula a Cloudflare Pages: arquivos estáticos e _redirects; `mode` injeta as falhas vistas em produção. */
-async function pagesServer(dir, mode = 'ok') {
+async function pagesServer(dir, mode = 'ok', requests = []) {
   const rules = parseRedirects(readFileSync(join(dir, '_redirects'), 'utf8'));
   const headerRules = parseHeaders(readFileSync(join(dir, '_headers'), 'utf8'));
   const index = readFileSync(join(dir, 'index.html'));
@@ -257,8 +268,25 @@ async function pagesServer(dir, mode = 'ok') {
         })
         .end(body);
     } catch {
-      // Sem o arquivo, a Pages devolve a página inicial com 200 (o defeito da #113).
-      res.writeHead(200, { 'content-type': 'text/html' }).end(index);
+      // Com 404.html, a Pages responde 404 sem cache. Sem ele, devolve a página inicial com 200
+      // (o defeito da #113) e com os cabeçalhos do caminho pedido, inclusive o cache imutável.
+      requests.push(path);
+      const oldFallback = ['sem-redirect', 'sitemap-html', 'rota-na-inicial'].includes(mode);
+      if (
+        mode !== 'sem-404' &&
+        !(oldFallback && !path.startsWith('/brand/')) &&
+        existsSync(join(dir, '404.html'))
+      )
+        res
+          .writeHead(404, { 'content-type': 'text/html', 'cache-control': 'no-store' })
+          .end(readFileSync(join(dir, '404.html')));
+      else
+        res
+          .writeHead(200, {
+            ...Object.fromEntries(headersFor(headerRules, path)),
+            'content-type': 'text/html',
+          })
+          .end(index);
     }
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
@@ -352,7 +380,7 @@ test('cada rota do sitemap precisa servir o próprio HTML, não a página inicia
   // O sitemap aprovado lista /engineering/, mas o domínio não tem a página: a Pages devolve a
   // página inicial com 200, e isso não pode passar.
   rmSync(join(root, 'design-system/engineering'), { recursive: true });
-  const sites = await sitesFor(root);
+  const sites = await sitesFor(root, { 'design-system': 'rota-na-inicial' });
   const errors = await verifyDomains(sites, quiet);
   assert.deepEqual(
     errors.map((e) => `${new URL(e.url).pathname} | ${e.expected} | ${e.received}`),
@@ -380,4 +408,35 @@ test('a capa OG servida tem os bytes do build e cache imutável, e o tokens.json
       '/brand/tokens.json | Cache-Control com revalidação | public, max-age=31536000, immutable',
     ],
   );
+});
+
+test('caminho com hash que não existe precisa responder 404 sem cache imutável', async () => {
+  const sites = await sitesFor(fixture('pages-sem-404'), { landing: 'sem-404' });
+  const errors = await verifyDomains(sites, quiet);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0].url, /\/brand\/og\/ausente-\w+\.jpg$/);
+  assert.match(errors[0].received, /^200 text\/html, .*immutable/);
+});
+
+test('enquanto o domínio serve o build anterior, a capa nova não é pedida', async () => {
+  // Só a capa mudou: o CSS é o mesmo, como no deploy que pôs HTML no cache da capa.
+  const old = fixture('pages-capa-antiga');
+  const approved = join(temp, 'pages-capa-nova');
+  cpSync(old, approved, { recursive: true });
+  const page = readFileSync(join(approved, 'landing/index.html'), 'utf8');
+  write(approved, 'landing/index.html', page.replace('0123456789', 'abcdef0123'));
+  write(approved, 'landing/brand/og/landing.abcdef0123.jpg', 'jpeg novo');
+  const missed = [];
+  const errors = await verifyDomains(
+    expectations(approved, {
+      landing: await pagesServer(join(old, 'landing'), 'ok', missed),
+      'design-system': await pagesServer(join(old, 'design-system')),
+    }),
+    quiet,
+  );
+  assert.deepEqual(
+    errors.map((e) => `${new URL(e.url).pathname} | ${e.received}`),
+    ['/ | HTML de outra versão'],
+  );
+  assert.deepEqual(missed, []);
 });

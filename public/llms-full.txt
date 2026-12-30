@@ -345,6 +345,7 @@ Contraste auditado (WCAG):
 - `npm run sync:design`: Sincroniza o frontmatter do DESIGN.md com os tokens.
 - `npm run budgets:check`: Confere orçamentos de HTML, CSS e JS por rota no dist.
 - `npm run test:e2e`: Playwright + axe-core em todas as rotas.
+- `npm run test:vitals`: LCP, CLS e INP de cada rota, uma por vez e em navegador limpo.
 - `npm run test:scripts`: node:test das CLIs internas.
 
 ## Skills de agente (.agents/skills/)

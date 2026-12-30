@@ -333,9 +333,14 @@ test.describe('Web Vitals de laboratório (#53)', () => {
   for (const budget of budgets) {
     const label = `${budget.app} ${budget.route}`;
     test(`${label}: LCP ≤ ${budget.lcpMs} ms, CLS ≤ ${budget.cls}, INP ≤ ${budget.inpMs} ms`, async ({
-      browser,
+      launchOptions,
+      channel,
+      headless,
     }) => {
       test.setTimeout(60_000);
+      // Navegador próprio, como o de quem chega: o processo da GPU ainda termina as cenas 3D da
+      // página anterior depois que ela fecha, e o LCP da seguinte esperava por ele (até 3,8 s na CI).
+      const browser = await chromium.launch({ ...launchOptions, channel, headless });
       const context = await browser.newContext({ viewport: VIEWPORT });
       const page = await context.newPage();
       await page.addInitScript(installObservers);
@@ -363,7 +368,8 @@ test.describe('Web Vitals de laboratório (#53)', () => {
       const action = ACTIONS[label] ? await measureAction(page, ACTIONS[label]) : null;
 
       const vitals = await readVitals(page);
-      await context.close();
+      const browserLabel = `${browser.browserType().name()} ${browser.version()}`;
+      await browser.close();
 
       const inp = inpOf(vitals);
       const result = {
@@ -372,7 +378,7 @@ test.describe('Web Vitals de laboratório (#53)', () => {
         app: budget.app,
         route: budget.route,
         viewport: `${VIEWPORT.width}x${VIEWPORT.height}`,
-        browser: `${browser.browserType().name()} ${browser.version()}`,
+        browser: browserLabel,
         lcpMs: Math.round(vitals.lcp),
         cls: Math.round(vitals.cls * 1000) / 1000,
         inpMs: inp.ms,

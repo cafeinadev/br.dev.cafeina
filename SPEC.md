@@ -152,11 +152,15 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 | Landing `/`         | 65 kB          | 13 kB           |
 
 - **JS inicial:** Hub `/lab/` até 8 kB raw (3,5 kB gzip); sub-rotas do Lab até 5 kB raw (`/lab/showcase/` até 3,5 kB); a landing tem **zero** JS de módulo.
-- **Módulos sob demanda:** até 25 kB raw (9 kB gzip) cada. Exceções com teto próprio: os módulos de cena 3D (150 kB raw / 50 kB gzip cada: `product-3d-scene`, `studio-3d-scene`, `estate-3d-scene`, `estate-sun-scene`, `spatial-three`, `ray-cafe-scene`, `html-canvas-scene`, `ar-scene`), o chunk `three-runtime` (1.100 kB raw / 300 kB gzip), o chunk `rive-runtime` (260 kB raw / 75 kB gzip) com o WASM do Rive (1.000 kB raw / 420 kB gzip), o transcoder Basis Universal (JS de 60 kB raw / 20 kB gzip e WASM de 540 kB raw / 260 kB gzip) e os vendors opt-in do GSAP.
-- **Workers sob demanda:** `hero-rings-worker` até 4 kB raw / 2 kB gzip, `vfx-particles-worker` até 10 kB raw / 4,5 kB gzip, `frame-scrubber-worker` até 8 kB raw / 3,5 kB gzip, `flow-sound-worklet` até 5 kB raw / 2 kB gzip, `splat-sort-worker` até 2 kB raw / 1 kB gzip, `local-depth-worker` até 25 kB raw / 9 kB gzip.
-- **Métrica de campo:** `field-vitals` com as dependências até 3 kB raw / 1,2 kB gzip, sob demanda e só no domínio publicado do Lab.
-- **Proibidos no JS inicial de qualquer rota:** `gsap`, `ScrollTrigger`, `portrait-studio`, `spatial-studio`, `automation-studio`, `motion-branding`, `motion-lab`, `scroll-experience`, `kinetic-typography`, `kinetic-snippets`, `kinetic-spatial`, `native-css`, `native-frontier`, `native-glass`, `art-direction`, `product-studio`, `industrial-pilot`, `graphics`, `scroll-video`, `frame-scrubber`, `video-export`, `automation-video`, `kinetic-video`, `showcase-studio`, `command-palette`, `interaction-studio`, `sonic-lab`, `symptom-map`, `vfx-studio`, `vfx-webgpu`, `vfx-shaders`, `shader-source`, `sdf-shapes`, `vfx-particles`, `sdf-field`, `sdf-studio`, `ray-cafe`, `html-canvas`, `before-after`, `spatial-audio`, `flow-sound`, `product-3d`, `scroll-narrative`, `studio-3d`, `three-runtime`, `basis_transcoder`, `rive-runtime`, `rive-mark`, `rive-motion`, `lab-menu`, `hero-rings`, `canvas-renderer`, `depth-parallax`, `local-depth`, `commerce-studio`, `ai-matrix`, `ai-inspector`, `estate-listing`, `estate-3d-scene`, `estate-3d-model`, `estate-sun`, `ar-view`, `ar-scene`, `splat-view`, `splat-gpu`, `splat-gl`, `splat-format`, `field-vitals`.
-- **Mídia:** foto até 90 KiB (também na landing: 90 KiB), vídeo até 2.048 KiB, SVG até 32 KiB, modelo `.glb` até 3.072 KiB, `.usdz` no R2 até 8.192 KiB, captura `.cspl` no R2 até 3.072 KiB, modelo de IA no R2 até 32.768 KiB.
+- **Módulos sob demanda:** até 25 kB raw (9 kB gzip) cada.
+- **Módulos de cena 3D:** até 150 kB raw (50 kB gzip) cada.
+- **Tetos próprios:** cenas 3D, workers, métrica de campo, Three.js, Rive e Basis Universal têm o limite de cada arquivo em `bundles`, no [`routes.json`](routes.json).
+- **Proibidos no JS inicial de qualquer rota:** os módulos de `bundles.forbiddenInitialModules`, no [`routes.json`](routes.json).
+- **Foto:** até 90 KiB, também na landing.
+- **Vídeo:** até 2.048 KiB.
+- **SVG:** até 32 KiB.
+- **Modelo `.glb`:** até 3.072 KiB.
+- **Arquivos só no R2** (`.usdz`, `.cspl` e modelos de IA): tetos em [`scripts/media-limits.mjs`](scripts/media-limits.mjs).
 - **Web Vitals de laboratório:** LCP ≤ 2500 ms, CLS ≤ 0.1 e INP ≤ 200 ms em 20 rotas (landing e todo o sitemap do Design System).
 
 ### Dependências de produção (de `apps/lab/package.json`)

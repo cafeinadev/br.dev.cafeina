@@ -71,6 +71,12 @@ jobs:
         run: node creative/real-estate/verify.mjs --offline
       - name: Run Design System E2E & axe-core checks
         run: npm run test:e2e
+      # Separado e um por vez: ao lado dos testes de GPU, a medição incluía o trabalho deles.
+      - name: Measure Web Vitals (LCP, CLS, INP)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/vitals
+        run: npm run test:vitals
       - name: Download Web Vitals reference from main (#121)
         if: always()
         continue-on-error: true

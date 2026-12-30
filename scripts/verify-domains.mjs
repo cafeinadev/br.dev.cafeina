@@ -78,8 +78,15 @@ export async function checkSite(site, { timeout = 10_000 } = {}) {
 
   const home = await request(site.base + '/', timeout);
   if (home.status !== 200 || !isHtml(home)) fail('/', '200 com HTML', describe(home));
-  else if (!home.body.toString('utf8').includes(site.asset))
-    fail('/', `HTML deste build, citando ${site.asset}`, 'HTML de outra versão');
+  else {
+    // A capa entra na conferência porque um deploy pode trocar só ela e manter o mesmo CSS.
+    const body = home.body.toString('utf8');
+    const absent = [site.asset, site.ogPath].find((path) => !body.includes(path));
+    if (absent) fail('/', `HTML deste build, citando ${absent}`, 'HTML de outra versão');
+  }
+  // Os nomes com hash só são pedidos depois que o domínio publica este build. Antes disso eles não
+  // existem, e a resposta errada poderia ficar no cache da borda com o cabeçalho imutável.
+  if (errors.length > 0) return errors;
 
   const asset = await request(site.base + site.asset, timeout);
   if (asset.status !== 200) fail(site.asset, '200', describe(asset));
@@ -106,6 +113,16 @@ export async function checkSite(site, { timeout = 10_000 } = {}) {
     );
   else if (!/\bimmutable\b/.test(cache(og)))
     fail(site.ogPath, 'Cache-Control imutável (nome com hash)', cache(og));
+
+  // Um caminho com hash que não existe responde 404 sem cache, e não a página inicial com 200.
+  const missing = `/brand/og/ausente-${Date.now().toString(36)}.jpg`;
+  const absent = await request(site.base + missing, timeout);
+  if (absent.status !== 404 || /\bimmutable\b/.test(cache(absent)))
+    fail(
+      missing,
+      '404 sem cache imutável',
+      absent.status === 0 ? describe(absent) : `${describe(absent)}, ${cache(absent)}`,
+    );
 
   const tokens = await request(site.base + '/brand/tokens.json', timeout);
   if (tokens.status !== 200) fail('/brand/tokens.json', '200', describe(tokens));
