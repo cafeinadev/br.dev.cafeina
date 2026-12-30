@@ -13,6 +13,7 @@ const manifest = loadRoutes();
 const {
   lazyModule,
   workers,
+  fieldVitals,
   scene3d,
   threeRuntime,
   riveRuntime,
@@ -151,6 +152,31 @@ for (const { chunkPrefix } of workers) {
     process.exit(1);
   }
 }
+
+// Métrica de campo (#207): conta o módulo e tudo que ele importa de forma estática.
+const vitalsEntry = jsFiles.find((file) => file.startsWith(fieldVitals.chunkPrefix));
+if (!vitalsEntry) {
+  console.error(`Módulo ausente no build: ${fieldVitals.chunkPrefix}.`);
+  process.exit(1);
+}
+const vitalsFiles = new Set([vitalsEntry]);
+for (const file of vitalsFiles) {
+  const code = readFileSync(join(ASSETS_DIR, file), 'utf8');
+  for (const [, name] of code.matchAll(/(?:from|import)\s*["']\.\/([^"']+\.js)["']/g))
+    vitalsFiles.add(name);
+}
+const vitalsBufs = [...vitalsFiles].map((file) => readFileSync(join(ASSETS_DIR, file)));
+const vitalsRaw = vitalsBufs.reduce((sum, buf) => sum + buf.length, 0);
+const vitalsGzip = vitalsBufs.reduce((sum, buf) => sum + gzipSync(buf).length, 0);
+if (vitalsRaw > fieldVitals.rawBytes || vitalsGzip >= fieldVitals.gzipBytes) {
+  console.error(
+    `Métrica de campo acima do teto: ${vitalsRaw} B raw / ${vitalsGzip} B gzip em ${[...vitalsFiles].join(', ')} (limite ${fieldVitals.rawBytes} B / ${fieldVitals.gzipBytes} B).`,
+  );
+  process.exit(1);
+}
+reportLines.push(
+  `Métrica de campo (${[...vitalsFiles].join(' + ')}): ${formatKb(vitalsRaw)} raw | ${formatKb(vitalsGzip)} gzip`,
+);
 
 for (const file of jsFiles) {
   const fullPath = join(ASSETS_DIR, file);

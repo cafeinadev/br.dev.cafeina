@@ -3,7 +3,7 @@
 // atalho dos rádios, o OpenStreetMap carregado a pedido e o CTA com a planta escolhida.
 import { type EstateView, INITIAL_VIEW } from './estate-3d-constants';
 import type { EstateScene, Room } from './estate-3d-scene';
-import { webGpuUnavailableReason } from './gpu-support';
+import { reportBackend, webGpuUnavailableReason } from './gpu-support';
 
 const MODEL_URL = new URL('./media/moveis.glb', import.meta.url).href;
 const MAP_EMBED =
@@ -273,8 +273,9 @@ export function mountPlan3d(section: HTMLElement): void {
     load.disabled = true;
     root.setAttribute('aria-busy', 'true');
     status.textContent = 'Carregando o Three.js e os móveis da maquete…';
+    let reason = '';
     try {
-      const reason = await webGpuUnavailableReason();
+      reason = (await webGpuUnavailableReason()) ?? '';
       const { createEstateScene } = await import('./estate-3d-scene');
       canvas.hidden = false;
       const options = {
@@ -283,9 +284,10 @@ export function mountPlan3d(section: HTMLElement): void {
         rooms: readRooms(section, plan()),
       };
       try {
-        scene = await createEstateScene(canvas, MODEL_URL, reason !== null, options);
+        scene = await createEstateScene(canvas, MODEL_URL, reason !== '', options);
       } catch (error) {
         if (reason) throw error;
+        reason = error instanceof Error ? error.message : 'backend WebGPU recusado';
         // O canvas já tem contexto WebGPU: um canvas novo recebe o WebGL2.
         const fresh = canvas.cloneNode() as HTMLCanvasElement;
         canvas.replaceWith(fresh);
@@ -296,7 +298,9 @@ export function mountPlan3d(section: HTMLElement): void {
     } catch (error) {
       canvas.hidden = true;
       load.disabled = false;
-      status.textContent = `A maquete não abriu (${error instanceof Error ? error.message : 'falha'}). A planta e a tabela acima continuam valendo.`;
+      const why = error instanceof Error ? error.message : 'falha';
+      reportBackend('poster', why);
+      status.textContent = `A maquete não abriu (${why}). A planta e a tabela acima continuam valendo.`;
       return;
     } finally {
       root.removeAttribute('aria-busy');
@@ -307,6 +311,7 @@ export function mountPlan3d(section: HTMLElement): void {
     walls.parentElement!.hidden = false;
     reset.hidden = false;
     root.dataset.backend = scene.backend;
+    reportBackend(scene.backend, reason);
     build();
     canvas.focus();
     status.textContent = `Maquete da Opção ${plan()} aberta em ${scene.backend}. Escolha um cômodo para ver a área.`;

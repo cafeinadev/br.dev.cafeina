@@ -333,6 +333,12 @@
       { "chunkPrefix": "vfx-particles-worker-", "rawBytes": 10000, "gzipBytes": 4500 },
       { "chunkPrefix": "flow-sound-worklet-", "rawBytes": 5000, "gzipBytes": 2000 }
     ],
+    "fieldVitals": {
+      "chunkPrefix": "field-vitals-",
+      "rawBytes": 3000,
+      "gzipBytes": 1200,
+      "note": "Métrica de campo (#207): o módulo somado aos chunks que ele importa."
+    },
     "threeRuntime": {
       "chunkPrefix": "three-runtime-",
       "rawBytes": 1100000,
@@ -432,7 +438,8 @@
       "ai-inspector",
       "estate-listing",
       "estate-3d-scene",
-      "estate-sun"
+      "estate-sun",
+      "field-vitals"
     ]
   }
 }

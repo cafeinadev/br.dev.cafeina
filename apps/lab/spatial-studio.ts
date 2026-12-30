@@ -7,7 +7,7 @@ import {
   type SpatialWebGLRenderer,
 } from './webgl-studio';
 import type { SpatialThreeRenderer } from './spatial-three';
-import { webGpuUnavailableReason } from './gpu-support';
+import { reportBackend, webGpuUnavailableReason } from './gpu-support';
 
 type EngineMode = 'three' | 'webgl' | 'canvas2d';
 type Point3 = [number, number, number];
@@ -516,7 +516,7 @@ export function mountSpatial(section: HTMLElement) {
     threeState = 'loading';
     renderFrame();
     try {
-      const reason = (await webGpuUnavailableReason()) ?? '';
+      let reason = (await webGpuUnavailableReason()) ?? '';
       const { createSpatialThree } = await import('./spatial-three');
       let next: SpatialThreeRenderer;
       try {
@@ -529,7 +529,8 @@ export function mountSpatial(section: HTMLElement) {
         threeCanvas.replaceWith(fresh);
         threeCanvas = fresh;
         next = await createSpatialThree(threeCanvas, true);
-        threeNote = ` (WebGPU recusado: ${error instanceof Error ? error.message : 'erro'})`;
+        reason = error instanceof Error ? error.message : 'erro';
+        threeNote = ` (WebGPU recusado: ${reason})`;
       }
       // O motor GLSL segue na tela até o primeiro quadro do Three.js ficar pronto.
       const { width, height } = threeCanvas;
@@ -540,10 +541,15 @@ export function mountSpatial(section: HTMLElement) {
       }
       three = next;
       threeState = 'ready';
+      reportBackend(next.backend, reason);
       syncCanvasResolution();
     } catch (error) {
       three = null;
       threeState = 'failed';
+      reportBackend(
+        glReady() ? 'WebGL2' : 'poster',
+        error instanceof Error ? error.message : 'erro',
+      );
       const option = engineSelect.querySelector<HTMLOptionElement>('option[value="three"]');
       if (option) option.disabled = true;
       if (engine === 'three') {

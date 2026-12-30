@@ -8,7 +8,7 @@
  * Three.js e o glTF chegam (pré-carregados quando a seção se aproxima), a cena 3D por cima.
  */
 import shotsFile from './scroll-narrative-shots.json';
-import { webGpuUnavailableReason } from './gpu-support';
+import { reportBackend, webGpuUnavailableReason } from './gpu-support';
 import type { ClassicFinishId as FinishId, ProductScene } from './product-3d-scene';
 
 interface Shot {
@@ -103,13 +103,14 @@ export function mountScrollNarrative(section: HTMLElement): void {
   const load3d = () => {
     loading3d ??= (async () => {
       try {
-        const reason = (await webGpuUnavailableReason()) ?? '';
+        let reason = (await webGpuUnavailableReason()) ?? '';
         const { createProductScene } = await import('./product-3d-scene');
         let view = canvas;
         try {
           scene3d = await createProductScene(canvas, MODEL_URL, reason !== '', { wireframe: true });
         } catch (error) {
           if (reason) throw error;
+          reason = error instanceof Error ? error.message : 'backend WebGPU recusado';
           const fresh = canvas.cloneNode() as HTMLCanvasElement;
           canvas.replaceWith(fresh);
           view = fresh;
@@ -124,11 +125,13 @@ export function mountScrollNarrative(section: HTMLElement): void {
         view.hidden = false;
         scene3d.resize();
         stage.dataset.backend = scene3d.backend;
+        reportBackend(scene3d.backend, reason);
         // O canvas é transparente: com o 3D ativo, o quadro do storyboard sai de trás dele.
         frame.hidden = true;
         apply();
         setStatus(`Câmera 3D guiada pela rolagem em ${scene3d.backend}.`);
-      } catch {
+      } catch (error) {
+        reportBackend('poster', error instanceof Error ? error.message : '');
         stage.querySelector('canvas')?.setAttribute('hidden', '');
         frame.hidden = false;
         stage.dataset.backend = 'storyboard';

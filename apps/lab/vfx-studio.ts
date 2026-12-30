@@ -1,3 +1,4 @@
+import { reportBackend } from './gpu-support';
 import { glUniforms } from './shader-source';
 import {
   glslSource,
@@ -441,6 +442,9 @@ export function mountVfxBench(section: HTMLElement): void {
   selectShader('fbm');
   syncPlay();
 
+  const report = () =>
+    reportBackend(gpu ? 'WebGPU' : gl ? 'WebGL2' : 'poster', gpu ? '' : gpuReason);
+
   const initGpu = async () => {
     if (!navigator.gpu || !gpuCanvas) {
       gpuReason = navigator.gpu ? 'canvas WebGPU ausente' : 'navigator.gpu ausente neste navegador';
@@ -458,6 +462,7 @@ export function mountVfxBench(section: HTMLElement): void {
     void gpu.lost.then((message) => {
       gpu = null;
       gpuReason = `dispositivo perdido (${message})`;
+      report();
       setBackendAvailability();
       selectBackend('webgl');
       syncPlay();
@@ -468,6 +473,7 @@ export function mountVfxBench(section: HTMLElement): void {
       gpuReason = error instanceof Error ? error.message : 'falha ao iniciar o WebGPU';
     })
     .finally(() => {
+      report();
       setBackendAvailability();
       selectBackend(gpu ? 'webgpu' : 'webgl');
       syncPlay();
