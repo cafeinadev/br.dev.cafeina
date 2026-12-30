@@ -4,6 +4,7 @@ export type KineticDirection = 'up' | 'down' | 'left' | 'right';
 export type KineticEasing = 'entrance' | 'standard' | 'accelerate' | 'linear';
 export type KineticEffect =
   | 'split'
+  | 'blur-reveal'
   | 'mask-reveal'
   | 'scramble'
   | 'marquee'
@@ -42,6 +43,17 @@ export interface KineticSnippetOutput {
 const EFFECT_META: Record<KineticEffect, { title: string; tokens: string[] }> = {
   split: {
     title: 'Split Text',
+    tokens: [
+      '--cd-font-family-brand',
+      '--cd-color-background-deep',
+      '--cd-color-text-primary',
+      '--cd-color-brand-energy',
+      '--cd-motion-duration-entrance',
+      '--cd-motion-easing-entrance',
+    ],
+  },
+  'blur-reveal': {
+    title: 'Blur Reveal (Optical Focus)',
     tokens: [
       '--cd-font-family-brand',
       '--cd-color-background-deep',
@@ -379,6 +391,60 @@ function buildEffectScript(p: KineticSnippetParams, textLit: string): string {
     `;
   }
 
+  if (p.effect === 'blur-reveal') {
+    const blurPx = p.intensity === 'subtle' ? 4 : p.intensity === 'expressive' ? 12 : 7;
+    const drift = p.intensity === 'subtle' ? 10 : p.intensity === 'expressive' ? 22 : 14;
+    const driftTransform =
+      p.direction === 'down'
+        ? `translate3d(0,${-drift}px,0)`
+        : p.direction === 'left'
+          ? `translate3d(${drift}px,0,0)`
+          : p.direction === 'right'
+            ? `translate3d(${-drift}px,0,0)`
+            : `translate3d(0,${drift}px,0)`;
+    const travelMs = Math.round(p.duration * 1.2);
+    return `
+      const tokens = [];
+      if (${escapeJsString(p.unit)} === 'line') {
+        TEXT.split(/\\r?\\n/).forEach((line) => {
+          const wrap = document.createElement('span');
+          wrap.style.display = 'block';
+          const tk = document.createElement('span');
+          tk.className = 'cd-kt__token';
+          tk.textContent = line || '\\u00a0';
+          wrap.appendChild(tk);
+          visual.appendChild(wrap);
+          tokens.push(tk);
+        });
+      } else {
+        const seg = typeof Intl !== 'undefined' && Intl.Segmenter
+          ? new Intl.Segmenter('pt-BR', { granularity: '${p.unit === 'grapheme' ? 'grapheme' : 'word'}' }) : null;
+        const parts = seg ? Array.from(seg.segment(TEXT), (s) => s.segment) : TEXT.split(/(\\s+)/);
+        parts.forEach((part) => {
+          if (/^\\s+$/.test(part)) { visual.appendChild(document.createTextNode(part)); return; }
+          const tk = document.createElement('span');
+          tk.className = 'cd-kt__token';
+          tk.textContent = part;
+          visual.appendChild(tk);
+          tokens.push(tk);
+        });
+      }
+      if (!reduced) {
+        tokens.forEach((tk, i) => {
+          const anim = tk.animate(
+            [
+              { transform: ${escapeJsString(driftTransform)}, opacity: 0, filter: 'blur(${blurPx}px)' },
+              { opacity: 1, filter: 'blur(0px)', offset: 0.78 },
+              { transform: 'translate3d(0,0,0)', opacity: 1, filter: 'blur(0px)' }
+            ],
+            { duration: ${travelMs}, delay: i * ${p.stagger}, easing: ${escapeJsString(p.easingCss)}, fill: 'backwards' }
+          );
+          anim.finished.then(() => { tk.style.filter = 'none'; }).catch(() => {});
+        });
+      }
+    `;
+  }
+
   // split or mask-reveal
   const isMask = p.effect === 'mask-reveal';
   return `
@@ -499,7 +565,7 @@ export function buildKineticSnippet(params: KineticSnippetParams): KineticSnippe
     .cd-kt__3d-slice { color: #7d6b10; pointer-events: none; }
     .cd-kt__3d-bevel { color: var(--cd-color-brand-energy); }
     @media (prefers-reduced-motion: reduce) {
-      .cd-kt__token, .cd-kt__3d-rig { transform: none !important; animation: none !important; }
+      .cd-kt__token, .cd-kt__3d-rig { transform: none !important; filter: none !important; opacity: 1 !important; animation: none !important; }
     }
   </style>
 </head>

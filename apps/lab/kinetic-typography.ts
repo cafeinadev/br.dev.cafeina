@@ -47,6 +47,7 @@ const IMAGE_FILLS: Record<ImageFillKey, { src: string; label: string }> = {
 
 const EFFECT_LABELS: Record<KineticEffect, string> = {
   split: 'Split Text',
+  'blur-reveal': 'Blur Reveal',
   'mask-reveal': 'Mask Reveal',
   scramble: 'Text Scramble',
   marquee: 'Marquee',
@@ -63,6 +64,7 @@ type MotionParam = 'unit' | 'easing' | 'direction' | 'intensity' | 'duration' | 
 /** Which shared motion parameters each treatment actually reads. */
 const EFFECT_PARAMS: Record<KineticEffect, readonly MotionParam[]> = {
   split: ['unit', 'easing', 'direction', 'intensity', 'duration', 'stagger'],
+  'blur-reveal': ['unit', 'easing', 'direction', 'intensity', 'duration', 'stagger'],
   'mask-reveal': ['unit', 'easing', 'direction', 'intensity', 'duration', 'stagger'],
   scramble: ['direction', 'duration', 'stagger'],
   marquee: ['direction', 'duration'],
@@ -91,6 +93,7 @@ const TEXT_INPUT_DEBOUNCE_MS = 160;
 /** Treatments driven by a timeline that Pausar can hold. */
 const PAUSEABLE = new Set<KineticEffect>([
   'split',
+  'blur-reveal',
   'mask-reveal',
   'scramble',
   'marquee',
@@ -100,9 +103,14 @@ const PAUSEABLE = new Set<KineticEffect>([
   '3d',
 ]);
 
-/** Tratamentos com começo e fim, que saem em MP4 (#208). */
-const isVideoEffect = (effect: KineticEffect): effect is 'split' | 'mask-reveal' | 'scramble' =>
-  effect === 'split' || effect === 'mask-reveal' || effect === 'scramble';
+/** Tratamentos com começo e fim, que saem em MP4 (#208, #239). */
+const isVideoEffect = (
+  effect: KineticEffect,
+): effect is 'split' | 'blur-reveal' | 'mask-reveal' | 'scramble' =>
+  effect === 'split' ||
+  effect === 'blur-reveal' ||
+  effect === 'mask-reveal' ||
+  effect === 'scramble';
 
 /** Treatments whose layout depends on the stage width (re-rendered on resize and font load). */
 const LAYOUT_BOUND = new Set<KineticEffect>(['marquee', 'fluid', 'image-mask', 'video-mask']);
@@ -476,7 +484,11 @@ export function mountKineticTypography(section: HTMLElement): void {
         lastWordEl = token;
       });
 
-      if (extraTokenClass === '' || extraTokenClass === 'kt-split-token') {
+      if (
+        extraTokenClass === '' ||
+        extraTokenClass === 'kt-split-token' ||
+        extraTokenClass === 'kt-blur-token'
+      ) {
         if (unit === 'word' && lastWordEl && tokens.length - pStart > 1) {
           (lastWordEl as HTMLElement).classList.add('kt-token--accent');
         } else if (
@@ -550,6 +562,10 @@ export function mountKineticTypography(section: HTMLElement): void {
       case 'split':
       case 'mask-reveal':
         return `${label} · ${units} · ${p.duration} ms · intervalo ${p.stagger} ms · ${direction} · curva ${easing}.`;
+      case 'blur-reveal': {
+        const blurPx = p.intensity === 'subtle' ? 4 : p.intensity === 'expressive' ? 12 : 7;
+        return `${label} · foco óptico (${blurPx} px → nítido) · ${units} · ${Math.round(p.duration * 1.2)} ms · intervalo ${p.stagger} ms · ${direction} · curva ${easing}.`;
+      }
       case 'scramble':
         return `${label} · ${plural(tokenCount, UNIT_NOUNS.grapheme)} · resolve em ${p.duration} ms · cascata ${Math.max(12, Math.round(p.stagger * 0.65))} ms · ${p.direction === 'down' || p.direction === 'left' ? 'ordem reversa' : 'ordem de leitura'}.`;
       case 'marquee':
@@ -812,6 +828,42 @@ export function mountKineticTypography(section: HTMLElement): void {
             ],
             {
               duration: p.duration,
+              delay: idx * p.stagger,
+              easing: cssEasing,
+              fill: 'backwards',
+            },
+          );
+          anim.finished
+            .then(() => {
+              token.style.filter = 'none';
+            })
+            .catch(() => {});
+          return anim;
+        });
+      }
+    } else if (p.effect === 'blur-reveal') {
+      // Blur Reveal: foco óptico editorial sem rotação — desfoque curto e opacidade travam nitidez
+      // a 78% do trajeto enquanto o deslocamento termina de desacelerar.
+      const tokens = buildSplitLikeTokens(p.rawText, p.unit, null, 'kt-blur-token');
+      syncReadouts(tokens.length, false);
+      if (reducedMotion.matches) {
+        cleanupEffect(true);
+        syncReadouts(tokens.length, false);
+      } else {
+        const blurPx = p.intensity === 'subtle' ? 4 : p.intensity === 'expressive' ? 12 : 7;
+        const drift = p.intensity === 'subtle' ? 10 : p.intensity === 'expressive' ? 22 : 14;
+        const startScale = p.intensity === 'expressive' ? 0.985 : 1;
+        const fromDrift = getStartTransform(p.direction, drift, startScale);
+        const travelMs = Math.round(p.duration * 1.2);
+        activeAnimations = tokens.map((token, idx) => {
+          const anim = token.animate(
+            [
+              { transform: fromDrift, opacity: 0, filter: `blur(${blurPx}px)` },
+              { opacity: 1, filter: 'blur(0px)', offset: 0.78 },
+              { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1, filter: 'blur(0px)' },
+            ],
+            {
+              duration: travelMs,
               delay: idx * p.stagger,
               easing: cssEasing,
               fill: 'backwards',

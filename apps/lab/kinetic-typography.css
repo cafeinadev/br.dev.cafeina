@@ -168,7 +168,8 @@
   will-change: transform, opacity;
 }
 
-.kt-split-token {
+.kt-split-token,
+.kt-blur-token {
   display: inline-block;
   overflow: visible;
   transform-origin: 50% 65%;

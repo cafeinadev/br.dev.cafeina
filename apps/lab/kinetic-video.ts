@@ -1,12 +1,12 @@
-// Vídeo 16:9 dos tratamentos com começo e fim da Kinetic Typography (#208): Split Text, Mask Reveal e
-// Text Scramble. O texto é composto de novo em 1920 × 1080, então o resultado não depende da largura
-// da tela, e o movimento repete as medidas do palco com os mesmos parâmetros.
+// Vídeo 16:9 dos tratamentos com começo e fim da Kinetic Typography (#208, #239): Split Text, Blur
+// Reveal, Mask Reveal e Text Scramble. O texto é composto de novo em 1920 × 1080, então o resultado
+// não depende da largura da tela, e o movimento repete as medidas do palco com os mesmos parâmetros.
 import { readToken } from '../../src/shared/token-values';
 import type { KineticDirection, KineticIntensity, KineticUnit } from './kinetic-snippets';
 import { createEasing, FPS, type Clip } from './video-export';
 
 export interface KineticVideoOptions {
-  effect: 'split' | 'mask-reveal' | 'scramble';
+  effect: 'split' | 'blur-reveal' | 'mask-reveal' | 'scramble';
   text: string;
   unit: KineticUnit;
   duration: number;
@@ -132,7 +132,12 @@ export function createKineticClip(options: KineticVideoOptions): Clip {
   ];
   const reverse = direction === 'down' || direction === 'left';
   const step = effect === 'scramble' ? Math.max(12, Math.round(stagger * 0.65)) : stagger;
-  const single = effect === 'mask-reveal' ? duration * 1.18 : duration;
+  const single =
+    effect === 'mask-reveal'
+      ? duration * 1.18
+      : effect === 'blur-reveal'
+        ? Math.round(duration * 1.2)
+        : duration;
   const motionMs = single + Math.max(0, tokens.length - 1) * step;
   const frames = Math.ceil(((motionMs + HOLD_MS) / 1000) * FPS);
 
@@ -168,6 +173,22 @@ export function createKineticClip(options: KineticVideoOptions): Clip {
         context.translate(originX + vx * travel * (1 - p), originY + vy * travel * (1 - p));
         context.scale(scale, scale);
         context.rotate((((index % 2 === 0 ? -tilt : tilt) * Math.PI) / 180) * (1 - p));
+        context.fillText(token.text, x - originX, baseline - originY);
+      } else if (effect === 'blur-reveal') {
+        const focusP = Math.min(1, Math.max(0, ease(local / (single * 0.78))));
+        const driftP = Math.min(1, Math.max(0, ease(local / single)));
+        const opticalBlur = { subtle: 4, standard: 7, expressive: 12 }[intensity] * zoom;
+        const opticalDrift = { subtle: 10, standard: 14, expressive: 22 }[intensity] * zoom;
+        const s = intensity === 'expressive' ? 1 + (0.985 - 1) * (1 - driftP) : 1;
+        const [originX, originY] = [x + token.width / 2, y + lineHeight * 0.65];
+        context.globalAlpha = focusP;
+        if (focusP < 1 && 'filter' in context)
+          context.filter = `blur(${(1 - focusP) * opticalBlur}px)`;
+        context.translate(
+          originX + vx * opticalDrift * (1 - driftP),
+          originY + vy * opticalDrift * (1 - driftP),
+        );
+        if (s !== 1) context.scale(s, s);
         context.fillText(token.text, x - originX, baseline - originY);
       } else if (effect === 'mask-reveal') {
         context.beginPath();

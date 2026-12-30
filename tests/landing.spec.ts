@@ -147,6 +147,53 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     await context.close();
   });
 
+  test('contato (#239): foco óptico em CSS puro assenta nítido na rolagem, no foco e em movimento reduzido', async ({
+    browser,
+  }) => {
+    const motionCtx = await browser.newContext({
+      reducedMotion: 'no-preference',
+      viewport: { width: 1440, height: 900 },
+    });
+    const page = await motionCtx.newPage();
+    await page.goto(LANDING);
+
+    const title = page.locator('#contato-title');
+    // Antes de entrar na tela, a animação view-timeline mantém o título em pré-foco; ao focar o CTA via teclado, limpa na hora.
+    const beforeScroll = await title.evaluate((el) => getComputedStyle(el).filter);
+    expect(beforeScroll).toContain('blur(');
+
+    await page.locator('#contato a').first().focus();
+    await expect.poll(() => title.evaluate((el) => getComputedStyle(el).filter)).toBe('none');
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+
+    // Ao centralizar a seção de contato na tela, a timeline passa de 100% (filter: none e opacity: 1).
+    await page
+      .locator('#contato')
+      .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect
+      .poll(() =>
+        title.evaluate((el) => {
+          const cs = getComputedStyle(el);
+          return { filter: cs.filter, opacity: cs.opacity };
+        }),
+      )
+      .toEqual({ filter: 'none', opacity: '1' });
+    await motionCtx.close();
+
+    const reducedCtx = await browser.newContext({
+      reducedMotion: 'reduce',
+      viewport: { width: 1440, height: 900 },
+    });
+    const reducedPage = await reducedCtx.newPage();
+    await reducedPage.goto(LANDING);
+    const reducedStyle = await reducedPage.locator('#contato-title').evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { filter: cs.filter, opacity: cs.opacity };
+    });
+    expect(reducedStyle).toEqual({ filter: 'none', opacity: '1' });
+    await reducedCtx.close();
+  });
+
   test('portfólio vivo: cases do Commerce e do AI Studio com mídia, legenda de IA e CTAs (#51)', async ({
     page,
   }) => {

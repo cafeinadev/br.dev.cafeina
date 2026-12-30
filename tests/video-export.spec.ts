@@ -225,12 +225,13 @@ test.describe('Exportar MP4 (60 fps) (#208)', () => {
     expect((await download(page, button)).name).toBe('cafeina-og-editorial.webm');
   });
 
-  test('Kinetic Typography: três tratamentos em 1080p, com movimento reduzido também', async ({
+  test('Kinetic Typography: quatro tratamentos em 1080p, com movimento reduzido também', async ({
     page,
   }) => {
     const button = await open(page, 'typography');
     for (const [effect, frames] of [
       ['split', 119],
+      ['blur-reveal', 124],
       ['mask-reveal', 124],
       ['scramble', 147],
     ] as const) {
