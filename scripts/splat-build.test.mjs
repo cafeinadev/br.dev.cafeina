@@ -78,6 +78,70 @@ test('posição, cor e forma sobrevivem à compressão, com o eixo vertical vira
   await assert.rejects(decodeSplats(bytes(raw.subarray(0, -1))), /truncada/);
 });
 
+test('CSPL v2 preserva Harmônicos Esféricos de grau 1 e 2 e lê .ply 3DGS (#234)', async () => {
+  const input = source([{ pos: [0, 0, 0], rgba: [128, 128, 128, 255] }]);
+  const sh = new Float32Array(24);
+  sh[3] = 1.5; // base 1 (eixo Z), canal R (vira -1.5 após meia volta em X)
+  sh[17] = -0.75; // base 5 (2z²-x²-y²), canal B (mantém sinal)
+  const v2 = encodeSplats(input, { sh, shDegree: 2 });
+  const cloud = await decodeSplats(bytes(gzipSync(v2)));
+  assert.equal(cloud.shDegree, 2);
+  assert.equal(cloud.shWords, 6);
+  near(cloud.shScale, 1.5, 1e-6, 'escala SH');
+  const unpack = (k) => {
+    const rawByte = new Int8Array(cloud.sh.buffer)[k];
+    return (rawByte / 127) * cloud.shScale;
+  };
+  near(unpack(3), -1.5, 0.02, 'coeficiente Z girado');
+  near(unpack(17), -0.75, 0.02, 'coeficiente grau 2');
+
+  // .ply binário little-endian padrão 3DGS com grau 1 (9 f_rest: 3 por canal R, G, B).
+  const header = [
+    'ply',
+    'format binary_little_endian 1.0',
+    'element vertex 1',
+    ...['x', 'y', 'z', 'f_dc_0', 'f_dc_1', 'f_dc_2'].map((p) => `property float ${p}`),
+    ...Array.from({ length: 9 }, (_, k) => `property float f_rest_${k}`),
+    ...['opacity', 'scale_0', 'scale_1', 'scale_2', 'rot_0', 'rot_1', 'rot_2', 'rot_3'].map(
+      (p) => `property float ${p}`,
+    ),
+    'end_header\n',
+  ].join('\n');
+  const headBuf = Buffer.from(header, 'ascii');
+  const bodyBuf = Buffer.alloc(23 * 4);
+  const floats = [
+    0.25,
+    -0.5,
+    0.1, // pos
+    0,
+    0,
+    0, // f_dc -> cinza 128
+    0.4,
+    -0.8,
+    0.2,
+    0.1,
+    0.2,
+    0.3,
+    -0.1,
+    -0.2,
+    0.6, // f_rest (R0..2, G0..2, B0..2)
+    4.0, // opacity logit -> ~250
+    -4.0,
+    -4.0,
+    -4.0, // log scale
+    1,
+    0,
+    0,
+    0, // rot
+  ];
+  floats.forEach((v, k) => bodyBuf.writeFloatLE(v, k * 4));
+  const plyCloud = await decodeSplats(bytes(encodeSplats(Buffer.concat([headBuf, bodyBuf]))));
+  assert.equal(plyCloud.count, 1);
+  assert.equal(plyCloud.shDegree, 1);
+  assert.equal(plyCloud.shWords, 3);
+  near(plyCloud.shScale, 0.8, 1e-6, 'escala SH do .ply');
+});
+
 test('a ordem de reserva põe cada mancha uma vez, da mais distante à mais próxima', () => {
   let seed = 7;
   const random = () => ((seed = (seed * 48271) % 2147483647) / 2147483647) * 2 - 1;

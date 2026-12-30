@@ -332,7 +332,7 @@
       { "chunkPrefix": "flow-sound-worklet-", "rawBytes": 5000, "gzipBytes": 2000 },
       { "chunkPrefix": "frame-scrubber-worker-", "rawBytes": 8000, "gzipBytes": 3500 },
       { "chunkPrefix": "hero-rings-worker-", "rawBytes": 4000, "gzipBytes": 2000 },
-      { "chunkPrefix": "local-depth-worker-", "rawBytes": 20000, "gzipBytes": 8000 },
+      { "chunkPrefix": "local-depth-worker-", "rawBytes": 25000, "gzipBytes": 9000 },
       { "chunkPrefix": "splat-sort-worker-", "rawBytes": 2000, "gzipBytes": 1000 },
       { "chunkPrefix": "vfx-particles-worker-", "rawBytes": 10000, "gzipBytes": 4500 }
     ],

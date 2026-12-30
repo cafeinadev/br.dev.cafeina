@@ -1,18 +1,27 @@
 /**
- * CSPL, o formato compacto das capturas em Gaussian Splatting (#210): 17 bytes por mancha, em
- * planos de um byte para o gzip render mais. scripts/splat-build.mjs escreve e o navegador lê.
+ * CSPL, o formato compacto das capturas em Gaussian Splatting (#210, estendido com Harmônicos
+ * Esféricos em #234):
  *
- *   0  'CSPL' · 4 u32 versão · 8 u32 quantidade
- *  12  f32[3] canto mínimo · 24 f32[3] tamanho da caixa
- *  36  f32 menor log(escala) · 40 f32 variação de log(escala)
- *  44  17 planos: x, y e z em 16 bits (diferença em zigue-zague, byte baixo e byte alto), três
- *      escalas em log, RGBA e o quatérnio w, x, y, z em 8 bits
+ * - Versão 1 (grau 0, 17 B/mancha, cabeçalho de 44 B):
+ *     0 'CSPL' · 4 u32 versão (1) · 8 u32 quantidade
+ *    12 f32[3] canto mínimo · 24 f32[3] tamanho da caixa
+ *    36 f32 menor log(escala) · 40 f32 variação de log(escala)
+ *    44 17 planos: x, y, z em 16 bits (diferença em zigue-zague), 3 escalas em log, RGBA e quatérnio
+ * - Versão 2 (graus 1 ou 2 de SH, cabeçalho de 52 B):
+ *    44 u32 grau de SH (0, 1 ou 2) · 48 f32 escala máxima dos coeficientes SH
+ *    52 17 planos base + 9 planos (grau 1) ou 24 planos (grau 2) quantizados em 8 bits (128 = 0)
  */
 export const HEADER_BYTES = 44;
+export const HEADER_BYTES_V2 = 52;
 export const PLANES = 17;
 export const VERSION = 1;
+export const VERSION_SH = 2;
 
-/** Palavras de 32 bits por mancha: x, y, z (f32), RGBA8 e a covariância em seis meios-floats. */
+/** Quantidade de coeficientes escalares de Harmônicos Esféricos acima da cor base (RGB × funções). */
+export const shCoeffsForDegree = (degree: 0 | 1 | 2): number =>
+  degree === 2 ? 24 : degree === 1 ? 9 : 0;
+
+/** Palavras de 32 bits por mancha nos dados base: x, y, z (f32), RGBA8 e covariância em 6 meios-floats. */
 export const WORDS = 8;
 /** A covariância de uma mancha de meio milímetro some num meio-float sem este fator. */
 export const COV_SCALE = 4096;
@@ -21,8 +30,16 @@ export interface SplatCloud {
   count: number;
   /** x, y, z de cada mancha, para a ordenação em CPU. */
   positions: Float32Array<ArrayBuffer>;
-  /** Dados prontos para a GPU, WORDS por mancha. */
+  /** Dados base prontos para a GPU, WORDS por mancha. */
   data: Uint32Array<ArrayBuffer>;
+  /** Grau dos Harmônicos Esféricos dependentes de ângulo (0 = cor fixa, 1 = 9 coefs, 2 = 24 coefs). */
+  shDegree: 0 | 1 | 2;
+  /** Fator que multiplica cada coeficiente SH descompactado em [-1, 1]. */
+  shScale: number;
+  /** Palavras de 32 bits de SH por mancha (0, 3 para grau 1 ou 6 para grau 2). */
+  shWords: number;
+  /** Coeficientes SH empacotados em int8 assinado (4 por u32, compatível com unpack4x8snorm). */
+  sh: Uint32Array<ArrayBuffer>;
   /** Raio da esfera centrada na origem que contém todos os centros. */
   radius: number;
 }
@@ -55,12 +72,30 @@ export async function decodeSplats(source: ArrayBuffer): Promise<SplatCloud> {
   const view = new DataView(buffer);
   if (buffer.byteLength < HEADER_BYTES || view.getUint32(0) !== 0x4353504c)
     throw new Error('captura inválida');
-  if (view.getUint32(4, true) !== VERSION) throw new Error('versão de captura desconhecida');
+  const version = view.getUint32(4, true);
+  if (version !== VERSION && version !== VERSION_SH)
+    throw new Error('versão de captura desconhecida');
+
+  let headerBytes = HEADER_BYTES;
+  let shDegree: 0 | 1 | 2 = 0;
+  let shScale = 0;
+  if (version === VERSION_SH) {
+    if (buffer.byteLength < HEADER_BYTES_V2) throw new Error('captura truncada');
+    headerBytes = HEADER_BYTES_V2;
+    const deg = view.getUint32(44, true);
+    if (deg !== 0 && deg !== 1 && deg !== 2) throw new Error('grau de SH inválido');
+    shDegree = deg;
+    shScale = view.getFloat32(48, true);
+  }
+
+  const shCoeffs = shCoeffsForDegree(shDegree);
+  const totalPlanes = PLANES + shCoeffs;
   const count = view.getUint32(8, true);
-  if (!count || buffer.byteLength !== HEADER_BYTES + count * PLANES)
+  if (!count || buffer.byteLength !== headerBytes + count * totalPlanes)
     throw new Error('captura truncada');
+
   const float = (at: number) => view.getFloat32(at, true);
-  const plane = (index: number) => new Uint8Array(buffer, HEADER_BYTES + index * count, count);
+  const plane = (index: number) => new Uint8Array(buffer, headerBytes + index * count, count);
 
   const positions = new Float32Array(count * 3);
   for (let axis = 0; axis < 3; axis++) {
@@ -146,5 +181,30 @@ export async function decodeSplats(source: ArrayBuffer): Promise<SplatCloud> {
     data[o + 5] = (toHalf(xz) | (toHalf(yy) << 16)) >>> 0;
     data[o + 6] = (toHalf(yz) | (toHalf(zz) << 16)) >>> 0;
   }
-  return { count, positions, data, radius: Math.sqrt(reach) };
+
+  // Empacota SH em int8 assinado (-127..127), 4 coeficientes por palavra u32 (3 palavras p/ grau 1, 6 p/ grau 2).
+  const shWords = Math.ceil(shCoeffs / 4);
+  const sh = new Uint32Array(Math.max(1, count * shWords));
+  if (shCoeffs > 0) {
+    const shPlanes = Array.from({ length: shCoeffs }, (_, k) => plane(PLANES + k));
+    const shBytes = new Uint8Array(sh.buffer);
+    for (let i = 0; i < count; i++) {
+      const base = i * shWords * 4;
+      for (let k = 0; k < shCoeffs; k++) {
+        const signed = Math.max(-127, Math.min(127, shPlanes[k]![i]! - 128));
+        shBytes[base + k] = signed & 0xff;
+      }
+    }
+  }
+
+  return {
+    count,
+    positions,
+    data,
+    shDegree,
+    shScale: shCoeffs > 0 ? shScale : 0,
+    shWords,
+    sh,
+    radius: Math.sqrt(reach),
+  };
 }

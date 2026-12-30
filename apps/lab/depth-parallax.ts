@@ -146,6 +146,13 @@ void main() {
   uvB = uv + uShift * (dB - uFocus);
   float dF = texture2D(uDepth, uv).g;
   vec2 uvF = uv + uShift * (dF - uFocus);
+  // Busca curta na camada frontal (#233): em relevos curvos da foto local, o ponto mais próximo ao
+  // longo do raio oclui o mais fundo em vez de dobrar ou esticar; num plano rígido dá o mesmo uvF.
+  for (int k = 1; k <= 3; k++) {
+    vec2 probe = mix(uv, uvF, float(k) / 3.0);
+    dF = max(dF, texture2D(uDepth, probe).g);
+  }
+  uvF = uv + uShift * (dF - uFocus);
   vec4 fg = texture2D(uFg, uvF);
   vec3 lightB = texture2D(uBgLight, uvB).rgb;
   vec3 lightF = texture2D(uFgLight, uvF).rgb;

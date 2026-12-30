@@ -75,17 +75,32 @@ export async function mountLocalDepth(section: HTMLElement): Promise<void> {
       progress.removeAttribute('value');
       say('Conferindo o SHA-256 e preparando a placa de vídeo.');
     } else if (message.stage === 'ready') {
-      ready('Modelo pronto. Escolha uma foto: ela fica só neste aparelho.');
+      const accel = [
+        ...(message.features.f16 ? ['f16'] : []),
+        ...(message.features.subgroups ? ['subgrupos'] : []),
+      ];
+      const suffix = accel.length ? ` (${accel.join(' + ')})` : '';
+      ready(`Modelo pronto${suffix}. Escolha uma foto: ela fica só neste aparelho.`);
     } else if (message.stage === 'infer') {
       progress.value = message.done;
     } else if (message.stage === 'layers' && photo) {
-      const { depth, light, focus } = message.layers;
-      const empty = new ImageData(1, 1);
+      const { bg, fg, depth, bgLight, light, focus } = message.layers;
+      // Mantém a nitidez original da foto no interior do recorte e a cor estendida do worker na franja.
+      const fgCanvas = document.createElement('canvas');
+      fgCanvas.width = photo.width;
+      fgCanvas.height = photo.height;
+      const ctx = fgCanvas.getContext('2d')!;
+      const mask = new OffscreenCanvas(fg.width, fg.height);
+      mask.getContext('2d')!.putImageData(fg, 0, 0);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(photo, 0, 0);
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.drawImage(mask, 0, 0, fgCanvas.width, fgCanvas.height);
       parallax?.show('sua-foto', {
         url: photoUrl,
         label: 'Sua foto',
-        // Uma camada só: a foto inteira entra como objeto e cobre o fundo.
-        layers: [empty, photo, depth, empty, light],
+        // Duas camadas sintetizadas localmente (#233): silhueta com alfa e fundo preenchido atrás dela.
+        layers: [bg, fgCanvas, depth, bgLight, light],
         aspect: photo.width / photo.height,
         focus,
         exposure: 0.55,

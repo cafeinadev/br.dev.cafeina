@@ -29,7 +29,7 @@ test('o motor em WGSL repete a conta da referência em NumPy', async ({ page }) 
   await page.goto('/engineering/');
   const depth = await page.evaluate(async () => {
     const { createDepthEngine } = await import('/engine-test.js' as string);
-    const engine = await createDepthEngine(await (await fetch('/tiny.bin')).arrayBuffer());
+    const model = await (await fetch('/tiny.bin')).arrayBuffer();
     // A mesma imagem do gerador: rampas e um disco.
     const image = new ImageData(84, 56);
     for (let y = 0; y < 56; y++)
@@ -37,21 +37,42 @@ test('o motor em WGSL repete a conta da referência em NumPy', async ({ page }) 
         const disc = (x - 50) ** 2 + (y - 24) ** 2 < 200;
         image.data.set([x * 3, y * 4, disc ? 230 : 40, 255], (y * 84 + x) * 4);
       }
+
+    // Caminho f32 + redução em workgroup (fallback universal) e caminho auto-acelerado (f16 / subgroups).
+    const f32Engine = await createDepthEngine(model, { useF16: false, useSubgroups: false });
     const progress: number[] = [];
-    const values: Float32Array = await engine.run(image, (done: number) => progress.push(done));
-    // A segunda foto reaproveita o motor e não pode herdar nada da primeira.
-    const again: Float32Array = await engine.run(image);
-    engine.destroy();
-    return { values: [...values], same: values.every((v, i) => v === again[i]), progress };
+    const f32Values: Float32Array = await f32Engine.run(image, (done: number) =>
+      progress.push(done),
+    );
+    const f32Again: Float32Array = await f32Engine.run(image);
+    const f32Features = f32Engine.features;
+    f32Engine.destroy();
+
+    const fastEngine = await createDepthEngine(model);
+    const fastValues: Float32Array = await fastEngine.run(image);
+    const fastFeatures = fastEngine.features;
+    fastEngine.destroy();
+
+    return {
+      f32Values: [...f32Values],
+      fastValues: [...fastValues],
+      f32Features,
+      fastFeatures,
+      same: f32Values.every((v, i) => v === f32Again[i]),
+      progress,
+    };
   });
   const file = readFileSync('tests/fixtures/local-depth/expected.bin');
   const expected = new Float32Array(
     file.buffer.slice(file.byteOffset, file.byteOffset + file.length),
   );
-  expect(depth.values).toHaveLength(expected.length);
+  expect(depth.f32Features).toEqual({ f16: false, subgroups: false });
+  expect(depth.f32Values).toHaveLength(expected.length);
   expect(Math.max(...expected) - Math.min(...expected)).toBeGreaterThan(1);
-  const worst = Math.max(...depth.values.map((value, i) => Math.abs(value - expected[i]!)));
-  expect(worst).toBeLessThan(1e-3);
+  const worstF32 = Math.max(...depth.f32Values.map((value, i) => Math.abs(value - expected[i]!)));
+  expect(worstF32).toBeLessThan(1e-3);
+  const worstFast = Math.max(...depth.fastValues.map((value, i) => Math.abs(value - expected[i]!)));
+  expect(worstFast).toBeLessThan(depth.fastFeatures.f16 ? 2.5e-2 : 1e-3);
   expect(depth.same).toBe(true);
   expect(depth.progress.at(-1)).toBe(1);
 });

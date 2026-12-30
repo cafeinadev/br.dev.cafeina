@@ -4,11 +4,11 @@
   "generators": [
     {
       "path": "scripts/splat-build.mjs",
-      "sha256": "d613973ce16400e0eb9197103c6caaf2b7c7fa24da8bef53358738d6726a8c5d"
+      "sha256": "b6517272db299fe19550db3933883ad38304590a0efc1b81acc56828047d37f2"
     },
     {
       "path": "apps/lab/splat-format.ts",
-      "sha256": "82e029443c0117ed7dc1921e6c0fc11e4004c3561f58c5801dedc443995c3de1"
+      "sha256": "2091bf227fd7904bf0e130a4560c673e9f2db514b9e5def4079dc1d53e4adb48"
     }
   ],
   "splats": [
