@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "issue": 210,
+  "generators": [
+    {
+      "path": "scripts/splat-build.mjs",
+      "sha256": "d613973ce16400e0eb9197103c6caaf2b7c7fa24da8bef53358738d6726a8c5d"
+    },
+    {
+      "path": "apps/lab/splat-format.ts",
+      "sha256": "82e029443c0117ed7dc1921e6c0fc11e4004c3561f58c5801dedc443995c3de1"
+    }
+  ],
+  "splats": [
+    {
+      "id": "planta",
+      "title": "Houseplant",
+      "localPath": "apps/lab/media/splats/planta.cspl",
+      "key": "models/planta.f79a0bd85f13.cspl",
+      "url": "https://media.cafeina.dev.br/models/planta.f79a0bd85f13.cspl",
+      "bytes": 1602037,
+      "sha256": "f79a0bd85f13f51425daee3985918c12b2237cd80d85f9e17afbc22c3d6ca512",
+      "contentType": "application/octet-stream",
+      "hosted": "r2",
+      "count": 113187,
+      "minAlpha": 3,
+      "source": {
+        "author": "Marcel Padilla",
+        "collection": "splats, a free collection of 3D Gaussian splat objects",
+        "page": "https://marcelpadilla.com/Gaussian_Splat_Object_Dataset/",
+        "repository": "https://github.com/marcelpadilla/splats",
+        "revision": "c3e5ec0a8ddb3ab26f28a067a29d272fe1a23411",
+        "url": "https://raw.githubusercontent.com/marcelpadilla/splats/c3e5ec0a8ddb3ab26f28a067a29d272fe1a23411/data/plant/plant.splat",
+        "bytes": 3636736,
+        "sha256": "ce9d490b18f16d6730d832227bf541431b8b1a5d167c5a3fe89af4f324c0d8fd",
+        "method": "Vídeo de celular, poses no COLMAP e treino no Brush, recortado à mão pelo autor"
+      },
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "commercialUse": true,
+        "attribution": "Marcel Padilla",
+        "evidence": "LICENSE do repositório cita `plant` entre as capturas do autor em CC BY 4.0",
+        "checkedAt": "2026-12-30"
+      },
+      "changes": [
+        "Eixo vertical virado para cima",
+        "Manchas quase transparentes removidas",
+        "Posição em 16 bits e escala em 8 bits (log), em ordem de Morton e gzip"
+      ]
+    }
+  ]
+}

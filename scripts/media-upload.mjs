@@ -1,5 +1,5 @@
-// media:upload — gerencia e publica no Cloudflare R2 os vídeos (#194), os modelos USDZ (#209) e o
-// modelo de IA que roda no navegador (#211).
+// media:upload — gerencia e publica no Cloudflare R2 os vídeos (#194), os modelos USDZ (#209), as
+// capturas em Gaussian Splatting (#210) e o modelo de IA que roda no navegador (#211).
 // Uso:
 //   npm run media:upload -- --check          # valida os manifestos e os hashes offline
 //   npm run media:upload -- --dry-run        # mostra os comandos wrangler sem publicar
@@ -9,13 +9,19 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { extname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { MAX_AI_MODEL_BYTES, MAX_AR_MODEL_BYTES, maxHostedVideoBytes } from './media-limits.mjs';
+import {
+  MAX_AI_MODEL_BYTES,
+  MAX_AR_MODEL_BYTES,
+  MAX_SPLAT_BYTES,
+  maxHostedVideoBytes,
+} from './media-limits.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 export const VIDEOS_MANIFEST = resolve(ROOT, 'apps/lab/media/videos.json');
 export const MODELS_MANIFEST = resolve(ROOT, 'apps/lab/media/models.json');
+export const SPLATS_MANIFEST = resolve(ROOT, 'apps/lab/media/splats.json');
 export const AI_MODELS_MANIFEST = resolve(ROOT, 'apps/lab/media/ai-models.json');
 const LAB_ORIGIN = 'https://lab.cafeina.dev.br';
 const SHA256_RE = /^[a-f0-9]{64}$/;
@@ -30,6 +36,11 @@ export function loadModelsManifest(filePath = MODELS_MANIFEST) {
   return JSON.parse(readFileSync(filePath, 'utf8'));
 }
 
+/** Capturas em Gaussian Splatting, com procedência e licença de cada uma. */
+export function loadSplatsManifest(filePath = SPLATS_MANIFEST) {
+  return JSON.parse(readFileSync(filePath, 'utf8'));
+}
+
 /** Pesos de IA baixados pelo navegador, com a origem e a licença. */
 export function loadAiModelsManifest(filePath = AI_MODELS_MANIFEST) {
   return JSON.parse(readFileSync(filePath, 'utf8'));
@@ -41,7 +52,8 @@ const AI_LICENSES = ['Apache-2.0', 'MIT'];
 const KINDS = {
   'video/mp4': { folder: 'videos', extension: 'mp4' },
   'model/vnd.usdz+zip': { folder: 'models', extension: 'usdz' },
-  'application/octet-stream': { folder: 'models', extension: 'bin' },
+  // Captura (.cspl) e pesos de IA (.bin) usam o mesmo tipo: a extensão vem do arquivo local.
+  'application/octet-stream': { folder: 'models' },
 };
 
 export function sha256File(filePath) {
@@ -50,7 +62,8 @@ export function sha256File(filePath) {
 
 export function expectedKey(file) {
   const { folder, extension } = KINDS[file.contentType] ?? KINDS['video/mp4'];
-  return `${folder}/${file.id}.${file.sha256.slice(0, 12)}.${extension}`;
+  const suffix = extension ?? extname(file.localPath ?? '').slice(1);
+  return `${folder}/${file.id}.${file.sha256.slice(0, 12)}.${suffix}`;
 }
 
 export function validateVideosManifest(manifest, root = ROOT) {
@@ -112,6 +125,27 @@ export function validateModelsManifest(manifest, publicOrigin, root = ROOT) {
   for (const { id, sizeMetres } of manifest.models) {
     if (sizeMetres?.length !== 3 || !sizeMetres.every((side) => side > 0)) {
       errors.push(`${id}: tamanho em metros ausente.`);
+    }
+  }
+  return errors;
+}
+
+export function validateSplatsManifest(manifest, publicOrigin, root = ROOT) {
+  if (!Array.isArray(manifest?.splats) || manifest.splats.length === 0) {
+    return ['Lista de capturas vazia.'];
+  }
+  const errors = validateFiles(manifest.splats, {
+    contentType: 'application/octet-stream',
+    publicOrigin,
+    maxBytes: () => MAX_SPLAT_BYTES,
+    root,
+  });
+  for (const { id, source, license } of manifest.splats) {
+    if (!license?.commercialUse || !license.url || !license.attribution) {
+      errors.push(`${id}: licença comercial ou crédito ausente.`);
+    }
+    if (!SHA256_RE.test(source?.sha256 ?? '') || !source.url || !source.author) {
+      errors.push(`${id}: origem incompleta.`);
     }
   }
   return errors;
@@ -277,11 +311,13 @@ async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const manifest = loadVideosManifest();
   const { models } = loadModelsManifest();
+  const { splats } = loadSplatsManifest();
   const aiModels = loadAiModelsManifest();
-  const files = [...manifest.videos, ...models, ...aiModels.models];
+  const files = [...manifest.videos, ...models, ...splats, ...aiModels.models];
   const errors = [
     ...validateVideosManifest(manifest),
     ...validateModelsManifest({ models }, manifest.publicOrigin),
+    ...validateSplatsManifest({ splats }, manifest.publicOrigin),
     ...validateAiModelsManifest(aiModels, manifest.publicOrigin),
   ];
   if (errors.length > 0) {
@@ -298,7 +334,7 @@ async function main() {
   if (opts.check) {
     const r2Count = files.filter((v) => v.hosted === 'r2').length;
     console.log(
-      `✓ arquivos R2 válidos (${manifest.videos.length} vídeos, ${models.length} modelos 3D e ${aiModels.models.length} de IA, ${r2Count} no R2, ${files.length - r2Count} locais)`,
+      `✓ arquivos R2 válidos (${manifest.videos.length} vídeos, ${models.length} modelos 3D, ${splats.length} captura e ${aiModels.models.length} de IA, ${r2Count} no R2, ${files.length - r2Count} locais)`,
     );
     return;
   }
