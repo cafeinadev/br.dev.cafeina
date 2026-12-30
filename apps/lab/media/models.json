@@ -15,7 +15,7 @@
       "bytes": 759637,
       "sha256": "b332402df06ae7a6a59ecd4d359e6aefc54926adfb8578c189b0ecc0bf59af1a",
       "contentType": "model/vnd.usdz+zip",
-      "hosted": "local",
+      "hosted": "r2",
       "scale": 0.1,
       "sizeMetres": [
         0.1128,
@@ -65,7 +65,7 @@
       "bytes": 298001,
       "sha256": "c90f4ff8a82f8c86c9405f1162738b729556ba2d1d89cccff9d553842568f7d7",
       "contentType": "model/vnd.usdz+zip",
-      "hosted": "local",
+      "hosted": "r2",
       "scale": 0.1,
       "sizeMetres": [
         0.1068,
@@ -115,7 +115,7 @@
       "bytes": 309660,
       "sha256": "2689fa7fa79497f2500e4ee3ef16949ec7201efdb9ba313644fd7f9af3ce4e6e",
       "contentType": "model/vnd.usdz+zip",
-      "hosted": "local",
+      "hosted": "r2",
       "scale": 0.166667,
       "sizeMetres": [
         0.1506,
@@ -165,7 +165,7 @@
       "bytes": 5863347,
       "sha256": "bf91b16b51665d2f745a18575754264e37b35d244751371b7b914f84be32def5",
       "contentType": "model/vnd.usdz+zip",
-      "hosted": "local",
+      "hosted": "r2",
       "scale": 0.02,
       "sizeMetres": [
         0.2029,
@@ -223,7 +223,7 @@
       "bytes": 5876047,
       "sha256": "a3ed4d3a9362b682efdaecd55f581dc65dbfebc7dd5ce31ee3db4643cb8a9363",
       "contentType": "model/vnd.usdz+zip",
-      "hosted": "local",
+      "hosted": "r2",
       "scale": 1,
       "sizeMetres": [
         10.145,
@@ -281,7 +281,7 @@
       "bytes": 5841981,
       "sha256": "cfe935d859bd8a44ef245ab1cec53d40afa1d45d6b6fd04924559fe8b6ddcc7e",
       "contentType": "model/vnd.usdz+zip",
-      "hosted": "local",
+      "hosted": "r2",
       "scale": 0.02,
       "sizeMetres": [
         0.2174,
@@ -339,7 +339,7 @@
       "bytes": 5857642,
       "sha256": "cf83040cbd85be218bb563117aa09468fcb6f26e38b64f87c5dbcb8fc860ce9c",
       "contentType": "model/vnd.usdz+zip",
-      "hosted": "local",
+      "hosted": "r2",
       "scale": 1,
       "sizeMetres": [
         10.87,
@@ -397,7 +397,7 @@
       "bytes": 6079650,
       "sha256": "ee3ef26282acae5102996c68dc158ac25fcdeee2e5408de89f55ed3479c6082c",
       "contentType": "model/vnd.usdz+zip",
-      "hosted": "local",
+      "hosted": "r2",
       "scale": 0.02,
       "sizeMetres": [
         0.2244,
@@ -455,7 +455,7 @@
       "bytes": 6103175,
       "sha256": "e4bd255834f20900f35f0321a089dd1376bc16b85a3c0cac51267493eaba8a3b",
       "contentType": "model/vnd.usdz+zip",
-      "hosted": "local",
+      "hosted": "r2",
       "scale": 1,
       "sizeMetres": [
         11.22,
@@ -513,7 +513,7 @@
       "bytes": 6065628,
       "sha256": "cb48547b23a3a40bdc40ec218b60a5b8e18e7d7582782ea9852912794978f476",
       "contentType": "model/vnd.usdz+zip",
-      "hosted": "local",
+      "hosted": "r2",
       "scale": 0.02,
       "sizeMetres": [
         0.2534,
@@ -571,7 +571,7 @@
       "bytes": 6084937,
       "sha256": "cc14c946fb4e85750d781e7be237b3b071a183b78fc8b92017f3a3f9f53ae603",
       "contentType": "model/vnd.usdz+zip",
-      "hosted": "local",
+      "hosted": "r2",
       "scale": 1,
       "sizeMetres": [
         12.67,
