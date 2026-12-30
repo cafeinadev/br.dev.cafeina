@@ -1122,15 +1122,23 @@
       "url": "https://design-system.cafeina.dev.br/lab/laje/",
       "entry": "apps/lab/laje/index.html",
       "title": "Laje em camadas",
-      "description": "Uma laje pré-moldada montada peça por peça em 3D: escolha o vão e a largura e veja quantas vigotas, lajotas e quanto concreto vão nela.",
+      "description": "Configure sua laje pré-moldada treliçada em 3D, compare lajota cerâmica e EPS e gere uma proposta técnica em PDF A4 pronta para assinar.",
       "sections": [
         {
           "id": "laje",
           "title": "Monte a laje"
         },
         {
-          "id": "etapas",
-          "title": "Como a laje é feita"
+          "id": "jornada",
+          "title": "Como a laje é feita, camada por camada"
+        },
+        {
+          "id": "comparativo",
+          "title": "Qual enchimento escolher?"
+        },
+        {
+          "id": "proposta",
+          "title": "Emita sua proposta em PDF pronta para assinar"
         }
       ],
       "area": "creative-lab",
@@ -1595,6 +1603,7 @@
           "kinetic-video",
           "lab-menu",
           "laje-math",
+          "laje-pdf",
           "laje-scene",
           "laje-view",
           "local-depth",

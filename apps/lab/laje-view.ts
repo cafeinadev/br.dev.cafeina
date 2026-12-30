@@ -1,10 +1,21 @@
 /**
- * Laje em camadas (/lab/laje/): liga as medidas à lista de materiais e à cena 3D. A lista funciona
- * sozinha; o Three.js e o modelo só chegam depois do clique.
+ * Laje em camadas (/lab/laje/): liga as medidas à lista de materiais, URL compartilhável,
+ * múltiplos cômodos, proposta comercial em PDF (sob demanda) e à cena 3D.
  */
 import { laje as SPEC } from '../../creative/3d/blueprint.json';
 import { reportBackend, webGpuUnavailableReason } from './gpu-support';
-import { type Filling, heightHint, materialList, planSlab, type SlabPlan } from './laje-math';
+import {
+  estimateCommercial,
+  type Filling,
+  heightHint,
+  materialList,
+  parseSlabParams,
+  planSlab,
+  serializeSlabParams,
+  type SlabPlan,
+  type SlabRoom,
+} from './laje-math';
+import type { LeadInfo, SignatureStrokes } from './laje-pdf';
 import type { Layer, SlabScene } from './laje-scene';
 import { dissolve, overlay } from './poster-dissolve';
 
@@ -14,11 +25,16 @@ const TURN = 8;
 const ZOOM = 1.15;
 
 const meters = (value: number) => value.toLocaleString('pt-BR', { minimumFractionDigits: 1 });
+const brl = (value: number) =>
+  `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export function mountSlab(section: HTMLElement): void {
+  const root = section.closest('main') ?? document;
   const $ = <T extends Element>(selector: string) => section.querySelector<T>(selector)!;
+  const $$ = <T extends Element>(selector: string) => root.querySelector<T>(selector);
   const stage = $<HTMLElement>('#lj-stage');
   const poster = $<HTMLImageElement>('#lj-poster');
+  const previewBadge = $<HTMLElement>('#lj-preview-badge');
   let canvas = $<HTMLCanvasElement>('#lj-canvas');
   const form = $<HTMLFormElement>('#lj-form');
   const span = $<HTMLInputElement>('#lj-span');
@@ -33,18 +49,41 @@ export function mountSlab(section: HTMLElement): void {
   const shotBtn = $<HTMLButtonElement>('#lj-shot');
   const steps = $<HTMLFieldSetElement>('#lj-steps');
   const copyBtn = $<HTMLButtonElement>('#lj-copy');
+  const shareBtn = $<HTMLButtonElement>('#lj-share');
+  const roomsBox = $<HTMLElement>('#lj-rooms');
+  const roomNameInput = $<HTMLInputElement>('#lj-room-name');
+  const addRoomBtn = $<HTMLButtonElement>('#lj-add-room');
+  const roomListEl = $<HTMLUListElement>('#lj-room-list');
   const tags = [...section.querySelectorAll<HTMLElement>('[data-layer]')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let scene: SlabScene | null = null;
   let inView = true;
   let timer = 0;
 
+  // Proposta & lead
+  const quoteTotal = $$<HTMLElement>('#lj-quote-total');
+  const quoteM2 = $$<HTMLElement>('#lj-quote-m2');
+  const quoteArea = $$<HTMLElement>('#lj-quote-area');
+  const quoteRooms = $$<HTMLElement>('#lj-quote-rooms');
+  const leadForm = $$<HTMLFormElement>('#lj-lead-form');
+  const pdfBtn = $$<HTMLButtonElement>('#lj-pdf-btn');
+  const pdfStatus = $$<HTMLElement>('#lj-pdf-status');
+  const postActions = $$<HTMLElement>('#lj-post-actions');
+  const waLink = $$<HTMLAnchorElement>('#lj-whatsapp');
+  const copyCrmBtn = $$<HTMLButtonElement>('#lj-copy-crm');
+  const sigCanvas = $$<HTMLCanvasElement>('#lj-sig');
+  const sigClearBtn = $$<HTMLButtonElement>('#lj-sig-clear');
+
+  const rooms: SlabRoom[] = [];
+  let roomSeq = 1;
+  let lastCrmJson = '';
+
   const say = (text: string, delay = 0) => {
     clearTimeout(timer);
     timer = window.setTimeout(() => (status.textContent = text), delay);
   };
 
-  // --- Medidas e lista -------------------------------------------------------------------------
+  // --- Medidas, URL e lista --------------------------------------------------------------------
   const read = (): SlabPlan => {
     const data = new FormData(form);
     return planSlab(SPEC, {
@@ -55,7 +94,58 @@ export function mountSlab(section: HTMLElement): void {
     });
   };
   let plan!: SlabPlan;
-  const update = () => {
+
+  const activeRooms = (): SlabRoom[] =>
+    rooms.length ? rooms : [{ id: 'principal', name: 'Laje principal', plan }];
+
+  const shareUrl = () => new URL(serializeSlabParams(plan), location.href).href;
+
+  const syncPreviewBadge = () => {
+    const isDefault =
+      Math.abs(plan.span - 4) < 1e-4 &&
+      Math.abs(plan.width - 3) < 1e-4 &&
+      plan.height === 12 &&
+      plan.filling === 'ceramica';
+    previewBadge.hidden = scene !== null || isDefault;
+  };
+
+  const updateQuote = () => {
+    const listRooms = activeRooms();
+    const q = estimateCommercial(SPEC, listRooms);
+    if (quoteTotal) quoteTotal.textContent = brl(q.total);
+    if (quoteM2) quoteM2.textContent = `${brl(q.perSqm)}/m²`;
+    if (quoteArea) quoteArea.textContent = `${meters(q.area)} m²`;
+    if (quoteRooms)
+      quoteRooms.textContent = rooms.length
+        ? `${q.rooms} ${q.rooms === 1 ? 'pano' : 'panos'}`
+        : '1 pano (Laje principal)';
+  };
+
+  const renderRooms = () => {
+    roomListEl.replaceChildren();
+    for (const room of rooms) {
+      const li = document.createElement('li');
+      li.className = 'lj-room-chip';
+      const label = document.createElement('span');
+      const fillLabel = room.plan.filling === 'eps' ? 'EPS' : 'cerâmica';
+      label.textContent = `${room.name} (${meters(room.plan.span)} × ${meters(room.plan.width)} m, ${room.plan.height} cm, ${fillLabel})`;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', `Remover ${room.name}`);
+      remove.textContent = '×';
+      remove.addEventListener('click', () => {
+        const idx = rooms.findIndex((r) => r.id === room.id);
+        if (idx >= 0) rooms.splice(idx, 1);
+        renderRooms();
+        updateQuote();
+        say(`Cômodo ${room.name} removido do orçamento.`);
+      });
+      li.append(label, remove);
+      roomListEl.append(li);
+    }
+  };
+
+  const update = (syncUrl = false) => {
     plan = read();
     for (const input of [span, width]) {
       const text = meters(Number(input.value));
@@ -72,12 +162,36 @@ export function mountSlab(section: HTMLElement): void {
       ? `Para ${meters(plan.span)} m de vão, o usual é uma laje de ${next} cm ou mais.`
       : '';
     $('[data-layer="enchimento"]').textContent = plan.filling === 'eps' ? 'EPS' : 'Lajota';
+    syncPreviewBadge();
+    updateQuote();
     scene?.setPlan(plan);
+    if (syncUrl) {
+      try {
+        history.replaceState(null, '', serializeSlabParams(plan) + location.hash);
+      } catch {
+        // Ignora ambientes sem suporte a replaceState (ex.: file://)
+      }
+    }
     return rows;
   };
+
+  const hydrateFromUrl = () => {
+    const initial = parseSlabParams(SPEC, location.search);
+    span.value = String(initial.span);
+    width.value = String(initial.width);
+    const hRadio = form.querySelector<HTMLInputElement>(
+      `input[name="altura"][value="${initial.height}"]`,
+    );
+    if (hRadio) hRadio.checked = true;
+    const fRadio = form.querySelector<HTMLInputElement>(
+      `input[name="enchimento"][value="${initial.filling}"]`,
+    );
+    if (fRadio) fRadio.checked = true;
+  };
+
   form.addEventListener('submit', (event) => event.preventDefault());
   form.addEventListener('input', () => {
-    const rows = update();
+    const rows = update(true);
     const short = rows
       .filter(([id]) => id !== 'malha' && id !== 'escoras')
       .map(([, item, amount]) => `${item}: ${amount}`);
@@ -85,14 +199,31 @@ export function mountSlab(section: HTMLElement): void {
   });
 
   copyBtn.addEventListener('click', async () => {
-    const lines = materialList(SPEC, plan).map(
-      ([, item, amount, detail]) => `- ${item}: ${amount} (${detail})`,
-    );
-    const text = [
-      `Laje pré-moldada de ${meters(plan.span)} × ${meters(plan.width)} m, ${plan.height} cm de altura`,
-      ...lines,
-      'Estimativa de material. A altura, a armadura e o escoramento dependem do projeto de um engenheiro.',
-    ].join('\n');
+    let text: string;
+    if (rooms.length === 0) {
+      const lines = materialList(SPEC, plan).map(
+        ([, item, amount, detail]) => `- ${item}: ${amount} (${detail})`,
+      );
+      text = [
+        `Laje pré-moldada de ${meters(plan.span)} × ${meters(plan.width)} m, ${plan.height} cm de altura`,
+        ...lines,
+        'Estimativa de material. A altura, a armadura e o escoramento dependem do projeto de um engenheiro.',
+      ].join('\n');
+    } else {
+      const quote = estimateCommercial(SPEC, rooms);
+      const roomLines = rooms.map(
+        (r) =>
+          `• ${r.name}: ${meters(r.plan.span)} × ${meters(r.plan.width)} m, ${r.plan.height} cm, ${r.plan.filling === 'eps' ? 'EPS' : 'cerâmica'}`,
+      );
+      const matLines = quote.lines.map((l) => `- ${l.item}: ${l.amount} (${l.detail})`);
+      text = [
+        `Orçamento de lajes pré-moldadas (${quote.rooms} panos · ${meters(quote.area)} m²)`,
+        ...roomLines,
+        ...matLines,
+        `Estimativa comercial demonstrativa: ${brl(quote.total)} (${brl(quote.perSqm)}/m²)`,
+        'Estimativa de material. A altura, a armadura e o escoramento dependem do projeto de um engenheiro.',
+      ].join('\n');
+    }
     try {
       await navigator.clipboard.writeText(text);
       say('Lista copiada.');
@@ -101,18 +232,83 @@ export function mountSlab(section: HTMLElement): void {
     }
   });
 
-  // --- Cena ------------------------------------------------------------------------------------
+  shareBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl());
+      say('Link desta laje copiado.');
+    } catch {
+      say('Não foi possível copiar o link. Copie o endereço na barra do navegador.');
+    }
+  });
+
+  const addCurrentRoom = () => {
+    const name = roomNameInput.value.trim() || `Cômodo ${rooms.length + 1}`;
+    rooms.push({ id: `pano-${roomSeq++}`, name, plan });
+    roomNameInput.value = '';
+    renderRooms();
+    updateQuote();
+    say(`Cômodo ${name} adicionado ao orçamento.`);
+  };
+  addRoomBtn.addEventListener('click', addCurrentRoom);
+  roomNameInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      addCurrentRoom();
+    }
+  });
+
+  // --- Cena 3D ---------------------------------------------------------------------------------
   const sync = () => scene?.setRunning(inView && !document.hidden);
+
   const place = () => {
+    const wStage = stage.clientWidth;
+    const hStage = stage.clientHeight;
+    const items: { tag: HTMLElement; x: number; y: number; w: number; h: number; flip: boolean }[] =
+      [];
+
     for (const tag of tags) {
       const point = scene?.anchor(tag.dataset.layer as Layer);
       tag.hidden = !point;
       if (!point) continue;
-      tag.style.translate = `${point.x.toFixed(1)}px ${point.y.toFixed(1)}px`;
-      // Perto da borda direita o nome vai para o outro lado do traço.
-      tag.toggleAttribute('data-flip', point.x > stage.clientWidth - 112);
+      const flip = point.x > wStage - 112;
+      tag.toggleAttribute('data-flip', flip);
+      const w = tag.offsetWidth || 84;
+      const h = tag.offsetHeight || 24;
+      const minX = flip ? w + 8 : 8;
+      const maxX = Math.max(minX, wStage - (flip ? 8 : w + 8));
+      const minY = Math.max(58, h + 34);
+      const maxY = Math.max(minY, hStage - 8);
+      items.push({
+        tag,
+        x: Math.min(maxX, Math.max(minX, point.x)),
+        y: Math.min(maxY, Math.max(minY, point.y)),
+        w,
+        h,
+        flip,
+      });
+    }
+
+    // Evita sobreposição entre etiquetas em telas estreitas (ex.: 320px).
+    items.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < items.length; i++) {
+      const cur = items[i]!;
+      for (let j = 0; j < i; j++) {
+        const prev = items[j]!;
+        const leftA = prev.flip ? prev.x - prev.w : prev.x;
+        const leftB = cur.flip ? cur.x - cur.w : cur.x;
+        const overlapX = leftA < leftB + cur.w + 6 && leftA + prev.w + 6 > leftB;
+        const sep = Math.max(24, prev.h + 4);
+        if (overlapX && Math.abs(cur.y - prev.y) < sep) {
+          cur.y = Math.min(Math.max(58, hStage - 8), prev.y + sep);
+        }
+      }
+    }
+
+    for (const item of items) {
+      item.tag.style.translate = `${item.x.toFixed(1)}px ${item.y.toFixed(1)}px`;
     }
   };
+
   const current = () => Number(new FormData(steps.form!).get('etapa'));
   const settled = () => {
     stage.dataset.settled = String(current());
@@ -120,7 +316,9 @@ export function mountSlab(section: HTMLElement): void {
   };
   const setStage = (next: number, restart = false) => {
     delete stage.dataset.settled;
-    steps.querySelector<HTMLInputElement>(`[value="${next}"]`)!.checked = true;
+    const radio = steps.querySelector<HTMLInputElement>(`[value="${next}"]`);
+    if (radio) radio.checked = true;
+    if (!restart) say(`Etapa ${next} de 5: ${STAGES[next - 1]}.`);
     scene?.setStage(next, restart);
   };
   const setShot = (close: boolean) => {
@@ -159,7 +357,6 @@ export function mountSlab(section: HTMLElement): void {
       event.preventDefault();
     });
 
-    // Um ponteiro gira; dois fazem pinça.
     const pointers = new Map<number, { x: number; y: number }>();
     let pinch = 0;
     el.addEventListener('pointerdown', (event) => {
@@ -190,7 +387,6 @@ export function mountSlab(section: HTMLElement): void {
     };
     el.addEventListener('pointerup', release);
     el.addEventListener('pointercancel', release);
-    // A roda só aproxima com o palco em foco, para não prender a rolagem da página.
     el.addEventListener(
       'wheel',
       (event) => {
@@ -202,67 +398,256 @@ export function mountSlab(section: HTMLElement): void {
     );
   };
 
+  let loading: Promise<void> | null = null;
   const load = async () => {
-    // O botão some no fim: quem abriu pelo teclado continua na cena, não no topo da página.
-    const byKeyboard = loadBtn.matches(':focus-visible');
-    loadBtn.disabled = true;
-    stage.setAttribute('aria-busy', 'true');
-    say('Carregando a cena…');
-    let reason = '';
-    try {
-      reason = (await webGpuUnavailableReason()) ?? '';
-      const { createSlabScene } = await import('./laje-scene');
-      const open = (forceWebGL: boolean) =>
-        createSlabScene(canvas, MODEL_URL, forceWebGL, {
-          plan,
-          still: () => reduced.matches,
-          onFrame: place,
-          onSettle: settled,
-        });
-      canvas.hidden = false;
-      overlay(canvas);
+    if (scene) return;
+    if (loading) return loading;
+    loading = (async () => {
+      const byKeyboard = loadBtn.matches(':focus-visible');
+      loadBtn.disabled = true;
+      stage.setAttribute('aria-busy', 'true');
+      say('Carregando a cena…');
+      let reason = '';
       try {
-        scene = await open(reason !== '');
+        reason = (await webGpuUnavailableReason()) ?? '';
+        const { createSlabScene } = await import('./laje-scene');
+        const open = (forceWebGL: boolean) =>
+          createSlabScene(canvas, MODEL_URL, forceWebGL, {
+            plan,
+            still: () => reduced.matches,
+            onFrame: place,
+            onSettle: settled,
+            onActiveStage: (active) => {
+              const radio = steps.querySelector<HTMLInputElement>(`[value="${active}"]`);
+              if (radio) radio.checked = true;
+            },
+          });
+        canvas.hidden = false;
+        overlay(canvas);
+        try {
+          scene = await open(reason !== '');
+        } catch (error) {
+          if (reason) throw error;
+          reason = error instanceof Error ? error.message : 'backend WebGPU recusado';
+          const fresh = canvas.cloneNode() as HTMLCanvasElement;
+          canvas.replaceWith(fresh);
+          canvas = fresh;
+          scene = await open(true);
+        }
       } catch (error) {
-        if (reason) throw error;
-        // O canvas já tem contexto webgpu: um canvas novo recebe o WebGL2.
-        reason = error instanceof Error ? error.message : 'backend WebGPU recusado';
-        const fresh = canvas.cloneNode() as HTMLCanvasElement;
-        canvas.replaceWith(fresh);
-        canvas = fresh;
-        scene = await open(true);
+        scene = null;
+        canvas.hidden = loadBtn.hidden = true;
+        const why = error instanceof Error ? error.message : 'a cena não abriu';
+        reportBackend('poster', why);
+        stage.dataset.backend = 'poster';
+        say(`Imagem estática: ${why}. As medidas e a lista continuam funcionando.`);
+        return;
+      } finally {
+        stage.removeAttribute('aria-busy');
+        loading = null;
       }
-    } catch (error) {
-      scene = null;
-      canvas.hidden = loadBtn.hidden = true;
-      const why = error instanceof Error ? error.message : 'a cena não abriu';
-      reportBackend('poster', why);
-      stage.dataset.backend = 'poster';
-      say(`Imagem estática: ${why}. As medidas e a lista continuam funcionando.`);
-      return;
-    } finally {
-      stage.removeAttribute('aria-busy');
-    }
-    stage.dataset.backend = scene.backend;
-    reportBackend(scene.backend, reason);
-    bind(canvas);
-    scene.resize();
-    // As medidas podem ter mudado enquanto o modelo chegava.
-    scene.setPlan(plan);
-    sync();
-    place();
-    dissolve(poster, canvas, reduced.matches);
-    loadBtn.hidden = true;
-    tools.hidden = steps.hidden = false;
-    if (byKeyboard && document.activeElement === document.body)
-      canvas.focus({ preventScroll: true });
-    say(`Cena aberta em ${scene.backend}. Arraste para girar ou veja a montagem.`);
+      stage.dataset.backend = scene.backend;
+      previewBadge.hidden = true;
+      reportBackend(scene.backend, reason);
+      bind(canvas);
+      scene.resize();
+      scene.setPlan(plan);
+      sync();
+      place();
+      dissolve(poster, canvas, reduced.matches);
+      loadBtn.hidden = true;
+      tools.hidden = steps.hidden = false;
+      if (byKeyboard && document.activeElement === document.body)
+        canvas.focus({ preventScroll: true });
+      say(`Cena aberta em ${scene.backend}. Arraste para girar ou veja a montagem.`);
+    })();
+    return loading;
   };
 
-  // Antes da primeira conta: o FormData ignora campos desativados.
+  // --- Botões da jornada (#jornada) e comparativo (#comparativo) -------------------------------
+  root.querySelectorAll<HTMLButtonElement>('[data-jump-stage]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const targetStage = Number(btn.dataset.jumpStage);
+      section.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+      if (!scene) await load();
+      if (scene && targetStage >= 1 && targetStage <= 5) setStage(targetStage);
+    });
+  });
+
+  root.querySelectorAll<HTMLButtonElement>('[data-pick-filling]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filling = btn.dataset.pickFilling as Filling;
+      const radio = form.querySelector<HTMLInputElement>(
+        `input[name="enchimento"][value="${filling}"]`,
+      );
+      if (radio) radio.checked = true;
+      update(true);
+      section.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+      say(
+        `Enchimento alterado para ${filling === 'eps' ? 'Blocos de EPS' : 'Lajotas cerâmicas'}.`,
+      );
+    });
+  });
+
+  // --- Assinatura manuscrita (Pointer Events) e proposta PDF -----------------------------------
+  const strokes: SignatureStrokes = [];
+  if (sigCanvas) {
+    const ctx = sigCanvas.getContext('2d');
+    let drawing = false;
+    let activeStroke: Array<[number, number]> = [];
+
+    const drawAll = () => {
+      if (!ctx) return;
+      const rect = sigCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(rect.width * dpr));
+      const h = Math.max(1, Math.round(rect.height * dpr));
+      if (sigCanvas.width !== w || sigCanvas.height !== h) {
+        sigCanvas.width = w;
+        sigCanvas.height = h;
+      }
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = '#fdda0d';
+      ctx.lineWidth = 2.2 * dpr;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const stroke of strokes) {
+        if (stroke.length < 2) continue;
+        ctx.beginPath();
+        ctx.moveTo(stroke[0]![0] * w, stroke[0]![1] * h);
+        for (let i = 1; i < stroke.length; i++) ctx.lineTo(stroke[i]![0] * w, stroke[i]![1] * h);
+        ctx.stroke();
+      }
+    };
+
+    const ptFromEvent = (event: PointerEvent): [number, number] => {
+      const rect = sigCanvas.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / Math.max(1, rect.width)));
+      const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / Math.max(1, rect.height)));
+      return [x, y];
+    };
+
+    sigCanvas.addEventListener('pointerdown', (event) => {
+      sigCanvas.setPointerCapture(event.pointerId);
+      drawing = true;
+      activeStroke = [ptFromEvent(event)];
+      strokes.push(activeStroke);
+      drawAll();
+    });
+    sigCanvas.addEventListener('pointermove', (event) => {
+      if (!drawing) return;
+      activeStroke.push(ptFromEvent(event));
+      drawAll();
+    });
+    const endDraw = () => {
+      drawing = false;
+      activeStroke = [];
+    };
+    sigCanvas.addEventListener('pointerup', endDraw);
+    sigCanvas.addEventListener('pointercancel', endDraw);
+
+    sigClearBtn?.addEventListener('click', () => {
+      strokes.length = 0;
+      drawAll();
+      if (pdfStatus) pdfStatus.textContent = 'Assinatura limpa.';
+    });
+  }
+
+  leadForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const requiredInputs = [...leadForm.querySelectorAll<HTMLInputElement>('input[required]')];
+    const firstEmpty = requiredInputs.find((el) => !el.value.trim());
+    for (const el of requiredInputs) {
+      el.toggleAttribute('aria-invalid', !el.value.trim());
+    }
+    if (firstEmpty) {
+      firstEmpty.focus();
+      if (pdfStatus)
+        pdfStatus.textContent =
+          'Preencha nome ou empresa, cidade/UF e WhatsApp ou e-mail para gerar o PDF.';
+      return;
+    }
+
+    const data = new FormData(leadForm);
+    const lead: LeadInfo = {
+      name: String(data.get('name') ?? '').trim(),
+      city: String(data.get('city') ?? '').trim(),
+      contact: String(data.get('contact') ?? '').trim(),
+      document: String(data.get('document') ?? '').trim() || undefined,
+      pourDate: String(data.get('pourDate') ?? '').trim() || undefined,
+    };
+
+    const proposalRooms = activeRooms();
+    const quote = estimateCommercial(SPEC, proposalRooms);
+    const link = shareUrl();
+
+    if (pdfBtn) pdfBtn.disabled = true;
+    if (pdfStatus) pdfStatus.textContent = 'Gerando proposta em PDF…';
+
+    try {
+      const { downloadSlabPdf } = await import('./laje-pdf');
+      const { filename, code } = downloadSlabPdf({
+        spec: SPEC,
+        rooms: proposalRooms,
+        lead,
+        shareUrl: link,
+        signature: strokes.length ? strokes : undefined,
+      });
+
+      const waText = [
+        `Proposta de laje ${code}`,
+        `Cliente: ${lead.name} (${lead.city})`,
+        `Panos: ${quote.rooms} · Área total: ${meters(quote.area)} m²`,
+        `Total demonstrativo: ${brl(quote.total)} (${brl(quote.perSqm)}/m²)`,
+        `Link 3D: ${link}`,
+      ].join('\n');
+      if (waLink) waLink.href = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+
+      lastCrmJson = JSON.stringify(
+        {
+          code,
+          issuedAt: new Date().toISOString(),
+          lead,
+          shareUrl: link,
+          quote,
+          rooms: proposalRooms.map((r) => ({
+            name: r.name,
+            span: r.plan.span,
+            width: r.plan.width,
+            height: r.plan.height,
+            filling: r.plan.filling,
+          })),
+        },
+        null,
+        2,
+      );
+
+      if (postActions) postActions.hidden = false;
+      if (pdfStatus)
+        pdfStatus.textContent = `Proposta ${code} gerada (${filename}). Pronta para assinatura.`;
+    } catch (error) {
+      const why = error instanceof Error ? error.message : 'erro inesperado';
+      if (pdfStatus) pdfStatus.textContent = `Não foi possível gerar o PDF: ${why}.`;
+    } finally {
+      if (pdfBtn) pdfBtn.disabled = false;
+    }
+  });
+
+  copyCrmBtn?.addEventListener('click', async () => {
+    if (!lastCrmJson) return;
+    try {
+      await navigator.clipboard.writeText(lastCrmJson);
+      if (pdfStatus) pdfStatus.textContent = 'JSON da proposta copiado para o CRM.';
+    } catch {
+      if (pdfStatus) pdfStatus.textContent = 'Não foi possível copiar o JSON para o CRM.';
+    }
+  });
+
+  // --- Inicialização ---------------------------------------------------------------------------
   $<HTMLFieldSetElement>('#lj-measures').disabled = false;
-  update();
-  copyBtn.hidden = loadBtn.hidden = false;
+  hydrateFromUrl();
+  update(false);
+  copyBtn.hidden = shareBtn.hidden = roomsBox.hidden = loadBtn.hidden = false;
   loadBtn.addEventListener('click', () => void load());
   new ResizeObserver(() => scene?.resize()).observe(stage);
   new IntersectionObserver(([entry]) => {

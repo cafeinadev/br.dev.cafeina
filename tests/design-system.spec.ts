@@ -3699,4 +3699,38 @@ test.describe('Laje em camadas (/lab/laje/)', () => {
     await page.getByLabel('20 cm').check();
     await expect(page.locator('#lj-list')).toContainText('treliça de 16 cm');
   });
+
+  test('URL compartilhável, multi-cômodo, WebMCP e proposta em PDF 0-dep pronta para assinar (#247, #250)', async ({
+    page,
+  }) => {
+    await page.goto('/lab/laje/?vao=5.6&largura=4.0&altura=16&enchimento=eps');
+    await expect(page.locator('#lj-form')).toHaveAttribute('toolname', 'calcular-laje');
+    await expect(page.locator('output[for="lj-span"]')).toHaveText('5,6 m');
+    await expect(page.locator('output[for="lj-width"]')).toHaveText('4,0 m');
+    await expect(page.locator('#lj-hint')).toContainText('20 cm');
+    await expect(page.locator('#lj-preview-badge')).toBeVisible();
+
+    await page.locator('#lj-room-name').fill('Sala de estar');
+    await page.locator('#lj-add-room').click();
+    await expect(page.locator('#lj-room-list')).toContainText('Sala de estar');
+
+    await page.locator('#lj-lead-name').fill('Construtora Horizonte');
+    await page.locator('#lj-lead-city').fill('Recife / PE');
+    await page.locator('#lj-lead-contact').fill('(81) 99999-0000');
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('#lj-pdf-btn').click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/^proposta-laje-.*\.pdf$/);
+    const stream = await download.createReadStream();
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+    const pdfText = Buffer.concat(chunks).toString('latin1');
+    expect(pdfText.startsWith('%PDF-1.4')).toBe(true);
+    expect(pdfText).toContain('%%EOF');
+    expect(pdfText).toContain('Construtora Horizonte');
+    await expect(page.locator('#lj-post-actions')).toBeVisible();
+    expect((await new AxeBuilder({ page }).include('#proposta').analyze()).violations).toEqual([]);
+  });
 });
