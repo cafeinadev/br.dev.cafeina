@@ -1,2 +1,2 @@
 @../AGENTS.md
-@../README.md
+@../SPEC.md
