@@ -14,6 +14,7 @@ export function mountProductStudio(section: HTMLElement): void {
   const lampTrack = section.querySelector<HTMLElement>('#lamp-scroll-track');
   const lampPin = section.querySelector<HTMLElement>('#lamp-scroll-pin');
   const lampVideo = section.querySelector<HTMLVideoElement>('#lamp-scroll-video');
+  const lampEngine = section.querySelector<HTMLElement>('#lamp-scroll-engine');
   const lampCaptionTitle = section.querySelector<HTMLElement>('#lamp-scroll-caption-title');
   const lampCaptionText = section.querySelector<HTMLElement>('#lamp-scroll-caption-text');
   const lampTime = section.querySelector<HTMLElement>('#lamp-scroll-time');
@@ -168,6 +169,7 @@ export function mountProductStudio(section: HTMLElement): void {
     lampTrack &&
     lampPin &&
     lampVideo &&
+    lampEngine &&
     lampCaptionTitle &&
     lampCaptionText &&
     lampTime &&
@@ -226,6 +228,7 @@ export function mountProductStudio(section: HTMLElement): void {
           trackEl: lampTrack,
           pinEl: lampPin,
           videoEl: lampVideo,
+          engineEl: lampEngine,
           captionTitleEl: lampCaptionTitle,
           captionTextEl: lampCaptionText,
           timeEl: lampTime,

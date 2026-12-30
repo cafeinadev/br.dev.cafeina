@@ -331,6 +331,7 @@
     "workers": [
       { "chunkPrefix": "hero-rings-worker-", "rawBytes": 4000, "gzipBytes": 2000 },
       { "chunkPrefix": "vfx-particles-worker-", "rawBytes": 10000, "gzipBytes": 4500 },
+      { "chunkPrefix": "frame-scrubber-worker-", "rawBytes": 8000, "gzipBytes": 3500 },
       { "chunkPrefix": "flow-sound-worklet-", "rawBytes": 5000, "gzipBytes": 2000 }
     ],
     "fieldVitals": {
@@ -403,6 +404,7 @@
       "industrial-pilot",
       "graphics",
       "scroll-video",
+      "frame-scrubber",
       "showcase-studio",
       "command-palette",
       "interaction-studio",

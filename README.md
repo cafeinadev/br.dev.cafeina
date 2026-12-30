@@ -215,6 +215,17 @@ A seção `#product-3d` de `/lab/spatial/` mostra a caneca Cafeína Dev, modelad
 - **Renderer:** `WebGPURenderer` com o backend WebGPU quando há adaptador. Antes de mostrar a cena, uma prova de vida desenha e lê um quadro; se falhar, a mesma cena reabre em WebGL2 num canvas novo, com o motivo no status. Sem GPU, sem JavaScript, antes do clique ou com falha de rede, fica o pôster.
 - **Controles:** arrastar orbita, pinça e roda (com o palco em foco) dão zoom; no teclado, setas giram, `+`/`-` aproximam, `1`–`9` trocam o modelo e o acabamento e `0` reinicia. O estado é anunciado num `role="status"`. O giro automático não liga com `prefers-reduced-motion` e pausa fora da viewport ou com a aba oculta.
 
+### Filme quadro a quadro (WebCodecs)
+
+Em `/lab/film/#cinematography-studio`, **Explorar pela rolagem** conduz _Luz de estúdio_ com o quadro exato nos dois sentidos (#205).
+
+- **Arquivo próprio:** `luz-de-estudio-gop12` tem um keyframe a cada 12 quadros e nenhum quadro B. O filme do player manual tem um só keyframe em 192 quadros, então voltar um quadro exigiria decodificar desde o começo. Para gerar outro: `ffmpeg -i filme.mp4 -an -c:v libx264 -preset slow -crf 23 -g 12 -keyint_min 12 -sc_threshold 0 -bf 0 -pix_fmt yuv420p -movflags +faststart filme-gop12.mp4`.
+- **Worker:** `apps/lab/frame-scrubber-worker.ts` baixa o filme uma vez, decodifica um GOP por vez com `VideoDecoder` e desenha num `OffscreenCanvas`. O cache guarda o GOP atual, os vizinhos e mais alguns no sentido da rolagem, em até 128 MiB (64 MiB com `deviceMemory` de até 4). Enquanto o quadro pedido não chega, fica o mais próximo.
+- **Base para outras peças:** `apps/lab/mp4-demux.ts` lê MP4 progressivo em H.264, sem dependências nem DOM. MP4 fragmentado ou com outro codec é recusado.
+- **Fallback:** sem `VideoDecoder`, com `deviceMemory` de até 2, sem CORS ou se a decodificação falhar no meio, o mesmo palco volta ao `<video>` com `currentTime`. O motor ativo e o motivo aparecem num `role="status"`. O preview local não está no CORS do R2 e por isso usa o vídeo nativo.
+- **Economia:** nada é pedido a `media.cafeina.dev.br` na carga. Com `prefers-reduced-motion` o modo fica desligado, sem download nem decodificação, e restam as fotografias, os capítulos e o player manual. Sair do modo encerra o worker.
+- **Testes:** `tests/film-scrub.spec.ts` usa um filme cujo número do quadro está desenhado em oito barras e confere os pixels do canvas.
+
 ### Narrativa de rolagem (GSAP + Three.js)
 
 A seção `#scroll-narrative` de `/lab/film/` conta o case da caneca em cinco cenas (símbolo, modelagem, material, luz de estúdio e produto).
