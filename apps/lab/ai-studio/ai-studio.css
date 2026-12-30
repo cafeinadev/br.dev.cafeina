@@ -1,4 +1,5 @@
 @import '../commercial-ui.css';
+@import '../depth-parallax.css';
 
 .ai-experiment--wide {
   grid-template-columns: minmax(0, 1fr);
@@ -342,4 +343,32 @@
   .ai-inspector__grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Sua foto (#211) */
+.ld-own {
+  min-width: 0;
+  display: grid;
+  gap: var(--cd-space-12);
+  padding: var(--cd-space-16);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-md);
+}
+
+.ld-own :is(h3, p) {
+  margin: 0;
+}
+
+.ld-own [hidden] {
+  display: none;
+}
+
+.ld-own progress {
+  width: 100%;
+  accent-color: var(--cd-color-brand-energy);
+}
+
+.ld-own input[type='file'] {
+  max-width: 100%;
+  min-height: 2.75rem;
 }

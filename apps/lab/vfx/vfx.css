@@ -1,4 +1,5 @@
 @import '../commercial-ui.css';
+@import '../depth-parallax.css';
 
 .vfx-presets {
   min-width: 0;
@@ -93,24 +94,11 @@
   }
 }
 
-.vfx-stage canvas,
-.dp-stage canvas {
+.vfx-stage canvas {
   display: block;
   width: 100%;
   height: 100%;
   border-radius: var(--cd-radius-md);
-}
-
-.dp-stage {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  touch-action: pan-y;
-}
-
-.dp-stage img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 /* display de .vp-stage canvas e .experiment__controls não pode vencer o atributo hidden. */
@@ -158,8 +146,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vfx-stage *,
-  .dp-stage * {
+  .vfx-stage * {
     transition: none !important;
   }
 }
