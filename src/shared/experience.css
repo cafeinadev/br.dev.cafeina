@@ -518,6 +518,10 @@ fieldset.experiment__controls {
   view-transition-name: vt-html-vivo;
 }
 
+[data-vt='laje'] {
+  view-transition-name: vt-laje;
+}
+
 [data-vt='creative-automation'] {
   view-transition-name: vt-creative-automation;
 }

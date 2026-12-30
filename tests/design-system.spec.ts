@@ -1748,7 +1748,7 @@ test.describe('Menu do Lab em Rive', () => {
     await expect(menu).toBeVisible();
     await expect(comb).toHaveAttribute('data-live', '', { timeout: 15_000 });
     await expect(comb.locator('img')).toBeHidden();
-    await expect(menu.locator('.lab-menu__studio')).toHaveCount(16);
+    await expect(menu.locator('.lab-menu__studio')).toHaveCount(17);
 
     // Começa no estúdio da página e anda pela colmeia com as setas.
     await expect(studio('Typography')).toBeFocused();
@@ -3575,5 +3575,114 @@ test.describe('HTML vivo (/lab/html-vivo/)', () => {
     await expect(page.locator('#hv-poster')).toBeVisible();
     await expect(page.locator('#hv-name')).toBeVisible();
     await expect(page.locator('#hv-canvas')).toBeHidden();
+  });
+});
+
+test.describe('Laje em camadas (/lab/laje/)', () => {
+  const cell = (page: Page, id: string) => page.locator(`#lj-list [data-item="${id}"] dd`).first();
+
+  test('sem o 3D, as medidas mudam a lista, que sai inteira na cópia, com axe zero', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/laje/');
+    await expect(noJsPage.locator('#lj-poster')).toBeVisible();
+    await expect(cell(noJsPage, 'vigotas')).toHaveText('7 peças');
+    await expect(noJsPage.locator('#lj-span')).toBeDisabled();
+    await expect(noJsPage.locator('#lj-load')).toBeHidden();
+    await noJsContext.close();
+
+    const requested: string[] = [];
+    page.on('request', (req) => requested.push(req.url()));
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/lab/laje/');
+      await expect(page.locator('#lj-load')).toBeVisible();
+      await assertNoHorizontalOverflow(page);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    }
+
+    await page.locator('#lj-span').focus();
+    for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowRight');
+    await expect(page.locator('output[for="lj-span"]')).toHaveText('5,0 m');
+    await expect(page.locator('#lj-span')).toHaveAttribute('aria-valuetext', '5,0 metros');
+    await expect(page.locator('#lj-hint')).toContainText('16 cm');
+    await expect(page.locator('#lj-status')).toContainText('Lajotas cerâmicas:');
+    await page.getByLabel('16 cm').check();
+    await expect(page.locator('#lj-hint')).toBeEmpty();
+    await page.getByLabel('EPS').check();
+    await expect(page.locator('#lj-list [data-item="enchimento"] dt')).toHaveText('Blocos de EPS');
+
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (text: string) => void (document.title = text) },
+      });
+    });
+    await page.locator('#lj-copy').click();
+    await expect(page.locator('#lj-status')).toHaveText('Lista copiada.');
+    await expect(page).toHaveTitle(/5,0 × 3,0 m, 16 cm.*Blocos de EPS.*engenheiro/s);
+    // A rota segue sem Three.js até o clique.
+    expect(requested.filter((url) => /laje-scene|three-runtime|\.glb/.test(url))).toEqual([]);
+  });
+
+  test('a cena abre no clique, monta por etapas e responde às medidas e ao teclado', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/lab/laje/');
+    await page.locator('#lj-load').click();
+    const stage = page.locator('#lj-stage');
+    await expect(stage).toHaveAttribute('data-backend', /^(WebGPU|WebGL2)$/, { timeout: 45_000 });
+    await expect(page.locator('#lj-poster')).toBeHidden();
+    const tag = (layer: string) => page.locator(`[data-layer="${layer}"]`);
+    for (const layer of ['vigota', 'enchimento', 'malha', 'capa'])
+      await expect(tag(layer)).toBeVisible();
+
+    await page.getByRole('radio', { name: 'Vigotas' }).check();
+    await expect(stage).toHaveAttribute('data-settled', '2');
+    await expect(tag('capa')).toBeHidden();
+    await expect(tag('enchimento')).toBeHidden();
+    await expect(tag('vigota')).toBeVisible();
+    await expect(page.locator('#lj-status')).toHaveText('Etapa 2 de 5: Vigotas.');
+
+    await page.locator('#lj-canvas').focus();
+    await page.keyboard.press('5');
+    await expect(page.getByRole('radio', { name: 'Concreto' })).toBeChecked();
+    await expect(tag('capa')).toBeVisible();
+    // Girar move os nomes junto com a laje.
+    const before = await tag('vigota').getAttribute('style');
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => tag('vigota').getAttribute('style')).not.toBe(before);
+    await page.keyboard.press('0');
+    await expect.poll(() => tag('vigota').getAttribute('style')).toBe(before);
+
+    // Fechada, só o concreto aparece.
+    await page.locator('#lj-cut').click();
+    await expect(page.locator('#lj-cut')).toHaveAttribute('aria-pressed', 'false');
+    await expect(tag('enchimento')).toBeHidden();
+    await page.locator('#lj-cut').click();
+    await page.getByLabel('EPS').check();
+    await expect(tag('enchimento')).toHaveText('EPS');
+    await expect(tag('enchimento')).toBeVisible();
+    expect((await new AxeBuilder({ page }).include('#laje').analyze()).violations).toEqual([]);
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(page);
+    }
+  });
+
+  test('sem o modelo, ficam a imagem, o motivo e a lista', async ({ page }) => {
+    await page.route(/laje-.*\.glb$/, (route) => route.abort());
+    await page.goto('/lab/laje/');
+    await page.locator('#lj-load').click();
+    await expect(page.locator('#lj-status')).toContainText('Imagem estática:', { timeout: 30_000 });
+    await expect(page.locator('#lj-poster')).toBeVisible();
+    await expect(page.locator('#lj-canvas')).toBeHidden();
+    await page.getByLabel('20 cm').check();
+    await expect(page.locator('#lj-list')).toContainText('treliça de 16 cm');
   });
 });

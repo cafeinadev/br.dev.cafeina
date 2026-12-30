@@ -359,6 +359,16 @@ A rota `/lab/html-vivo/` põe um formulário HTML de verdade na tela de um compu
 - **Controles:** arrastar ou as setas giram, `Enter` aproxima da tela e `Esc` volta à mesa. Pelo `Tab`, a câmera se aproxima do campo em foco.
 - **Economia:** o chunk `html-canvas-scene` e os modelos só chegam depois do clique, e a cena pausa fora da viewport e com a aba oculta. Com `prefers-reduced-motion`, a câmera muda de lugar sem deslizar.
 
+### Laje em camadas (Blender + Three.js)
+
+A rota `/lab/laje/` monta uma laje pré-moldada treliçada peça por peça: escoras, vigotas, enchimento, tela de aço e concreto. A pessoa escolhe vão, largura, altura e enchimento, e a lista de materiais acompanha.
+
+- **Uma conta só:** `apps/lab/laje-math.ts` diz onde fica cada peça e quanto material vai. A cena e a lista usam o mesmo plano, então o que se conta na tela é o que a lista diz. As medidas ficam no bloco `laje` de `creative/3d/blueprint.json`, desenhadas na `prancha-5-laje.svg`.
+- **É estimativa, não projeto:** a página diz que altura, armadura e escoramento dependem de um engenheiro responsável. Não tire esse aviso. O consumo de concreto foi conferido com a tabela de um fabricante (`scripts/laje.test.mjs`), e a sugestão de altura vem de Carvalho e Figueiredo Filho (2005). O texto atual da NBR 14859 não foi consultado.
+- **Modelo:** `scripts/blender/laje.py` modela cada peça uma vez, em metros, e a cena repete com `InstancedMesh`. O concreto e a tela dependem das medidas e são desenhados em `laje-scene.ts`, com as texturas do mesmo arquivo. O `gltfpack` roda com `-noq`, para as peças continuarem em escala real. `npm run model:build -- --only laje.glb` regenera só estes arquivos.
+- **Controles:** etapas, **Ver a montagem**, **Ver por dentro** (recua as camadas) e **De perto**. Arrastar gira e a pinça ou a roda (com o palco em foco) aproximam. No teclado, setas giram, `+`/`-` aproximam, `1`–`5` trocam a etapa e `0` volta ao início.
+- **Economia:** a lista funciona sem a cena. O chunk `laje-scene` e o modelo só chegam depois do clique, e a cena só desenha quando algo muda. Com `prefers-reduced-motion`, cada etapa aparece pronta, sem animação. Sem JavaScript, ficam a imagem e a lista de uma laje de 4 × 3 m.
+
 ### Página pronta para agentes de IA (WebMCP)
 
 A seção `#agentes` de `/lab/html-vivo/` deixa um agente de IA mexer na caneca pelos mesmos controles que a pessoa usa. O [WebMCP](https://developer.chrome.com/docs/ai/webmcp) ainda é uma proposta em teste, no Chrome a partir do 149.

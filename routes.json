@@ -319,6 +319,21 @@
             "cls": 0.1,
             "inpMs": 200
           }
+        },
+        {
+          "path": "/laje/",
+          "htmlCss": {
+            "rawBytes": 85000,
+            "gzipBytes": 18000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
         }
       ]
     }
@@ -376,6 +391,7 @@
         "estate-3d-scene-",
         "estate-sun-scene-",
         "html-canvas-scene-",
+        "laje-scene-",
         "product-3d-scene-",
         "ray-cafe-scene-",
         "spatial-three-",
@@ -420,6 +436,9 @@
       "kinetic-typography",
       "kinetic-video",
       "lab-menu",
+      "laje-math",
+      "laje-scene",
+      "laje-view",
       "local-depth",
       "motion-branding",
       "motion-lab",

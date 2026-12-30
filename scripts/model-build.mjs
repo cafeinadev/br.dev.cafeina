@@ -5,9 +5,9 @@
 //      node scripts/model-build.mjs --only redoma.glb (só um gerador; as outras saídas ficam como estão)
 //      node scripts/model-build.mjs --manifest-only (só reescreve o manifesto, sem Blender)
 // Gera os .glb da lista JOBS (comprimidos com gltfpack -cc, EXT_meshopt_compression), os pôsteres
-// caneca-poster.webp, estudio-poster.webp, insolacao-poster.webp, redoma-poster.webp e
-// html-vivo-poster.webp, o campo de distância cafe-formas.sdf (#ray-cafe) e os quadros narrativa-<cena>.webp do storyboard da narrativa de
-// rolagem (#73), todos renderizados no Cycles a partir do próprio modelo.
+// caneca-poster.webp, estudio-poster.webp, insolacao-poster.webp, redoma-poster.webp,
+// html-vivo-poster.webp e laje-poster.webp, o campo de distância cafe-formas.sdf (#ray-cafe) e os
+// quadros narrativa-<cena>.webp do storyboard da narrativa de rolagem (#73), todos renderizados no Cycles a partir do próprio modelo.
 // Escreve também model-manifest.json com versões das ferramentas, hashes das entradas e
 // saídas, dimensões, parâmetros, semente e a política de determinismo do scripts/pipelines.lock.json.
 import { execFileSync } from 'node:child_process';
@@ -73,6 +73,7 @@ const MODELS = [
   ['predio', 'prédio do estudo de luz', 'scripts/blender/predio.py'],
   ['redoma', 'redoma e formas do café em ray marching', 'scripts/blender/redoma.py'],
   ['computador', 'computador e teclado do HTML vivo', 'scripts/blender/computador.py'],
+  ['laje', 'peças da laje pré-moldada', 'scripts/blender/laje.py'],
   ['lab3d', 'materiais, primitivas, bake e luz comuns', 'scripts/blender/lab3d.py'],
   ['web-prep', 'recorte de faces ocultas', 'scripts/blender/web_prep.py'],
 ].map(([id, role, source]) => {
@@ -154,6 +155,8 @@ const TOLERANCE_OUTPUTS = new Set([
   'redoma-poster.webp',
   'computador.glb',
   'html-vivo-poster.webp',
+  'laje.glb',
+  'laje-poster.webp',
 ]);
 
 const work = MANIFEST_ONLY ? '' : mkdtempSync(join(tmpdir(), 'cafeina-model-'));
@@ -219,6 +222,14 @@ const JOBS = [
     args: [raw('computador.glb'), raw('html-vivo-poster.png')],
     options: ['-cc', '-kn', '-km'],
     role: 'computador e teclado do HTML vivo',
+  },
+  {
+    // -noq mantém as posições em metros: a cena monta a laje copiando as peças pela medida delas.
+    file: 'laje.glb',
+    script: 'scripts/blender/laje.py',
+    args: [raw('laje.glb'), raw('laje-poster.png')],
+    options: ['-cc', '-kn', '-km', '-noq'],
+    role: 'peças da laje pré-moldada',
   },
 ];
 const FIELDS = [
@@ -336,6 +347,7 @@ if (MANIFEST_ONLY) {
       ['insolacao-poster', { role: 'pôster do estudo de luz' }],
       ['redoma-poster', { alpha: true, role: 'pôster do café em ray marching' }],
       ['html-vivo-poster', { alpha: true, role: 'pôster do HTML vivo' }],
+      ['laje-poster', { alpha: true, role: 'pôster da laje em camadas' }],
     ];
     for (const [id, settings] of posters) {
       if (existsSync(raw(`${id}.png`))) toWebp(raw(`${id}.png`), `${id}.webp`, settings);
@@ -494,7 +506,14 @@ function buildManifest(tools, gltfOutputs, webpOutputs, fieldOutputs) {
         seed: 0,
         useAnimatedSeed: false,
         useDenoising: true,
-        posterSamples: { caneca: 48, estudio: 96, insolacao: 160, redoma: 128, 'html-vivo': 96 },
+        posterSamples: {
+          caneca: 48,
+          estudio: 96,
+          insolacao: 160,
+          redoma: 128,
+          'html-vivo': 96,
+          laje: 128,
+        },
         storyboardSamples: 48,
         // Texturas assadas: amostras por passada.
         bakeSamples: {
@@ -505,6 +524,7 @@ function buildManifest(tools, gltfOutputs, webpOutputs, fieldOutputs) {
           'predio-oclusao': 160,
           'redoma-oclusao': 256,
           'computador-oclusao': 256,
+          'laje-oclusao': 256,
         },
         posterResolution: [1280, 720],
         storyboardResolution: [960, 540],

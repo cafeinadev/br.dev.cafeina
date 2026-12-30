@@ -102,6 +102,7 @@ function sheet(number, spec, drawing, camera) {
 .f{fill:#262922;stroke:${INK};stroke-width:2;stroke-linejoin:round}
 .y{fill:${DIM};stroke:none}.s{fill:none;stroke:${SOFT};stroke-width:1.4}
 .h2{fill:none;stroke:${SOFT};stroke-width:1.4;stroke-dasharray:7 6}
+.o{fill:#7a452c;stroke:${INK};stroke-width:1.4;stroke-linejoin:round}.cap{fill:#8f8d85;stroke:${INK};stroke-width:2;fill-opacity:.92}
 .d{stroke:${DIM};stroke-width:1.4}
 text{font-family:Friends,'Helvetica Neue',Arial,sans-serif;fill:${INK}}
 .t{font-size:17px;fill:#c3c5ba}.b{font-size:18px;font-weight:600}.h{font-size:21px;font-weight:700}
@@ -109,7 +110,7 @@ text{font-family:Friends,'Helvetica Neue',Arial,sans-serif;fill:${INK}}
 </style>
 <rect width="${W}" height="${H}" fill="#191b16"/><rect width="1150" height="${H}" fill="url(#g)"/>
 ${text(50, 66, spec.titulo, 'title')}
-${text(x, 66, `Prancha ${number} de 4 · medidas em ${spec.unidade}`)}
+${text(x, 66, `Prancha ${number} de 5 · medidas em ${spec.unidade}`)}
 ${line(1150, 0, 1150, H, 's')}
 ${drawing.join('\n')}
 ${side.join('\n')}
@@ -396,11 +397,167 @@ function predio(p) {
   );
 }
 
+function laje(l) {
+  const out = [];
+  const v = l.vigota;
+  const e = l.enchimentos.ceramica;
+  const h = l.alturas[0];
+  const step = v.largura + e.largura;
+  // Corte transversal: duas vigotas e as lajotas entre elas.
+  const k = 8.6;
+  const x0 = 96;
+  const base = 330;
+  const X = (cm) => x0 + cm * k;
+  const Y = (cm) => base - cm * k;
+  const total = 2 * step + e.largura;
+  out.push(rect(X(0), Y(h.total), total * k, h.total * k, 'f'));
+  for (let i = 0; i < 3; i++) {
+    const a = i * step;
+    const b = a + e.largura;
+    const t = e.encaixe;
+    const c = e.chanfro;
+    const top = h.enchimento;
+    out.push(
+      poly(
+        [
+          [a, 0],
+          [b, 0],
+          [b, v.base],
+          [b + t, v.base],
+          [b + t, top - c],
+          [b + t - c, top],
+          [a - t + c, top],
+          [a - t, top - c],
+          [a - t, v.base],
+          [a, v.base],
+        ].map(([cx, cy]) => [X(cx), Y(cy)]),
+        'o',
+      ),
+    );
+    for (let j = 0; j < 4; j++)
+      out.push(rect(X(a + 1.2 + j * 7.2), Y(top - 1.2), 6 * k, (top - 2.4) * k, 's', 6));
+  }
+  for (let i = 0; i < 2; i++) {
+    const c = e.largura + i * step + v.largura / 2;
+    out.push(rect(X(c - v.largura / 2), Y(v.base), v.largura * k, v.base * k, 'l'));
+    const foot = v.base / 2;
+    out.push(line(X(c - v.banzo / 2), Y(foot), X(c), Y(foot + h.trelica), 'd'));
+    out.push(line(X(c + v.banzo / 2), Y(foot), X(c), Y(foot + h.trelica), 'd'));
+    for (const [dx, dy, r] of [
+      [-v.banzo / 2, foot, 4],
+      [v.banzo / 2, foot, 4],
+      [0, foot + h.trelica, 5],
+    ])
+      out.push(circle(X(c + dx), Y(dy), r, 'y'));
+  }
+  const mesh = Y(h.enchimento + l.capa / 2);
+  out.push(line(X(0), mesh, X(total), mesh, 'd'));
+  out.push(dimH(X(e.largura), X(step), base + 44, br(v.largura)));
+  out.push(dimH(X(step), X(step + e.largura), base + 44, br(e.largura)));
+  const mid = e.largura + v.largura / 2;
+  out.push(dimH(X(mid), X(mid + step), Y(h.total) - 26, `intereixo ${step}`));
+  out.push(dimV(X(0) - 30, Y(h.total), base, br(h.total)));
+  out.push(dimV(X(total) + 34, Y(h.total), Y(h.enchimento), `capa ${l.capa}`));
+  out.push(view(50, 130, `Corte transversal, altura ${h.total} (${h.enchimento} + ${l.capa})`));
+
+  // Planta com as camadas recuadas.
+  const s = 0.9;
+  const px = 110;
+  const py = 510;
+  const { vao, largura } = l.exemplo;
+  const w = l.parede.largura;
+  out.push(rect(px - w * s, py - w * s, (vao + 2 * w) * s, (largura + 2 * w) * s, 'f'));
+  const count = Math.ceil((largura - e.largura) / step);
+  const edge = (largura - (count - 1) * step) / 2;
+  for (let i = 0; i < count; i++) {
+    const y = py + (edge + i * step - v.largura / 2) * s;
+    out.push(rect(px - v.apoio * s, y, (vao + 2 * v.apoio) * s, v.largura * s));
+    for (let j = 0; j * e.comprimento < vao * l.corte.enchimento; j++)
+      for (const [from, to] of i
+        ? [[y, 1]]
+        : [
+            [py - v.largura * s, 0],
+            [y, 1],
+          ]) {
+        const last = to && i === count - 1;
+        const top = from + v.largura * s;
+        const side = (edge - v.largura / 2) * s;
+        out.push(
+          rect(
+            px + j * e.comprimento * s,
+            top,
+            e.comprimento * s,
+            last || !to ? side : e.largura * s,
+            'o',
+          ),
+        );
+      }
+  }
+  for (let j = 0; j * l.malha.passo < vao * l.corte.malha; j++)
+    out.push(
+      line(px + j * l.malha.passo * s, py, px + j * l.malha.passo * s, py + largura * s, 's'),
+    );
+  out.push(rect(px, py, vao * l.corte.capa * s, largura * s, 'cap'));
+  out.push(text(px + 14, py + 30, 'capa'));
+  out.push(text(px + vao * l.corte.capa * s + 12, py + largura * s + 32, 'malha'));
+  out.push(text(px + vao * l.corte.malha * s + 4, py + largura * s + 32, 'lajota'));
+  out.push(text(px + vao * l.corte.enchimento * s + 2, py + largura * s + 32, 'vigota'));
+  out.push(dimH(px, px + vao * s, py - 26, `vão ${vao}`));
+  out.push(dimV(px - 34, py, py + largura * s, `largura ${largura}`));
+  out.push(view(50, 450, 'Planta, com as camadas recuadas para aparecer'));
+
+  // Corte longitudinal: apoio e escoras, com a parte de baixo cortada.
+  const q = 0.98;
+  const lx = 600;
+  const ly = 600;
+  const wall = l.parede.fiada * l.parede.fiadas;
+  for (const at of [-w, vao])
+    for (let r = 0; r < l.parede.fiadas; r++)
+      out.push(rect(lx + at * q, ly + r * l.parede.fiada * q, w * q, l.parede.fiada * q, 'f'));
+  out.push(rect(lx - v.apoio * q, ly - v.base * q, (vao + 2 * v.apoio) * q, v.base * q));
+  for (let j = 0; j < vao / v.passo; j++) {
+    const a = lx + j * v.passo * q;
+    const top = ly - (v.base / 2 + h.trelica) * q;
+    out.push(line(a, ly - v.base * q, a + (v.passo / 2) * q, top, 'd'));
+    out.push(line(a + (v.passo / 2) * q, top, a + v.passo * q, ly - v.base * q, 'd'));
+  }
+  const lines = Math.ceil(vao / e.escoras) - 1;
+  for (let i = 1; i <= lines; i++) {
+    const a = lx + ((vao * i) / (lines + 1)) * q;
+    out.push(rect(a - 5, ly, 10, 12, 'f'), line(a, ly + 12, a, ly + wall * q));
+  }
+  out.push(line(lx - 30, ly + wall * q, lx + vao * q + 30, ly + wall * q));
+  out.push(dimH(lx - v.apoio * q, lx, ly - 34, `apoio ${v.apoio}`));
+  out.push(
+    dimH(lx, lx + (vao / (lines + 1)) * q, ly + wall * q + 36, `escoras a até ${e.escoras}`),
+  );
+  out.push(view(lx - 14, 450, 'Corte longitudinal: vigota, apoio e escoras'));
+  out.push(text(lx - 14, 480, 'Parede e escora aparecem cortadas na altura.'));
+  let y = 790;
+  for (const row of [
+    'Montagem: escoras, vigotas, lajota ou EPS, malha e capa.',
+    `EPS: largura ${l.enchimentos.eps.largura}, intereixo ${l.enchimentos.eps.largura + v.largura}.`,
+    `Alturas: ${l.alturas.map((a) => `${a.total} (${a.enchimento} + ${l.capa})`).join(', ')}.`,
+    `Nervura transversal de ${l.nervura}: uma quando o vão passa de 400.`,
+  ]) {
+    out.push(text(lx - 14, y, row, 't'));
+    y += 30;
+  }
+  const c = l.camera;
+  return sheet(
+    5,
+    l,
+    out,
+    `${c.abertura}° vertical · giro ${c.giro}° · inclinação ${c.inclinacao}° · e um quadro de perto, no corte das camadas`,
+  );
+}
+
 const sheets = {
   'prancha-1-caneca': caneca(data.caneca),
   'prancha-2-estudio': estudio(data.estudio),
   'prancha-3-maquete': maquete(data.maquete),
   'prancha-4-predio': predio(data.predio),
+  'prancha-5-laje': laje(data.laje),
 };
 for (const [name, svg] of Object.entries(sheets)) writeFileSync(resolve(DIR, `${name}.svg`), svg);
 console.log(`Pranchas: ${Object.keys(sheets).join(', ')}`);

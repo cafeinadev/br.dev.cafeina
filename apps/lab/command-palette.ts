@@ -57,6 +57,14 @@ const ROUTES: CmdItem[] = [
     href: '/lab/html-vivo/',
   },
   {
+    id: 'r-laje',
+    category: 'route',
+    title: 'Laje em camadas (/lab/laje/)',
+    meta: 'Laje pré-moldada em 3D com lista de materiais',
+    keywords: 'laje pre-moldada premoldada trelicada vigota lajota eps concreto construcao obra 3d',
+    href: '/lab/laje/',
+  },
+  {
     id: 'r-img',
     category: 'route',
     title: 'Photography & AI Imaging (/lab/imaging/)',

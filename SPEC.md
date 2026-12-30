@@ -27,8 +27,8 @@ Fazem parte do kit, mas cada uso precisa se justificar. Regras comuns a todas:
 
 | Ferramenta   | Quando usar                                                                                                                                                                                                                                                                                                                 | Exemplo no Lab                                                                                                |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Blender**  | Modelar e renderizar objetos 3D da marca. Exporta glTF/GLB comprimido (meshopt) e pôsteres estáticos do próprio modelo. Roda offline (`npm run model:build`); o build do site não depende dele.                                                                                                                             | Canecas, estúdio, móveis, prédio e computador (`scripts/blender/`)                                            |
-| **Three.js** | Cena 3D com modelos glTF, materiais PBR, iluminação ou controles de câmera.                                                                                                                                                                                                                                                 | Produto 3D, narrativa, estúdio, maquete, estudo de luz, café em ray marching e HTML vivo                      |
+| **Blender**  | Modelar e renderizar objetos 3D da marca. Exporta glTF/GLB comprimido (meshopt) e pôsteres estáticos do próprio modelo. Roda offline (`npm run model:build`); o build do site não depende dele.                                                                                                                             | Canecas, estúdio, móveis, prédio, computador e laje (`scripts/blender/`)                                      |
+| **Three.js** | Cena 3D com modelos glTF, materiais PBR, iluminação ou controles de câmera.                                                                                                                                                                                                                                                 | Produto 3D, narrativa, estúdio, maquete, estudo de luz, café em ray marching, HTML vivo e laje                |
 | **GSAP**     | Timelines complexas e coordenadas demais para CSS, scroll-driven animations ou WAAPI. O resto fica nas APIs nativas.                                                                                                                                                                                                        | Filme Luz de estúdio e narrativa de rolagem (ScrollTrigger com `scrub`)                                       |
 | **Rive**     | Única ferramenta para animações interativas com state machines (#66); o Lottie não é usado. Runtime `@rive-app/canvas-lite` (JS + WASM do próprio site, sem CDN) só no chunk `rive-runtime`. Os `.riv` da marca são gerados por `npm run rive:build` e podem ser trocados por arquivos do editor com a mesma state machine. | Símbolo interativo (`/lab/interaction/#rive-mark`), brand motion (`/lab/branding/#rive-motion`) e menu do Lab |
 
@@ -148,6 +148,7 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 | `/lab/cinema/`      | 85 kB          | 18 kB           |
 | `/lab/real-estate/` | 85 kB          | 18 kB           |
 | `/lab/html-vivo/`   | 85 kB          | 18 kB           |
+| `/lab/laje/`        | 85 kB          | 18 kB           |
 | `/engineering/`     | 48 kB          | 11,5 kB         |
 | Landing `/`         | 65 kB          | 13 kB           |
 
@@ -161,7 +162,7 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 - **SVG:** até 32 KiB.
 - **Modelo `.glb`:** até 3.072 KiB.
 - **Arquivos só no R2** (`.usdz`, `.cspl` e modelos de IA): tetos em [`scripts/media-limits.mjs`](scripts/media-limits.mjs).
-- **Web Vitals de laboratório:** LCP ≤ 2500 ms, CLS ≤ 0.1 e INP ≤ 200 ms em 20 rotas (landing e todo o sitemap do Design System).
+- **Web Vitals de laboratório:** LCP ≤ 2500 ms, CLS ≤ 0.1 e INP ≤ 200 ms em 21 rotas (landing e todo o sitemap do Design System).
 
 ### Dependências de produção (de `apps/lab/package.json`)
 
