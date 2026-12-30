@@ -115,6 +115,34 @@
   opacity: 0.55;
 }
 
+/* Captura em Gaussian Splatting (#210): mesmo palco do Produto 3D. */
+#gaussian-splat [hidden] {
+  display: none;
+}
+
+.gs-stage {
+  position: relative;
+  background: radial-gradient(
+    ellipse 60% 75% at 50% 42%,
+    color-mix(in srgb, var(--cd-color-surface-elevated-dark), white 8%),
+    var(--cd-color-background-deep)
+  );
+}
+
+.gs-stage canvas {
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.gs-stage[data-dragging='true'] canvas {
+  cursor: grabbing;
+}
+
+.gs-stage canvas:focus-visible {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+  outline-offset: calc(-1 * var(--cd-stroke-focus));
+}
+
 /* Estúdio 3D (#74): pôster/canvas, botões projetados sobre os objetos, lista e dialog. */
 #studio-3d [hidden] {
   display: none;

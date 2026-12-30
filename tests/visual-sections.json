@@ -21,6 +21,12 @@
       "reason": "Modelos em realidade aumentada (#209) num navegador sem suporte: miniaturas, aviso e QR Code."
     },
     {
+      "name": "spatial-captura",
+      "path": "/lab/spatial/",
+      "selector": "#gs-stage",
+      "reason": "Palco do Gaussian Splatting (#210) antes do clique: pôster desenhado pelo próprio motor."
+    },
+    {
       "name": "spatial-estudio-3d",
       "path": "/lab/spatial/",
       "selector": "#st-stage",

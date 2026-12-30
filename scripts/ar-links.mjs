@@ -1,8 +1,9 @@
 // Links e QR Codes da realidade aumentada (#209), escritos no HTML durante o build.
 //   {{AR:<id>}}               URL do USDZ no R2, lida de apps/lab/media/models.json
+//   {{SPLAT:<id>}}            URL da captura em Gaussian Splatting (#210), de splats.json
 //   <!-- @qr <rota> -->       SVG com o endereço publicado da rota do Lab, sem JavaScript
 import qrcode from 'qrcode-generator';
-import { loadModelsManifest } from './media-upload.mjs';
+import { loadModelsManifest, loadSplatsManifest } from './media-upload.mjs';
 
 /** QR Code em SVG, com a margem de 4 módulos da norma. */
 export function qrSvg(url) {
@@ -25,11 +26,15 @@ export function qrSvg(url) {
 }
 
 export function arLinks(html, labOrigin) {
-  if (!/\{\{AR:|@qr /.test(html)) return html;
-  const urls = new Map(loadModelsManifest().models.map(({ id, url }) => [id, url]));
+  if (!/\{\{(AR|SPLAT):|@qr /.test(html)) return html;
+  const files = [
+    ...loadModelsManifest().models.map(({ id, url }) => [`AR:${id}`, url]),
+    ...loadSplatsManifest().splats.map(({ id, url }) => [`SPLAT:${id}`, url]),
+  ];
+  const urls = new Map(files);
   return html
-    .replace(/\{\{AR:([a-z0-9-]+)\}\}/g, (_, id) => {
-      if (!urls.has(id)) throw new Error(`Modelo de realidade aumentada desconhecido: ${id}`);
+    .replace(/\{\{((?:AR|SPLAT):[a-z0-9-]+)\}\}/g, (_, id) => {
+      if (!urls.has(id)) throw new Error(`Modelo desconhecido: ${id}`);
       return urls.get(id);
     })
     .replace(/<!--\s*@qr\s+(\S+)\s*-->/g, (_, route) => qrSvg(labOrigin + route));

@@ -190,7 +190,7 @@ function readShaders(root) {
   const presets = read(root, bench).matchAll(/^  ([\w-]+): \{\s*name: '([^']+)'/gm);
   return [
     ...Array.from(presets, (match) => fragmentShader(match, bench, { language: gl, gl })),
-    ...readComputeShaders(root),
+    ...COMPUTE_SHADERS.flatMap((shader) => readComputeShader(root, shader)),
     ...readSdfShader(root, `apps/lab/sdf-field-shaders.ts`),
     ...readSdfShader(root, `apps/lab/sdf-studio-shaders.ts`),
   ];
@@ -204,9 +204,13 @@ function readSdfShader(root, path) {
   return match ? [fragmentShader(match, path, { language, gl })] : [];
 }
 
-/** Compute shaders WGSL (#58): só WebGPU, com quadro estático como alternativa. */
-function readComputeShaders(root) {
-  const path = `apps/lab/vfx-particles-gpu.ts`;
+/** Compute shaders WGSL: partículas (#58) e a ordenação do Gaussian Splatting (#210). */
+const COMPUTE_SHADERS = [
+  { path: 'apps/lab/vfx-particles-gpu.ts', route: '/lab/vfx/' },
+  { path: 'apps/lab/splat-gpu.ts', route: '/lab/spatial/' },
+];
+
+function readComputeShader(root, { path, route }) {
   if (!existsSync(resolve(root, path))) return [];
   const match = read(root, path).match(/COMPUTE_SHADER = \{ id: '([\w-]+)', name: '([^']+)' \}/);
   if (!match) return [];
@@ -215,7 +219,7 @@ function readComputeShaders(root) {
       id: match[1],
       name: match[2],
       stage: 'compute',
-      route: '/lab/vfx/',
+      route,
       language: 'WGSL (WebGPU)',
       languages: ['WGSL (WebGPU)'],
       backends: [{ language: 'WGSL', backend: 'WebGPU', source: path }],
