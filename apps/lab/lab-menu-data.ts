@@ -38,6 +38,11 @@ export const GROUPS: readonly { name: string; studios: readonly Studio[] }[] = [
         lang: 'en',
         about: 'Peças criativas montadas por código.',
       },
+      {
+        slug: 'laje',
+        name: 'Laje',
+        about: 'Laje pré-moldada em 3D, com medidas e lista de materiais.',
+      },
     ],
   },
   {
@@ -150,7 +155,7 @@ function honeycomb(
 /** Tela larga: uma linha por grupo, com o nome do grupo à esquerda. */
 const wide = honeycomb(
   GROUPS.map((group) => group.studios.length),
-  { pitch: 156, gap: 8, left: 152, shift: 78 },
+  { pitch: 145, gap: 8, left: 152, shift: 72.5 },
   880,
 );
 

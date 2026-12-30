@@ -1118,6 +1118,34 @@
       }
     },
     {
+      "path": "/lab/laje/",
+      "url": "https://design-system.cafeina.dev.br/lab/laje/",
+      "entry": "apps/lab/laje/index.html",
+      "title": "Laje em camadas",
+      "description": "Uma laje pré-moldada montada peça por peça em 3D: escolha o vão e a largura e veja quantas vigotas, lajotas e quanto concreto vão nela.",
+      "sections": [
+        {
+          "id": "laje",
+          "title": "Monte a laje"
+        },
+        {
+          "id": "etapas",
+          "title": "Como a laje é feita"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/laje/",
+        "htmlCssRawBytes": 85000,
+        "htmlCssGzipBytes": 18000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
+      }
+    },
+    {
       "path": "/engineering/",
       "url": "https://design-system.cafeina.dev.br/engineering/",
       "entry": "apps/design-system/engineering/index.html",
@@ -1206,7 +1234,8 @@
         "/lab/ai-studio/",
         "/lab/film/",
         "/lab/real-estate/",
-        "/lab/html-vivo/"
+        "/lab/html-vivo/",
+        "/lab/laje/"
       ]
     },
     {
@@ -1217,7 +1246,8 @@
         "/lab/commerce/",
         "/lab/ai-studio/",
         "/lab/real-estate/",
-        "/lab/html-vivo/"
+        "/lab/html-vivo/",
+        "/lab/laje/"
       ]
     },
     {
@@ -1244,7 +1274,8 @@
         "/lab/ai-studio/",
         "/lab/film/",
         "/lab/real-estate/",
-        "/lab/html-vivo/"
+        "/lab/html-vivo/",
+        "/lab/laje/"
       ]
     },
     {
@@ -1559,6 +1590,9 @@
           "kinetic-typography",
           "kinetic-video",
           "lab-menu",
+          "laje-math",
+          "laje-scene",
+          "laje-view",
           "local-depth",
           "motion-branding",
           "motion-lab",

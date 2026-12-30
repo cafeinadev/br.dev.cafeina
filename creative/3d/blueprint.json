@@ -201,5 +201,46 @@
       "inclinacao": 14,
       "abertura": 30
     }
+  },
+  "laje": {
+    "titulo": "Laje pré-moldada em camadas",
+    "unidade": "cm",
+    "capa": 4,
+    "vigota": { "largura": 12, "base": 3, "apoio": 10, "passo": 20, "banzo": 9 },
+    "alturas": [
+      { "total": 12, "enchimento": 8, "trelica": 8 },
+      { "total": 16, "enchimento": 12, "trelica": 12 },
+      { "total": 20, "enchimento": 16, "trelica": 16 }
+    ],
+    "enchimentos": {
+      "ceramica": {
+        "largura": 30,
+        "encaixe": 1.5,
+        "comprimento": 20,
+        "chanfro": 2,
+        "escoras": 140
+      },
+      "eps": { "largura": 37, "encaixe": 1.5, "comprimento": 100, "chanfro": 2, "escoras": 160 }
+    },
+    "malha": { "nome": "Q61", "passo": 15, "fio": 0.34 },
+    "nervura": 10,
+    "parede": { "largura": 14, "fiada": 20, "fiadas": 2, "bloco": 40 },
+    "limites": { "vao": [200, 600], "largura": [200, 800] },
+    "exemplo": { "vao": 400, "largura": 300, "altura": 12, "enchimento": "ceramica" },
+    "corte": { "capa": 0.42, "malha": 0.68, "enchimento": 0.86 },
+    "materiais": [
+      ["Vigota", "#a9a79f", "Concreto liso de forma, treliça de aço CA-60"],
+      ["Lajota", "#c4683c", "Cerâmica com furos e ranhuras"],
+      ["EPS", "#eceae3", "Isopor com grão aparente"],
+      ["Malha", "#8c8983", "Tela Q61, fio de 3,4 mm a cada 15 cm"],
+      ["Capa", "#b7b4ab", "Concreto com brita no corte"]
+    ],
+    "luz": [
+      "Softboxes do estúdio",
+      "Sol lateral com sombra, refeita só quando algo muda",
+      "Oclusão de cada peça assada no Cycles"
+    ],
+    "sol": [-4, 6.5, 3.5],
+    "camera": { "giro": 32, "inclinacao": 30, "abertura": 30, "alvo": -0.2, "distancia": 3.1 }
   }
 }
