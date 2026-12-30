@@ -334,7 +334,7 @@
       { "chunkPrefix": "frame-scrubber-worker-", "rawBytes": 8000, "gzipBytes": 3500 },
       { "chunkPrefix": "flow-sound-worklet-", "rawBytes": 5000, "gzipBytes": 2000 },
       { "chunkPrefix": "splat-sort-worker-", "rawBytes": 2000, "gzipBytes": 1000 },
-      { "chunkPrefix": "local-depth-worker-", "rawBytes": 20000, "gzipBytes": 8000 }
+      { "chunkPrefix": "local-depth-worker-", "rawBytes": 25000, "gzipBytes": 9000 }
     ],
     "fieldVitals": {
       "chunkPrefix": "field-vitals-",

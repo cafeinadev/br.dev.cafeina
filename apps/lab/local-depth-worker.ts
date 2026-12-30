@@ -1,7 +1,11 @@
 // Worker da foto do visitante (#211): guarda o modelo, confere o SHA-256 e roda a rede na GPU. A foto
 // chega por postMessage e as camadas voltam do mesmo jeito. O único pedido de rede é o do modelo.
 import { MODEL_CACHE } from './local-depth-cache';
-import { createDepthEngine, type DepthEngine } from './local-depth-engine';
+import {
+  createDepthEngine,
+  type DepthEngine,
+  type DepthEngineFeatures,
+} from './local-depth-engine';
 import { buildLayers, inferenceSize, type PhotoLayers } from './local-depth-layers';
 
 export interface ModelFile {
@@ -14,7 +18,8 @@ export type LocalDepthRequest = { model: ModelFile } | { photo: ImageBitmap };
 
 export type LocalDepthReport =
   | { stage: 'download'; bytes: number }
-  | { stage: 'verify' | 'ready' }
+  | { stage: 'verify' }
+  | { stage: 'ready'; features: DepthEngineFeatures }
   | { stage: 'infer'; done: number }
   | { stage: 'layers'; layers: PhotoLayers; ms: number }
   | { stage: 'error'; error: string };
@@ -83,7 +88,10 @@ async function relight(photo: ImageBitmap) {
   const depth = await engine.run(pixels, (done) => report({ stage: 'infer', done }));
   const layers = buildLayers(depth, pixels);
   report({ stage: 'layers', layers, ms: performance.now() - started }, [
+    layers.bg.data.buffer,
+    layers.fg.data.buffer,
     layers.depth.data.buffer,
+    layers.bgLight.data.buffer,
     layers.light.data.buffer,
   ]);
 }
@@ -92,7 +100,7 @@ self.onmessage = async ({ data }: MessageEvent<LocalDepthRequest>) => {
   try {
     if ('photo' in data) return await relight(data.photo);
     engine = await createDepthEngine(await loadModel(data.model));
-    report({ stage: 'ready' });
+    report({ stage: 'ready', features: engine.features });
   } catch (error) {
     report({ stage: 'error', error: error instanceof Error ? error.message : String(error) });
   }
