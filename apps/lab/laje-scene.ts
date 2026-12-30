@@ -13,6 +13,7 @@ import {
   Color,
   CylinderGeometry,
   DirectionalLight,
+  DoubleSide,
   Group,
   InstancedMesh,
   type Material,
@@ -50,6 +51,14 @@ export interface SlabView {
   yaw: number;
   pitch: number;
   zoom: number;
+}
+
+export interface SlabSceneOptions {
+  plan: SlabPlan;
+  still(): boolean;
+  onFrame(): void;
+  onSettle(): void;
+  onActiveStage?: (stage: number) => void;
 }
 
 export interface SlabScene {
@@ -210,8 +219,10 @@ class Pour {
     if (!this.group.visible) return;
     const x = plan.width / 2 + plan.wall;
     const y = plan.total;
-    // Sobre as paredes de fundo e da frente não há lajota: a face é lisa.
-    const solid = z <= -plan.span / 2 || z >= plan.span / 2;
+    // Sobre as paredes de fundo e da frente, e nas nervuras de travamento, não há lajota: a face é lisa.
+    const halfRib = (B.nervura * CM) / 2;
+    const inRib = plan.ribs.some((rib) => Math.abs(z - rib) <= halfRib + 1e-4);
+    const solid = z <= -plan.span / 2 || z >= plan.span / 2 || inRib;
     this.front.visible = !solid;
     this.plain.visible = solid;
     this.front.position.z = this.plain.position.z = z;
@@ -282,7 +293,7 @@ export async function createSlabScene(
   canvas: HTMLCanvasElement,
   modelUrl: string,
   forceWebGL: boolean,
-  options: { plan: SlabPlan; still(): boolean; onFrame(): void; onSettle(): void },
+  options: SlabSceneOptions,
 ): Promise<SlabScene> {
   const [{ renderer, backend }, gltf] = await Promise.all([
     createRenderer(canvas, forceWebGL),
@@ -318,15 +329,32 @@ export async function createSlabScene(
     roof,
   );
   const shade = mix(float(1), mix(trench, cavity, step(positionWorld.y, -0.001)), room);
+  const clipX = step(positionWorld.x.abs(), inside.x.add(0.001));
   const shaded = new Map<MeshStandardMaterial, MeshStandardNodeMaterial>();
-  const withShade = (source: MeshStandardMaterial) => {
+  const toNodeMaterial = (source: MeshStandardMaterial, clipInside = false) => {
     let material = shaded.get(source);
     if (!material) {
-      const { name, map, normalMap, normalScale, roughness, metalness } = source;
-      material = new MeshStandardNodeMaterial({ name, map, normalMap, roughness, metalness });
+      const { name, map, normalMap, aoMap, aoMapIntensity, normalScale, roughness, metalness } =
+        source;
+      material = new MeshStandardNodeMaterial({
+        name,
+        map,
+        normalMap,
+        aoMap,
+        aoMapIntensity,
+        roughness,
+        metalness,
+      });
       material.normalScale.copy(normalScale);
       material.color.copy(source.color);
-      material.aoNode = shade;
+      if (clipInside) {
+        material.opacityNode = clipX;
+        material.alphaTest = 0.5;
+        material.transparent = false;
+        material.side = DoubleSide;
+      } else {
+        material.aoNode = shade;
+      }
       shaded.set(source, material);
     }
     return material;
@@ -340,9 +368,13 @@ export async function createSlabScene(
     if (!mesh.isMesh) return;
     const material = mesh.material as MeshStandardMaterial;
     for (const map of [material.map, material.normalMap]) if (map) map.anisotropy = 8;
-    // Lajota, EPS e escora já trazem a oclusão do Blender.
-    if (!material.aoMap && !/^(eps|capa|corte)/.test(material.name))
-      mesh.material = withShade(material);
+    // Lajota e EPS recebem recorte limpo nas paredes laterais (sem esmagar os furos nas bordas).
+    if (/^(ceramica|eps)/.test(material.name)) {
+      mesh.material = toNodeMaterial(material, true);
+    } else if (!material.aoMap && !/^(capa|corte)/.test(material.name)) {
+      // Escora já traz a oclusão do Blender.
+      mesh.material = toNodeMaterial(material, false);
+    }
   });
   const need = (name: string) => {
     const node = nodes.get(name);
@@ -456,7 +488,9 @@ export async function createSlabScene(
     for (const copy of [kit.guia, kit.tabua, kit.escora]) copy.begin();
     if (t > 0) {
       const y = -(1 - ease(t)) * DEPTH;
-      const count = Math.max(2, Math.ceil(width / 1.2));
+      const count =
+        (plan as SlabPlan & { propsPerLine?: number }).propsPerLine ??
+        Math.max(2, Math.ceil(width / 1.2));
       for (const z of plan.props) {
         put(kit.guia, 0, y, z, [width - 0.04, 1, 1]);
         for (let j = 0; j < count; j++)
@@ -495,20 +529,31 @@ export async function createSlabScene(
    */
   const layFilling = (z: number) => {
     const limit = lifting ? z - SETTLE : until(B.corte.enchimento);
+    const block = B.enchimentos[plan.filling].largura * CM;
+    const lastRow = plan.rows.length - 1;
+    const lastJoist = plan.joists.x.length - 1;
     for (const copy of fillings.values()) copy.begin();
     const copy = fillings.get(`${plan.filling}-${Math.round(plan.fillHeight / CM)}`)!;
-    for (const [i, row] of plan.rows.entries())
+    for (const [i, row] of plan.rows.entries()) {
+      // Fileiras de borda mantêm a seção inteira (sem esmagar os furos) e são recortadas no shader na face da parede.
+      const x =
+        i === 0
+          ? plan.joists.x[0]! - JOIST / 2 - block / 2
+          : i === lastRow
+            ? plan.joists.x[lastJoist]! + JOIST / 2 + block / 2
+            : row.x;
       for (const piece of plan.pieces) {
         const end = piece.z + piece.length / 2;
         if (end > limit + 0.01) continue;
         const local = clamp((z - end - (i % 2) * 0.12) / (SETTLE - 0.12), 0, 1);
         if (local <= 0) continue;
-        put(copy, row.x, (1 - ease(local)) * DROP, piece.z, [
-          row.scale,
+        put(copy, x, (1 - ease(local)) * DROP, piece.z, [
+          1,
           1,
           piece.length / plan.pieceLength,
         ]);
       }
+    }
     for (const each of fillings.values()) each.end();
     covered.value = z - SETTLE;
   };
@@ -582,9 +627,11 @@ export async function createSlabScene(
       (z) => pour.setFront(z),
     ),
   ];
+  let lastReportedStage = 0;
   const settled = () => channels.every((c) => Math.abs(c.value - c.to()) < 1e-6);
   const jump = () => {
     lifting = false;
+    lastReportedStage = 0;
     for (const c of channels) c.apply((c.value = c.to()));
     sun.shadow.needsUpdate = true;
   };
@@ -593,6 +640,11 @@ export async function createSlabScene(
     const falling = [...channels].reverse().find((c) => c.value > c.to() + 1e-6);
     const active = falling ?? channels.find((c) => c.value < c.to() - 1e-6);
     if (!active) return;
+    const activeStage = channels.indexOf(active) + 1;
+    if (activeStage !== lastReportedStage) {
+      lastReportedStage = activeStage;
+      options.onActiveStage?.(activeStage);
+    }
     lifting = falling !== undefined;
     const goal = active.to();
     // Desmontar é mais rápido: a pessoa quer ver a etapa que escolheu.
@@ -742,6 +794,7 @@ export async function createSlabScene(
     },
     setStage(next, restart = false) {
       stage = next;
+      lastReportedStage = 0;
       if (restart && !options.still()) {
         for (const c of channels) c.apply((c.value = c.from()));
         sun.shadow.needsUpdate = true;
@@ -777,31 +830,71 @@ export async function createSlabScene(
     anchor(layer) {
       const [, joists, filling, mesh, concrete] = channels.map((c) => c.value) as number[];
       const start = back();
-      // Cada nome fica no meio do trecho em que a camada está à vista.
-      const spans: Record<Layer, [from: number, to: number, y: number, x: number]> = {
-        capa: [start - plan.wall, concrete!, plan.total, 0.16],
-        malha: [Math.max(concrete!, start), mesh!, plan.fillHeight + COVER / 2, 0.3],
-        enchimento: [Math.max(mesh!, concrete!, start), filling! - SETTLE, plan.fillHeight, 0.02],
-        vigota: [
-          Math.max(filling! - SETTLE, mesh!, concrete!, start),
-          joists === 1 ? plan.span / 2 : -99,
-          BASE,
-          -0.26,
-        ],
-      };
-      const [from, to, y, side] = spans[layer];
-      if (to - from < 0.12) return null;
-      const near = (list: number[]) =>
-        list.reduce((best, x) =>
-          Math.abs(x - side * plan.width) < Math.abs(best - side * plan.width) ? x : best,
-        );
-      const x =
-        layer === 'vigota'
-          ? near(plan.joists.x)
-          : layer === 'enchimento'
-            ? near(plan.rows.map((row) => row.x))
-            : side * plan.width;
-      projected.set(x, y, (from + to) / 2).project(camera);
+      const near = (list: number[], ref: number) =>
+        list.reduce((best, x) => (Math.abs(x - ref) < Math.abs(best - ref) ? x : best));
+      let x: number;
+      let y: number;
+      let z: number;
+      if (shot === 'perto') {
+        // No enquadramento fechado, ancora as camadas visíveis ao redor do alvo da câmera.
+        const tx = look.target.x;
+        const tz = look.target.z;
+        const closeSpans: Record<Layer, [from: number, to: number, y: number]> = {
+          capa: [start - plan.wall, concrete!, plan.total],
+          malha: [Math.max(concrete!, start), mesh!, plan.fillHeight + COVER / 2],
+          enchimento: [Math.max(concrete!, start), filling! - SETTLE, plan.fillHeight],
+          vigota: [Math.max(concrete!, start), joists === 1 ? plan.span / 2 : -99, BASE],
+        };
+        const [from, to, layerY] = closeSpans[layer];
+        if (to - from < 0.12) return null;
+        y = layerY;
+        const zRanges: Record<Layer, [number, number]> = {
+          capa: [Math.max(from, tz - 0.77), Math.min(to - 0.08, tz - 0.3)],
+          malha: [Math.max(from, tz - 0.22), Math.min(to, tz + 0.43)],
+          enchimento: [Math.max(from, tz - 0.1), Math.min(to, tz + 0.45)],
+          vigota: [Math.max(from, tz + 0.05), Math.min(to, tz + 0.55)],
+        };
+        const [zf, zt] = zRanges[layer];
+        z = zt > zf ? (zf + zt) / 2 : clamp(tz, from, to);
+        x =
+          layer === 'vigota'
+            ? near(plan.joists.x, tx - 0.28)
+            : layer === 'enchimento'
+              ? near(
+                  plan.rows.map((row) => row.x),
+                  tx - 0.05,
+                )
+              : layer === 'malha'
+                ? tx + 0.28
+                : tx + 0.12;
+      } else {
+        // Cada nome fica no meio do trecho em que a camada está à vista.
+        const spans: Record<Layer, [from: number, to: number, y: number, x: number]> = {
+          capa: [start - plan.wall, concrete!, plan.total, 0.16],
+          malha: [Math.max(concrete!, start), mesh!, plan.fillHeight + COVER / 2, 0.3],
+          enchimento: [Math.max(mesh!, concrete!, start), filling! - SETTLE, plan.fillHeight, 0.02],
+          vigota: [
+            Math.max(filling! - SETTLE, mesh!, concrete!, start),
+            joists === 1 ? plan.span / 2 : -99,
+            BASE,
+            -0.26,
+          ],
+        };
+        const [from, to, layerY, side] = spans[layer];
+        if (to - from < 0.12) return null;
+        y = layerY;
+        z = (from + to) / 2;
+        x =
+          layer === 'vigota'
+            ? near(plan.joists.x, side * plan.width)
+            : layer === 'enchimento'
+              ? near(
+                  plan.rows.map((row) => row.x),
+                  side * plan.width,
+                )
+              : side * plan.width;
+      }
+      projected.set(x, y, z).project(camera);
       if (projected.z > 1 || Math.abs(projected.x) > 1 || Math.abs(projected.y) > 1) return null;
       return {
         x: ((projected.x + 1) / 2) * canvas.clientWidth,

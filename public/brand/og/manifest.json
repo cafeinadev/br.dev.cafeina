@@ -81,9 +81,9 @@
     },
     "lab-laje": {
       "route": "/lab/laje/",
-      "file": "lab-laje.2e7c623c4e.jpg",
-      "sha256": "2e7c623c4e2946f34cdca27a8ae1d0aa7936f47824faf14e2c08b02d53475f65",
-      "input": "036b0219f571948d16dcad114c4046299566e35dab7e85a7caaaaaa035d588ef"
+      "file": "lab-laje.3eb19f8e48.jpg",
+      "sha256": "3eb19f8e4844057c62cc84e29d30af7c895b159c4d8cbf1a9badffa6c26c7c9d",
+      "input": "f8c25e2fe6287685323eb20c6e4514991de5d69c807eb9e3b0df8c67220d1b07"
     },
     "lab-native": {
       "route": "/lab/native/",

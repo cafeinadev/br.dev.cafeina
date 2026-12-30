@@ -213,11 +213,13 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 
 ### Laje em camadas (/lab/laje/)
 https://design-system.cafeina.dev.br/lab/laje/
-Uma laje pré-moldada montada peça por peça em 3D: escolha o vão e a largura e veja quantas vigotas, lajotas e quanto concreto vão nela.
+Configure sua laje pré-moldada treliçada em 3D, compare lajota cerâmica e EPS e gere uma proposta técnica em PDF A4 pronta para assinar.
 Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Monte a laje: https://design-system.cafeina.dev.br/lab/laje/#laje
-- Como a laje é feita: https://design-system.cafeina.dev.br/lab/laje/#etapas
+- Como a laje é feita, camada por camada: https://design-system.cafeina.dev.br/lab/laje/#jornada
+- Qual enchimento escolher?: https://design-system.cafeina.dev.br/lab/laje/#comparativo
+- Emita sua proposta em PDF pronta para assinar: https://design-system.cafeina.dev.br/lab/laje/#proposta
 
 ### Engineering (/engineering/)
 https://design-system.cafeina.dev.br/engineering/

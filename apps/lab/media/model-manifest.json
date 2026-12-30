@@ -5,7 +5,7 @@
     "script": "scripts/model-build.mjs",
     "sha256": "c6b6a810bbc6e11cca72bf90dbcce2f80cf6961edcf374dde6bcff35fcc32639"
   },
-  "generatedAt": "2026-12-30T18:17:08Z",
+  "generatedAt": "2026-12-30T19:29:53Z",
   "tools": {
     "blender": "5.3.1",
     "gltfpack": "1.3.0",
@@ -756,8 +756,8 @@
       "role": "pôster da laje em camadas",
       "width": 1280,
       "height": 720,
-      "bytes": 54994,
-      "sha256": "48659fb572e160f1d190ca07a575a0cb65a52a8fe445281fa8122063f691175a",
+      "bytes": 76448,
+      "sha256": "1eb3d9750e8b52d1673eb09996258ed5a82412fc0223156f66eeca50a4541437",
       "builtOn": {
         "node": "v26.15.0",
         "platform": "darwin-arm64",
