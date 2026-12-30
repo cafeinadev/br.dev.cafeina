@@ -29,7 +29,8 @@ test('captures tokens, treatments, shaders, art directions and skills', () => {
     'motion',
   ]);
   assert.ok(registry.tokens.contrastAudit.every((c) => c.ratio >= 4.5));
-  assert.equal(registry.typographyTreatments.length, 10);
+  assert.equal(registry.typographyTreatments.length, 11);
+  assert.ok(registry.typographyTreatments.some((t) => t.id === 'blur-reveal'));
   assert.deepEqual(
     registry.shaders.map((s) => s.id),
     [

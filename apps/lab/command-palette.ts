@@ -132,8 +132,8 @@ const ROUTES: CmdItem[] = [
     id: 'r-typ',
     category: 'route',
     title: 'Kinetic Typography (/lab/typography/)',
-    meta: '10 tratamentos tipográficos editáveis',
-    keywords: 'friends intl segmenter scramble',
+    meta: '11 tratamentos tipográficos editáveis',
+    keywords: 'friends intl segmenter scramble blur reveal focus',
     href: '/lab/typography/',
   },
   {

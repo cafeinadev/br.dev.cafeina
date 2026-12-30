@@ -96,7 +96,7 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 
 ### Kinetic Typography (/lab/typography/)
 https://design-system.cafeina.dev.br/lab/typography/
-Rota dedicada do Kinetic Typography Studio (Design System 2.9): dez tratamentos tipográficos em Friends com código reutilizável sem dependências.
+Rota dedicada do Kinetic Typography Studio (Design System 2.9): onze tratamentos tipográficos em Friends com código reutilizável sem dependências.
 Orçamento HTML + CSS: 60 kB raw / 12 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Kinetic Typography Studio: https://design-system.cafeina.dev.br/lab/typography/#kinetic-typography
@@ -298,6 +298,7 @@ Contraste auditado (WCAG):
 ## Tratamentos tipográficos (Kinetic Typography)
 
 - Split Text (split)
+- Blur Reveal (blur-reveal)
 - Mask Reveal (mask-reveal)
 - Text Scramble (scramble)
 - Marquee (marquee)

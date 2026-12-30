@@ -706,7 +706,7 @@
       "url": "https://design-system.cafeina.dev.br/lab/typography/",
       "entry": "apps/lab/typography/index.html",
       "title": "Kinetic Typography",
-      "description": "Rota dedicada do Kinetic Typography Studio (Design System 2.9): dez tratamentos tipográficos em Friends com código reutilizável sem dependências.",
+      "description": "Rota dedicada do Kinetic Typography Studio (Design System 2.9): onze tratamentos tipográficos em Friends com código reutilizável sem dependências.",
       "sections": [
         {
           "id": "kinetic-typography",
@@ -1263,6 +1263,10 @@
     {
       "id": "split",
       "label": "Split Text"
+    },
+    {
+      "id": "blur-reveal",
+      "label": "Blur Reveal"
     },
     {
       "id": "mask-reveal",
