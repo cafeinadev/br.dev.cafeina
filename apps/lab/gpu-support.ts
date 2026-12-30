@@ -10,6 +10,25 @@ export async function webGpuUnavailableReason(): Promise<string | null> {
 }
 
 /**
+ * Espera o navegador aceitar WebGL2, por até 1,5 s. Quando o WebGPU derruba o processo da GPU, o
+ * navegador o reabre em algumas dezenas de milissegundos, e até lá getContext('webgl2') devolve
+ * null. Sem esta espera, a cena desistia do WebGL2 e ficava no pôster. Cada tentativa usa um canvas
+ * descartável. Devolve false se o WebGL2 não vier.
+ */
+export async function webgl2Ready(): Promise<boolean> {
+  const limit = performance.now() + 1500;
+  for (;;) {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (gl && !gl.isContextLost()) {
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return true;
+    }
+    if (performance.now() >= limit) return false;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
+
+/**
  * O navegador desenha sem placa de vídeo (SwiftShader, llvmpipe)? As cenas pesadas usam isso para
  * baixar a resolução e a sombra; com GPU a qualidade é sempre a cheia.
  */

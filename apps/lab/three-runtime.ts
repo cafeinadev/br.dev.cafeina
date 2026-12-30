@@ -27,6 +27,8 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 // Mesmos painéis dos pôsteres do Blender: as faixas compridas desenham o brilho do esmalte.
 import lights from './studio-lights.json';
 
+import { webgl2Ready } from './gpu-support';
+
 export { isSoftwareGpu } from './gpu-support';
 
 export type Backend = 'WebGPU' | 'WebGL2';
@@ -59,6 +61,7 @@ export async function createRenderer(
   /** false quando o controlador da página já define a resolução do canvas. */
   fit = true,
 ): Promise<{ renderer: WebGPURenderer; backend: Backend }> {
+  if (forceWebGL && !(await webgl2Ready())) throw new Error('este navegador não abriu WebGL2');
   const renderer = new WebGPURenderer({ canvas, antialias: true, alpha: true, forceWebGL });
   await renderer.init();
   if (fit) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));

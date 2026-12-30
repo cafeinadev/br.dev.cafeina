@@ -9,7 +9,7 @@
  * que ainda respondem aos controles.
  */
 import textUrl from './media/sdf-text.png';
-import { reportBackend, webGpuUnavailableReason } from './gpu-support';
+import { reportBackend, webgl2Ready, webGpuUnavailableReason } from './gpu-support';
 import { SDF_STUDIO_SHADER } from './sdf-studio-shaders';
 import { GLSL_VERTEX, glUniforms, toGlsl, uniformFloats } from './shader-source';
 import type { SdfStudioGpuRenderer } from './sdf-studio-gpu';
@@ -311,8 +311,10 @@ export async function mountSdfStudio(section: HTMLElement): Promise<void> {
     toggle.textContent = playing && !reduced.matches ? 'Pausar animação' : 'Animar';
   };
 
-  const fallBackToGl = (reason: string) => {
+  const fallBackToGl = async (reason: string) => {
     if (active.backend !== 'WebGPU') return;
+    stop();
+    await webgl2Ready();
     stop();
     active.dispose();
     const next = createGl((canvas = swapCanvas(canvas!)), text);
