@@ -388,6 +388,7 @@
     "modelBytes": 3145728,
     "optInVendorPrefixes": ["gsap-", "ScrollTrigger-"],
     "forbiddenInitialModules": [
+      "agent-tools",
       "ai-inspector",
       "ai-matrix",
       "ar-scene",

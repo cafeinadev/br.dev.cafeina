@@ -1099,6 +1099,10 @@
         {
           "id": "html-vivo",
           "title": "Uma página dentro da cena"
+        },
+        {
+          "id": "agentes",
+          "title": "Um agente também usa esta página."
         }
       ],
       "area": "creative-lab",
@@ -1523,6 +1527,7 @@
         "lazyModuleRawBytes": 25000,
         "lazyModuleGzipBytes": 9000,
         "forbiddenInitialModules": [
+          "agent-tools",
           "ai-inspector",
           "ai-matrix",
           "ar-scene",

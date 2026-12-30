@@ -359,6 +359,19 @@ A rota `/lab/html-vivo/` põe um formulário HTML de verdade na tela de um compu
 - **Controles:** arrastar ou as setas giram, `Enter` aproxima da tela e `Esc` volta à mesa. Pelo `Tab`, a câmera se aproxima do campo em foco.
 - **Economia:** o chunk `html-canvas-scene` e os modelos só chegam depois do clique, e a cena pausa fora da viewport e com a aba oculta. Com `prefers-reduced-motion`, a câmera muda de lugar sem deslizar.
 
+### Página pronta para agentes de IA (WebMCP)
+
+A seção `#agentes` de `/lab/html-vivo/` deixa um agente de IA mexer na caneca pelos mesmos controles que a pessoa usa. O [WebMCP](https://developer.chrome.com/docs/ai/webmcp) ainda é uma proposta em teste, no Chrome a partir do 149.
+
+- **Quatro ações:** `ver-caneca`, `personalizar-caneca` e `mostrar-em-3d` são registradas por `apps/lab/agent-tools.ts`. `preparar-pedido` é um formulário HTML com `toolname`, `tooldescription` e `toolparamdescription`: o agente preenche, e só o clique da pessoa confirma. É uma demonstração, sem venda nem envio.
+- **Registro na chegada:** um agente não rola a página. Com `document.modelContext`, o módulo é baixado logo na carga. Nos outros navegadores ele espera a seção se aproximar. O 3D só é baixado quando `mostrar-em-3d` é chamada.
+- **Erros:** o Chrome esconde do agente a mensagem de uma exceção. Por isso cada ação valida a entrada e devolve o motivo em `erro`.
+- **Diário:** cada chamada aparece na página com quem pediu, o que pediu e o resultado, sempre como texto.
+- **Demonstração:** o botão roda as mesmas funções num roteiro fixo, sem IA, em qualquer navegador.
+- **Quando a proposta mudar:** o rascunho de 29/12/2026 troca `document.modelContext` por `window.toolManager`, que o Chromium 159 ainda não tem. O registro fica em `registerAll`; os eventos `toolactivated` e `toolcancel` do formulário também usam o nome atual.
+- **Ligar para visitantes:** hoje cada pessoa precisa da opção `chrome://flags/#enable-webmcp-testing`. Um token do [origin trial](https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241) para `lab.cafeina.dev.br` dispensa isso.
+- **Testes:** `tests/agents.spec.ts` liga o WebMCP no Chromium e chama as ações pela API do navegador.
+
 ### Som espacial (Web Audio)
 
 Camada sonora opcional das experiências imersivas, evolução do Sonic Lab: 0 KB de áudio, tudo sintetizado e posicionado por `PannerNode` em HRTF (`apps/lab/spatial-audio.ts`).

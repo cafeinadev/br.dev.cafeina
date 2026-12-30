@@ -8,9 +8,24 @@ import type { Effect, Finish, HtmlScene, Shot } from './html-canvas-scene';
 import { dissolve, overlay } from './poster-dissolve';
 
 const COMPUTER_URL = new URL('./media/computador.glb', import.meta.url).href;
+/** O que as ferramentas de agente (agent-tools.ts) leem e mudam: os mesmos controles da página. */
+export interface MugState {
+  nome: string;
+  cor: Finish;
+  luz: boolean;
+  cena: 'fechada' | 'aberta';
+  vista: Shot;
+}
+export interface MugStage {
+  state(): MugState;
+  customize(next: Partial<Pick<MugState, 'nome' | 'cor' | 'luz'>>): void;
+  /** Abre a cena, se for preciso, e enquadra. Devolve o motivo quando ela não abre. */
+  show(shot?: Shot, yaw?: number): Promise<string>;
+}
+
 const MUG_URL = new URL('./media/caneca.glb', import.meta.url).href;
 
-export function mountHtmlCanvas(section: HTMLElement): void {
+export function mountHtmlCanvas(section: HTMLElement): MugStage {
   const $ = <T extends Element>(selector: string) => section.querySelector<T>(selector)!;
   const layout = $<HTMLElement>('#hv-layout');
   const stage = $<HTMLElement>('#hv-stage');
@@ -27,6 +42,8 @@ export function mountHtmlCanvas(section: HTMLElement): void {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let scene: HtmlScene | null = null;
   let inView = true;
+  let failure = '';
+  let opening: Promise<void> | null = null;
 
   const say = (text: string) => (status.textContent = text);
   const finish = () => new FormData(page).get('cor') as Finish;
@@ -148,6 +165,7 @@ export function mountHtmlCanvas(section: HTMLElement): void {
       label.hidden = canvas.hidden = loadBtn.hidden = true;
       const why = error instanceof Error ? error.message : 'a cena não abriu';
       reportBackend('poster', why);
+      failure = why;
       say(`Imagem estática: ${why}.`);
       return;
     } finally {
@@ -161,6 +179,8 @@ export function mountHtmlCanvas(section: HTMLElement): void {
     bind(canvas);
     apply();
     sync();
+    // O formulário saiu de baixo do palco: a página encolheu, e a cena podia ficar acima da tela.
+    stage.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     dissolve(poster, canvas, reduced.matches);
     loadBtn.hidden = true;
     shotBtn.hidden = effects.hidden = false;
@@ -175,7 +195,8 @@ export function mountHtmlCanvas(section: HTMLElement): void {
   };
 
   loadBtn.hidden = false;
-  loadBtn.addEventListener('click', () => void load());
+  const open = () => (opening ??= load());
+  loadBtn.addEventListener('click', () => void open());
   shotBtn.addEventListener('click', () => setShot(scene?.shot() === 'tela' ? 'mesa' : 'tela'));
   effects.addEventListener('change', (event) =>
     scene?.setEffect((event.target as HTMLInputElement).value as Effect),
@@ -187,4 +208,27 @@ export function mountHtmlCanvas(section: HTMLElement): void {
   }).observe(stage);
   document.addEventListener('visibilitychange', sync);
   apply();
+
+  return {
+    state: () => ({
+      nome: name.value.trim(),
+      cor: finish(),
+      luz: light.checked,
+      cena: scene ? 'aberta' : 'fechada',
+      vista: scene?.shot() ?? 'mesa',
+    }),
+    customize({ nome, cor, luz }) {
+      if (nome !== undefined) name.value = nome;
+      if (cor) page.querySelector<HTMLInputElement>(`[name="cor"][value="${cor}"]`)!.checked = true;
+      if (luz !== undefined) light.checked = luz;
+      apply();
+    },
+    async show(shot, yaw) {
+      await open();
+      if (!scene) return failure;
+      if (shot) setShot(shot);
+      if (yaw !== undefined) turn(yaw);
+      return '';
+    },
+  };
 }
