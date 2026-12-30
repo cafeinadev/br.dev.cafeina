@@ -196,6 +196,14 @@ const EXPERIMENTS: CmdItem[] = [
     href: '/lab/ai-studio/#model-inspector',
   },
   {
+    id: 'e-local-depth',
+    category: 'experiment',
+    title: 'Luz na sua foto (#local-depth)',
+    meta: 'Profundidade calculada na sua GPU, sem enviar a imagem',
+    keywords: 'pilar d ia local webgpu foto privacidade depth anything relighting',
+    href: '/lab/ai-studio/#local-depth',
+  },
+  {
     id: 'e-estate-search',
     category: 'experiment',
     title: 'Busca com mapa (#real-estate-search)',

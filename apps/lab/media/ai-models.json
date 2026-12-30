@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "issue": 211,
+  "models": [
+    {
+      "id": "depth-anything-v2-small-int8",
+      "localPath": "inputs/models/depth-anything-v2-small-int8.bin",
+      "key": "models/depth-anything-v2-small-int8.9d98ba6cd1f3.bin",
+      "url": "https://media.cafeina.dev.br/models/depth-anything-v2-small-int8.9d98ba6cd1f3.bin",
+      "bytes": 25201268,
+      "sha256": "9d98ba6cd1f3c02ffbcd04ffc90a248e64e8ded2215687505f07cd4e0b49d9ad",
+      "contentType": "application/octet-stream",
+      "hosted": "r2",
+      "generator": "scripts/depth/web_model.py",
+      "source": {
+        "repo": "depth-anything/Depth-Anything-V2-Small-hf",
+        "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+        "file": "model.safetensors",
+        "bytes": 99173660,
+        "sha256": "3152477ce0d8d6978d76b995120de97cb5b928701fd0f817769f59e249a16b70",
+        "license": "Apache-2.0"
+      }
+    }
+  ]
+}

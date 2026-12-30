@@ -935,6 +935,10 @@
         {
           "id": "model-inspector",
           "title": "Inspetor Multimodelo"
+        },
+        {
+          "id": "local-depth",
+          "title": "Luz na sua foto, sem enviar nada"
         }
       ],
       "area": "creative-lab",
@@ -1548,6 +1552,7 @@
           "hero-rings",
           "canvas-renderer",
           "depth-parallax",
+          "local-depth",
           "commerce-studio",
           "ai-matrix",
           "ai-inspector",

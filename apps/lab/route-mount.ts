@@ -54,7 +54,7 @@ export function initCommandPaletteHotkey(): void {
 }
 
 export function observeSections(
-  loaders: Record<string, (section: HTMLElement) => Promise<void>>,
+  loaders: Record<string, (section: HTMLElement) => Promise<unknown>>,
 ): void {
   initCommandPaletteHotkey();
   const io = new IntersectionObserver(

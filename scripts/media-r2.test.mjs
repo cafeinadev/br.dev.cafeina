@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {
   buildPutArgs,
   expectedKey,
+  loadAiModelsManifest,
   loadModelsManifest,
   loadVideosManifest,
+  validateAiModelsManifest,
   validateModelsManifest,
   validateVideosManifest,
   verifyVideoResponse,
@@ -113,4 +115,19 @@ test('manifesto de modelos USDZ usa a mesma validação, com chave e tipo própr
   assert.match(bad({ hosted: 'local' }), /arquivo local ausente/);
   const response = new Response('', { headers: { 'content-type': 'video/mp4' } });
   assert.ok(verifyVideoResponse(hosted[0], response).some((e) => e.includes('content-type')));
+});
+
+test('modelo de IA do navegador exige licença comercial, origem fixada e teto próprio (#211)', () => {
+  const { publicOrigin } = loadVideosManifest();
+  const { models } = loadAiModelsManifest();
+  const hosted = models.map((model) => ({ ...model, hosted: 'r2', localPath: 'ausente.bin' }));
+  assert.deepEqual(validateAiModelsManifest({ models: hosted }, publicOrigin), []);
+  for (const model of models)
+    assert.equal(model.key, `models/${model.id}.${model.sha256.slice(0, 12)}.bin`);
+  const bad = (change) =>
+    validateAiModelsManifest({ models: [{ ...hosted[0], ...change }] }, publicOrigin).join(' ');
+  const { source } = hosted[0];
+  assert.match(bad({ source: { ...source, license: 'CC-BY-NC-4.0' } }), /licença fora da lista/);
+  assert.match(bad({ source: { ...source, revision: 'main' } }), /revisão/);
+  assert.match(bad({ bytes: 32 * 1024 * 1024 + 1 }), /acima do teto/);
 });
