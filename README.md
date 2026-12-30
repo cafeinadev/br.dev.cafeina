@@ -225,7 +225,7 @@ As canecas e o copo de `/lab/spatial/#product-ar` e as plantas de `/lab/real-est
 - **Escala:** `creative/3d/realidade-aumentada.json` converte cada modelo para metros. O gerador e o WebXR leem o mesmo arquivo.
 - **Gerar os `.usdz`:** `npm run ar:build` lê os `.glb` publicados, monta as plantas com a geometria da maquete (`apps/lab/estate-3d-model.ts`), assa a oclusão no Blender e escreve os arquivos em `apps/lab/media/ar/`. Precisa do mesmo Blender e do `basisu` do `model:build` e leva cerca de 12 minutos; `-- --only <id>` refaz um só. As miniaturas ficam no Git e os `.usdz` não.
 - **Quando refazer:** `models.json` guarda o hash de tudo o que entra em cada modelo, e o `doctor` falha se uma caneca, um móvel ou uma medida da planta mudar sem um `.usdz` novo. Se a mudança não altera a saída, rode `npm run ar:build -- --manifest-only`.
-- **Publicar:** siga os passos de [Vídeos no Cloudflare R2](#vídeos-no-cloudflare-r2) com `npm run media:upload -- --only <id>`. A chave é `models/<id>.<12 primeiros caracteres do SHA-256>.usdz`, o tipo é `model/vnd.usdz+zip` e o teto é de 8 MiB. O cache imutável de `/models/*` vem do cabeçalho enviado com o arquivo ou de uma regra igual à de `/videos/*`.
+- **Publicar:** siga os passos de [Vídeos no Cloudflare R2](#vídeos-no-cloudflare-r2) com `npm run media:upload -- --only <id>`. A chave é `models/<id>.<12 primeiros caracteres do SHA-256>.usdz`, o tipo é `model/vnd.usdz+zip` e o teto é de 8 MiB. O cache imutável vem da mesma regra dos vídeos.
 - **Testes:** `tests/ar.spec.ts` emula um Android com o [IWER](https://github.com/meta-quest/immersive-web-emulation-runtime) e confere os pixels desenhados. A câmera, o encaixe na mesa e o Quick Look só dá para conferir num aparelho.
 
 ### Filme quadro a quadro (WebCodecs)
@@ -383,7 +383,7 @@ Em `/lab/real-estate/`, a vertical imobiliária (#175) junta uma busca com mapa 
 
 Os vídeos do Lab ficam fora do Git, no bucket R2 `cafeina-media`, e são servidos por `https://media.cafeina.dev.br` (#194). `apps/lab/media/videos.json` registra cada um: chave, URL, bytes, SHA-256, dimensões e duração. O pôster e as legendas continuam no repositório.
 
-**Configuração no Cloudflare:** a conta é a de `accountId` no manifesto. O bucket usa o domínio próprio `media.cafeina.dev.br` (TLS 1.2 ou mais novo), e o CORS libera `GET`, `HEAD` e `Range` para os domínios listados em `cors`. O cache imutável de `/videos/*` vem de uma Response Header Transform Rule na zona `cafeina.dev.br`.
+**Configuração no Cloudflare:** a conta é a de `accountId` no manifesto. O bucket usa o domínio próprio `media.cafeina.dev.br` (TLS 1.2 ou mais novo), e o CORS libera `GET`, `HEAD` e `Range` para os domínios listados em `cors`. O cache imutável de `/videos/*` e `/models/*` vem de uma Response Header Transform Rule na zona `cafeina.dev.br`.
 
 **Para publicar um vídeo novo:**
 
