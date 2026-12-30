@@ -209,6 +209,7 @@ Uma página de verdade na tela de um computador 3D: digite, selecione o texto e 
 Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Uma página dentro da cena: https://design-system.cafeina.dev.br/lab/html-vivo/#html-vivo
+- Um agente também usa esta página.: https://design-system.cafeina.dev.br/lab/html-vivo/#agentes
 
 ### Engineering (/engineering/)
 https://design-system.cafeina.dev.br/engineering/

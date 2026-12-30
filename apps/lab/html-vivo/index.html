@@ -53,6 +53,7 @@
           <p class="experience-index__label" id="html-vivo-nav-hub">HTML-in-Canvas</p>
           <div class="experience-index__links">
             <a href="/lab/">← Todos os estúdios (/lab/)</a>
+            <a href="#agentes">Um agente usa esta página</a>
             <a href="/engineering/#orcamentos">Orçamentos de rota</a>
           </div>
         </div>
@@ -82,6 +83,7 @@
               aria-label="Cena 3D com um computador e uma caneca. Setas giram, Enter aproxima da tela e Esc volta à mesa."
               hidden
             ></canvas>
+            <p class="hv-agent" id="hv-agent" aria-hidden="true" hidden></p>
           </div>
           <form class="hv-page" id="hv-page" aria-labelledby="hv-page-title">
             <header class="hv-page__bar">
@@ -166,6 +168,103 @@
             </dd>
           </div>
         </dl>
+      </section>
+
+      <section class="ag" id="agentes" aria-labelledby="ag-title">
+        <header class="ag-intro">
+          <h2 id="ag-title">Um agente também usa esta página.</h2>
+          <p>
+            Com o
+            <a href="https://developer.chrome.com/docs/ai/webmcp" lang="en">WebMCP</a>, o site diz a
+            um agente de IA o que dá para fazer aqui. O agente não precisa adivinhar onde clicar:
+            ele chama uma ação, e a caneca muda na sua frente.
+          </p>
+          <p class="experiment__note" id="ag-support">
+            As ações dependem de JavaScript e de um navegador com WebMCP.
+          </p>
+          <button type="button" class="ag-play" id="ag-play" hidden>Ver uma demonstração</button>
+        </header>
+        <div class="ag-layout">
+          <div>
+            <h3>O que o agente pode fazer</h3>
+            <dl class="ag-tools">
+              <div>
+                <dt><code>ver-caneca</code></dt>
+                <dd>Lê o nome, a cor e a luz de agora. Não muda nada.</dd>
+              </div>
+              <div>
+                <dt><code>personalizar-caneca</code></dt>
+                <dd>Troca o nome, a cor ou a luz, no mesmo formulário que você usa.</dd>
+              </div>
+              <div>
+                <dt><code>mostrar-em-3d</code></dt>
+                <dd>Abre a cena, gira e aproxima.</dd>
+              </div>
+              <div>
+                <dt><code>preparar-pedido</code></dt>
+                <dd>Preenche o pedido abaixo e para. Quem confirma é você.</dd>
+              </div>
+            </dl>
+            <form
+              class="ag-order"
+              id="ag-order"
+              aria-labelledby="ag-order-title"
+              toolname="preparar-pedido"
+              tooldescription="Preenche o pedido de demonstração com a caneca que está na tela. A pessoa confere os campos e confirma no botão. Nada é vendido nem enviado."
+            >
+              <h3 id="ag-order-title">Pedido de demonstração</h3>
+              <label
+                >Quantas canecas
+                <input
+                  type="number"
+                  name="quantidade"
+                  id="ag-amount"
+                  min="1"
+                  max="500"
+                  value="1"
+                  required
+                  toolparamdescription="Quantidade de canecas, de 1 a 500."
+                />
+              </label>
+              <label
+                >Observação
+                <input
+                  name="observacao"
+                  id="ag-note"
+                  maxlength="120"
+                  autocomplete="off"
+                  toolparamdescription="Recado opcional sobre o pedido, com até 120 caracteres."
+                />
+              </label>
+              <button type="submit" id="ag-confirm">Confirmar pedido</button>
+              <p class="experiment__note" id="ag-order-status" role="status">
+                É só uma demonstração: nada é vendido nem enviado.
+              </p>
+            </form>
+          </div>
+          <div class="ag-diary">
+            <h3 id="ag-log-title">O que já foi feito</h3>
+            <div class="ag-log" id="ag-log" role="log" aria-labelledby="ag-log-title" tabindex="0">
+              <ol>
+                <li class="ag-log__empty">Nenhuma ação ainda.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+        <details>
+          <summary>Testar com um agente de verdade</summary>
+          <p>
+            O WebMCP ainda é uma proposta em teste e pode mudar. No Chrome 149 ou mais novo, ligue
+            <code>chrome://flags/#enable-webmcp-testing</code>, reabra o navegador e volte a esta
+            página. A extensão
+            <a
+              href="https://chromewebstore.google.com/detail/model-context-tool-inspec/gbpdfapgefenggkahomfgkhfehlcenpd"
+              lang="en"
+              >Model Context Tool Inspector</a
+            >
+            lista as ações e, com uma chave do Gemini, deixa você pedir em português.
+          </p>
+        </details>
       </section>
     </main>
     <!-- @include partials/studio-footer.html -->

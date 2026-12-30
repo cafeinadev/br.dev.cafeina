@@ -172,6 +172,14 @@ const ROUTES: CmdItem[] = [
 
 const EXPERIMENTS: CmdItem[] = [
   {
+    id: 'e-agents',
+    category: 'experiment',
+    title: 'Página pronta para agentes de IA (#agentes)',
+    meta: 'Um agente personaliza a caneca pelo WebMCP',
+    keywords: 'webmcp mcp agente ia ferramentas caneca pedido chrome',
+    href: '/lab/html-vivo/#agentes',
+  },
+  {
     id: 'e-native',
     category: 'experiment',
     title: 'Demos de CSS nativo (#css-nativo)',
