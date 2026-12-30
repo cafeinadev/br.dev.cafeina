@@ -69,6 +69,7 @@ export interface SlabScene {
   /** Recua as camadas para mostrar o que há embaixo. */
   setCut(on: boolean): void;
   setShot(shot: Shot): void;
+  setCamera(next: { yaw: number; pitch: number; distanceScale?: number; shot?: Shot }): void;
   view(): SlabView;
   setView(next: Partial<SlabView>): void;
   /** Ponto da camada em pixels do canvas, ou null se ela não aparece. */
@@ -811,6 +812,20 @@ export async function createSlabScene(
       goal.yaw = next === 'perto' ? 24 : HOME.yaw;
       goal.pitch = next === 'perto' ? 24 : HOME.pitch;
       // O caminho mais curto até o giro de destino.
+      view.yaw = goal.yaw + ((((view.yaw - goal.yaw) % 360) + 540) % 360) - 180;
+      travelling = true;
+      if (options.still()) {
+        arrive();
+        Object.assign(view, { yaw: goal.yaw, pitch: goal.pitch, zoom: 1 });
+      }
+      request();
+    },
+    setCamera(next) {
+      shot = next.shot ?? 'inteira';
+      aim();
+      if (next.distanceScale) goal.distance *= next.distanceScale;
+      goal.yaw = next.yaw;
+      goal.pitch = clamp(next.pitch, ...PITCH);
       view.yaw = goal.yaw + ((((view.yaw - goal.yaw) % 360) + 540) % 360) - 180;
       travelling = true;
       if (options.still()) {

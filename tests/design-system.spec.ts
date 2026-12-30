@@ -3732,5 +3732,13 @@ test.describe('Laje em camadas (/lab/laje/)', () => {
     expect(pdfText).toContain('Construtora Horizonte');
     await expect(page.locator('#lj-post-actions')).toBeVisible();
     expect((await new AxeBuilder({ page }).include('#proposta').analyze()).violations).toEqual([]);
+    await page.locator('[data-jump-stage="3"]').click();
+    await expect(page.locator('#lj-story-stage')).toHaveAttribute(
+      'data-backend',
+      /^(WebGPU|WebGL2)$/,
+      { timeout: 45_000 },
+    );
+    await expect(page.locator('#lj-story-hud')).toHaveText('Etapa 3 de 5 · Enchimento');
+    expect((await new AxeBuilder({ page }).include('#jornada').analyze()).violations).toEqual([]);
   });
 });

@@ -274,88 +274,43 @@
         <div class="lj-story-head">
           <h2 id="lj-story-title">Como a laje é feita, camada por camada</h2>
           <p class="lj-note">
-            Role pelas cinco etapas da obra para ver o corte técnico da laje pré-moldada se montar
-            sem precisar carregar o 3D.
+            Role pelas cinco etapas da obra e acompanhe a montagem real em 3D, com câmera dedicada
+            para cada camada e as mesmas medidas escolhidas acima.
           </p>
         </div>
         <div class="lj-story-grid">
           <div class="lj-story-visual">
-            <figure class="lj-diagram">
-              <svg
-                viewBox="0 0 480 280"
-                role="img"
-                aria-labelledby="lj-svg-title lj-svg-desc"
-              >
-                <title id="lj-svg-title">Corte técnico em cinco camadas da laje pré-moldada</title>
-                <desc id="lj-svg-desc">
-                  Diagrama vetorial mostrando paredes de apoio, escoras com guia, vigotas
-                  treliçadas, blocos de enchimento, tela de aço Q61 e capa de concreto de 4 cm.
-                </desc>
-                <rect x="0" y="0" width="480" height="280" rx="12" class="svg-bg" />
-                <!-- Paredes de apoio -->
-                <g class="svg-walls">
-                  <rect x="24" y="138" width="42" height="122" rx="2" />
-                  <rect x="414" y="138" width="42" height="122" rx="2" />
-                  <line x1="16" y1="260" x2="464" y2="260" class="svg-floor" />
-                </g>
-                <!-- 1. Escoras -->
-                <g id="svg-escoras" class="svg-layer">
-                  <rect x="74" y="140" width="332" height="12" rx="2" class="svg-wood" />
-                  <rect x="136" y="152" width="10" height="108" class="svg-prop" />
-                  <rect x="235" y="152" width="10" height="108" class="svg-prop" />
-                  <rect x="334" y="152" width="10" height="108" class="svg-prop" />
-                  <text x="240" y="248" text-anchor="middle" class="svg-label">1. Escoras + guia</text>
-                </g>
-                <!-- 2. Vigotas treliçadas -->
-                <g id="svg-vigotas" class="svg-layer">
-                  <rect x="48" y="122" width="48" height="16" rx="2" class="svg-joist" />
-                  <rect x="180" y="122" width="48" height="16" rx="2" class="svg-joist" />
-                  <rect x="312" y="122" width="48" height="16" rx="2" class="svg-joist" />
-                  <rect x="384" y="122" width="48" height="16" rx="2" class="svg-joist" />
-                  <path
-                    d="M60 122 L72 86 L84 122 M192 122 L204 86 L216 122 M324 122 L336 86 L348 122 M396 122 L408 86 L420 122"
-                    class="svg-truss"
-                  />
-                  <text x="72" y="170" text-anchor="middle" class="svg-label">2. Vigotas</text>
-                </g>
-                <!-- 3. Enchimento -->
-                <g id="svg-enchimento" class="svg-layer">
-                  <rect x="96" y="88" width="84" height="44" rx="3" class="svg-fill" />
-                  <rect x="228" y="88" width="84" height="44" rx="3" class="svg-fill" />
-                  <rect x="360" y="88" width="24" height="44" rx="2" class="svg-fill" />
-                  <line x1="114" y1="100" x2="162" y2="100" class="svg-fill-line" />
-                  <line x1="114" y1="118" x2="162" y2="118" class="svg-fill-line" />
-                  <line x1="246" y1="100" x2="294" y2="100" class="svg-fill-line" />
-                  <line x1="246" y1="118" x2="294" y2="118" class="svg-fill-line" />
-                  <text x="138" y="114" text-anchor="middle" class="svg-label-dark">3. Enchimento</text>
-                </g>
-                <!-- 4. Nervura e tela Q61 -->
-                <g id="svg-malha" class="svg-layer">
-                  <line x1="36" y1="74" x2="444" y2="74" class="svg-mesh" />
-                  <circle cx="80" cy="74" r="3" class="svg-mesh-dot" />
-                  <circle cx="140" cy="74" r="3" class="svg-mesh-dot" />
-                  <circle cx="200" cy="74" r="3" class="svg-mesh-dot" />
-                  <circle cx="260" cy="74" r="3" class="svg-mesh-dot" />
-                  <circle cx="320" cy="74" r="3" class="svg-mesh-dot" />
-                  <circle cx="380" cy="74" r="3" class="svg-mesh-dot" />
-                  <text x="364" y="64" text-anchor="middle" class="svg-label-accent">4. Tela Q61</text>
-                </g>
-                <!-- 5. Concreto -->
-                <g id="svg-concreto" class="svg-layer">
-                  <path
-                    d="M24 54 H456 V88 H384 V122 H360 V88 H312 V122 H228 V88 H180 V122 H96 V88 H24 Z"
-                    class="svg-concrete"
-                  />
-                  <text x="148" y="42" text-anchor="middle" class="svg-label">5. Concreto (capa 4 cm + nervuras)</text>
-                </g>
-              </svg>
-              <figcaption class="lj-note">
-                Corte transversal esquemático: cada etapa se apoia na anterior até a concretagem.
-              </figcaption>
-            </figure>
+            <div class="lj-stage lj-story-stage" id="lj-story-stage">
+              <img
+                id="lj-story-poster"
+                src="../media/laje-poster.webp"
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+                alt="Laje pré-moldada em 3D acompanhando cada etapa construtiva da jornada"
+              />
+              <canvas
+                id="lj-story-canvas"
+                width="1280"
+                height="720"
+                aria-hidden="true"
+                hidden
+              ></canvas>
+              <p class="lj-story-hud" id="lj-story-hud">Etapa 1 de 5 · Escoras</p>
+            </div>
+            <div class="lj-story-bar">
+              <button type="button" id="lj-story-load" class="lj-main" hidden>
+                Animar jornada em 3D
+              </button>
+              <a class="lj-btn-secondary" href="#laje">Ajustar medidas no 3D ↑</a>
+            </div>
+            <p class="lj-note" id="lj-story-status" role="status">
+              Abra o 3D para a laje montar automaticamente conforme você rola pelos capítulos.
+            </p>
           </div>
           <ol class="lj-story-steps">
-            <li class="lj-story-card">
+            <li class="lj-story-card" data-story-step="1" data-active>
               <h3>Escoras</h3>
               <p>
                 Linhas de pontaletes e guias seguram o conjunto nivelado enquanto o concreto não
@@ -363,47 +318,47 @@
                 1,60 m.
               </p>
               <button type="button" class="lj-jump-btn" data-jump-stage="1">
-                Ver etapa 1 no 3D
+                Focar etapa 1 em 3D
               </button>
             </li>
-            <li class="lj-story-card">
+            <li class="lj-story-card" data-story-step="2">
               <h3>Vigotas</h3>
               <p>
                 Chegam prontas da fábrica com base de concreto e treliça de aço (8, 12 ou 16 cm).
                 Apoiam 10 cm sobre cada parede e definem o eixo estrutural do vão.
               </p>
               <button type="button" class="lj-jump-btn" data-jump-stage="2">
-                Ver etapa 2 no 3D
+                Focar etapa 2 em 3D
               </button>
             </li>
-            <li class="lj-story-card">
+            <li class="lj-story-card" data-story-step="3">
               <h3>Enchimento</h3>
               <p>
                 Lajotas cerâmicas ou blocos de EPS encaixam entre as vigotas, reduzem o peso
                 próprio e servem de fôrma perdida para as nervuras de concreto.
               </p>
               <button type="button" class="lj-jump-btn" data-jump-stage="3">
-                Ver etapa 3 no 3D
+                Focar etapa 3 em 3D
               </button>
             </li>
-            <li class="lj-story-card">
+            <li class="lj-story-card" data-story-step="4">
               <h3>Nervura e tela Q61</h3>
               <p>
                 Em vãos acima de 4 m entra uma nervura transversal de travamento. A tela de aço Q61
                 no meio da capa distribui esforços e controla fissuras de retração.
               </p>
               <button type="button" class="lj-jump-btn" data-jump-stage="4">
-                Ver etapa 4 no 3D
+                Focar etapa 4 em 3D
               </button>
             </li>
-            <li class="lj-story-card">
+            <li class="lj-story-card" data-story-step="5">
               <h3>Concreto</h3>
               <p>
                 Preenche as nervuras em volta das treliças, a faixa de apoio sobre as paredes e
                 forma a capa de 4 cm. Depois da cura, laje e vigotas trabalham como peça única.
               </p>
               <button type="button" class="lj-jump-btn" data-jump-stage="5">
-                Ver etapa 5 no 3D
+                Focar etapa 5 em 3D
               </button>
             </li>
           </ol>

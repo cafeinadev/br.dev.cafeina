@@ -24,6 +24,17 @@ const STAGES = ['Escoras', 'Vigotas', 'Enchimento', 'Tela de aço', 'Concreto'];
 const TURN = 8;
 const ZOOM = 1.15;
 
+const STORY_CAMERA: Record<
+  number,
+  { yaw: number; pitch: number; distanceScale?: number; shot?: 'inteira' | 'perto' }
+> = {
+  1: { yaw: 24, pitch: 18, distanceScale: 1.05, shot: 'inteira' },
+  2: { yaw: 40, pitch: 28, distanceScale: 1.0, shot: 'inteira' },
+  3: { yaw: 28, pitch: 33, distanceScale: 0.94, shot: 'inteira' },
+  4: { yaw: 22, pitch: 26, shot: 'perto' },
+  5: { yaw: 32, pitch: 30, distanceScale: 1.0, shot: 'inteira' },
+};
+
 const meters = (value: number) => value.toLocaleString('pt-BR', { minimumFractionDigits: 1 });
 const brl = (value: number) =>
   `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -57,6 +68,7 @@ export function mountSlab(section: HTMLElement): void {
   const tags = [...section.querySelectorAll<HTMLElement>('[data-layer]')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let scene: SlabScene | null = null;
+  let storyScene: SlabScene | null = null;
   let inView = true;
   let timer = 0;
 
@@ -165,6 +177,7 @@ export function mountSlab(section: HTMLElement): void {
     syncPreviewBadge();
     updateQuote();
     scene?.setPlan(plan);
+    storyScene?.setPlan(plan);
     if (syncUrl) {
       try {
         history.replaceState(null, '', serializeSlabParams(plan) + location.hash);
@@ -464,13 +477,126 @@ export function mountSlab(section: HTMLElement): void {
     return loading;
   };
 
-  // --- Botões da jornada (#jornada) e comparativo (#comparativo) -------------------------------
+  // --- Jornada 3D guiada pela rolagem (#jornada) e comparativo (#comparativo) ------------------
+  const storyStage = root.querySelector<HTMLElement>('#lj-story-stage');
+  const storyPoster = root.querySelector<HTMLImageElement>('#lj-story-poster');
+  let storyCanvas = root.querySelector<HTMLCanvasElement>('#lj-story-canvas');
+  const storyHud = root.querySelector<HTMLElement>('#lj-story-hud');
+  const storyLoadBtn = root.querySelector<HTMLButtonElement>('#lj-story-load');
+  const storyStatus = root.querySelector<HTMLElement>('#lj-story-status');
+  const storyCards = [...root.querySelectorAll<HTMLElement>('[data-story-step]')];
+  let storyLoading: Promise<void> | null = null;
+  let storyInView = false;
+  let storyStep = 1;
+
+  const syncStory = () => storyScene?.setRunning(storyInView && !document.hidden);
+
+  const applyStoryStep = (step: number) => {
+    storyStep = step;
+    for (const card of storyCards) {
+      card.toggleAttribute('data-active', Number(card.dataset.storyStep) === step);
+    }
+    if (storyHud) storyHud.textContent = `Etapa ${step} de 5 · ${STAGES[step - 1]}`;
+    if (storyScene) {
+      storyScene.setStage(step);
+      const cam = STORY_CAMERA[step];
+      if (cam) storyScene.setCamera(cam);
+    }
+  };
+
+  const loadStory = async () => {
+    if (storyScene || !storyStage || !storyPoster || !storyCanvas) return;
+    if (storyLoading) return storyLoading;
+    storyLoading = (async () => {
+      if (storyLoadBtn) storyLoadBtn.disabled = true;
+      storyStage.setAttribute('aria-busy', 'true');
+      if (storyStatus) storyStatus.textContent = 'Carregando a jornada em 3D…';
+      let reason = '';
+      try {
+        reason = (await webGpuUnavailableReason()) ?? '';
+        const { createSlabScene } = await import('./laje-scene');
+        const open = (forceWebGL: boolean) =>
+          createSlabScene(storyCanvas!, MODEL_URL, forceWebGL, {
+            plan,
+            still: () => reduced.matches,
+            onFrame: () => {},
+            onSettle: () => {},
+          });
+        storyCanvas.hidden = false;
+        overlay(storyCanvas);
+        try {
+          storyScene = await open(reason !== '');
+        } catch (error) {
+          if (reason) throw error;
+          reason = error instanceof Error ? error.message : 'backend WebGPU recusado';
+          const fresh = storyCanvas.cloneNode() as HTMLCanvasElement;
+          storyCanvas.replaceWith(fresh);
+          storyCanvas = fresh;
+          storyScene = await open(true);
+        }
+      } catch (error) {
+        storyScene = null;
+        if (storyCanvas) storyCanvas.hidden = true;
+        if (storyLoadBtn) storyLoadBtn.hidden = true;
+        const why = error instanceof Error ? error.message : 'a cena não abriu';
+        if (storyStatus)
+          storyStatus.textContent = `Prévia estática: ${why}. As etapas continuam legíveis ao lado.`;
+        return;
+      } finally {
+        storyStage.removeAttribute('aria-busy');
+        storyLoading = null;
+      }
+      storyStage.dataset.backend = storyScene.backend;
+      storyScene.resize();
+      storyScene.setPlan(plan);
+      applyStoryStep(storyStep);
+      syncStory();
+      dissolve(storyPoster, storyCanvas, reduced.matches);
+      if (storyLoadBtn) storyLoadBtn.hidden = true;
+      if (storyStatus)
+        storyStatus.textContent = `Jornada 3D ativa em ${storyScene.backend}. Role pelos capítulos para montar a laje.`;
+    })();
+    return storyLoading;
+  };
+
+  if (storyLoadBtn) {
+    storyLoadBtn.hidden = false;
+    storyLoadBtn.addEventListener('click', () => void loadStory());
+  }
+
+  if (storyStage) {
+    new ResizeObserver(() => storyScene?.resize()).observe(storyStage);
+    new IntersectionObserver(([entry]) => {
+      storyInView = entry?.isIntersecting ?? false;
+      // Se o visitante já abriu o 3D no configurador, a jornada ativa automaticamente em 3D.
+      if (storyInView && scene && !storyScene) void loadStory();
+      syncStory();
+    }).observe(storyStage);
+  }
+
+  if (storyCards.length) {
+    const stepObserver = new IntersectionObserver(
+      (entries) => {
+        const hit = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!hit) return;
+        const step = Number((hit.target as HTMLElement).dataset.storyStep);
+        if (step >= 1 && step <= 5 && step !== storyStep) applyStoryStep(step);
+      },
+      { rootMargin: '-32% 0px -42% 0px', threshold: [0.1, 0.5] },
+    );
+    for (const card of storyCards) stepObserver.observe(card);
+  }
+
   root.querySelectorAll<HTMLButtonElement>('[data-jump-stage]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const targetStage = Number(btn.dataset.jumpStage);
-      section.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
-      if (!scene) await load();
-      if (scene && targetStage >= 1 && targetStage <= 5) setStage(targetStage);
+      if (targetStage >= 1 && targetStage <= 5) {
+        applyStoryStep(targetStage);
+        if (!storyScene) await loadStory();
+        else applyStoryStep(targetStage);
+      }
     });
   });
 
@@ -654,5 +780,8 @@ export function mountSlab(section: HTMLElement): void {
     inView = entry?.isIntersecting ?? true;
     sync();
   }).observe(stage);
-  document.addEventListener('visibilitychange', sync);
+  document.addEventListener('visibilitychange', () => {
+    sync();
+    syncStory();
+  });
 }
