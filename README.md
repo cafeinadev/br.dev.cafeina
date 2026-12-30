@@ -317,6 +317,17 @@ Camada sonora opcional das experiências imersivas, evolução do Sonic Lab: 0 K
 - **Estúdio 3D (`/lab/spatial/#studio-3d`):** cada objeto toca uma nota na posição projetada pela câmera ao receber foco.
 - **Movimento reduzido:** sem pad contínuo nem medidor animado, só os sons de interação. `spatial-audio` está na lista de módulos proibidos no JS inicial.
 
+### Som contínuo (AudioWorklet)
+
+Sintetizador contínuo do Lab (#206): textura elétrica, ressonância metálica e fluxo líquido, sem nenhum arquivo de áudio.
+
+- **Três arquivos:** `apps/lab/flow-sound-synth.ts` é a síntese pura, testada no Node por `scripts/flow-sound.test.mjs`. `flow-sound-worklet.ts` a roda na thread de áudio. `flow-sound.ts` liga um `.audio-control` da página ao som.
+- **Uso:** `mountFlowSound(control, { mix, energy, tension, hint })` devolve `rest`, `gesture`, `ramp`, `mix` e `pan`. O controle fica dentro do painel da cena, porque é o painel que precisa estar na tela. As curvas são agendadas nos `AudioParam`, no relógio do áudio, então um quadro perdido não treme o som.
+- **Onde toca:** no Sonic Lab (`/lab/interaction/#sonic-lab`), pela velocidade do ponteiro ou pelos controles Energia e Tensão, com onda e espectro em tempo real; no símbolo em Rive (`#rive-mark`), pela carga; e em Do grão ao raio (`/lab/vfx/#ray-cafe`), pela fusão entre as formas.
+- **Desligado por padrão:** o `AudioContext` nasce e o worklet é baixado só no clique em **Ligar som contínuo**, e a escolha não fica salva. O som é suspenso fora da tela, com a aba oculta, no botão e com `prefers-reduced-motion`, que também impede ligar. Só um controle toca por vez.
+- **Sem `AudioWorklet`:** o controle avisa e fica desativado, e o resto da página segue igual. Se o download falhar, o botão permite tentar de novo.
+- **Tetos:** o worklet tem limite próprio em `bundles.workers`, e `flow-sound` está na lista de módulos proibidos no JS inicial.
+
 ## Publicação
 
 O workflow `.github/workflows/site-production.yml` tem três jobs. O `verify` roda em todo pull request e em cada push para o `main`, sem ambiente protegido: instala o Chromium do Playwright, executa `npm run doctor` (tokens, registry, TypeScript estrito, mídia, testes de scripts, builds, orçamentos e 320 px) e `npm run test:e2e` (Playwright + `axe-core`), e publica as referências visuais. O `visual` roda na imagem Docker do Playwright e compara as capturas com `tests/visual/`. O `deploy` roda só no push para o `main`, depois do `verify` e do `visual`, e publica na Cloudflare Pages exatamente o build verificado. A landing e o Design System saem de `npm run build:site` (o mesmo comando do `doctor` e da CI), que termina em `scripts/site-dist.mjs`: o pacote precisa ter `index.html`, `sitemap.xml` em XML com URLs do próprio domínio, `robots.txt` apontando para esse sitemap e os `_redirects`. O `verify` grava em `dist/site-inventory.json` os bytes e o SHA-256 de cada arquivo, e o `deploy` compara o artefato baixado com esse inventário antes de publicar. Depois do envio, `npm run domains:check` (`scripts/verify-domains.mjs`) faz GET nas duas páginas iniciais e num asset com hash deste build, lê o `robots.txt` e o XML de cada sitemap (HTML com 200 é recusado) e, sem seguir redirecionamentos, exige 301 com o `Location` certo em `/design-system`, `/design-system/lab/` e `/lab/`. São até 6 rodadas, com 10 s entre elas e 10 s de limite por requisição; se falhar, o job lista a URL, o esperado e o recebido:

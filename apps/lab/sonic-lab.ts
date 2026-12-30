@@ -1,4 +1,5 @@
 import { readToken } from '../../src/shared/token-values';
+import { mountSonicFlow } from './sonic-flow';
 
 type TimbreKey = 'detent' | 'snap' | 'validation-ok' | 'validation-err' | 'chime';
 
@@ -183,6 +184,7 @@ const TIMBRES: Record<TimbreKey, TimbreSpec> = {
 };
 
 export function mountSonicLab(section: HTMLElement): void {
+  mountSonicFlow(section);
   const toggle = section.querySelector<HTMLInputElement>('#sonic-audio-toggle');
   const canvas = section.querySelector<HTMLCanvasElement>('#sonic-canvas');
   const status = section.querySelector<HTMLElement>('#sonic-status');
