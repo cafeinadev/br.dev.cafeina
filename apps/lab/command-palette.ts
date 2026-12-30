@@ -311,8 +311,8 @@ const EXPERIMENTS: CmdItem[] = [
     id: 'e-sonic',
     category: 'experiment',
     title: 'Sonic Lab Opt-In (#sonic-lab)',
-    meta: '4 timbres Web Audio API + Canvas 2D',
-    keywords: 'pilar b audio detent chime',
+    meta: 'Timbres curtos e som contínuo em AudioWorklet',
+    keywords: 'pilar b audio som detent chime worklet continuo eletrico metal liquido',
     href: '/lab/interaction/#sonic-lab',
   },
   {

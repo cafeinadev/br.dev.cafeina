@@ -644,6 +644,11 @@
               e pelo botão. Em <code>prefers-reduced-motion: reduce</code> o café fica parado e a
               troca de forma é direta.
             </dd>
+            <dt>Som contínuo, se você quiser</dt>
+            <dd>
+              O grão e a xícara soam líquidos, a cafeteira é metal e o raio é elétrico. Quanto mais
+              fundidas as duas formas, mais forte o som. Ele vem desligado e para fora da tela.
+            </dd>
           </dl>
         </div>
         <div class="experiment__panel">
@@ -704,6 +709,15 @@
             <button type="button" class="ad-btn--ghost" id="rc-reset" disabled>
               Voltar ao início
             </button>
+          </div>
+          <div class="audio-control" hidden>
+            <button type="button" class="audio-control__toggle">Ligar som contínuo</button>
+            <label>
+              Volume
+              <input class="audio-control__volume" type="range" min="0" max="100" value="60" />
+            </label>
+            <span class="audio-control__meter" aria-hidden="true"></span>
+            <p class="audio-control__caption" role="status"></p>
           </div>
           <p class="experiment__note" id="rc-readout" aria-hidden="true"></p>
           <p class="experiment__note" id="rc-status" role="status" aria-live="polite">
