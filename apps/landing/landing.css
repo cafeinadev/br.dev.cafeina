@@ -904,6 +904,18 @@
   letter-spacing: -0.015em;
 }
 
+.contact__inner details {
+  color: var(--cd-color-neutral-black);
+}
+
+.contact__inner summary {
+  cursor: pointer;
+}
+
+.contact__inner summary:focus-visible {
+  outline-color: currentColor;
+}
+
 .contact__actions {
   display: flex;
   flex-wrap: wrap;

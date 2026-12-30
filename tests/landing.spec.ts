@@ -75,6 +75,11 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     testInfo.annotations.push({ type: 'fonte 320 px', description: fonts.join(', ') });
     await revealAllSections(page);
     await assertTitleFits(page, `320 px (${fonts.join(', ')})`);
+    const question = page.locator('#contato summary');
+    await question.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#contato details p')).toBeVisible();
+    await assertNoHorizontalOverflow(page);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
     expect(errors).toEqual([]);
