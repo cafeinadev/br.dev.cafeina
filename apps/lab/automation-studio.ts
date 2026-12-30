@@ -441,44 +441,6 @@ function downloadBlob(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-async function exportSvgAsPng(
-  svgString: string,
-  spec: FormatSpec,
-  filename: string,
-): Promise<boolean> {
-  const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-  const svgUrl = URL.createObjectURL(svgBlob);
-
-  try {
-    const image = new Image();
-    image.width = spec.width;
-    image.height = spec.height;
-    await new Promise<void>((resolve, reject) => {
-      image.onload = () => resolve();
-      image.onerror = () => reject(new Error('Falha ao rasterizar SVG'));
-      image.src = svgUrl;
-    });
-
-    const canvas = document.createElement('canvas');
-    canvas.width = spec.width;
-    canvas.height = spec.height;
-    const context = canvas.getContext('2d');
-    if (!context) return false;
-    context.drawImage(image, 0, 0, spec.width, spec.height);
-
-    const pngBlob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob((result) => resolve(result), 'image/png'),
-    );
-    if (!pngBlob) return false;
-    downloadBlob(pngBlob, filename);
-    return true;
-  } catch {
-    return false;
-  } finally {
-    URL.revokeObjectURL(svgUrl);
-  }
-}
-
 export function mountAutomationStudio(section: HTMLElement) {
   const stage = section.querySelector<HTMLElement>('[data-auto-stage]');
   const formatSelect = section.querySelector<HTMLSelectElement>('#auto-format');
@@ -662,12 +624,20 @@ export function mountAutomationStudio(section: HTMLElement) {
   downloadPngBtn?.addEventListener('click', async () => {
     const state = getState();
     const spec = FORMAT_SPECS[state.format];
-    const ok = await exportSvgAsPng(lastSvg, spec, `cafeina-${state.format}-${state.template}.png`);
-    if (statusEl) {
-      statusEl.textContent = ok
-        ? `Arquivo PNG (${spec.channel}) exportado direto no navegador.`
-        : 'Não foi possível rasterizar PNG neste navegador; use Exportar SVG.';
+    const name = `cafeina-${state.format}-${state.template}.png`;
+    const svg = lastSvg;
+    let message = 'Não foi possível exportar o PNG. Tente de novo ou use Exportar SVG.';
+    try {
+      const { renderPiecePng } = await import('./automation-video');
+      const png = await renderPiecePng(svg);
+      if (png) {
+        downloadBlob(png, name);
+        message = `Arquivo PNG (${spec.channel}) exportado direto no navegador.`;
+      }
+    } catch {
+      // A mensagem de falha já está pronta.
     }
+    if (statusEl) statusEl.textContent = message;
   });
 
   downloadMp4Btn?.addEventListener('click', async () => {

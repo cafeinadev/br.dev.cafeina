@@ -35,26 +35,9 @@ function expectSixtyFps(bytes: Buffer, frames: number) {
   return track;
 }
 
-/** Diferença média (0–255) entre o último quadro do vídeo e o SVG da prévia, com as fontes da página. */
-function compareWithPreview(page: Page, bytes: Buffer) {
-  return page.evaluate(async (base64) => {
-    const video = document.createElement('video');
-    video.muted = true;
-    video.src = URL.createObjectURL(await (await fetch(`data:video/mp4;base64,${base64}`)).blob());
-    await new Promise((resolve, reject) => {
-      video.onloadeddata = resolve;
-      video.onerror = reject;
-    });
-    const seek = async (time: number) => {
-      const done = new Promise((resolve) => (video.onseeked = resolve));
-      video.currentTime = time;
-      await done;
-      const canvas = new OffscreenCanvas(video.videoWidth, video.videoHeight);
-      const context = canvas.getContext('2d')!;
-      context.drawImage(video, 0, 0);
-      return context.getImageData(0, 0, canvas.width, canvas.height).data;
-    };
-
+/** A prévia em SVG como PNG (data URL), com as fontes da página. */
+function renderPreview(page: Page) {
+  return page.evaluate(async () => {
     const svg = document.querySelector('[data-auto-stage] svg')!.cloneNode(true) as SVGElement;
     // SVG aberto como imagem não enxerga as fontes da página: elas entram embutidas.
     const faces = await Promise.all(
@@ -78,21 +61,67 @@ function compareWithPreview(page: Page, bytes: Buffer) {
     const image = new Image();
     image.src = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
     await image.decode();
-    const canvas = new OffscreenCanvas(video.videoWidth, video.videoHeight);
+    const canvas = document.createElement('canvas');
+    canvas.width = Number(svg.getAttribute('width'));
+    canvas.height = Number(svg.getAttribute('height'));
     const context = canvas.getContext('2d')!;
     context.drawImage(image, 0, 0);
     await new Promise((resolve) => setTimeout(resolve, 100));
     context.drawImage(image, 0, 0);
-    const still = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    return canvas.toDataURL();
+  });
+}
 
-    const difference = (frame: Uint8ClampedArray) =>
-      frame.reduce((sum, value, i) => sum + Math.abs(value - (still[i] ?? 0)), 0) /
-      (frame.length * 0.75);
-    return {
-      first: difference(await seek(0)),
-      last: difference(await seek(video.duration - 1 / 120)),
-    };
-  }, bytes.toString('base64'));
+/** Diferença média (0–255) entre a prévia e cada instante do vídeo, ou o PNG. */
+async function compareWithPreview(page: Page, bytes: Buffer, type: 'video/mp4' | 'image/png') {
+  const preview = await renderPreview(page);
+  return page.evaluate(
+    async ({ base64, preview, type }) => {
+      const pixels = (source: CanvasImageSource, width: number, height: number) => {
+        const context = new OffscreenCanvas(width, height).getContext('2d')!;
+        context.drawImage(source, 0, 0);
+        return context.getImageData(0, 0, width, height).data;
+      };
+      const open = async (src: string) => {
+        const image = new Image();
+        image.src = src;
+        await image.decode();
+        return pixels(image, image.naturalWidth, image.naturalHeight);
+      };
+      const still = await open(preview);
+      const difference = (frame: Uint8ClampedArray) => {
+        if (frame.length !== still.length) throw new Error('Tamanho diferente da prévia');
+        return (
+          frame.reduce((sum, value, i) => sum + Math.abs(value - (still[i] ?? 0)), 0) /
+          (frame.length * 0.75)
+        );
+      };
+      const url = `data:${type};base64,${base64}`;
+      if (type === 'image/png') {
+        const last = difference(await open(url));
+        return { first: last, last };
+      }
+
+      const video = document.createElement('video');
+      video.muted = true;
+      video.src = URL.createObjectURL(await (await fetch(url)).blob());
+      await new Promise((resolve, reject) => {
+        video.onloadeddata = resolve;
+        video.onerror = reject;
+      });
+      const seek = async (time: number) => {
+        const done = new Promise((resolve) => (video.onseeked = resolve));
+        video.currentTime = time;
+        await done;
+        return pixels(video, video.videoWidth, video.videoHeight);
+      };
+      return {
+        first: difference(await seek(0)),
+        last: difference(await seek(video.duration - 1 / 120)),
+      };
+    },
+    { base64: bytes.toString('base64'), preview, type },
+  );
 }
 
 test.describe('Exportar MP4 (60 fps) (#208)', () => {
@@ -112,7 +141,7 @@ test.describe('Exportar MP4 (60 fps) (#208)', () => {
       const track = expectSixtyFps(file.bytes, 240);
       expect([track.width, track.height]).toEqual([width, height]);
       await expect(page.locator('#auto-status')).toContainText('Vídeo MP4 baixado');
-      const { first, last } = await compareWithPreview(page, file.bytes);
+      const { first, last } = await compareWithPreview(page, file.bytes, 'video/mp4');
       expect(last).toBeLessThan(2.5);
       expect(first).toBeGreaterThan(last * 1.5);
     });
@@ -229,5 +258,23 @@ test.describe('Exportar MP4 (60 fps) (#208)', () => {
       await expect(button).toBeFocused();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    });
+});
+
+test.describe('Exportar PNG do Creative Automation', () => {
+  for (const [preset, format] of [
+    ['release', 'og'],
+    ['lamp', 'story'],
+    ['fde', 'square'],
+  ] as const)
+    test(`${preset} em ${format} sai igual à prévia, com a fonte da marca`, async ({ page }) => {
+      await open(page, 'automation');
+      await page.locator(`[data-auto-preset="${preset}"]`).click();
+      await page.selectOption('#auto-format', format);
+      const file = await download(page, page.locator('#auto-download-png'));
+      expect(file.name).toMatch(new RegExp(`^cafeina-${format}-.+\\.png$`));
+      await expect(page.locator('#auto-status')).toContainText('exportado direto no navegador');
+      const { last } = await compareWithPreview(page, file.bytes, 'image/png');
+      expect(last).toBeLessThan(0.5);
     });
 });

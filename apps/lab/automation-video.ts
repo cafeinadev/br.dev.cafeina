@@ -2,7 +2,7 @@
 // lido uma vez e desenhado no canvas com a fonte da página, e o grupo `data-motion` diz como ele
 // entra. O último quadro é a peça parada.
 import { readToken } from '../../src/shared/token-values';
-import { createEasing, FPS, type Clip } from './video-export';
+import { createEasing, FPS, loadBrandFonts, type Clip } from './video-export';
 
 const SECONDS = 4;
 const FRAMES = SECONDS * FPS;
@@ -186,4 +186,17 @@ export function createPieceClip(svg: string): Clip {
   };
 
   return { width, height, frames: FRAMES, draw };
+}
+
+/** A peça parada em PNG. Um SVG aberto como imagem perde a fonte da página; o canvas não. */
+export async function renderPiecePng(svg: string): Promise<Blob | null> {
+  const { width, height, frames, draw } = createPieceClip(svg);
+  await loadBrandFonts();
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  draw(context, frames - 1);
+  return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 }
