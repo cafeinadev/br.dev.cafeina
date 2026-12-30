@@ -702,6 +702,59 @@
   gap: var(--cd-space-12);
 }
 
+/* Foco óptico editorial (#239): desfoque curto e opacidade travam nitidez antes do pouso. */
+@supports (animation-timeline: view()) and (view-timeline-name: --contact-focus) {
+  @media (prefers-reduced-motion: no-preference) {
+    .contact {
+      view-timeline-name: --contact-focus;
+      view-timeline-axis: block;
+    }
+
+    .contact__inner h2,
+    .contact__actions {
+      animation: contact-optical-focus 1ms var(--cd-motion-easing-entrance) both;
+      animation-timeline: --contact-focus;
+    }
+
+    .contact__inner h2 {
+      animation-range: entry 10% entry 82%;
+    }
+
+    .contact__actions {
+      animation-range: entry 18% entry 90%;
+    }
+
+    .contact:focus-within .contact__inner h2,
+    .contact:focus-within .contact__actions {
+      animation: none;
+      filter: none;
+      opacity: 1;
+      translate: none;
+    }
+  }
+}
+
+@keyframes contact-optical-focus {
+  0% {
+    opacity: 0;
+    filter: blur(6px);
+    translate: 0 var(--cd-space-16);
+  }
+  76% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  80% {
+    opacity: 1;
+    filter: none;
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+    translate: 0 0;
+  }
+}
+
 /* ============ Channels ============ */
 .channel-grid {
   display: grid;

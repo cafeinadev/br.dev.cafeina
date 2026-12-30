@@ -49,7 +49,7 @@ components:
 
 ## Overview
 
-A identidade combina fundos escuros, tipografia firme e amarelo de alto contraste. A landing apresenta Thiago Prazeres como Creative Developer e mostra seu trabalho com movimento, código criativo e interação na web. O Design System 3.5 reúne [Foundations](https://design-system.cafeina.dev.br/) para identidade e componentes comerciais nativos, [Creative Lab](https://lab.cafeina.dev.br/) para experimentos — incluindo os tratamentos do **Kinetic Typography Studio** e o piloto **Art Direction Studio** com código reutilizável — e [Engineering](https://design-system.cafeina.dev.br/engineering/) para orçamentos, Web Vitals e critérios de produção.
+A identidade combina fundos escuros, tipografia firme e amarelo de alto contraste. A landing apresenta Thiago Prazeres como Creative Developer e mostra seu trabalho com movimento, código criativo e interação na web. O Design System 3.5 reúne [Foundations](https://design-system.cafeina.dev.br/) para identidade e componentes comerciais nativos, [Creative Lab](https://lab.cafeina.dev.br/) para experimentos — incluindo os onze tratamentos do **Kinetic Typography Studio** e o piloto **Art Direction Studio** com código reutilizável — e [Engineering](https://design-system.cafeina.dev.br/engineering/) para orçamentos, Web Vitals e critérios de produção.
 
 Os [tokens CSS](src/shared/tokens.css) são a fonte dos valores da interface e geram [tokens.json](public/brand/tokens.json) no formato DTCG 2025.10 via `npm run tokens:export` (cada valor com o tipo e a estrutura da especificação; a migração está no README). Ao editar um token, execute `npm run tokens:export`, `npm run sync:design`, `npm run og:export` e `npm run registry:export`. A página Foundations lê as amostras diretamente do CSS.
 

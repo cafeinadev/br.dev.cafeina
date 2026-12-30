@@ -423,7 +423,7 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
     await expect(page.locator('#spatial-orbit')).toBeDisabled();
   });
 
-  test('switches all 10 treatments (#9-#11), keeps 320px/axe clean, and validates escaped snippets (#12)', async ({
+  test('switches all 11 treatments (#9-#11, #239), keeps 320px/axe clean, and validates escaped snippets (#12)', async ({
     page,
     context,
   }) => {
@@ -451,6 +451,19 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
     // Split Text uses unclipped .kt-split-token without shutter bars
     await expect(page.locator('.kt-split-token').first()).toBeVisible();
     await expect(page.locator('.kt-mask-bar')).toHaveCount(0);
+
+    // Blur Reveal (#239): optical focus lock without rotation, settles to filter: none
+    await page.locator('[data-kt-effect="blur-reveal"]').click();
+    await expect(page.locator('.kt-blur-token').first()).toBeVisible();
+    await expect(page.locator('#kt-status')).toContainText('foco óptico');
+    await expect
+      .poll(() =>
+        page
+          .locator('.kt-blur-token')
+          .first()
+          .evaluate((el) => getComputedStyle(el).filter),
+      )
+      .toBe('none');
 
     // Text Scramble keeps single SR node and settles back to exact original text
     await page.locator('[data-kt-effect="scramble"]').click();
@@ -536,10 +549,11 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
     await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(100);
 
-    // Escape + isolated execution test across ALL 10 treatments with hostile input (#12)
+    // Escape + isolated execution test across ALL 11 treatments with hostile input (#12, #239)
     await page.fill('#kt-text', hostileText);
     const effects = [
       'split',
+      'blur-reveal',
       'mask-reveal',
       'scramble',
       'marquee',

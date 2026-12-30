@@ -111,9 +111,9 @@
     },
     "lab-typography": {
       "route": "/lab/typography/",
-      "file": "lab-typography.9389cf7ec0.jpg",
-      "sha256": "9389cf7ec0ced60df0b1e899488674635af7ba9cc2dbe7fe49ec649f14337c32",
-      "input": "a5dede5bfc3a66d497dd30562e0914f9d9e6f356c70e1af7f3a98eddcd6af57c"
+      "file": "lab-typography.7a02c8ff42.jpg",
+      "sha256": "7a02c8ff42d63804fd08727aab7ff9974e4cf5ae1bdab2ed2f284a1c65028e4c",
+      "input": "42dee8d471907a45b88cb611a092b06f94cde5ee8fcbec45ea54908cb9e70e5d"
     },
     "lab-vfx": {
       "route": "/lab/vfx/",
