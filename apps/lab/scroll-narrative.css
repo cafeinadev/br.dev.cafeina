@@ -91,7 +91,7 @@
   color: var(--cd-color-text-muted-on-dark);
 }
 
-/* Modo filme: palco fixo, cenas rolam ao lado (ou por cima, no celular). */
+/* Modo filme: palco fixo, cenas rolam ao lado (ou por baixo, no celular). */
 .narrative[data-mode='film'] .narrative__track {
   display: grid;
   gap: var(--cd-space-32);
@@ -151,19 +151,32 @@
   pointer-events: none;
 }
 
-@media (max-width: 900px) {
+/*
+ * Tela em pé ou estreita: palco no alto e texto embaixo. O texto que já passou some por trás do
+ * palco, sem cobrir a cena. Celular deitado não tem altura para isso e segue com as duas colunas.
+ */
+@media (max-width: 900px) and (orientation: portrait), (max-width: 35rem) {
   .narrative[data-mode='film'] .narrative__track {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .narrative[data-mode='film'] .narrative__stage {
-    top: var(--cd-space-64);
+    top: var(--cd-space-8);
     z-index: 1;
+    /* Cobre a fresta acima do palco e os cantos, por onde o texto apareceria. */
+    box-shadow: 0 calc(-1 * var(--cd-space-8)) 0 var(--cd-space-8) var(--cd-color-background-page);
   }
 
   .narrative[data-mode='film'] .narrative__scene {
-    position: relative;
-    z-index: 2;
     min-height: 70vh;
+    padding-top: 28vw; /* metade da altura do palco: centraliza o texto no espaço que sobra */
+  }
+}
+
+/* Estreita e baixa demais (zoom alto): o palco rola junto, senão esconderia o texto. */
+@media (max-width: 35rem) and (max-height: 27rem) {
+  .narrative[data-mode='film'] .narrative__stage {
+    position: relative;
+    top: auto;
   }
 }
