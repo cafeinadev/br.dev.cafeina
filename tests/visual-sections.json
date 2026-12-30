@@ -1,5 +1,5 @@
 {
-  "$comment": "Capturas abaixo da primeira dobra (#121): seções com estado ou pôster fixo, em 390 e 1440 px, com movimento reduzido. O nome vira section-<name>-<largura>.png em tests/visual/.",
+  "$comment": "Capturas abaixo da primeira dobra (#121): seções com estado ou pôster fixo, em 390 e 1440 px, com movimento reduzido. O nome vira section-<name>-<largura>.png em tests/visual/. hide tira da captura uma parte que tem captura própria.",
   "sections": [
     {
       "name": "film-narrativa",
@@ -11,7 +11,14 @@
       "name": "spatial-produto-3d",
       "path": "/lab/spatial/",
       "selector": "#product-3d .experiment__panel",
+      "hide": "#product-ar",
       "reason": "Palco do Produto 3D antes do clique: pôster Cycles, controles e acabamentos."
+    },
+    {
+      "name": "spatial-realidade-aumentada",
+      "path": "/lab/spatial/",
+      "selector": "#product-ar",
+      "reason": "Modelos em realidade aumentada (#209) num navegador sem suporte: miniaturas, aviso e QR Code."
     },
     {
       "name": "spatial-estudio-3d",
