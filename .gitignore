@@ -61,3 +61,7 @@ __pycache__/
 
 # USDZ da realidade aumentada (#209): ficam no Cloudflare R2
 *.usdz
+
+# Capturas em Gaussian Splatting (#210): ficam no Cloudflare R2
+*.cspl
+*.splat

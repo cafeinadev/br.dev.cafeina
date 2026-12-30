@@ -241,6 +241,20 @@ As canecas e o copo de `/lab/spatial/#product-ar` e as plantas de `/lab/real-est
 - **Publicar:** siga os passos de [Vídeos no Cloudflare R2](#vídeos-no-cloudflare-r2) com `npm run media:upload -- --only <id>`. A chave é `models/<id>.<12 primeiros caracteres do SHA-256>.usdz`, o tipo é `model/vnd.usdz+zip` e o teto é de 8 MiB. O cache imutável vem da mesma regra dos vídeos.
 - **Testes:** `tests/ar.spec.ts` emula um Android com o [IWER](https://github.com/meta-quest/immersive-web-emulation-runtime) e confere os pixels desenhados. A câmera, o encaixe na mesa e o Quick Look só dá para conferir num aparelho.
 
+### Objeto real em Gaussian Splatting
+
+A seção `#gaussian-splat` de `/lab/spatial/` mostra uma planta filmada com celular, reconstruída como 113 mil manchas de cor e transparência (#210). O motor é próprio, sem Three.js nem outra biblioteca.
+
+- **Motor:** `apps/lab/splat-gpu.ts` ordena as manchas por profundidade num compute shader (radix sort de quatro passos de 4 bits) e as desenha com quads instanciados, de trás para a frente. A ordem só é refeita quando a direção da câmera muda. Antes de mostrar a cena, ele lê a ordem de volta e confere. Se algo falhar, a mesma captura reabre em `splat-gl.ts` (WebGL2), com a ordenação em `splat-sort-worker.ts` e o motivo no status.
+- **Captura:** é a _Houseplant_ de [Marcel Padilla](https://marcelpadilla.com/Gaussian_Splat_Object_Dataset/), em CC BY 4.0, que permite uso comercial com crédito. O crédito fica visível na página e não pode sair dela. `apps/lab/media/splats.json` registra origem, revisão, hashes, licença e o que foi mudado.
+- **Formato CSPL:** 17 bytes por mancha, em planos, com gzip. São 1,6 MB, contra 3,6 MB do original. `apps/lab/splat-format.ts` descreve o arquivo e o abre no navegador.
+- **Sem reflexo por ângulo:** o autor publica a captura só com a cor base, sem harmônicos esféricos, então o brilho não muda quando a câmera gira. Uma captura própria com esses dados pede mais um campo no formato.
+- **Controles:** arrastar gira, a roda (com o palco em foco) e a pinça aproximam. No teclado, setas, `+`/`-`, `1`–`4` para os enquadramentos, `Espaço` para o giro e `0` para voltar ao início. **Tamanho das manchas** mostra os pontos por baixo da imagem.
+- **Movimento e economia:** a captura só é baixada no clique. A cena só desenha quando algo muda e para fora da tela ou com a aba oculta. Com `prefers-reduced-motion` fica o pôster e, se a pessoa abrir a cena, não há giro automático nem deslize de câmera.
+- **Trocar ou refazer:** baixe o original do endereço `source.url` para `inputs/splats/`, rode `npm run splat:build` e `npm run splat:poster`. Uma captura nova entra em `CAPTURES`, no `scripts/splat-build.mjs`, com a licença conferida na origem.
+- **Publicar:** siga os passos de [Vídeos no Cloudflare R2](#vídeos-no-cloudflare-r2) com `npm run media:upload -- --only planta`. A chave é `models/<id>.<12 primeiros caracteres do SHA-256>.cspl`, o tipo é `application/octet-stream` e o teto é de 3 MiB. O arquivo fica fora do Git.
+- **Testes:** `tests/splat.spec.ts` e `tests/splat-webgpu.spec.ts` usam uma captura sintética, com um disco vermelho na frente e um azul atrás, e conferem a cor na tela dos dois lados.
+
 ### Filme quadro a quadro (WebCodecs)
 
 Em `/lab/film/#cinematography-studio`, **Explorar pela rolagem** conduz _Luz de estúdio_ com o quadro exato nos dois sentidos (#205).

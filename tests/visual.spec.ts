@@ -123,6 +123,14 @@ test.describe('Regressão visual abaixo da dobra (#121)', () => {
           );
         });
         await settle(page);
+        // A linha de status no topo da página muda de altura e desloca a seção em frações de pixel,
+        // o que alterava o recorte em 1 px. Alinhar ao pixel inteiro deixa a captura repetível.
+        await target.evaluate((node) => {
+          const box = node.getBoundingClientRect();
+          const snap = (value: number) => Math.round(value) - value;
+          (node as HTMLElement).style.translate =
+            `${snap(box.left + scrollX)}px ${snap(box.top + scrollY)}px`;
+        });
         await expect(target).toHaveScreenshot(`section-${section.name}-${viewport.width}.png`, {
           ...SCREENSHOT_OPTIONS,
           mask: [target.locator('video, canvas, iframe')],
