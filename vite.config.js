@@ -77,6 +77,12 @@ function labPrefetchPlugin() {
   };
 }
 
+/** Página de erro com os tokens da marca embutidos, sem depender de nenhum arquivo com hash. */
+function notFoundPage() {
+  const read = (file) => readFileSync(resolve(root, 'src/shared', file), 'utf8');
+  return read('404.html').replace('/* tokens */', () => read('tokens.css'));
+}
+
 function siteMetadata() {
   const { origin } = site;
   return {
@@ -98,6 +104,8 @@ function siteMetadata() {
     generateBundle() {
       const source = sitemapXml(site.routes.map((route) => route.url));
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source });
+      // A Pages só responde 404 quando o site tem um 404.html. O Lab responde pelo Worker.
+      if (!isLab) this.emitFile({ type: 'asset', fileName: '404.html', source: notFoundPage() });
       if (isDesign)
         this.emitFile({
           type: 'asset',
