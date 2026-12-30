@@ -353,6 +353,8 @@ async function bundleAutomation() {
         formats: ['es'],
         fileName: 'automation',
       },
+      // O exportador de vídeo do estúdio é um import dinâmico (#208); aqui o módulo vai num script só.
+      rolldownOptions: { output: { codeSplitting: false } },
     },
   });
   const output = (Array.isArray(result) ? result[0] : result).output;

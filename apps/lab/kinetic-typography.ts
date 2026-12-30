@@ -100,6 +100,10 @@ const PAUSEABLE = new Set<KineticEffect>([
   '3d',
 ]);
 
+/** Tratamentos com começo e fim, que saem em MP4 (#208). */
+const isVideoEffect = (effect: KineticEffect): effect is 'split' | 'mask-reveal' | 'scramble' =>
+  effect === 'split' || effect === 'mask-reveal' || effect === 'scramble';
+
 /** Treatments whose layout depends on the stage width (re-rendered on resize and font load). */
 const LAYOUT_BOUND = new Set<KineticEffect>(['marquee', 'fluid', 'image-mask', 'video-mask']);
 
@@ -200,6 +204,7 @@ export function mountKineticTypography(section: HTMLElement): void {
   const playBtn = section.querySelector<HTMLButtonElement>('#kt-play');
   const pauseBtn = section.querySelector<HTMLButtonElement>('#kt-pause');
   const restartBtn = section.querySelector<HTMLButtonElement>('#kt-restart');
+  const exportBtn = section.querySelector<HTMLButtonElement>('#kt-export-mp4');
   const resetBtn = section.querySelector<HTMLButtonElement>('#kt-reset');
 
   const codeDepsEl = section.querySelector<HTMLElement>('#kt-code-deps');
@@ -579,6 +584,8 @@ export function mountKineticTypography(section: HTMLElement): void {
     if (pauseBtn) {
       pauseBtn.disabled = reducedMotion.matches || empty || !pauseable;
     }
+
+    if (exportBtn) exportBtn.disabled = empty || !isVideoEffect(effect);
 
     if (statusEl) {
       if (empty) {
@@ -1169,6 +1176,37 @@ export function mountKineticTypography(section: HTMLElement): void {
     renderEffect(false);
   });
   resetBtn?.addEventListener('click', resetDefaults);
+  exportBtn?.addEventListener('click', async () => {
+    const p = readParams();
+    const { effect } = p;
+    if (!isVideoEffect(effect)) return;
+    try {
+      const [{ createKineticClip }, { exportClip }] = await Promise.all([
+        import('./kinetic-video'),
+        import('./video-export'),
+      ]);
+      await exportClip({
+        button: exportBtn,
+        status: statusEl,
+        name: `cafeina-${effect}`,
+        createClip: () =>
+          createKineticClip({
+            ...p,
+            ...getDisplacement(p.intensity),
+            effect,
+            text: p.rawText,
+            easingCss: getEasingValue(p.easing),
+            scramblePool: SCRAMBLE_POOL,
+            segment: (text, unit) =>
+              unit === 'grapheme' ? segmentGraphemes(text) : segmentWords(text),
+          }),
+      });
+    } catch {
+      if (statusEl) {
+        statusEl.textContent = 'Não foi possível carregar o exportador de vídeo. Tente de novo.';
+      }
+    }
+  });
 
   // Keep the accessible phrase current on every keystroke, but restart the motion
   // only once typing pauses, so each character does not replay the animation.
