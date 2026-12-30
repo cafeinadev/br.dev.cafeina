@@ -1,4 +1,5 @@
 import { readToken } from '../../src/shared/token-values';
+import type { VideoInfo } from './video-export';
 
 export type FormatId = 'og' | 'square' | 'story' | 'thumb';
 export type TemplateId = 'editorial' | 'spotlight' | 'kinetic';
@@ -103,6 +104,17 @@ const PRESETS: Record<PresetId, Omit<AutomationState, 'format'>> = {
     headline: 'Software B2B que se nota na primeira dobra',
     subline: 'Arquitetura leve em TypeScript, HTML semântico e entrega contínua.',
   },
+};
+
+/** Token de cada cor da paleta, para o manifesto da peça; `muted` não tem token opaco. */
+const PALETTE_TOKENS: Partial<Record<keyof Palette, string>> = {
+  energy: '--cd-color-brand-energy',
+  graphite: '--cd-color-brand-graphite',
+  pageBg: '--cd-color-background-page',
+  deepBg: '--cd-color-background-deep',
+  surfaceBg: '--cd-color-surface-elevated-dark',
+  white: '--cd-color-neutral-white',
+  black: '--cd-color-neutral-black',
 };
 
 export function readPalette(): Palette {
@@ -390,20 +402,22 @@ export function buildBrandSvg(spec: FormatSpec, state: AutomationState, palette:
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(spec.label)} — ${escapeXml(state.headline)}">
   <rect width="${width}" height="${height}" fill="${colors.bg}"/>
-  ${artwork}
-  <g>
+  <g data-motion="art">${artwork}</g>
+  <g data-motion="head">
     <rect x="${padX}" y="${headerY - 26}" width="44" height="44" rx="11" fill="${colors.accent}"/>
     <polygon points="${padX + 24},${headerY - 19} ${padX + 12},${headerY - 2} ${padX + 21},${headerY - 2} ${padX + 18},${headerY + 11} ${padX + 32},${headerY - 6} ${padX + 23},${headerY - 6}" fill="${colors.onAccent}"/>
     <text x="${padX + 60}" y="${headerY + 5}" fill="${colors.ink}" font-family="${fontFamily}" font-size="24" font-weight="800" letter-spacing="1.2">CAFEÍNA DEV</text>
     <rect x="${width - padX - pillW}" y="${headerY - 22}" width="${pillW}" height="38" rx="19" fill="${colors.badgeBg}" stroke="${colors.hairline}" stroke-width="1"/>
     <text x="${width - padX - pillW / 2}" y="${headerY + 4}" text-anchor="middle" fill="${colors.subInk}" font-family="${fontFamily}" font-size="18" font-weight="600">${spec.channel}</text>
   </g>
-  <text x="${textX}" y="${kickerY}" fill="${colors.accent}" font-family="${fontFamily}" font-size="${kickerSize}" font-weight="600" letter-spacing="2.2">${kickerText.toUpperCase()}</text>
-  <text fill="${colors.ink}" font-family="${fontFamily}" font-size="${headlineSize}" font-weight="800" letter-spacing="-1.4">${headlineMarkup}</text>
-  <text fill="${colors.subInk}" font-family="${fontFamily}" font-size="${sublineSize}" font-weight="400">${sublineMarkup}</text>
+  <text data-motion="kicker" x="${textX}" y="${kickerY}" fill="${colors.accent}" font-family="${fontFamily}" font-size="${kickerSize}" font-weight="600" letter-spacing="2.2">${kickerText.toUpperCase()}</text>
+  <text data-motion="title" fill="${colors.ink}" font-family="${fontFamily}" font-size="${headlineSize}" font-weight="800" letter-spacing="-1.4">${headlineMarkup}</text>
+  <text data-motion="sub" fill="${colors.subInk}" font-family="${fontFamily}" font-size="${sublineSize}" font-weight="400">${sublineMarkup}</text>
+  <g data-motion="foot">
   <line x1="${padX}" y1="${footerY - 32}" x2="${width - padX}" y2="${footerY - 32}" stroke="${colors.hairline}" stroke-width="1"/>
   <text x="${padX}" y="${footerY}" fill="${colors.ink}" font-family="${fontFamily}" font-size="22" font-weight="600">cafeina.dev.br</text>
   <text x="${width - padX}" y="${footerY}" text-anchor="end" fill="${colors.subInk}" font-family="${fontFamily}" font-size="20" font-weight="400">DS 3.1 · Creative Automation</text>
+  </g>
 </svg>`;
 }
 
@@ -479,6 +493,7 @@ export function mountAutomationStudio(section: HTMLElement) {
   const statusEl = section.querySelector<HTMLElement>('#auto-status');
   const downloadSvgBtn = section.querySelector<HTMLButtonElement>('#auto-download-svg');
   const downloadPngBtn = section.querySelector<HTMLButtonElement>('#auto-download-png');
+  const downloadMp4Btn = section.querySelector<HTMLButtonElement>('#auto-download-mp4');
   const gridToggleBtn = section.querySelector<HTMLButtonElement>('#auto-grid-toggle');
   const copyManifestBtn = section.querySelector<HTMLButtonElement>('#auto-copy-manifest');
   const batchPanel = section.querySelector<HTMLElement>('#auto-batch');
@@ -514,6 +529,8 @@ export function mountAutomationStudio(section: HTMLElement) {
 
   let batchOpen = false;
   let lastSvg = '';
+  /** Último vídeo exportado e a peça dele: o manifesto só o cita enquanto a peça for a mesma. */
+  let lastVideo: { svg: string; info: VideoInfo } | undefined;
 
   const renderBatch = (state: AutomationState) => {
     if (!batchPanel || !batchGrid) return;
@@ -653,6 +670,28 @@ export function mountAutomationStudio(section: HTMLElement) {
     }
   });
 
+  downloadMp4Btn?.addEventListener('click', async () => {
+    const state = getState();
+    const svg = lastSvg;
+    try {
+      const [{ createPieceClip }, { exportClip }] = await Promise.all([
+        import('./automation-video'),
+        import('./video-export'),
+      ]);
+      const info = await exportClip({
+        button: downloadMp4Btn,
+        status: statusEl,
+        name: `cafeina-${state.format}-${state.template}`,
+        createClip: () => createPieceClip(svg),
+      });
+      if (info) lastVideo = { svg, info };
+    } catch {
+      if (statusEl) {
+        statusEl.textContent = 'Não foi possível carregar o exportador de vídeo. Tente de novo.';
+      }
+    }
+  });
+
   gridToggleBtn?.addEventListener('click', () => {
     batchOpen = !batchOpen;
     gridToggleBtn.setAttribute('aria-pressed', batchOpen ? 'true' : 'false');
@@ -667,6 +706,12 @@ export function mountAutomationStudio(section: HTMLElement) {
     const state = getState();
     const spec = FORMAT_SPECS[state.format];
     const colors = getThemeColors(state.theme, palette);
+    const used = new Set<string>(Object.values(colors));
+    const ratios = {
+      inkOnBackground: contrastRatio(colors.ink, colors.bg),
+      sublineOnBackground: contrastRatio(colors.subInk, colors.bg),
+      accentOnBackground: contrastRatio(colors.accent, colors.bg),
+    };
     const manifest = {
       version: '3.2',
       format: spec,
@@ -683,9 +728,13 @@ export function mountAutomationStudio(section: HTMLElement) {
         accent: colors.accent,
         ink: colors.ink,
       },
-      contrast: {
-        inkOnBackground: contrastRatio(colors.ink, colors.bg),
-      },
+      tokensUsed: Object.fromEntries(
+        Object.entries(PALETTE_TOKENS)
+          .map(([key, token]) => [token, palette[key as keyof Palette]] as const)
+          .filter(([, value]) => used.has(value)),
+      ),
+      contrast: { ...ratios, wcagAA: Math.min(...Object.values(ratios)) >= 4.5 },
+      ...(lastVideo?.svg === lastSvg ? { video: lastVideo.info } : {}),
     };
 
     try {

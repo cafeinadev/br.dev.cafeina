@@ -266,6 +266,18 @@ Em `/lab/film/#cinematography-studio`, **Explorar pela rolagem** conduz _Luz de 
 - **Economia:** nada é pedido a `media.cafeina.dev.br` na carga. Com `prefers-reduced-motion` o modo fica desligado, sem download nem decodificação, e restam as fotografias, os capítulos e o player manual. Sair do modo encerra o worker.
 - **Testes:** `tests/film-scrub.spec.ts` usa um filme cujo número do quadro está desenhado em oito barras e confere os pixels do canvas.
 
+### Exportar MP4 no navegador (WebCodecs)
+
+O Creative Automation (`/lab/automation/`) e a Kinetic Typography (`/lab/typography/`) baixam a peça animada em MP4 H.264 a 60 fps, sem servidor (#208).
+
+- **Tempo por quadro:** `apps/lab/video-export.ts` desenha o quadro _n_ no instante _n_/60 e só então o entrega ao `VideoEncoder`. Uma tela lenta atrasa o arquivo, mas não muda nenhum quadro.
+- **Arquivo:** `apps/lab/mp4-mux.ts` grava o MP4 com o índice antes dos dados (_faststart_) e um keyframe por segundo. É o inverso do `mp4-demux.ts`, sem dependências nem DOM, e `scripts/mp4-mux.test.mjs` confere um com o outro.
+- **Creative Automation:** `automation-video.ts` lê o SVG da prévia e o desenha em Canvas 2D, com a Friends já carregada na página. Os grupos `data-motion` do SVG dizem como cada parte entra. São 4 s, e o último quadro é a peça parada. Um elemento novo em `buildBrandSvg` precisa usar as formas que esse arquivo desenha (`rect`, `circle`, `line`, `polygon`, `text` e `tspan`).
+- **Kinetic Typography:** `kinetic-video.ts` compõe o texto em 1920 × 1080 e repete Split Text, Mask Reveal e Text Scramble com os parâmetros da página. Os outros tratamentos não têm fim definido e deixam o botão desligado.
+- **Fallback:** sem codificador H.264, o `MediaRecorder` grava o mesmo desenho em tempo real, em WebM (o Safari grava MP4). Sem os dois, o status avisa.
+- **Manifesto:** **Copiar manifesto JSON** traz semente, tokens usados e contraste WCAG AA e, depois da exportação, os dados do vídeo (`video`: arquivo, codec, resolução, fps, duração, quadros e bytes). Se a peça mudar, `video` sai do manifesto.
+- **Economia:** tudo é baixado só no clique e está na lista de módulos proibidos no JS inicial.
+
 ### Narrativa de rolagem (GSAP + Three.js)
 
 A seção `#scroll-narrative` de `/lab/film/` conta o case da caneca em cinco cenas (símbolo, modelagem, material, luz de estúdio e produto).
