@@ -309,6 +309,11 @@ const CLI = [
     purpose: 'Playwright + axe-core em todas as rotas.',
   },
   {
+    script: 'test:vitals',
+    usage: 'npm run test:vitals',
+    purpose: 'LCP, CLS e INP de cada rota, uma por vez e em navegador limpo.',
+  },
+  {
     script: 'test:scripts',
     usage: 'npm run test:scripts',
     purpose: 'node:test das CLIs internas.',

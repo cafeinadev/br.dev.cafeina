@@ -438,9 +438,11 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
     await expect(page.locator('[data-kt-stage]')).toHaveCSS('touch-action', 'pan-y');
 
     const hostileText = 'Teste "Cafeína" & <tag> \'2.7\' `crase` </script> ⚡';
-    await page.fill('#kt-text', hostileText);
     const srPhrase = page.locator('[data-kt-sr]');
     await expect(srPhrase).toHaveCount(1);
+    // O módulo chega quando a seção aparece: texto digitado antes disso não teria quem o lesse.
+    await expect(page.locator('[data-kt-visual]')).toBeVisible();
+    await page.fill('#kt-text', hostileText);
     await expect(srPhrase).toHaveText(hostileText);
     await expect(page.locator('[data-kt-visual]')).toHaveAttribute('aria-hidden', 'true');
 
@@ -1449,9 +1451,12 @@ test.describe('Interaction & Sonic Lab (/lab/interaction/) (#30, #31)', () => {
 
     // #30 Split Inspector snap points + keyboard resize
     const splitter = page.locator('#ix-splitter');
-    await splitter.focus();
-    await page.keyboard.press('Home');
-    await expect(splitter).toHaveAttribute('aria-valuenow', '30');
+    // O módulo do divisor chega quando a seção aparece: a primeira tecla pode vir antes dele.
+    await expect(async () => {
+      await splitter.focus();
+      await page.keyboard.press('Home');
+      await expect(splitter).toHaveAttribute('aria-valuenow', '30', { timeout: 500 });
+    }).toPass({ timeout: 10_000 });
     await page.keyboard.press('Enter');
     await expect(splitter).toHaveAttribute('aria-valuenow', '55');
     await page.locator('[data-ix-snap="75"]').click();
@@ -1968,6 +1973,46 @@ test.describe('Do grão ao raio: ray marching com Blender (/lab/vfx/#ray-cafe)',
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('#rc-status')).toContainText('Animação pausada');
+  });
+
+  test('espera o WebGL2 voltar depois de uma queda da GPU; se não voltar, diz o motivo', async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    // Quando o processo da GPU cai, o navegador recusa o WebGL2 até reabri-lo.
+    await page.addInitScript(() => {
+      const scope = window as unknown as { gpuBackAt: number };
+      scope.gpuBackAt = 0;
+      const original = HTMLCanvasElement.prototype.getContext as (...a: unknown[]) => unknown;
+      HTMLCanvasElement.prototype.getContext = function (this: unknown, ...args: unknown[]) {
+        if (args[0] === 'webgl2' && performance.now() < scope.gpuBackAt) return null;
+        return original.apply(this, args);
+      } as typeof HTMLCanvasElement.prototype.getContext;
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const scene = /ray-cafe-scene-.*\.js/;
+    const open = async (offline: number) => {
+      await page.goto('/lab/vfx/');
+      await page.locator('#ray-cafe').scrollIntoViewIfNeeded();
+      await expect(page.locator('#rc-load')).toBeVisible();
+      // A queda começa quando o módulo da cena é pedido, logo antes de ela abrir o WebGL2.
+      await page.route(scene, async (route) => {
+        await page.evaluate((ms) => {
+          (window as unknown as { gpuBackAt: number }).gpuBackAt = performance.now() + ms;
+        }, offline);
+        await route.continue();
+      });
+      await page.locator('#rc-load').click();
+      await expect(page.locator('#rc-stage')).toHaveAttribute('data-backend', /./, {
+        timeout: 25_000,
+      });
+      await page.unroute(scene);
+    };
+    await open(900);
+    await expect(page.locator('#rc-stage')).toHaveAttribute('data-backend', 'WebGL2');
+    await open(60_000);
+    await expect(page.locator('#rc-stage')).toHaveAttribute('data-backend', 'poster');
+    await expect(page.locator('#rc-status')).toContainText('este navegador não abriu WebGL2');
   });
 
   test('sem o campo de distância, fica o pôster com o motivo', async ({ page }) => {
