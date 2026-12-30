@@ -68,6 +68,43 @@ export function mountSearch(section: HTMLElement): void {
     next.checked = true;
     next.dispatchEvent(new Event('change', { bubbles: true }));
   });
+  const voiceBtn = form.querySelector<HTMLButtonElement>('#re-voice');
+  if (voiceBtn && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
+    void import('./voice-parser').then(({ attachVoiceInput, parseVoiceEstate }) => {
+      attachVoiceInput(
+        voiceBtn,
+        (text) => {
+          const parsed = parseVoiceEstate(text);
+          const pick = (name: string, value: string | number | undefined) => {
+            if (value === undefined) return null;
+            const input = form.querySelector<HTMLInputElement>(
+              `input[name="${name}"][value="${value}"]`,
+            );
+            if (!input) return null;
+            input.checked = true;
+            return input;
+          };
+          const changed = [
+            pick('finalidade', parsed.finalidade),
+            pick('regiao', parsed.regiao),
+            pick('tipo', parsed.tipo),
+            pick('quartos', parsed.quartos),
+          ].find(Boolean);
+          if (changed) {
+            changed.dispatchEvent(new Event('change', { bubbles: true }));
+            if (status) {
+              status.textContent = `Voz: "${parsed.raw}". Aplicado: ${parsed.matchedSummary}. ${status.textContent ?? ''}`;
+            }
+          } else if (status) {
+            status.textContent = `Voz: "${parsed.raw}". Não reconheci filtros.`;
+          }
+        },
+        (msg) => {
+          if (status) status.textContent = msg;
+        },
+      );
+    });
+  }
   update(false);
 }
 

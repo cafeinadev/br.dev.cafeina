@@ -210,6 +210,12 @@
   background: var(--cd-color-button-primary-hover);
 }
 
+.sl button[aria-pressed='true'] {
+  border-color: var(--cd-color-neutral-white);
+  background: var(--cd-color-neutral-white);
+  color: var(--cd-color-neutral-black);
+}
+
 :is(.sl, .sl-proposal) button:disabled {
   cursor: progress;
   opacity: 0.75;

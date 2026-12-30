@@ -648,6 +648,38 @@ export function mountSlab(section: HTMLElement): void {
   hydrateFromUrl();
   update(false);
   copyBtn.hidden = shareBtn.hidden = roomsBox.hidden = loadBtn.hidden = false;
+  const voiceBtn = form.querySelector<HTMLButtonElement>('#lj-voice');
+  if (voiceBtn && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
+    void import('./voice-parser').then(({ attachVoiceInput, parseVoiceSlab }) => {
+      attachVoiceInput(
+        voiceBtn,
+        (text) => {
+          const parsed = parseVoiceSlab(text);
+          if (parsed.span !== undefined) span.value = String(parsed.span);
+          if (parsed.width !== undefined) width.value = String(parsed.width);
+          if (parsed.height !== undefined) {
+            const h = form.querySelector<HTMLInputElement>(
+              `input[name="altura"][value="${parsed.height}"]`,
+            );
+            if (h) h.checked = true;
+          }
+          if (parsed.filling !== undefined) {
+            const f = form.querySelector<HTMLInputElement>(
+              `input[name="enchimento"][value="${parsed.filling}"]`,
+            );
+            if (f) f.checked = true;
+          }
+          if (parsed.matchedSummary) {
+            update(true);
+            say(`Voz: "${parsed.raw}". Aplicado: ${parsed.matchedSummary}.`);
+          } else {
+            say(`Voz: "${parsed.raw}". Não reconheci medidas ou enchimento.`);
+          }
+        },
+        (msg) => say(msg),
+      );
+    });
+  }
   loadBtn.addEventListener('click', () => void load());
   new ResizeObserver(() => scene?.resize()).observe(stage);
   new IntersectionObserver(([entry]) => {

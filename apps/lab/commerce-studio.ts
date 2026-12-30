@@ -324,6 +324,7 @@ export function mountScopeConfigurator(section: HTMLElement): void {
   syncPreset();
   syncRows();
   render();
+  scheduleLiveAlertMount();
 }
 
 /* ------------------------------------------------------------------ */
@@ -541,6 +542,7 @@ export function mountRoiSimulator(section: HTMLElement): void {
 
   compute();
   draw();
+  scheduleLiveAlertMount();
 }
 
 /* ------------------------------------------------------------------ */
@@ -686,4 +688,33 @@ export function mountCaseTheater(section: HTMLElement): void {
 
   if (nav) nav.hidden = false;
   selectCase(activeCase);
+  scheduleLiveAlertMount();
+}
+
+let liveAlertScheduled = false;
+
+function scheduleLiveAlertMount(): void {
+  if (liveAlertScheduled || typeof document === 'undefined') return;
+  const target = document.getElementById('plantao');
+  if (!target) return;
+  liveAlertScheduled = true;
+  const mount = () => {
+    void import('./live-alert')
+      .then((m) => m.mountLiveAlertPanel(target))
+      .catch(() => {});
+  };
+  if (typeof IntersectionObserver === 'undefined') {
+    mount();
+    return;
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        mount();
+      }
+    },
+    { rootMargin: '200px 0px' },
+  );
+  observer.observe(target);
 }

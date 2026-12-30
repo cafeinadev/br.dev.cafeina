@@ -481,6 +481,7 @@
       "laje-pdf",
       "laje-scene",
       "laje-view",
+      "live-alert",
       "local-depth",
       "motion-branding",
       "motion-lab",
@@ -522,7 +523,8 @@
       "vfx-shaders",
       "vfx-studio",
       "vfx-webgpu",
-      "video-export"
+      "video-export",
+      "voice-parser"
     ]
   }
 }

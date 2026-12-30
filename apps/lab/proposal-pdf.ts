@@ -582,5 +582,29 @@ export function downloadProposalPdf(config: ProposalPdfConfig): {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  if (typeof BroadcastChannel !== 'undefined') {
+    void import('./live-alert')
+      .then(({ publishLeadAlert }) => {
+        const source = config.filename.includes('laje')
+          ? 'laje'
+          : config.filename.includes('solar')
+            ? 'solar'
+            : config.filename.includes('imovel') || config.filename.includes('mare')
+              ? 'real-estate'
+              : 'commerce';
+        publishLeadAlert({
+          id: `${config.code}-${Date.now()}`,
+          source,
+          code: config.code,
+          client: config.lead.name,
+          contact: config.lead.contact,
+          summary: config.title,
+          total: config.totalValue,
+          url: config.shareUrl,
+          issuedAt: (config.issuedAt ?? new Date()).toISOString(),
+        });
+      })
+      .catch(() => {});
+  }
   return { filename: config.filename, code: config.code, bytes: pdf.byteLength };
 }

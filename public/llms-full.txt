@@ -157,6 +157,7 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Configurador B2B de Escopo & Cotação: https://design-system.cafeina.dev.br/lab/commerce/#scope-configurator
 - Simulador Executivo de ROI & Performance Web: https://design-system.cafeina.dev.br/lab/commerce/#roi-simulator
 - Case Study Conversion Theater: https://design-system.cafeina.dev.br/lab/commerce/#case-theater
+- Plantão Comercial (Alertas em aba aberta): https://design-system.cafeina.dev.br/lab/commerce/#plantao
 
 ### AI Studio (/lab/ai-studio/)
 https://design-system.cafeina.dev.br/lab/ai-studio/

@@ -30,6 +30,10 @@
       @import '../../../src/shared/experience.css';
       @import './real-estate.css';
       @import '../ar-view.css';
+      #re-voice[hidden]{display:none}
+      #re-voice{justify-self:start;align-self:end}
+      #re-voice[aria-pressed='true']{background:var(--cd-color-neutral-white);color:var(--cd-color-neutral-black)}
+      #re-voice:focus-visible{outline:2px solid var(--cd-color-brand-energy);outline-offset:2px}
     </style>
     <script type="module" src="./real-estate.ts"></script>
     <!-- og:start (gerado por npm run og:export) -->
@@ -192,6 +196,7 @@
             <label><input type="radio" name="quartos" id="quartos-3" value="3" /> 3 ou mais</label>
             <label><input type="radio" name="quartos" id="quartos-4" value="4" /> 4 ou mais</label>
           </fieldset>
+          <button type="button" id="re-voice" hidden>Buscar por voz</button>
         </form>
         <div class="search__results">
           <ul class="search__list" role="list">

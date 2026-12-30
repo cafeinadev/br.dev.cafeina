@@ -915,6 +915,10 @@
         {
           "id": "case-theater",
           "title": "Case Study Conversion Theater"
+        },
+        {
+          "id": "plantao",
+          "title": "Plantão Comercial (Alertas em aba aberta)"
         }
       ],
       "area": "creative-lab",
@@ -1651,6 +1655,7 @@
           "laje-pdf",
           "laje-scene",
           "laje-view",
+          "live-alert",
           "local-depth",
           "motion-branding",
           "motion-lab",
@@ -1692,7 +1697,8 @@
           "vfx-shaders",
           "vfx-studio",
           "vfx-webgpu",
-          "video-export"
+          "video-export",
+          "voice-parser"
         ]
       },
       "webVitals": {

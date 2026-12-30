@@ -89,7 +89,7 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     const page = await context.newPage();
     await page.goto(LANDING);
     await expect(page.locator('h1')).toBeVisible();
-    for (const id of ['#portfolio', '#metodo', '#sobre', '#contato', '#canais']) {
+    for (const id of ['#portfolio', '#metodo', '#velocidade', '#sobre', '#contato', '#canais']) {
       await expect(page.locator(id)).toBeAttached();
     }
     await expect(page.locator('#contato a[href^="https://wa.me/"]').first()).toBeVisible();
@@ -145,6 +145,59 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     );
     expect(infinite).toBeGreaterThan(0);
     await context.close();
+  });
+
+  test('velocidade (#262): comparador 0-JS acessível, sem overflow em 320 px e estado final em movimento reduzido', async ({
+    browser,
+  }, testInfo) => {
+    const noJsCtx = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 1440, height: 900 },
+    });
+    const noJsPage = await noJsCtx.newPage();
+    await noJsPage.goto(LANDING);
+    const section = noJsPage.locator('#velocidade');
+    await section.scrollIntoViewIfNeeded();
+    await expect(section).toBeVisible();
+    await expect(section.locator('h2')).toHaveCount(1);
+    await expect(section.locator('table caption')).toContainText(
+      'Valores ilustrativos de referência',
+    );
+    await expect(section).toContainText('LCP ~4,5 s');
+    await expect(section).toContainText('LCP < 0,3 s');
+    await expect(section).toContainText('0 B JS');
+    await noJsCtx.close();
+
+    const reducedCtx = await browser.newContext({
+      reducedMotion: 'reduce',
+      viewport: { width: 320, height: 720 },
+    });
+    const page = await reducedCtx.newPage();
+    await page.goto(LANDING);
+    await revealAllSections(page);
+    await page.locator('#velocidade').scrollIntoViewIfNeeded();
+    await expect(page.locator('#velocidade')).toBeVisible();
+    await assertTitleFits(page, '320 px #velocidade (marca)');
+
+    const barState = await page.locator('.speed-bar__fill').evaluateAll((els) =>
+      els.map((el) => {
+        const cs = getComputedStyle(el);
+        return { animationName: cs.animationName, scale: cs.scale };
+      }),
+    );
+    expect(barState).toEqual([
+      { animationName: 'none', scale: 'none' },
+      { animationName: 'none', scale: 'none' },
+    ]);
+
+    const fonts = await applyWideFallback(page);
+    testInfo.annotations.push({ type: 'fonte #velocidade 320 px', description: fonts.join(', ') });
+    await revealAllSections(page);
+    await assertTitleFits(page, `320 px #velocidade (${fonts.join(', ')})`);
+    expect((await new AxeBuilder({ page }).include('#velocidade').analyze()).violations).toEqual(
+      [],
+    );
+    await reducedCtx.close();
   });
 
   test('contato (#239): foco óptico em CSS puro assenta nítido na rolagem, no foco e em movimento reduzido', async ({

@@ -183,6 +183,7 @@
           <nav class="nav" aria-label="Seções da página">
             <a href="#portfolio">Portfólio</a>
             <a href="#metodo">Como trabalho</a>
+            <a href="#velocidade">Velocidade</a>
             <a href="#sobre">Sobre mim</a>
             <a href="#contato">Contato</a>
             <a href="#canais">Canais</a>
@@ -853,6 +854,72 @@
                 movimento reduzido.
               </p>
             </article>
+          </div>
+        </section>
+
+        <section class="section" id="velocidade" aria-labelledby="velocidade-title">
+          <div class="section__head">
+            <h2 id="velocidade-title">Velocidade que sustenta conversão</h2>
+            <p>
+              Páginas leves abrem rápido no celular e evitam abandono antes da sua oferta aparecer.
+            </p>
+          </div>
+
+          <div class="speed-compare">
+            <article class="card speed-card">
+              <div class="speed-card__head">
+                <h3>Landing lenta típica</h3>
+                <strong class="speed-card__metric">LCP ~4,5 s</strong>
+              </div>
+              <div class="speed-bar" aria-hidden="true">
+                <span class="speed-bar__fill speed-bar__fill--slow"></span>
+              </div>
+              <p>+350 kB JS · risco elevado de abandono no 4G.</p>
+            </article>
+
+            <article class="card speed-card speed-card--fast">
+              <div class="speed-card__head">
+                <h3>Arquitetura Cafeína Dev</h3>
+                <strong class="speed-card__metric speed-card__metric--accent">LCP &lt; 0,3 s</strong>
+              </div>
+              <div class="speed-bar" aria-hidden="true">
+                <span class="speed-bar__fill speed-bar__fill--fast"></span>
+              </div>
+              <p>0 B JS na página inicial · resposta imediata no celular.</p>
+            </article>
+          </div>
+
+          <div class="speed-table-wrap">
+            <table class="speed-table">
+              <caption>
+                Valores ilustrativos de referência para comparação técnica entre uma página
+                carregada de scripts e uma página enxuta em HTML e CSS.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Métrica</th>
+                  <th scope="col">Típica</th>
+                  <th scope="col">Cafeína Dev</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">LCP</th>
+                  <td>~4,5 s</td>
+                  <td class="speed-table__accent">&lt; 0,3 s</td>
+                </tr>
+                <tr>
+                  <th scope="row">JS inicial</th>
+                  <td>+350 kB</td>
+                  <td class="speed-table__accent">0 B</td>
+                </tr>
+                <tr>
+                  <th scope="row">4G</th>
+                  <td>Risco de abandono</td>
+                  <td class="speed-table__accent">Resposta imediata</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </section>
 

@@ -3837,3 +3837,88 @@ test.describe('Sprint 3.6 · Vitrine por Setor, Ventos, Depth+3D e Fluido WebGPU
     expect((await new AxeBuilder({ page }).include('#fluid-sim').analyze()).violations).toEqual([]);
   });
 });
+
+test.describe('Sprint 3.7', () => {
+  test('entrada por voz pt-BR (#260) fica oculta sem suporte e preenche a laje com mock', async ({
+    page,
+  }) => {
+    for (const [route, btn] of [
+      ['/lab/laje/', '#lj-voice'],
+      ['/lab/solar/', '#sl-voice'],
+      ['/lab/real-estate/', '#re-voice'],
+    ] as const) {
+      await page.addInitScript(() => {
+        delete (window as unknown as Record<string, unknown>).SpeechRecognition;
+        delete (window as unknown as Record<string, unknown>).webkitSpeechRecognition;
+      });
+      await page.goto(route);
+      await expect(page.locator(btn)).toBeHidden();
+    }
+
+    await page.addInitScript(() => {
+      class MockSpeechRecognition {
+        lang = '';
+        interimResults = false;
+        maxAlternatives = 1;
+        onstart: (() => void) | null = null;
+        onend: (() => void) | null = null;
+        onresult: ((e: unknown) => void) | null = null;
+        onerror: ((e: unknown) => void) | null = null;
+        start() {
+          this.onstart?.();
+          setTimeout(() => {
+            this.onresult?.({
+              results: [[{ transcript: 'laje cinco por três em isopor' }]],
+            });
+            this.onend?.();
+          }, 10);
+        }
+        stop() {
+          this.onend?.();
+        }
+      }
+      (window as unknown as Record<string, unknown>).SpeechRecognition = MockSpeechRecognition;
+    });
+
+    await page.goto('/lab/laje/');
+    await expect(page.locator('#lj-voice')).toBeVisible();
+    await page.locator('#lj-voice').click();
+    await expect(page.locator('output[for="lj-span"]')).toHaveText('5,0 m');
+    await expect(page.locator('#lj-list [data-item="enchimento"] dt')).toHaveText('Blocos de EPS');
+    await expect(page.locator('#lj-status')).toContainText('isopor');
+    expect((await new AxeBuilder({ page }).include('#lj-form').analyze()).violations).toEqual([]);
+  });
+
+  test('/lab/commerce/#plantao alerta instantâneo 0-DB via BroadcastChannel (#261)', async ({
+    page,
+  }) => {
+    await page.goto('/lab/commerce/#plantao');
+    await expect(page.locator('#pl-controls')).toBeVisible({ timeout: 15_000 });
+    await page.locator('#pl-test-btn').click();
+    await expect(page.locator('#pl-feed .pl-item')).toHaveCount(1);
+
+    await page.evaluate(() => {
+      const ch = new BroadcastChannel('cafeina-leads');
+      ch.postMessage({
+        id: 'ext-e2e-261',
+        source: 'laje',
+        code: 'LJ-261',
+        client: 'Teste E2E',
+        contact: 'e2e@cafeina.dev.br',
+        summary: 'Proposta de teste via BroadcastChannel',
+        total: 'R$ 6.800',
+        url: 'https://lab.cafeina.dev.br/lab/laje/',
+        issuedAt: new Date().toISOString(),
+      });
+      ch.close();
+    });
+
+    await expect(page.locator('#pl-feed .pl-item')).toHaveCount(2);
+    await expect(page.locator('#pl-feed')).toContainText('LJ-261');
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await assertNoHorizontalOverflow(page);
+    }
+    expect((await new AxeBuilder({ page }).include('#plantao').analyze()).violations).toEqual([]);
+  });
+});
