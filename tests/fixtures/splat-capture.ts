@@ -35,6 +35,27 @@ export async function serveCapture(page: Page): Promise<string[]> {
   return requests;
 }
 
+/**
+ * Uma única mancha cinza na origem com Harmônicos Esféricos de grau 2 (#234):
+ * de frente (azimute 0°) o reflexo dependente de ângulo acende vermelho; por trás (180°), azul,
+ * enquanto o termo de grau 2 (2z²-x²-y²) zera o canal verde nos dois polos.
+ */
+export async function serveShCapture(page: Page): Promise<void> {
+  const raw = Buffer.alloc(32);
+  [0, 0, 0, 0.22, 0.22, 0.22].forEach((v, k) => raw.writeFloatLE(v, k * 4));
+  [128, 128, 128, 255, 255, 128, 128, 128].forEach((v, k) => (raw[24 + k] = v));
+  const sh = new Float32Array(24);
+  // Base 1 (eixo Z, grau 1): após meia volta em X vira [-1.4, 0, +1.4].
+  sh[3] = 1.4;
+  sh[5] = -1.4;
+  // Base 5 (2z²-x²-y², grau 2): apaga o verde quando olhado ao longo de ±Z.
+  sh[16] = -1.1;
+  const body = gzipSync(encodeSplats(raw, { sh, shDegree: 2 }));
+  await page.route('https://media.cafeina.dev.br/models/planta.*', async (route) => {
+    await route.fulfill({ body, headers: { 'access-control-allow-origin': '*' } });
+  });
+}
+
 /** Cor no centro do palco, lida da tela já composta. */
 export async function centerColor(page: Page): Promise<'vermelho' | 'azul' | 'outra'> {
   const shot = await page.locator('#gs-stage').screenshot();

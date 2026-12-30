@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { centerColor, serveCapture } from './fixtures/splat-capture';
+import { centerColor, serveCapture, serveShCapture } from './fixtures/splat-capture';
 
 // Gaussian Splatting em /lab/spatial/ (#210). Este projeto não tem adaptador WebGPU, então aqui
 // roda o caminho WebGL2 com a ordenação no worker; o WebGPU está em splat-webgpu.spec.ts.
@@ -130,6 +130,19 @@ test.describe('Objeto real em 3D (/lab/spatial/#gaussian-splat)', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     const axe = await new AxeBuilder({ page }).include('#gaussian-splat').analyze();
     expect(axe.violations).toEqual([]);
+  });
+
+  test('Harmônicos Esféricos de grau 2 mudam a cor com o ângulo no fallback WebGL2 (#234)', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await serveShCapture(page);
+    await openScene(page);
+    await expect(page.locator('#gs-readout')).toContainText('SH grau 2');
+    await expect.poll(() => centerColor(page)).toBe('vermelho');
+    for (let i = 0; i < 12; i++) await canvas(page).press('ArrowRight');
+    await expect(stage(page)).toHaveAttribute('data-azimuth', '180');
+    await expect.poll(() => centerColor(page)).toBe('azul');
   });
 });
 

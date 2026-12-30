@@ -284,9 +284,11 @@ export function mountSplat(section: HTMLElement): void {
     stage.dataset.backend = next.backend;
     reportBackend(next.backend, reason);
     shotsBox.disabled = sizeIn.disabled = resetBtn.disabled = false;
+    const shNote = cloud.shDegree > 0 ? ` · SH grau ${cloud.shDegree}` : '';
+    const sgNote = 'subgroups' in next && next.subgroups ? ' (subgrupos)' : '';
     readout.textContent = `${number.format(cloud.count)} manchas · ordenação ${
-      next.backend === 'WebGPU' ? 'na GPU' : 'em um worker'
-    }`;
+      next.backend === 'WebGPU' ? `na GPU${sgNote}` : 'em um worker'
+    }${shNote}`;
     void next.lost.then((lost) => {
       if (engine !== next) return;
       engine = null;

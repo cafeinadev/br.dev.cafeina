@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { centerColor, serveCapture } from './fixtures/splat-capture';
+import { centerColor, serveCapture, serveShCapture } from './fixtures/splat-capture';
 import { PRESENTED_WEBGPU_ARGS } from './fixtures/webgpu-args';
 
 test.use({ launchOptions: { args: PRESENTED_WEBGPU_ARGS } });
@@ -38,4 +38,22 @@ test('Gaussian Splatting: ordem errada na GPU reabre em WebGL2 com o motivo (#21
   });
   await expect(page.locator('#gs-status')).toContainText('ordem inválida');
   await expect.poll(() => centerColor(page)).toBe('vermelho');
+});
+
+test('Gaussian Splatting: Harmônicos Esféricos de grau 2 mudam a cor com o ângulo em WebGPU (#234)', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await serveShCapture(page);
+  await page.goto('/lab/spatial/');
+  await page.locator('#gaussian-splat').scrollIntoViewIfNeeded();
+  await page.locator('#gs-load').click();
+  const stage = page.locator('#gs-stage');
+  await expect(stage).toHaveAttribute('data-backend', 'WebGPU', { timeout: 60_000 });
+  await expect(page.locator('#gs-readout')).toContainText('SH grau 2');
+  await expect.poll(() => centerColor(page)).toBe('vermelho');
+  const canvas = page.locator('#gs-canvas');
+  for (let i = 0; i < 12; i++) await canvas.press('ArrowRight');
+  await expect(stage).toHaveAttribute('data-azimuth', '180');
+  await expect.poll(() => centerColor(page)).toBe('azul');
 });
