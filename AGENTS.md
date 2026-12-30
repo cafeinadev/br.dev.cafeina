@@ -1,15 +1,14 @@
 # Cafeína Dev
 
-- As regras do projeto (orçamentos, dependências, ferramentas permitidas com critério, matriz de qualidade, CI e merge) estão em [SPEC.md](SPEC.md). Siga-o em toda mudança.
-
-- A landing e o Design System usam HTML semântico e CSS com Vite. O código do Design System usa TypeScript em modo estrito e APIs nativas do navegador.
-- Consulte [DESIGN.md](DESIGN.md) ao trabalhar na interface, na comunicação visual ou em assets da marca.
-- Use os tokens de cor, tipografia e espaçamento de `src/shared/tokens.css`.
-- Execute `npm run sync:design` após editar os tokens compartilhados para atualizar o `DESIGN.md`.
-- Mantenha a navegação por teclado, o foco visível e o contraste WCAG AA. Verifique a acessibilidade com axe quando alterar a interface.
-- 3D é feito com Blender + Three.js, com limites próprios. Siga as [regras do 3D](SPEC.md#regras-do-3d-blender--threejs) ao criar ou alterar modelos e cenas.
-- Respeite `prefers-reduced-motion` e ofereça alternativas estáticas nas experiências do Creative Lab.
-- Execute `npm run build` e `npm run build:design-system` ao alterar código compartilhado.
-- Rotas, limites por rota e orçamentos dos chunks ficam em `routes.json`. Não liste rotas em outro lugar: Vite, sitemaps, orçamentos, registry e testes leem desse manifesto.
-- Execute `npm run registry:export` ao criar ou alterar rotas, seções, tokens, tratamentos tipográficos, shaders ou orçamentos, para atualizar `public/brand/registry.json` e `public/llms-full.txt`.
-- Use as skills locais em `.agents/skills/` (também visíveis em `.claude/skills/`): `cafeina-studio-scaffold` para novas rotas do Lab, `cafeina-landing-section` para seções da landing, `cafeina-ai-media-ingest` para publicar mídia gerada com IA, `cafeina-video` para criar vídeos com o HyperFrames e `cafeina-quality-gate` antes de commit ou deploy.
+- As regras completas do projeto (orçamentos, dependências, ferramentas permitidas com critério, regras do 3D, matriz de qualidade, CI e merge) estão em [SPEC.md](SPEC.md). Siga-o em toda mudança.
+- A landing (`apps/landing/`) é HTML semântico e CSS puros com **zero JavaScript de módulo**. O Design System (`apps/design-system/`), o Creative Lab (`apps/lab/`) e o Tech Creator (`apps/tech-creator/`) usam Vite, TypeScript em modo estrito e APIs nativas do navegador. `apps/hub/` é um projeto Angular isolado com lockfile próprio: não o altere sem pedido explícito.
+- Consulte [DESIGN.md](DESIGN.md) ao trabalhar na interface, na comunicação visual ou em assets da marca, e use apenas os tokens `--cd-*` de `src/shared/tokens.css`.
+- Ao editar `src/shared/tokens.css`, rode **nesta ordem**: `npm run tokens:export` → `npm run sync:design` → `npm run og:export` → `npm run registry:export` (o `og:export` inclui `tokens.css` no hash das capas e lê a versão de `tokens.json`).
+- Rotas, limites por rota e orçamentos dos chunks ficam exclusivamente em `routes.json`. Ao criar ou alterar rotas, seções, tokens, tratamentos tipográficos, shaders ou orçamentos, rode `npm run spec:export` e `npm run registry:export` para atualizar `SPEC.md`, `public/brand/registry.json` e `public/llms-full.txt`.
+- Mantenha navegação completa por teclado, foco visível, contraste WCAG AA e zero violações no axe-core. Garanta `scrollWidth === 320` em `320 px` com o `h1` inteiro (use `&shy;` editorial em palavras longas, nunca `overflow-wrap: anywhere`), tanto na fonte `Friends` quanto na `Cafeina Wide Fallback`.
+- Respeite `prefers-reduced-motion: reduce` (estado final imediato ou alternativa estática). Toda animação contínua exige botão de pausa (WCAG 2.2.2) e suspensão fora da viewport ou com a aba oculta; som começa sempre desligado e só toca após gesto do usuário.
+- 3D usa Blender + Three.js sob demanda com limites próprios; siga as [regras do 3D](SPEC.md#regras-do-3d-blender--threejs). Experiências em WebGPU precisam manter fallback funcional (WebGL2 e/ou pôster estático) com o motivo anunciado em `role="status"` e chamar `reportBackend()`.
+- Mídia pesada (`.mp4`, `.usdz`, `.cspl` e pesos `.bin` de IA) fica fora do Git, no Cloudflare R2 (`https://media.cafeina.dev.br`), registrada nos manifestos de `apps/lab/media/`. Formate scripts geradores com Prettier **antes** de rodar `--manifest-only` (para não invalidar o SHA-256 do gerador) e **não rode Prettier em arquivos `.html`** (preserva os blocos exatos do `og:export`).
+- Trabalhe sempre em branch com **Draft PR** (nunca faça push direto na `main`, nunca faça merge sem ação explícita do Thiago e nunca crie tags/releases fora do workflow `release.yml`).
+- Antes de comitar, rode `npm run doctor`. Ao alterar interface, interações ou a primeira dobra, rode também `npm run test:e2e`, `npm run test:vitals` e, se a primeira dobra mudar, `npm run visual:update` (via Docker).
+- Use as skills locais em `.agents/skills/` (também em `.claude/skills/`): `cafeina-studio-scaffold` (novas rotas do Lab), `cafeina-landing-section` (seções da landing), `cafeina-ai-media-ingest` (mídia gerada com IA), `cafeina-video` (vídeos com HyperFrames) e `cafeina-quality-gate` (checklist de pré-voo).

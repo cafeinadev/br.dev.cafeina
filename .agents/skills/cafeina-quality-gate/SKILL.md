@@ -9,16 +9,17 @@ As regras completas e os números atuais estão no [SPEC.md](../../../SPEC.md) d
 
 ## Quando os tokens mudarem
 
-Depois de editar `src/shared/tokens.css`, rode:
+Depois de editar `src/shared/tokens.css`, rode **nesta ordem** (`og:export` inclui `tokens.css` no hash das capas e lê a versão de `tokens.json`):
 
 ```bash
-npm run sync:design     # atualiza o DESIGN.md
 npm run tokens:export   # atualiza public/brand/tokens.json e audita contraste WCAG AA
+npm run sync:design     # atualiza o DESIGN.md
+npm run og:export       # atualiza capas public/brand/og/ e blocos OG das páginas
 npm run registry:export # atualiza public/brand/registry.json e public/llms-full.txt
 npm run spec:export     # atualiza o bloco de números do SPEC.md (rode também ao mudar orçamentos)
 ```
 
-O `build:design-system` roda os três em modo `--check` e falha se algum arquivo gerado estiver desatualizado.
+O `build:design-system` e o `doctor` conferem os arquivos gerados em modo `--check` e falham se algum estiver desatualizado.
 
 ## Pré-voo
 
