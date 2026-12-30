@@ -43,6 +43,11 @@ export const GROUPS: readonly { name: string; studios: readonly Studio[] }[] = [
         name: 'Laje',
         about: 'Laje pré-moldada em 3D, com medidas e lista de materiais.',
       },
+      {
+        slug: 'solar',
+        name: 'Solar 3D',
+        about: 'Telhado fotovoltaico 3D, insolação real e proposta PDF.',
+      },
     ],
   },
   {

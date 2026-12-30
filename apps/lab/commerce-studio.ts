@@ -57,6 +57,7 @@ export function mountScopeConfigurator(section: HTMLElement): void {
   const payloadText = form.querySelector<HTMLTextAreaElement>('#cm-payload-text');
   const send = form.querySelector<HTMLAnchorElement>('#cm-send');
   const copy = form.querySelector<HTMLButtonElement>('#cm-copy');
+  const pdfBtn = form.querySelector<HTMLButtonElement>('#cm-pdf-btn');
   let blobUrl = '';
 
   const preset = (): Preset =>
@@ -227,6 +228,96 @@ export function mountScopeConfigurator(section: HTMLElement): void {
     } catch {
       payloadText.select();
       if (status) status.textContent = 'Texto selecionado. Use Ctrl+C ou ⌘C para copiar.';
+    }
+  });
+
+  pdfBtn?.addEventListener('click', async () => {
+    const q = quote();
+    if (!q.items.length) {
+      if (status) status.textContent = 'Selecione ao menos um item antes de gerar a proposta em PDF.';
+      return;
+    }
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      if (status)
+        status.textContent = 'Revise os campos destacados: nome e e-mail são obrigatórios.';
+      return;
+    }
+    const data = new FormData(form);
+    const contact = {
+      name: String(data.get('name') ?? '').trim(),
+      company: String(data.get('company') ?? '').trim(),
+      email: String(data.get('email') ?? '').trim(),
+    };
+    pdfBtn.disabled = true;
+    try {
+      const { downloadProposalPdf, createProposalCode } = await import('./proposal-pdf');
+      const issuedAt = new Date();
+      const seed = [
+        q.preset,
+        contact.name,
+        contact.company,
+        q.urgency,
+        q.months,
+        ...q.items.map((item) => `${item.id}:${item.qty}`),
+      ].join('|');
+      const code = createProposalCode(seed, issuedAt.toISOString());
+      const base = q.items.reduce((sum, item) => sum + item.subtotal, 0);
+      const rows = q.items.map((item) => ({
+        item: item.label,
+        amount: item.unit === 'month' ? `${item.qty}× (${q.months} m)` : `${item.qty} un`,
+        detail:
+          item.unit === 'month'
+            ? `Recorrente mensal · ${item.days > 0 ? `${item.days} d úteis` : 'contínuo'}`
+            : `Entrega única · ${item.days > 0 ? `${item.days} d úteis` : 'incluso'}`,
+        unit: `${brl.format(item.unitPrice)}${item.unit === 'month' ? '/mês' : '/un'}`,
+        subtotal: brl.format(item.subtotal),
+      }));
+      if (q.urgency === 'priority' && q.total > base) {
+        rows.push({
+          item: 'Aceleração prioritária (+20%)',
+          amount: '1×',
+          detail: 'Redução estimada de 30% no prazo',
+          unit: '+20%',
+          subtotal: brl.format(q.total - base),
+        });
+      }
+      const modeTitle =
+        q.preset === 'software' ? 'ENGENHARIA DE SOFTWARE' : 'LOCAÇÃO INDUSTRIAL';
+      downloadProposalPdf({
+        filename: `proposta-comercial-${code.toLowerCase()}.pdf`,
+        code,
+        title: `PROPOSTA COMERCIAL — ${modeTitle}`,
+        subtitle: PRESET_LABEL[q.preset],
+        issuedAt,
+        validDays: 15,
+        lead: {
+          name: contact.name,
+          document: contact.company || undefined,
+          contact: contact.email,
+        },
+        summaryPairs: [
+          ['Modalidade', PRESET_LABEL[q.preset]],
+          ['Itens selecionados', String(q.items.length)],
+          ['Duração de referência', `${q.months} ${q.months === 1 ? 'mês' : 'meses'}`],
+          [
+            'Prazo estimado',
+            `${q.leadTimeDays} dias úteis (${q.urgency === 'priority' ? 'prioritário' : 'padrão'})`,
+          ],
+        ],
+        rows,
+        totalLabel: 'TOTAL ESTIMADO',
+        totalValue: brl.format(q.total),
+        totalSubtext: `${q.items.length} ${q.items.length === 1 ? 'item' : 'itens'} · ${
+          q.preset === 'software' ? 'entrega' : 'mobilização'
+        } em ${q.leadTimeDays} dias úteis`,
+        disclaimer:
+          'Proposta comercial demonstrativa gerada no Commerce Studio (Cafeína Dev). Os valores unitários são referências fictícias para simulação de escopo e não constituem oferta vinculante da Cafeína Dev, Bravo Equipamentos ou Mega Equipamentos.',
+        shareUrl: window.location.href,
+      });
+      if (status) status.textContent = `Proposta ${code} gerada em PDF.`;
+    } finally {
+      pdfBtn.disabled = false;
     }
   });
 

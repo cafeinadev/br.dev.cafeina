@@ -103,6 +103,12 @@
       "sha256": "f94ddef7cdd915e8713f31b692c266e0562b05bbb27e54f0f403ec75c7f6a313",
       "input": "eb3474a2c16f84b65f31370c72e22fe718465173f0ed8e0dbcfd46caa874ccae"
     },
+    "lab-solar": {
+      "route": "/lab/solar/",
+      "file": "lab-solar.6b842b51a4.jpg",
+      "sha256": "6b842b51a410e3ee1894cceede4e1a693bd4b75bf1d190f87feef394805fcb65",
+      "input": "4fa552773a0a03ac28309390c635aab7f8dbe66112c0183154a174559876d215"
+    },
     "lab-spatial": {
       "route": "/lab/spatial/",
       "file": "lab-spatial.995805a69b.jpg",

@@ -207,7 +207,7 @@
             "gzipBytes": 18000
           },
           "initialJs": {
-            "rawBytes": 5000
+            "rawBytes": 5500
           },
           "webVitals": {
             "lcpMs": 2500,
@@ -293,8 +293,8 @@
         {
           "path": "/real-estate/",
           "htmlCss": {
-            "rawBytes": 85000,
-            "gzipBytes": 18000
+            "rawBytes": 98000,
+            "gzipBytes": 22000
           },
           "initialJs": {
             "rawBytes": 5000
@@ -334,6 +334,21 @@
             "cls": 0.1,
             "inpMs": 200
           }
+        },
+        {
+          "path": "/solar/",
+          "htmlCss": {
+            "rawBytes": 85000,
+            "gzipBytes": 18000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
         }
       ]
     }
@@ -344,12 +359,36 @@
       "gzipBytes": 9000
     },
     "workers": [
-      { "chunkPrefix": "flow-sound-worklet-", "rawBytes": 5000, "gzipBytes": 2000 },
-      { "chunkPrefix": "frame-scrubber-worker-", "rawBytes": 8000, "gzipBytes": 3500 },
-      { "chunkPrefix": "hero-rings-worker-", "rawBytes": 4000, "gzipBytes": 2000 },
-      { "chunkPrefix": "local-depth-worker-", "rawBytes": 25000, "gzipBytes": 9000 },
-      { "chunkPrefix": "splat-sort-worker-", "rawBytes": 2000, "gzipBytes": 1000 },
-      { "chunkPrefix": "vfx-particles-worker-", "rawBytes": 10000, "gzipBytes": 4500 }
+      {
+        "chunkPrefix": "flow-sound-worklet-",
+        "rawBytes": 5000,
+        "gzipBytes": 2000
+      },
+      {
+        "chunkPrefix": "frame-scrubber-worker-",
+        "rawBytes": 8000,
+        "gzipBytes": 3500
+      },
+      {
+        "chunkPrefix": "hero-rings-worker-",
+        "rawBytes": 4000,
+        "gzipBytes": 2000
+      },
+      {
+        "chunkPrefix": "local-depth-worker-",
+        "rawBytes": 25000,
+        "gzipBytes": 9000
+      },
+      {
+        "chunkPrefix": "splat-sort-worker-",
+        "rawBytes": 2000,
+        "gzipBytes": 1000
+      },
+      {
+        "chunkPrefix": "vfx-particles-worker-",
+        "rawBytes": 10000,
+        "gzipBytes": 4500
+      }
     ],
     "fieldVitals": {
       "chunkPrefix": "field-vitals-",
@@ -394,6 +433,7 @@
         "laje-scene-",
         "product-3d-scene-",
         "ray-cafe-scene-",
+        "solar-scene-",
         "spatial-three-",
         "studio-3d-scene-"
       ],
@@ -417,6 +457,7 @@
       "canvas-renderer",
       "command-palette",
       "commerce-studio",
+      "depth-compose",
       "depth-parallax",
       "estate-3d-model",
       "estate-3d-scene",
@@ -449,6 +490,7 @@
       "portrait-studio",
       "product-3d",
       "product-studio",
+      "proposal-pdf",
       "ray-cafe",
       "rive-mark",
       "rive-motion",
@@ -462,6 +504,9 @@
       "sdf-studio",
       "shader-source",
       "showcase-studio",
+      "solar-math",
+      "solar-scene",
+      "solar-view",
       "sonic-lab",
       "spatial-audio",
       "spatial-studio",
@@ -472,6 +517,7 @@
       "studio-3d",
       "symptom-map",
       "three-runtime",
+      "vfx-fluid",
       "vfx-particles",
       "vfx-shaders",
       "vfx-studio",

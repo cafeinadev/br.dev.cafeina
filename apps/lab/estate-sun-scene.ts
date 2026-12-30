@@ -7,11 +7,15 @@
  */
 import {
   BackSide,
+  CatmullRomCurve3,
   Color,
+  ConeGeometry,
   DirectionalLight,
+  Group,
   HemisphereLight,
   type Material,
   Mesh,
+  MeshBasicMaterial,
   MeshBasicNodeMaterial,
   MeshStandardMaterial,
   MeshStandardNodeMaterial,
@@ -20,6 +24,7 @@ import {
   PerspectiveCamera,
   Scene,
   SphereGeometry,
+  TubeGeometry,
   Vector3,
 } from 'three/webgpu';
 import { clamp, mix, positionLocal, texture, uniform, uv, vec3 } from 'three/tsl';
@@ -38,6 +43,10 @@ export interface SunScene {
   backend: Backend;
   /** Direção do sol: x leste, y para cima, z norte. */
   setSun(direction: readonly [number, number, number]): void;
+  /** Ventos predominantes: linhas de fluxo 3D no azimute informado (0° = N, 90° = L). */
+  setWind(opts: { enabled: boolean; azimuthDeg: number }): void;
+  /** Pausa ou retoma a animação dos ventos conforme a visibilidade na tela. */
+  setRunning(running: boolean): void;
   /** Abre o prédio num andar (1 é o térreo); 0 fecha. */
   open(level: number): void;
   resize(): void;
@@ -160,6 +169,89 @@ export async function createSunScene(
   let opened = 0;
   let raf = 0;
   let started = 0;
+  let cameraMoving = false;
+
+  // Linhas de fluxo dos ventos predominantes (#253): 12 filetes aerodinâmicos com setas que
+  // contornam a torre do Prédio Maré Mansa. No referencial local o vento sopra de +X para -X
+  // (azimute 90°, Leste); girar o grupo em Y alinha com qualquer azimute sem reconstruir malha.
+  const windGroup = new Group();
+  windGroup.visible = false;
+  const windRibbonMat = new MeshBasicMaterial({
+    color: '#7ce0ff',
+    transparent: true,
+    opacity: 0.58,
+    depthWrite: false,
+  });
+  const windArrowMat = new MeshBasicMaterial({
+    color: '#c8f5ff',
+    transparent: true,
+    opacity: 0.9,
+    depthWrite: false,
+  });
+  const windConeGeo = new ConeGeometry(0.24, 0.78, 6);
+  const windDisposables: Array<{ dispose(): void }> = [windRibbonMat, windArrowMat, windConeGeo];
+  const windArrows: Array<{
+    mesh: Mesh;
+    curve: CatmullRomCurve3;
+    baseU: number;
+    speed: number;
+  }> = [];
+  const UP = new Vector3(0, 1, 0);
+  const tmpPos = new Vector3();
+  const tmpTan = new Vector3();
+
+  const heights = [5, 11, 17];
+  const lanes = [-8.5, -2.8, 2.8, 8.5];
+  heights.forEach((y0, hi) => {
+    lanes.forEach((z0, li) => {
+      const pts: Vector3[] = [];
+      const sign = z0 >= 0 ? 1 : -1;
+      const hitsTower = Math.abs(z0) < 6.5;
+      for (let i = 0; i <= 8; i += 1) {
+        const x = 22 - (i / 8) * 42;
+        const bell = Math.exp(-((x / 7.5) ** 2));
+        const wake = x < -4 ? Math.exp(-(((x + 12) / 7) ** 2)) : 0;
+        const z = z0 + sign * (hitsTower ? 4.8 : 1.5) * bell - sign * (hitsTower ? 0.9 : 0.2) * wake;
+        const y = y0 + (hitsTower && y0 > 13 ? 3.2 : hitsTower ? 0.9 : 0.35) * bell;
+        pts.push(new Vector3(x, y, z));
+      }
+      const curve = new CatmullRomCurve3(pts);
+      const tube = new TubeGeometry(curve, 32, 0.085, 5, false);
+      windDisposables.push(tube);
+      const ribbon = new Mesh(tube, windRibbonMat);
+      ribbon.renderOrder = 2;
+      windGroup.add(ribbon);
+
+      for (const offset of [0.22, 0.68]) {
+        const arrow = new Mesh(windConeGeo, windArrowMat);
+        arrow.renderOrder = 3;
+        windGroup.add(arrow);
+        windArrows.push({
+          mesh: arrow,
+          curve,
+          baseU: (offset + hi * 0.09 + li * 0.06) % 1,
+          speed: 0.16 + (hi % 2) * 0.03,
+        });
+      }
+    });
+  });
+  scene.add(windGroup);
+
+  const positionWindArrows = (elapsedSec: number) => {
+    for (const item of windArrows) {
+      const u = options.instant ? item.baseU : (item.baseU + elapsedSec * item.speed) % 1;
+      item.curve.getPointAt(u, tmpPos);
+      item.curve.getTangentAt(u, tmpTan).normalize();
+      item.mesh.position.copy(tmpPos);
+      item.mesh.quaternion.setFromUnitVectors(UP, tmpTan);
+    }
+    windRibbonMat.opacity = options.instant ? 0.62 : 0.5 + 0.14 * Math.sin(elapsedSec * 2.2);
+  };
+  positionWindArrows(0);
+
+  let windEnabled = false;
+  let running = true;
+  let windClockStart = performance.now();
 
   // Antes dos shaders compilados, desenhar travaria a página.
   let ready = false;
@@ -169,14 +261,24 @@ export async function createSunScene(
     camera.lookAt(look);
     renderer.render(scene, camera);
   };
-  const step = (now: number) => {
+  const shouldAnimateWind = () => windEnabled && running && !options.instant;
+  const tick = (now: number) => {
     raf = 0;
-    const t = options.instant ? 1 : Math.min(1, (now - started) / MOVE_MS);
-    const eased = t * t * (3 - 2 * t);
-    eye.lerpVectors(from.eye, goal.eye, eased);
-    look.lerpVectors(from.look, goal.look, eased);
+    if (cameraMoving) {
+      const t = options.instant ? 1 : Math.min(1, (now - started) / MOVE_MS);
+      const eased = t * t * (3 - 2 * t);
+      eye.lerpVectors(from.eye, goal.eye, eased);
+      look.lerpVectors(from.look, goal.look, eased);
+      if (t >= 1) cameraMoving = false;
+    }
+    if (shouldAnimateWind()) {
+      positionWindArrows((now - windClockStart) / 1000);
+    }
     draw();
-    if (t < 1) raf = requestAnimationFrame(step);
+    if (cameraMoving || shouldAnimateWind()) raf = requestAnimationFrame(tick);
+  };
+  const ensureLoop = () => {
+    if (!raf && (cameraMoving || shouldAnimateWind())) raf = requestAnimationFrame(tick);
   };
 
   const hide = (node: Object3D, hidden: boolean) =>
@@ -231,8 +333,40 @@ export async function createSunScene(
       goal.look.copy(HOME.target);
     }
     cancelAnimationFrame(raf);
+    raf = 0;
+    cameraMoving = true;
     started = performance.now();
-    step(started);
+    tick(started);
+  };
+
+  const setWind = ({ enabled, azimuthDeg }: { enabled: boolean; azimuthDeg: number }) => {
+    windEnabled = enabled;
+    windGroup.visible = enabled;
+    windGroup.rotation.y = ((90 - azimuthDeg) * Math.PI) / 180;
+    if (enabled) {
+      if (options.instant) {
+        positionWindArrows(0);
+      } else {
+        windClockStart = performance.now();
+      }
+    }
+    if (!raf) draw();
+    if (shouldAnimateWind()) {
+      ensureLoop();
+    } else if (!cameraMoving && raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  };
+
+  const setRunning = (isRunning: boolean) => {
+    running = isRunning;
+    if (shouldAnimateWind()) {
+      ensureLoop();
+    } else if (!cameraMoving && raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
   };
 
   const resize = () => {
@@ -250,10 +384,13 @@ export async function createSunScene(
   return {
     backend,
     setSun,
+    setWind,
+    setRunning,
     open,
     resize,
     dispose() {
       cancelAnimationFrame(raf);
+      for (const d of windDisposables) d.dispose();
       pmrem.dispose();
       renderer.dispose();
     },

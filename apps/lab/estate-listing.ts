@@ -71,17 +71,156 @@ export function mountSearch(section: HTMLElement): void {
   update(false);
 }
 
+const PLAN_META: Record<
+  string,
+  {
+    areaSqm: number;
+    quartos: string;
+    suites: string;
+    banheiros: string;
+    varanda: string;
+    price: number;
+    comfort: string;
+  }
+> = {
+  '1': {
+    areaSqm: 79,
+    quartos: '3',
+    suites: '1',
+    banheiros: '2',
+    varanda: '8,8 m²',
+    price: 690000,
+    comfort: 'Brisa SE/L pela varanda (8,8 m²) com exaustão cruzada',
+  },
+  '2': {
+    areaSqm: 89,
+    quartos: '3',
+    suites: '1',
+    banheiros: '2',
+    varanda: '9,5 m²',
+    price: 765000,
+    comfort: 'Corredor de vento ampliado pela sala de 18,3 m²',
+  },
+  '3': {
+    areaSqm: 92,
+    quartos: '3',
+    suites: '2',
+    banheiros: '3',
+    varanda: '9,8 m²',
+    price: 815000,
+    comfort: 'Duas suítes em fachadas opostas ampliam a exaustão',
+  },
+  '4': {
+    areaSqm: 109,
+    quartos: '3',
+    suites: '2',
+    banheiros: '3',
+    varanda: '11,1 m²',
+    price: 940000,
+    comfort: 'Vão sala-varanda (35,3 m²) maximiza a renovação de ar',
+  },
+};
+
+const fmtBrl = (value: number) =>
+  `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+const pdfPt = (n: number) => Number(n.toFixed(2)).toString();
+
+function drawFloorplanSketch(
+  box: { x: number; y: number; w: number; h: number },
+  ops: string[],
+  planId: string,
+  rooms: Room[],
+  encodeWinAnsi: (text: string) => string,
+): void {
+  const { x, y, w, h } = box;
+  // Moldura e cabeçalho do croqui
+  ops.push(`1 1 1 rg 0.84 0.83 0.78 RG 0.75 w ${pdfPt(x)} ${pdfPt(y)} ${pdfPt(w)} ${pdfPt(h)} re B`);
+  ops.push(
+    `0.96 0.95 0.93 rg ${pdfPt(x + 0.5)} ${pdfPt(y + h - 18.5)} ${pdfPt(w - 1)} 18 re f`,
+  );
+  ops.push(
+    `0.15 0.16 0.13 rg BT /F2 7.4 Tf 1 0 0 1 ${pdfPt(x + 8)} ${pdfPt(y + h - 12.5)} Tm (${encodeWinAnsi(`PLANTA ESQUEMÁTICA — OPÇÃO ${planId} · VENTILAÇÃO SE/L`)}) Tj ET`,
+  );
+
+  if (rooms.length === 0) return;
+  const maxW = Math.max(...rooms.map((r) => r.x + r.w));
+  const maxH = Math.max(...rooms.map((r) => r.y + r.h));
+  const padX = 18;
+  const padTop = 26;
+  const padBot = 20;
+  const scale = Math.min((w - padX * 2) / maxW, (h - padTop - padBot) / maxH);
+  const ox = x + (w - maxW * scale) / 2;
+  const oy = y + padBot + (h - padTop - padBot - maxH * scale) / 2;
+
+  for (const r of rooms) {
+    const rx = ox + r.x * scale;
+    const ry = oy + (maxH - r.y - r.h) * scale;
+    const rw = r.w * scale;
+    const rh = r.h * scale;
+    if (r.id === 'varanda') {
+      ops.push('0.98 0.95 0.84 rg 0.55 0.52 0.42 RG 0.7 w [3 2] 0 d');
+    } else if (r.id === 'circulacao') {
+      ops.push('0.93 0.93 0.91 rg 0.65 0.65 0.62 RG 0.5 w [] 0 d');
+    } else {
+      ops.push('0.97 0.97 0.95 rg 0.35 0.36 0.32 RG 0.7 w [] 0 d');
+    }
+    ops.push(`${pdfPt(rx)} ${pdfPt(ry)} ${pdfPt(rw)} ${pdfPt(rh)} re B`);
+
+    if (r.id !== 'circulacao' && rw >= 16) {
+      const label = r.name
+        .replace(/^Banho.*/, 'WC')
+        .replace(' para 2 ambientes', '')
+        .replace('Área de serviço', 'Serviço')
+        .replace('Varanda gourmet', 'Varanda');
+      ops.push(
+        `0.18 0.19 0.16 rg BT /F1 5.6 Tf 1 0 0 1 ${pdfPt(rx + 3)} ${pdfPt(ry + rh / 2 - 2)} Tm (${encodeWinAnsi(label)}) Tj ET`,
+      );
+    }
+  }
+
+  // Vetores de ventilação cruzada (brisa SE/L entrando pela varanda até a fachada oposta)
+  const varanda = rooms.find((r) => r.id === 'varanda');
+  if (varanda) {
+    const vx = ox + (varanda.x + varanda.w * 0.35) * scale;
+    const vy0 = oy + (maxH - (varanda.y + varanda.h * 0.85)) * scale;
+    const vy1 = oy + (maxH - 0.5) * scale;
+    const vx2 = ox + (varanda.x + varanda.w * 0.75) * scale;
+    const rxEnd = ox + (maxW - 0.4) * scale;
+    const ryMid = oy + (maxH - varanda.y * 0.78) * scale;
+    ops.push('0.12 0.56 0.74 RG 1.1 w [4 2.5] 0 d');
+    ops.push(`${pdfPt(vx)} ${pdfPt(vy0)} m ${pdfPt(vx)} ${pdfPt(vy1)} l S`);
+    ops.push(`${pdfPt(vx2)} ${pdfPt(vy0)} m ${pdfPt(vx2 + 12)} ${pdfPt(ryMid)} l ${pdfPt(rxEnd)} ${pdfPt(ryMid)} l S`);
+    ops.push('[] 0 d 0.12 0.56 0.74 rg');
+    ops.push(
+      `${pdfPt(vx)} ${pdfPt(vy1 + 4)} m ${pdfPt(vx - 3)} ${pdfPt(vy1 - 1.5)} l ${pdfPt(vx + 3)} ${pdfPt(vy1 - 1.5)} l f`,
+    );
+    ops.push(
+      `${pdfPt(rxEnd + 4)} ${pdfPt(ryMid)} m ${pdfPt(rxEnd - 1.5)} ${pdfPt(ryMid + 3)} l ${pdfPt(rxEnd - 1.5)} ${pdfPt(ryMid - 3)} l f`,
+    );
+  }
+
+  ops.push(
+    `0.12 0.48 0.64 rg BT /F2 6.3 Tf 1 0 0 1 ${pdfPt(x + 8)} ${pdfPt(y + 7)} Tm (${encodeWinAnsi('Alísios SE (135°) / Leste (95°) · Entrada pela varanda → ventilação cruzada')}) Tj ET`,
+  );
+}
+
 export function mountListing(section: HTMLElement): void {
   const cta = section.querySelector<HTMLAnchorElement>('[data-cta]');
   const status = section.querySelector<HTMLElement>('[data-plan-status]');
   const map = section.querySelector<HTMLElement>('[data-map]');
   const open = section.querySelector<HTMLAnchorElement>('[data-map-open]');
+  const ventToggle = section.querySelector<HTMLInputElement>('[data-vent-toggle]');
+  const pdfBtn = section.querySelector<HTMLButtonElement>('#re-pdf-btn');
+  const leadName = section.querySelector<HTMLInputElement>('#re-lead-name');
+  const leadContact = section.querySelector<HTMLInputElement>('#re-lead-contact');
+
+  const currentPlan = () =>
+    section.querySelector<HTMLInputElement>('input[name="planta"]:checked')?.value ?? '1';
 
   const update = (announce: boolean) => {
-    const input = section.querySelector<HTMLInputElement>('input[name="planta"]:checked');
-    const caption = input
-      ? section.querySelector(`[data-plan="${input.value}"] caption`)?.textContent?.trim()
-      : undefined;
+    const planId = currentPlan();
+    const caption = section.querySelector(`[data-plan="${planId}"] caption`)?.textContent?.trim();
     if (!caption) return;
     if (cta) {
       const text = `Quero visitar o Residencial Maré Mansa, ${caption}.`;
@@ -91,9 +230,103 @@ export function mountListing(section: HTMLElement): void {
     if (announce && status) status.textContent = `Mostrando a ${caption}.`;
   };
   section.addEventListener('change', (event) => {
-    if ((event.target as HTMLInputElement).name === 'planta') update(true);
+    const target = event.target as HTMLInputElement;
+    if (target.name === 'planta') update(true);
+    if (target === ventToggle && status) {
+      status.textContent = ventToggle.checked
+        ? 'Ventilação cruzada exibida na planta.'
+        : 'Ventilação cruzada ocultada.';
+    }
   });
   update(false);
+
+  pdfBtn?.addEventListener('click', async () => {
+    pdfBtn.disabled = true;
+    const prevLabel = pdfBtn.textContent;
+    pdfBtn.textContent = 'Gerando PDF…';
+    try {
+      const { downloadProposalPdf, createProposalCode, encodeWinAnsi } = await import(
+        './proposal-pdf'
+      );
+      const planId = currentPlan();
+      const meta = PLAN_META[planId] ?? PLAN_META['1']!;
+      const rooms = readRooms(section, planId);
+      const now = new Date();
+      const code = createProposalCode(`mare-mansa-opcao-${planId}`, now.toISOString());
+      const perSqm = Math.round(meta.price / meta.areaSqm);
+      const reserve = Math.round(meta.price * 0.1);
+      const balance = meta.price - reserve;
+
+      downloadProposalPdf({
+        filename: `proposta-mare-mansa-opcao-${planId}-${code.toLowerCase()}.pdf`,
+        code,
+        title: `FICHA E PROPOSTA — RESIDENCIAL MARÉ MANSA (OPÇÃO ${planId})`,
+        subtitle: 'Litoral Sul de Pernambuco · Empreendimento Demonstrativo',
+        issuedAt: now,
+        validDays: 15,
+        lead: {
+          name: leadName?.value.trim() || 'Interessado(a) — Visita / Reserva',
+          contact: leadContact?.value.trim() || 'A informar no atendimento',
+          city: 'Ipojuca / PE',
+        },
+        summaryPairs: [
+          ['Tipologia', `Opção ${planId} · ${meta.areaSqm} m² privativos`],
+          ['Dormitórios', `${meta.quartos} quartos (${meta.suites} suíte${meta.suites === '1' ? '' : 's'})`],
+          ['Banheiros / Vagas', `${meta.banheiros} banheiros · 2 vagas`],
+          ['Varanda gourmet', `${meta.varanda} (fachada nascente)`],
+          ['Orientação solar', 'Nascente / mar (sol até ~11h)'],
+          ['Ventos predominantes', 'SE 135° (abr–set) · E 95° (out–mar)'],
+          ['Conforto térmico', meta.comfort],
+        ],
+        rows: [
+          {
+            item: `Unidade Opção ${planId}`,
+            amount: `${meta.areaSqm} m²`,
+            detail: `${meta.quartos} qts · ${meta.suites} suíte(s) · varanda ${meta.varanda}`,
+            unit: `${fmtBrl(perSqm)}/m²`,
+            subtotal: fmtBrl(meta.price),
+          },
+          {
+            item: 'Vagas de garagem',
+            amount: '2 vagas',
+            detail: 'Vinculadas à unidade no subsolo',
+            unit: 'Incluso',
+            subtotal: 'Incluso',
+          },
+          {
+            item: 'Sinal de reserva (ref.)',
+            amount: '10%',
+            detail: 'Condição demonstrativa para pré-reserva',
+            unit: 'Ref.',
+            subtotal: fmtBrl(reserve),
+          },
+          {
+            item: 'Saldo / financiamento',
+            amount: '90%',
+            detail: 'Direto com incorporadora ou banco',
+            unit: 'Ref.',
+            subtotal: fmtBrl(balance),
+          },
+        ],
+        totalLabel: 'VALOR DE REFERÊNCIA',
+        totalValue: fmtBrl(meta.price),
+        totalSubtext: `Referência ${fmtBrl(perSqm)}/m² · Pré-reserva estimada ${fmtBrl(reserve)}`,
+        disclaimer:
+          'Empreendimento e tabela de preços fictícios para demonstração do Cafeína Dev Creative Lab. Plantas ilustrativas sem escala de projeto executivo. Valores, disponibilidade e condições de reserva estão sujeitos a memorial descritivo e tabela vigente.',
+        shareUrl: window.location.href,
+        drawSketch: (box, ops) => drawFloorplanSketch(box, ops, planId, rooms, encodeWinAnsi),
+      });
+      if (status) {
+        status.textContent = `Ficha e proposta da Opção ${planId} baixada (${code}).`;
+      }
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'erro inesperado';
+      if (status) status.textContent = `Não foi possível gerar o PDF (${msg}).`;
+    } finally {
+      pdfBtn.disabled = false;
+      pdfBtn.textContent = prevLabel;
+    }
+  });
 
   open?.addEventListener(
     'click',

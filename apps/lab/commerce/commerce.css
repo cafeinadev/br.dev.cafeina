@@ -218,6 +218,11 @@
   display: none;
 }
 
+.cm-quote .ad-ctas button {
+  max-width: 100%;
+  text-align: center;
+}
+
 /* ROI */
 .cm-roi__inputs {
   display: grid;

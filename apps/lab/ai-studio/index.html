@@ -72,6 +72,7 @@
             <a href="#prompt-matrix" lang="en">Prompt Matrix</a>
             <a href="#model-inspector">Inspetor Multimodelo</a>
             <a href="#local-depth">Luz na sua foto</a>
+            <a href="#teste-no-ambiente">Teste no seu ambiente</a>
           </div>
         </div>
         <div class="experience-index__group" role="group" aria-labelledby="ai-nav-next">
@@ -674,6 +675,169 @@ Use the attached reference image as the identity and geometry anchor; change onl
           <p class="experiment__note" id="dp-status" role="status" aria-live="polite">
             Mova o ponteiro sobre a fotografia para levar a luz e a câmera, ou ajuste Inclinação X/Y
             pelo teclado.
+          </p>
+        </div>
+      </section>
+
+      <!-- Teste no seu ambiente: composição com oclusão por profundidade (#256) -->
+      <section
+        class="experiment ai-experiment--wide"
+        id="teste-no-ambiente"
+        aria-labelledby="dc-title"
+      >
+        <div class="experiment__intro">
+          <h2 id="dc-title">Teste no seu ambiente</h2>
+          <p>
+            Posicione um objeto 3D sombreado em uma cena real e ajuste a profundidade para vê-lo
+            passar atrás ou à frente de elementos em primeiro plano. Tudo roda localmente no seu
+            navegador, sem enviar nenhuma imagem.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Privacidade</dt>
+            <dd>
+              Sua foto é lida via <code>URL.createObjectURL</code> diretamente na memória do
+              aparelho, com zero upload.
+            </dd>
+            <dt>Profundidade local</dt>
+            <dd>
+              As fotos de exemplo usam mapas pré-computados. Fotos enviadas recebem um mapa
+              analítico instantâneo e, em navegadores com WebGPU, podem ser refinadas localmente com
+              DINOv2 / Depth Anything V2.
+            </dd>
+            <dt>Exportação</dt>
+            <dd>Baixe a simulação final em PNG direto do canvas, incluindo a oclusão aplicada.</dd>
+          </dl>
+        </div>
+
+        <div class="experiment__panel dc-panel">
+          <template id="dc-media">
+            <img data-dc-media="luz-img" src="../media/luz-de-estudio-poster.webp" alt="" />
+            <img data-dc-media="luz-fg" src="../media/depth/luz-fg.webp" alt="" />
+            <img data-dc-media="luz-depth" src="../media/depth/luz-depth.webp" alt="" />
+            <img data-dc-media="bravo-img" src="../media/industrial/bravo-wide.webp" alt="" />
+            <img data-dc-media="bravo-fg" src="../media/depth/bravo-fg.webp" alt="" />
+            <img data-dc-media="bravo-depth" src="../media/depth/bravo-depth.webp" alt="" />
+          </template>
+
+          <div class="dc-controls" id="dc-controls" hidden>
+            <div class="dc-sources" role="group" aria-label="Ambiente de fundo">
+              <button
+                type="button"
+                class="ad-btn--ghost"
+                data-dc-scene="luz"
+                aria-pressed="true"
+              >
+                Estúdio âmbar
+              </button>
+              <button
+                type="button"
+                class="ad-btn--ghost"
+                data-dc-scene="bravo"
+                aria-pressed="false"
+              >
+                Bravo industrial
+              </button>
+              <label class="ai-field dc-file-field" for="dc-file">
+                Sua foto (local, sem envio)
+                <input type="file" id="dc-file" accept="image/*" />
+              </label>
+            </div>
+
+            <fieldset class="ai-chips">
+              <legend>Objeto 3D</legend>
+              <label class="ai-chip">
+                <input type="radio" name="dc-object" value="lamp" checked />
+                Luminária âmbar
+              </label>
+              <label class="ai-chip">
+                <input type="radio" name="dc-object" value="mug" />
+                Caneca Cafeína
+              </label>
+              <label class="ai-chip">
+                <input type="radio" name="dc-object" value="block" />
+                Bloco arquitetônico
+              </label>
+            </fieldset>
+
+            <div class="dc-sliders">
+              <label class="dc-slider" for="dc-x">
+                <span>Posição horizontal (X) <output id="dc-out-x" for="dc-x">38%</output></span>
+                <input type="range" id="dc-x" min="0" max="100" value="38" />
+              </label>
+              <label class="dc-slider" for="dc-y">
+                <span>Posição vertical (Y) <output id="dc-out-y" for="dc-y">60%</output></span>
+                <input type="range" id="dc-y" min="0" max="100" value="60" />
+              </label>
+              <label class="dc-slider" for="dc-z">
+                <span>Profundidade (Z — oclusão) <output id="dc-out-z" for="dc-z">58%</output></span>
+                <input type="range" id="dc-z" min="0" max="100" value="58" />
+              </label>
+              <label class="dc-slider" for="dc-scale">
+                <span>Escala <output id="dc-out-scale" for="dc-scale">100%</output></span>
+                <input type="range" id="dc-scale" min="40" max="180" value="100" />
+              </label>
+              <label class="dc-slider" for="dc-rot">
+                <span>Rotação <output id="dc-out-rot" for="dc-rot">-20°</output></span>
+                <input type="range" id="dc-rot" min="-180" max="180" value="-20" />
+              </label>
+              <label class="dc-slider" for="dc-feather">
+                <span>Suavidade da borda (feather) <output id="dc-out-feather" for="dc-feather">6%</output></span>
+                <input type="range" id="dc-feather" min="1" max="20" value="6" />
+              </label>
+            </div>
+
+            <div class="ad-ctas">
+              <button
+                type="button"
+                class="ad-btn--ghost"
+                id="dc-depth-toggle"
+                aria-pressed="false"
+              >
+                Mapa de profundidade
+              </button>
+              <button type="button" class="ad-btn--ghost" id="dc-refine" hidden>
+                Refinar profundidade com DINOv2 (WebGPU)
+              </button>
+              <button type="button" class="ad-btn--ghost" id="dc-reset">Restaurar posição</button>
+              <button type="button" id="dc-download">Baixar simulação PNG</button>
+            </div>
+            <progress
+              id="dc-progress"
+              max="1"
+              value="0"
+              aria-label="Andamento do refino DINOv2"
+              hidden
+            ></progress>
+          </div>
+
+          <figure class="dc-figure">
+            <div class="dc-stage" id="dc-stage">
+              <img
+                id="dc-fallback"
+                src="../media/luz-de-estudio-poster.webp"
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+                alt="Ambiente de estúdio com luminária âmbar para composição local por profundidade"
+              />
+              <canvas
+                id="dc-canvas"
+                width="640"
+                height="360"
+                role="img"
+                aria-label="Composição 3D com oclusão por profundidade no ambiente selecionado"
+                hidden
+              ></canvas>
+            </div>
+            <figcaption id="dc-caption">
+              Estúdio âmbar · composição com oclusão por profundidade local (sem envio)
+            </figcaption>
+          </figure>
+
+          <p class="experiment__note" id="dc-status" role="status" aria-live="polite">
+            O ambiente de referência segue visível sem JavaScript. Ative-o para posicionar o objeto,
+            ajustar a profundidade e baixar o PNG.
           </p>
         </div>
       </section>

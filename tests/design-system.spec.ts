@@ -3734,3 +3734,106 @@ test.describe('Laje em camadas (/lab/laje/)', () => {
     expect((await new AxeBuilder({ page }).include('#proposta').analyze()).violations).toEqual([]);
   });
 });
+
+test.describe('Energia Solar 3D (/lab/solar/)', () => {
+  test('renders cleanly across viewports with zero axe-core violations, no-JS parity, WebMCP and PDF', async ({
+    browser,
+    page,
+  }) => {
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    await noJsPage.goto('/lab/solar/');
+    await expect(noJsPage.locator('#sl-kpis')).toContainText('5,50 kWp');
+    await expect(noJsPage.locator('#sl-bill')).toBeDisabled();
+    await noJsContext.close();
+
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/lab/solar/');
+      await expect(page.locator('#solar')).toBeVisible();
+      await assertNoHorizontalOverflow(page);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    }
+
+    await expect(page.locator('#sl-form')).toHaveAttribute('toolname', 'calcular-solar');
+    await page.locator('#sl-lead-name').fill('Residência Solar PE');
+    await page.locator('#sl-lead-city').fill('Recife / PE');
+    await page.locator('#sl-lead-contact').fill('(81) 98888-0000');
+    const [dl] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('#sl-pdf-btn').click(),
+    ]);
+    expect(dl.suggestedFilename()).toMatch(/^proposta-solar-.*\.pdf$/);
+    const stream = await dl.createReadStream();
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+    const pdf = Buffer.concat(chunks).toString('latin1');
+    expect(pdf.startsWith('%PDF-1.4')).toBe(true);
+    expect(pdf).toContain('%%EOF');
+  });
+});
+
+test.describe('Sprint 3.6 · Vitrine por Setor, Ventos, Depth+3D e Fluido WebGPU', () => {
+  test('home /lab/ filtra estúdios por setor sem JS e via ?setor= (#254)', async ({
+    browser,
+    page,
+  }) => {
+    const noJs = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJs.newPage();
+    await noJsPage.goto('/lab/');
+    await noJsPage.locator('.hub-sector-pill', { hasText: 'Construção' }).click();
+    await expect(noJsPage.locator('#laje')).toBeVisible();
+    await expect(noJsPage.locator('#solar')).toBeVisible();
+    await expect(noJsPage.locator('#cinema')).toBeHidden();
+    await noJs.close();
+
+    await page.goto('/lab/?setor=construcao');
+    await expect(page.locator('#hub-sector-note')).toContainText('construtoras');
+    await expect(page.locator('#solar')).toBeVisible();
+    await expect(page.locator('#cinema')).toBeHidden();
+    await assertNoHorizontalOverflow(page);
+    expect((await new AxeBuilder({ page }).include('#estudios').analyze()).violations).toEqual([]);
+  });
+
+  test('/lab/real-estate/ ventos predominantes, ventilação cruzada e PDF (#252, #253)', async ({
+    page,
+  }) => {
+    await page.goto('/lab/real-estate/');
+    await page.locator('#planta-vent').check();
+    await expect(page.locator('[data-wind-summary]')).toContainText('SE');
+    await page.locator('#re-lead-name').fill('Comprador Teste');
+    await page.locator('#re-lead-contact').fill('teste@exemplo.com');
+    const [dl] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('#re-pdf-btn').click(),
+    ]);
+    expect(dl.suggestedFilename()).toMatch(/\.pdf$/);
+    expect((await new AxeBuilder({ page }).include('#estudo-de-luz').analyze()).violations).toEqual(
+      [],
+    );
+  });
+
+  test('/lab/ai-studio/ #teste-no-ambiente oclusão por profundidade (#256)', async ({ page }) => {
+    await page.goto('/lab/ai-studio/#teste-no-ambiente');
+    await expect(page.locator('#dc-canvas')).toBeVisible({ timeout: 15_000 });
+    await page.locator('#dc-depth-toggle').click();
+    await expect(page.locator('#dc-depth-toggle')).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      (await new AxeBuilder({ page }).include('#teste-no-ambiente').analyze()).violations,
+    ).toEqual([]);
+  });
+
+  test('/lab/vfx/ #fluid-sim simula fluido com fallback seguro e axe zero (#257)', async ({
+    page,
+  }) => {
+    await page.goto('/lab/vfx/#fluid-sim');
+    await page.locator('#fluid-sim').scrollIntoViewIfNeeded();
+    await expect(page.locator('#fl-controls')).toBeVisible({ timeout: 15_000 });
+    await page.locator('#fl-pulse').click();
+    await expect(page.locator('#fl-backend')).toHaveAttribute(
+      'data-backend',
+      /^(webgpu|canvas2d|static)$/,
+    );
+    expect((await new AxeBuilder({ page }).include('#fluid-sim').analyze()).violations).toEqual([]);
+  });
+});

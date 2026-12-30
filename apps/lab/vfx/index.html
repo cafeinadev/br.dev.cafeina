@@ -76,6 +76,7 @@
             <a href="#vfx-bench" lang="en">GLSL Shader Bench</a>
             <a href="#depth-parallax" lang="en">Depth Parallax 2.5D</a>
             <a href="#vfx-particles">Partículas em compute</a>
+            <a href="#fluid-sim">Fluido WebGPU</a>
             <a href="#sdf-field">Fundo SDF reativo</a>
             <a href="#sdf-studio">Texto SDF e ray marching</a>
             <a href="#ray-cafe">Do grão ao raio</a>
@@ -434,6 +435,112 @@
           <p class="experiment__note" id="vp-readout" aria-hidden="true"></p>
           <p class="experiment__note" id="vp-status" role="status" aria-live="polite">
             Quadro estático. Com JavaScript e WebGPU, a simulação roda ao vivo.
+          </p>
+        </div>
+      </section>
+
+      <section class="experiment" id="fluid-sim" aria-labelledby="fl-title">
+        <div class="experiment__intro">
+          <h2 id="fl-title">Fluido 2D Euleriano (<span lang="en">WebGPU Compute</span>)</h2>
+          <p>
+            Simulação de Navier-Stokes incompressível na GPU em grade Euleriana
+            <code>128×72</code>, com fallback automático para Canvas 2D (<code>64×36</code>)
+            quando WebGPU não está disponível. Arraste o ponteiro para injetar energia e tinta na
+            paleta da marca (<code>#fdda0d</code>, <code>#d97c2b</code> e <code>#ede7d6</code>
+            sobre <code>#191b16</code>).
+          </p>
+          <dl class="experiment__notes">
+            <dt>Etapas do pipeline</dt>
+            <dd>
+              <strong>Splat</strong> → <strong>Divergence</strong> →
+              <strong>Jacobi Pressure</strong> → <strong>Gradient Subtract</strong> →
+              <strong>Advection</strong>, mais confinamento de vorticidade entre quadros.
+            </dd>
+            <dt>Sem JavaScript</dt>
+            <dd>
+              A tabela de estágios e o resumo da paleta permanecem legíveis. Com JS e WebGPU o
+              cálculo roda em <code>@compute</code> WGSL; em <code>prefers-reduced-motion</code>
+              mostra um único quadro estático.
+            </dd>
+          </dl>
+          <div class="fl-legend" aria-label="Estágios do solver Euleriano">
+            <span class="fl-swatch fl-swatch--energy">Energy #fdda0d</span>
+            <span class="fl-swatch fl-swatch--amber">Amber #d97c2b</span>
+            <span class="fl-swatch fl-swatch--cream">Cream #ede7d6</span>
+          </div>
+          <ol class="fl-stages">
+            <li><strong>Splat</strong> — impulso e tinta gaussianos</li>
+            <li><strong>Divergence</strong> — fluxo líquido por célula</li>
+            <li><strong>Jacobi Pressure</strong> — 16 iterações de Poisson</li>
+            <li><strong>Gradient Subtract</strong> — campo livre de divergência</li>
+            <li><strong>Advection</strong> — transporte bilinear de velocidade e cor</li>
+          </ol>
+        </div>
+        <div class="experiment__panel">
+          <div class="fl-header">
+            <span class="fl-badge" id="fl-backend" data-backend="static">Estático</span>
+            <span class="experiment__note" id="fl-readout" aria-hidden="true"></span>
+          </div>
+          <div class="experiment__stage fl-stage" id="fl-stage">
+            <div class="fl-static" id="fl-static">
+              <p>
+                Quadro estático do fluido 2D Euleriano em paleta Cafeína. Ative JavaScript para
+                interagir em tempo real via WebGPU Compute ou Canvas 2D Fallback.
+              </p>
+            </div>
+            <canvas
+              id="fl-canvas"
+              width="640"
+              height="360"
+              tabindex="0"
+              role="img"
+              aria-label="Simulação interativa de fluido 2D em paleta Cafeína. Arraste para movimentar, use setas para empurrar, Espaço ou Enter para pulso e R para limpar."
+              hidden
+            ></canvas>
+          </div>
+          <div class="experiment__controls fl-controls" id="fl-controls" hidden>
+            <label
+              >Viscosidade / dissipação
+              <input
+                type="range"
+                id="fl-dissip"
+                min="0.960"
+                max="0.998"
+                step="0.002"
+                value="0.990"
+                aria-valuetext="0.990"
+            /></label>
+            <label
+              >Raio do impulso
+              <input
+                type="range"
+                id="fl-radius"
+                min="0.02"
+                max="0.12"
+                step="0.005"
+                value="0.05"
+                aria-valuetext="5%"
+            /></label>
+            <label
+              >Força / vorticidade
+              <input
+                type="range"
+                id="fl-curl"
+                min="0"
+                max="40"
+                step="1"
+                value="18"
+                aria-valuetext="18"
+            /></label>
+            <button type="button" id="fl-pulse">Pulso de energia</button>
+            <button type="button" class="ad-btn--ghost" id="fl-play" aria-pressed="true">
+              Pausar
+            </button>
+            <button type="button" class="ad-btn--ghost" id="fl-reset">Limpar</button>
+            <button type="button" class="ad-btn--ghost" id="fl-export">Gravar MP4 (4 s)</button>
+          </div>
+          <p class="experiment__note" id="fl-status" role="status" aria-live="polite">
+            Quadro estático. Com JavaScript, o fluido roda em WebGPU Compute ou Canvas 2D Fallback.
           </p>
         </div>
       </section>

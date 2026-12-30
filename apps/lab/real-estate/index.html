@@ -482,6 +482,15 @@
             <label><input type="radio" name="planta" id="planta-3" value="3" /> Opção 3</label>
             <label><input type="radio" name="planta" id="planta-4" value="4" /> Opção 4</label>
           </fieldset>
+          <div class="plan__vent-bar">
+            <label class="plan__vent-toggle"
+              ><input type="checkbox" id="planta-vent" data-vent-toggle /> Mostrar ventilação
+              cruzada</label
+            >
+            <span class="plan__vent-legend" aria-hidden="true"
+              >→ Brisa SE / Leste (varanda → fachada oposta)</span
+            >
+          </div>
           <p class="experiment__note">
             Passe o ponteiro por um cômodo da tabela para destacá-lo na planta.
           </p>
@@ -506,6 +515,16 @@
               <text x="363" y="228">Serviço</text>
               <rect data-room="varanda" x="2" y="282" width="221" height="64" />
               <text x="112" y="314">Varanda</text>
+              <g class="plan__vent">
+                <path
+                  class="plan__flow"
+                  d="M70 338C70 265 72 195 70 28M145 338C148 250 222 185 253 28M190 330C212 260 278 230 390 226"
+                />
+                <path
+                  class="plan__arrow"
+                  d="M70 18l-7 14h14ZM253 18l-7 14h14ZM399 226l-14-7v14Z"
+                />
+              </g>
             </svg>
             <figcaption>
               <table>
@@ -557,6 +576,10 @@
                   </tr>
                 </tbody>
               </table>
+              <p class="plan__vent-note">
+                <strong>Conforto térmico:</strong> a brisa SE/L entra pela varanda (8,8 m²), cruza a
+                sala e renova o ar com exaustão na suíte, nos quartos e na área de serviço.
+              </p>
             </figcaption>
           </figure>
           <figure class="plan" data-plan="2">
@@ -580,6 +603,16 @@
               <text x="389" y="236">Serviço</text>
               <rect data-room="varanda" x="2" y="298" width="237" height="64" />
               <text x="120" y="330">Varanda</text>
+              <g class="plan__vent">
+                <path
+                  class="plan__flow"
+                  d="M77 354C77 278 78 205 77 28M155 354C160 265 235 190 271 28M205 346C225 275 295 240 418 236"
+                />
+                <path
+                  class="plan__arrow"
+                  d="M77 18l-7 14h14ZM271 18l-7 14h14ZM428 236l-14-7v14Z"
+                />
+              </g>
             </svg>
             <figcaption>
               <table>
@@ -631,6 +664,10 @@
                   </tr>
                 </tbody>
               </table>
+              <p class="plan__vent-note">
+                <strong>Conforto térmico:</strong> sala ampliada (18,3 m²) favorece o corredor de
+                vento entre a varanda (9,5 m²) e os três dormitórios.
+              </p>
             </figcaption>
           </figure>
           <figure class="plan" data-plan="3">
@@ -656,6 +693,16 @@
               <text x="402" y="236">Serviço</text>
               <rect data-room="varanda" x="2" y="298" width="244" height="64" />
               <text x="124" y="330">Varanda</text>
+              <g class="plan__vent">
+                <path
+                  class="plan__flow"
+                  d="M64 354C64 278 65 205 64 28M155 354C160 265 215 190 244 28M210 346C230 275 305 240 432 236"
+                />
+                <path
+                  class="plan__arrow"
+                  d="M64 18l-7 14h14ZM244 18l-7 14h14ZM442 236l-14-7v14Z"
+                />
+              </g>
             </svg>
             <figcaption>
               <table>
@@ -711,6 +758,10 @@
                   </tr>
                 </tbody>
               </table>
+              <p class="plan__vent-note">
+                <strong>Conforto térmico:</strong> duas suítes em fachadas opostas ampliam a
+                exaustão cruzada com brisa constante nos dormitórios.
+              </p>
             </figcaption>
           </figure>
           <figure class="plan" data-plan="4">
@@ -736,6 +787,16 @@
               <text x="454" y="244">Serviço</text>
               <rect data-room="varanda" x="2" y="314" width="276" height="64" />
               <text x="140" y="346">Varanda</text>
+              <g class="plan__vent">
+                <path
+                  class="plan__flow"
+                  d="M77 370C77 290 78 210 77 28M175 370C180 275 245 195 278 28M240 362C260 285 345 248 490 244"
+                />
+                <path
+                  class="plan__arrow"
+                  d="M77 18l-7 14h14ZM278 18l-7 14h14ZM500 244l-14-7v14Z"
+                />
+              </g>
             </svg>
             <figcaption>
               <table>
@@ -791,6 +852,10 @@
                   </tr>
                 </tbody>
               </table>
+              <p class="plan__vent-note">
+                <strong>Conforto térmico:</strong> maior vão sala-varanda (35,3 m² integrados)
+                maximiza a renovação de ar e o conforto térmico natural.
+              </p>
             </figcaption>
           </figure>
           <div class="plan3d" data-plan3d hidden>
@@ -1032,14 +1097,43 @@
           <p class="experiment__note">
             Distâncias ilustrativas. O mapa interativo só carrega quando você pede.
           </p>
-          <p>
-            <a
-              class="experience-action"
-              href="https://wa.me/?text=Quero%20visitar%20o%20Residencial%20Mar%C3%A9%20Mansa"
-              data-cta
-              >Quero visitar <span aria-hidden="true">↗</span></a
-            >
-          </p>
+          <div class="listing__proposal">
+            <div class="listing__lead">
+              <label>
+                Nome para a proposta (opcional)
+                <input
+                  type="text"
+                  id="re-lead-name"
+                  autocomplete="name"
+                  placeholder="Ex.: Ana Paula"
+                />
+              </label>
+              <label>
+                WhatsApp ou e-mail (opcional)
+                <input
+                  type="text"
+                  id="re-lead-contact"
+                  autocomplete="email"
+                  placeholder="(81) 99999-0000"
+                />
+              </label>
+            </div>
+            <div class="listing__actions">
+              <a
+                class="experience-action"
+                href="https://wa.me/?text=Quero%20visitar%20o%20Residencial%20Mar%C3%A9%20Mansa"
+                data-cta
+                >Quero visitar <span aria-hidden="true">↗</span></a
+              >
+              <button
+                type="button"
+                class="experience-action experience-action--secondary"
+                id="re-pdf-btn"
+              >
+                Baixar ficha e proposta em PDF
+              </button>
+            </div>
+          </div>
           <p class="sr-only" role="status" aria-live="polite" data-plan-status></p>
         </div>
       </section>
@@ -1260,6 +1354,45 @@
             </select>
           </label>
           <output class="sun__readout" data-sun-readout></output>
+        </div>
+        <div class="sun__wind" data-wind-panel>
+          <svg class="sun__compass" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+            <circle cx="48" cy="48" r="42" class="compass-ring" />
+            <circle cx="48" cy="48" r="24" class="compass-ring compass-ring--inner" />
+            <text x="48" y="14">N</text>
+            <text x="84" y="51">L</text>
+            <text x="48" y="89">S</text>
+            <text x="12" y="51">O</text>
+            <g class="compass-wind" data-wind-arrow transform="rotate(135 48 48)">
+              <line x1="48" y1="16" x2="48" y2="75" />
+              <polygon points="48,79 42,66 54,66" />
+            </g>
+          </svg>
+          <div class="sun__wind-info">
+            <p class="sun__wind-title">Rosa dos ventos · alísios predominantes</p>
+            <p class="sun__wind-summary" data-wind-summary>
+              Outono / Inverno (abr–set) · SE (135°) · 18 km/h — Alísios de Sudeste (SE/ESE):
+              constantes e mais frescos, batendo direto na fachada nascente/sul.
+            </p>
+            <div class="sun__wind-controls">
+              <button
+                type="button"
+                class="sun__wind-toggle"
+                data-wind-toggle
+                aria-pressed="false"
+                hidden
+              >
+                Mostrar ventos predominantes
+              </button>
+              <label class="sun__wind-season" hidden>
+                Estação dos ventos
+                <select data-wind-season>
+                  <option value="outonoInverno" selected>Outono / Inverno (SE · 135°)</option>
+                  <option value="primaveraVerao">Primavera / Verão (E · 95°)</option>
+                </select>
+              </label>
+            </div>
+          </div>
         </div>
         <p class="sr-only" role="status" data-sun-status></p>
         <div

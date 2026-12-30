@@ -65,6 +65,14 @@ const ROUTES: CmdItem[] = [
     href: '/lab/laje/',
   },
   {
+    id: 'r-solar',
+    category: 'route',
+    title: 'Energia Solar 3D (/lab/solar/)',
+    meta: 'Telhado fotovoltaico em 3D, payback 25 anos e proposta PDF',
+    keywords: 'solar energia fotovoltaico painel telhado kwp payback pdf construcao 3d',
+    href: '/lab/solar/',
+  },
+  {
     id: 'r-img',
     category: 'route',
     title: 'Photography & AI Imaging (/lab/imaging/)',
@@ -290,6 +298,22 @@ const EXPERIMENTS: CmdItem[] = [
     meta: 'Deslocamento espacial em shader sobre fotografias',
     keywords: 'pilar c depth parallax 2.5d',
     href: '/lab/vfx/#depth-parallax',
+  },
+  {
+    id: 'e-fluid',
+    category: 'experiment',
+    title: 'Fluido 2D WebGPU Compute (#fluid-sim)',
+    meta: 'Simulação Navier-Stokes interativa em WGSL com exportação MP4',
+    keywords: 'fluido navier-stokes webgpu compute wgsl fisica mp4',
+    href: '/lab/vfx/#fluid-sim',
+  },
+  {
+    id: 'e-depth-compose',
+    category: 'experiment',
+    title: 'Teste no seu ambiente (#teste-no-ambiente)',
+    meta: 'Composição 3D com oclusão real por profundidade local',
+    keywords: 'depth dinov2 oclusao ambiente 3d webgpu zero upload',
+    href: '/lab/ai-studio/#teste-no-ambiente',
   },
   {
     id: 'e-sr',

@@ -147,13 +147,14 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 | `/lab/film/`        | 85 kB          | 18 kB           |
 | `/lab/native/`      | 85 kB          | 18 kB           |
 | `/lab/cinema/`      | 85 kB          | 18 kB           |
-| `/lab/real-estate/` | 85 kB          | 18 kB           |
+| `/lab/real-estate/` | 98 kB          | 22 kB           |
 | `/lab/html-vivo/`   | 85 kB          | 18 kB           |
 | `/lab/laje/`        | 85 kB          | 18 kB           |
+| `/lab/solar/`       | 85 kB          | 18 kB           |
 | `/engineering/`     | 48 kB          | 11,5 kB         |
 | Landing `/`         | 65 kB          | 13 kB           |
 
-- **JS inicial:** Hub `/lab/` até 8 kB raw (3,5 kB gzip); sub-rotas do Lab até 5 kB raw (`/lab/showcase/` até 3,5 kB); a landing tem **zero** JS de módulo.
+- **JS inicial:** Hub `/lab/` até 8 kB raw (3,5 kB gzip); sub-rotas do Lab até 5,5 kB raw (`/lab/imaging/` até 5 kB, `/lab/spatial/` até 5 kB, `/lab/branding/` até 5 kB, `/lab/typography/` até 5 kB, `/lab/css/` até 5 kB, `/lab/automation/` até 5 kB, `/lab/showcase/` até 3,5 kB, `/lab/interaction/` até 5 kB, `/lab/commerce/` até 5 kB, `/lab/ai-studio/` até 5 kB, `/lab/film/` até 5 kB, `/lab/native/` até 5 kB, `/lab/cinema/` até 5 kB, `/lab/real-estate/` até 5 kB, `/lab/html-vivo/` até 5 kB, `/lab/laje/` até 5 kB, `/lab/solar/` até 5 kB); a landing tem **zero** JS de módulo.
 - **Módulos sob demanda:** até 25 kB raw (9 kB gzip) cada.
 - **Módulos de cena 3D:** até 150 kB raw (50 kB gzip) cada.
 - **Tetos próprios:** cenas 3D, workers, métrica de campo, Three.js, Rive e Basis Universal têm o limite de cada arquivo em `bundles`, no [`routes.json`](routes.json).
@@ -163,7 +164,7 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 - **SVG:** até 32 KiB.
 - **Modelo `.glb`:** até 3.072 KiB.
 - **Arquivos só no R2** (`.usdz`, `.cspl` e modelos de IA): tetos em [`scripts/media-limits.mjs`](scripts/media-limits.mjs).
-- **Web Vitals de laboratório:** LCP ≤ 2500 ms, CLS ≤ 0.1 e INP ≤ 200 ms em 21 rotas (landing e todo o sitemap do Design System).
+- **Web Vitals de laboratório:** LCP ≤ 2500 ms, CLS ≤ 0.1 e INP ≤ 200 ms em 22 rotas (landing e todo o sitemap do Design System).
 
 ### Dependências de produção (de `apps/lab/package.json`)
 
