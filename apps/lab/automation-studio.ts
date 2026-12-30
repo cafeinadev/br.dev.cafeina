@@ -2,7 +2,7 @@ import { readToken } from '../../src/shared/token-values';
 import type { VideoInfo } from './video-export';
 
 /** Versão no rodapé das peças e no manifesto. O `release:prepare` cobra que ela siga o site. */
-const DS_VERSION = '3.2';
+const DS_VERSION = '3.4';
 
 export type FormatId = 'og' | 'square' | 'story' | 'thumb';
 export type TemplateId = 'editorial' | 'spotlight' | 'kinetic';

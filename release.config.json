@@ -13,6 +13,10 @@
       "category": "breaking",
       "reason": "tokens.json passou para o formato DTCG 2025.10 e o registry para schemaVersion 2.0.0",
       "migration": "consumidores do tokens.json leem cores como objetos srgb, dimensões e durações como { value, unit }, curvas como listas e metadados em $extensions[\"br.dev.cafeina.meta\"] (tabela no README, seção Tokens DTCG 2025.10)."
+    },
+    "218": {
+      "exclude": true,
+      "reason": "só separa um teste de INP; não muda nada nos sites"
     }
   }
 }
