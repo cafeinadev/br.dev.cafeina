@@ -1112,6 +1112,20 @@
   display: none;
 }
 
+@media (scripting: enabled) {
+  .sun__controls[hidden],
+  .sun__floor[hidden],
+  .sun__wind-season[hidden],
+  .sun__wind-toggle[hidden] {
+    display: inline-flex;
+    visibility: hidden;
+  }
+
+  .sun__controls[hidden] {
+    display: flex;
+  }
+}
+
 .sun__hour {
   display: inline-flex;
   flex-wrap: wrap;
@@ -1250,6 +1264,11 @@
     grid-column: 1;
     grid-row: 2;
     align-self: start;
+    margin-top: 0;
+  }
+
+  .sun > .sun__wind {
+    grid-column: 1 / -1;
     margin-top: 0;
   }
 }
