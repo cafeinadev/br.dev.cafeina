@@ -13,3 +13,6 @@ export const maxHostedVideoBytes = (seconds) =>
 
 /** Teto de cada modelo USDZ de realidade aumentada, só no R2 (#209). */
 export const MAX_AR_MODEL_BYTES = 8 * 1024 * 1024;
+
+/** Teto de cada captura em Gaussian Splatting, só no R2 e baixada no clique (#210). */
+export const MAX_SPLAT_BYTES = 3 * 1024 * 1024;

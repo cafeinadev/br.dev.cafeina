@@ -1,4 +1,4 @@
-// media:upload — gerencia e publica no Cloudflare R2 os vídeos (#194) e os modelos USDZ (#209) do Lab.
+// media:upload — gerencia e publica no Cloudflare R2 os vídeos (#194), os modelos USDZ (#209) e as capturas (#210) do Lab.
 // Uso:
 //   npm run media:upload -- --check          # valida os manifestos e os hashes offline
 //   npm run media:upload -- --dry-run        # mostra os comandos wrangler sem publicar
@@ -10,11 +10,12 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { MAX_AR_MODEL_BYTES, maxHostedVideoBytes } from './media-limits.mjs';
+import { MAX_AR_MODEL_BYTES, MAX_SPLAT_BYTES, maxHostedVideoBytes } from './media-limits.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 export const VIDEOS_MANIFEST = resolve(ROOT, 'apps/lab/media/videos.json');
 export const MODELS_MANIFEST = resolve(ROOT, 'apps/lab/media/models.json');
+export const SPLATS_MANIFEST = resolve(ROOT, 'apps/lab/media/splats.json');
 const LAB_ORIGIN = 'https://lab.cafeina.dev.br';
 const SHA256_RE = /^[a-f0-9]{64}$/;
 const ID_RE = /^[a-z0-9-]+$/;
@@ -28,9 +29,15 @@ export function loadModelsManifest(filePath = MODELS_MANIFEST) {
   return JSON.parse(readFileSync(filePath, 'utf8'));
 }
 
+/** Capturas em Gaussian Splatting, com procedência e licença de cada uma. */
+export function loadSplatsManifest(filePath = SPLATS_MANIFEST) {
+  return JSON.parse(readFileSync(filePath, 'utf8'));
+}
+
 const KINDS = {
   'video/mp4': { folder: 'videos', extension: 'mp4' },
   'model/vnd.usdz+zip': { folder: 'models', extension: 'usdz' },
+  'application/octet-stream': { folder: 'models', extension: 'cspl' },
 };
 
 export function sha256File(filePath) {
@@ -101,6 +108,27 @@ export function validateModelsManifest(manifest, publicOrigin, root = ROOT) {
   for (const { id, sizeMetres } of manifest.models) {
     if (sizeMetres?.length !== 3 || !sizeMetres.every((side) => side > 0)) {
       errors.push(`${id}: tamanho em metros ausente.`);
+    }
+  }
+  return errors;
+}
+
+export function validateSplatsManifest(manifest, publicOrigin, root = ROOT) {
+  if (!Array.isArray(manifest?.splats) || manifest.splats.length === 0) {
+    return ['Lista de capturas vazia.'];
+  }
+  const errors = validateFiles(manifest.splats, {
+    contentType: 'application/octet-stream',
+    publicOrigin,
+    maxBytes: () => MAX_SPLAT_BYTES,
+    root,
+  });
+  for (const { id, source, license } of manifest.splats) {
+    if (!license?.commercialUse || !license.url || !license.attribution) {
+      errors.push(`${id}: licença comercial ou crédito ausente.`);
+    }
+    if (!SHA256_RE.test(source?.sha256 ?? '') || !source.url || !source.author) {
+      errors.push(`${id}: origem incompleta.`);
     }
   }
   return errors;
@@ -239,10 +267,12 @@ async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const manifest = loadVideosManifest();
   const { models } = loadModelsManifest();
-  const files = [...manifest.videos, ...models];
+  const { splats } = loadSplatsManifest();
+  const files = [...manifest.videos, ...models, ...splats];
   const errors = [
     ...validateVideosManifest(manifest),
     ...validateModelsManifest({ models }, manifest.publicOrigin),
+    ...validateSplatsManifest({ splats }, manifest.publicOrigin),
   ];
   if (errors.length > 0) {
     console.error(`✗ Manifesto R2 inválido:\n  - ${errors.join('\n  - ')}`);
@@ -258,7 +288,7 @@ async function main() {
   if (opts.check) {
     const r2Count = files.filter((v) => v.hosted === 'r2').length;
     console.log(
-      `✓ arquivos R2 válidos (${manifest.videos.length} vídeos e ${models.length} modelos, ${r2Count} no R2, ${files.length - r2Count} locais)`,
+      `✓ arquivos R2 válidos (${manifest.videos.length} vídeos, ${models.length} modelos e ${splats.length} captura, ${r2Count} no R2, ${files.length - r2Count} locais)`,
     );
     return;
   }

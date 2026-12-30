@@ -80,6 +80,7 @@ Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Spatial Design & WebGL: https://design-system.cafeina.dev.br/lab/spatial/#spatial-design
 - Produto 3D: caneca Cafeína Dev: https://design-system.cafeina.dev.br/lab/spatial/#product-3d
+- Objeto real em 3D: do vídeo do celular ao navegador: https://design-system.cafeina.dev.br/lab/spatial/#gaussian-splat
 - Vitrine: antes e depois dos cases: https://design-system.cafeina.dev.br/lab/spatial/#before-after
 - Estúdio 3D: cada objeto abre um projeto: https://design-system.cafeina.dev.br/lab/spatial/#studio-3d
 
@@ -312,6 +313,7 @@ Contraste auditado (WCAG):
 - Editorial Bayer 8x8 (bayer, fragment, /lab/vfx/): WGSL (WebGPU) → GLSL ES (WebGL2/WebGL1)
 - Bloom / Chromatic Lens (bloom, fragment, /lab/vfx/): WGSL (WebGPU) → GLSL ES (WebGL2/WebGL1)
 - Flow Field Particles (flow-particles, compute, /lab/vfx/): WGSL (WebGPU)
+- Splat Radix Sort (splat-radix-sort, compute, /lab/spatial/): WGSL (WebGPU)
 - Reactive SDF Field (sdf-field, fragment, /lab/vfx/): WGSL (WebGPU) → GLSL ES (WebGL2)
 - SDF Text & Ray Marching (sdf-studio, fragment, /lab/vfx/): WGSL (WebGPU) → GLSL ES (WebGL2)
 

@@ -641,6 +641,10 @@
           "title": "Produto 3D: caneca Cafeína Dev"
         },
         {
+          "id": "gaussian-splat",
+          "title": "Objeto real em 3D: do vídeo do celular ao navegador"
+        },
+        {
           "id": "before-after",
           "title": "Vitrine: antes e depois dos cases"
         },
@@ -1400,6 +1404,23 @@
       ]
     },
     {
+      "id": "splat-radix-sort",
+      "name": "Splat Radix Sort",
+      "stage": "compute",
+      "route": "/lab/spatial/",
+      "language": "WGSL (WebGPU)",
+      "languages": [
+        "WGSL (WebGPU)"
+      ],
+      "backends": [
+        {
+          "language": "WGSL",
+          "backend": "WebGPU",
+          "source": "apps/lab/splat-gpu.ts"
+        }
+      ]
+    },
+    {
       "id": "sdf-field",
       "name": "Reactive SDF Field",
       "stage": "fragment",
@@ -1557,6 +1578,10 @@
           "estate-sun",
           "ar-view",
           "ar-scene",
+          "splat-view",
+          "splat-gpu",
+          "splat-gl",
+          "splat-format",
           "field-vitals"
         ]
       },

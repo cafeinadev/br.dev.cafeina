@@ -1,24 +1,10 @@
 import { observeSections } from '../route-mount';
 
 observeSections({
-  'spatial-design': async (section) => {
-    const { mountSpatial } = await import('../spatial-studio');
-    mountSpatial(section);
-  },
-  'product-3d': async (section) => {
-    const { mountProduct3d } = await import('../product-3d');
-    mountProduct3d(section);
-  },
-  'product-ar': async (section) => {
-    const { mountAr } = await import('../ar-view');
-    await mountAr(section);
-  },
-  'before-after': async (section) => {
-    const { mountBeforeAfter } = await import('../before-after');
-    mountBeforeAfter(section);
-  },
-  'studio-3d': async (section) => {
-    const { mountStudio3d } = await import('../studio-3d');
-    mountStudio3d(section);
-  },
+  'spatial-design': (s) => import('../spatial-studio').then((m) => m.mountSpatial(s)),
+  'product-3d': (s) => import('../product-3d').then((m) => m.mountProduct3d(s)),
+  'product-ar': (s) => import('../ar-view').then((m) => m.mountAr(s)),
+  'gaussian-splat': (s) => import('../splat-view').then((m) => m.mountSplat(s)),
+  'before-after': (s) => import('../before-after').then((m) => m.mountBeforeAfter(s)),
+  'studio-3d': (s) => import('../studio-3d').then((m) => m.mountStudio3d(s)),
 });
