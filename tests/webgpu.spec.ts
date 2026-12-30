@@ -271,6 +271,7 @@ test('Do grão ao raio: ray marching em TSL abre em WebGPU ou cai para WebGL2 co
 test('Produto 3D: WebGPURenderer do Three.js desenha em WebGPU ou cai para WebGL2 com o motivo (#71)', async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   // Na CI headless a apresentação do canvas WebGPU derruba o processo de GPU (ver acima): a
   // prova de vida do chunk detecta isso e a mesma cena reabre em WebGL2, com o motivo no status.
   await page.goto('/lab/spatial/');

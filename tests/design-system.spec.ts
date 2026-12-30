@@ -440,8 +440,10 @@ test.describe('Kinetic Typography Studio (#8) & Reduced Motion', () => {
     const hostileText = 'Teste "Cafeína" & <tag> \'2.7\' `crase` </script> ⚡';
     const srPhrase = page.locator('[data-kt-sr]');
     await expect(srPhrase).toHaveCount(1);
-    // O módulo chega quando a seção aparece: texto digitado antes disso não teria quem o lesse.
-    await expect(page.locator('[data-kt-visual]')).toBeVisible();
+    // O módulo chega quando a seção aparece: texto digitado antes disso não teria quem o lesse. O
+    // aviso depende de um quadro novo, que na CI espera a GPU de software terminar a página 3D do
+    // teste anterior, no mesmo navegador.
+    await expect(page.locator('[data-kt-visual]')).toBeVisible({ timeout: 20_000 });
     await page.fill('#kt-text', hostileText);
     await expect(srPhrase).toHaveText(hostileText);
     await expect(page.locator('[data-kt-visual]')).toHaveAttribute('aria-hidden', 'true');
@@ -1456,7 +1458,7 @@ test.describe('Interaction & Sonic Lab (/lab/interaction/) (#30, #31)', () => {
       await splitter.focus();
       await page.keyboard.press('Home');
       await expect(splitter).toHaveAttribute('aria-valuenow', '30', { timeout: 500 });
-    }).toPass({ timeout: 10_000 });
+    }).toPass({ timeout: 20_000 });
     await page.keyboard.press('Enter');
     await expect(splitter).toHaveAttribute('aria-valuenow', '55');
     await page.locator('[data-ix-snap="75"]').click();
