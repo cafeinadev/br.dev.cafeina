@@ -25,6 +25,7 @@ O `build:design-system` roda os três em modo `--check` e falha se algum arquivo
 ```bash
 npm run doctor        # tokens, registry, TS estrito, mídia, testes de scripts, builds, sitemap, orçamentos e 320 px com a fonte da marca e a fonte larga
 npm run test:e2e      # Playwright + axe-core em todas as rotas
+npm run test:vitals   # LCP, CLS e INP por rota, uma por vez
 npm run test:scripts  # node:test das CLIs (media:ingest, export-registry)
 npm run site:audit    # links, âncoras, recursos, redirects, cabeçalhos e capas OG do build (o doctor já roda)
 ```
