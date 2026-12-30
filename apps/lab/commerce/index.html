@@ -29,6 +29,7 @@
     />
     <style>
       @import '../../../src/shared/experience.css';
+      @import '../code.css';
       @import './commerce.css';
     </style>
     <script type="module" src="./commerce.ts"></script>
@@ -50,6 +51,7 @@
     <meta name="twitter:image" content="https://design-system.cafeina.dev.br/brand/og/lab-commerce.af4fb69818.jpg" />
     <meta name="twitter:image:alt" content="Commerce Studio B2B: Pilar E — Configurador B2B de Escopo e Cotação sem backend, Simulador Executivo de ROI e Performance Web em SVG com tabela acessível e Case Study Conversion Theater com diálogo comercial nativo." />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","@id":"https://design-system.cafeina.dev.br/lab/commerce/#webpage","url":"https://design-system.cafeina.dev.br/lab/commerce/","name":"Commerce Studio B2B | Cafeína Dev Design System","description":"Pilar E — Configurador B2B de Escopo e Cotação sem backend, Simulador Executivo de ROI e Performance Web em SVG com tabela acessível e Case Study Conversion Theater com diálogo comercial nativo.","inLanguage":"pt-BR","image":"https://design-system.cafeina.dev.br/brand/og/lab-commerce.af4fb69818.jpg","isPartOf":{"@type":"WebSite","@id":"https://design-system.cafeina.dev.br/#website","name":"Design System da Cafeína Dev","url":"https://design-system.cafeina.dev.br/"},"author":{"@id":"https://cafeina.dev.br/#person"},"publisher":{"@id":"https://cafeina.dev.br/#organization"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","url":"https://design-system.cafeina.dev.br/lab/commerce/","@graph":[{"@type":"Service","name":"Commerce Studio B2B","url":"https://design-system.cafeina.dev.br/lab/commerce/","offers":{"@type":"Offer","url":"https://design-system.cafeina.dev.br/lab/commerce/","description":"Simulação demonstrativa com valores de referência, sem compromisso comercial."}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Os valores são definitivos?","acceptedAnswer":{"@type":"Answer","text":"Simulação demonstrativa com valores de referência, sem compromisso comercial."}}]}]}</script>
     <!-- og:end -->
   </head>
   <body>
@@ -72,6 +74,7 @@
             <a href="#scope-configurator">Configurador de Escopo</a>
             <a href="#roi-simulator">Simulador de ROI</a>
             <a href="#case-theater" lang="en">Case Theater</a>
+            <a href="#plantao">Plantão Comercial</a>
           </div>
         </div>
         <div class="experience-index__group" role="group" aria-labelledby="cm-nav-next">
@@ -841,6 +844,79 @@
             </div>
           </form>
         </dialog>
+      </section>
+
+      <!-- Plantão Comercial — Alerta Instantâneo 0-DB -->
+      <section
+        class="experiment cm-experiment cm-experiment--wide"
+        id="plantao"
+        aria-labelledby="pl-title"
+      >
+        <div class="experiment__intro">
+          <h2 id="pl-title">Plantão Comercial (Alertas em aba aberta)</h2>
+          <p>
+            Quando um orçamento em PDF é gerado em qualquer simulador desta origem (Laje, Solar,
+            Commerce ou Imóveis), um evento JSON é transmitido instantaneamente via
+            <code>BroadcastChannel</code> para abas abertas — sem endpoint, sem polling e sem banco
+            de dados. Se você autorizar explicitamente, o navegador também dispara uma notificação
+            local via <code>Notification API</code>.
+          </p>
+          <dl class="experiment__notes">
+            <dt>Arquitetura 0-DB</dt>
+            <dd>
+              O canal <code>cafeina-leads</code> existe apenas entre abas da mesma origem no
+              dispositivo. Nenhum dado de cliente sai do navegador.
+            </dd>
+            <dt>Pronto para escalar</dt>
+            <dd>
+              O mesmo contrato JSON pode ser encaminhado no futuro para WebSocket, webhook de CRM ou
+              agente de WhatsApp sem alterar os simuladores.
+            </dd>
+          </dl>
+        </div>
+
+        <div class="experiment__panel pl-panel">
+          <div class="ad-ctas pl-controls" id="pl-controls" hidden>
+            <button type="button" id="pl-test-btn">Simular novo orçamento</button>
+            <button type="button" class="ad-btn--ghost" id="pl-notify-btn" aria-pressed="false">
+              Ativar notificações do navegador
+            </button>
+            <button type="button" class="ad-btn--ghost" id="pl-clear-btn">Limpar fila</button>
+          </div>
+
+          <p class="experiment__note" id="pl-status" role="status" aria-live="polite">
+            Sem JavaScript, o contrato do evento permanece legível abaixo. Ative o JavaScript para
+            escutar alertas em tempo real nesta aba.
+          </p>
+
+          <p class="pl-empty" id="pl-empty">
+            Nenhum alerta recebido nesta sessão. Gere um PDF em outra aba ou clique em “Simular novo
+            orçamento”.
+          </p>
+
+          <div
+            class="pl-feed"
+            id="pl-feed"
+            role="log"
+            aria-live="polite"
+            aria-label="Fila de alertas de orçamentos"
+          ></div>
+
+          <details class="pl-contract">
+            <summary>Contrato JSON compartilhado (canal cafeina-leads)</summary>
+            <pre><code data-lang="json">{
+  "id": "CF-2026-A1B2-1798669394000",
+  "source": "laje | solar | commerce | real-estate | simulado",
+  "code": "CF-2026-A1B2",
+  "client": "Nome do cliente",
+  "contact": "email ou WhatsApp",
+  "summary": "Título da proposta",
+  "total": "R$ 7.200",
+  "url": "https://design-system.cafeina.dev.br/lab/commerce/",
+  "issuedAt": "2026-12-30T22:23:14.000Z"
+}</code></pre>
+          </details>
+        </div>
       </section>
     </main>
     <!-- @include partials/studio-footer.html -->

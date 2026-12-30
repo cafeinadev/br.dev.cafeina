@@ -1,5 +1,43 @@
 @import '../../src/shared/tokens.css';
 
+/* ============ View Transitions (0-JS) ============ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .header__brand {
+    view-transition-name: hero-brand;
+  }
+
+  .hero__title {
+    view-transition-name: experience-title;
+  }
+
+  #luz-de-estudio {
+    view-transition-name: vt-cinema-studio;
+  }
+
+  #case-commerce {
+    view-transition-name: vt-commerce;
+  }
+
+  #case-ai-studio {
+    view-transition-name: vt-ai-studio;
+  }
+
+  #case-real-estate {
+    view-transition-name: vt-real-estate;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: var(--cd-motion-duration-transition);
+    animation-timing-function: var(--cd-motion-easing-standard);
+  }
+}
+
 /* ============ Layout base ============ */
 .page {
   position: relative;
@@ -247,6 +285,27 @@
   margin-top: var(--cd-space-32);
 }
 
+.edge-cases {
+  display: none;
+}
+
+[data-edge-sector] .edge-cases {
+  display: flex;
+  flex-wrap: wrap;
+  reading-flow: flex-visual;
+  gap: var(--cd-space-12);
+  margin-bottom: var(--cd-space-24);
+}
+
+[data-edge-featured] {
+  order: -1;
+  border-color: var(--cd-color-brand-energy);
+}
+
+[data-edge-kicker] {
+  overflow-wrap: anywhere;
+}
+
 /* ---- Hero visual — raio + símbolo + órbita de "átomos" ---- */
 .hero__visual {
   position: relative;
@@ -429,6 +488,12 @@
   letter-spacing: -0.015em;
 }
 
+.section__head p {
+  margin: var(--cd-space-12) 0 0;
+  color: var(--cd-color-text-muted-on-dark);
+  line-height: var(--cd-line-height-relaxed);
+}
+
 /* ============ Capabilities ============ */
 .capability-grid {
   display: grid;
@@ -609,6 +674,149 @@
   font-size: 0.875rem;
 }
 
+/* ============ Velocidade (#262) ============ */
+.speed-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--cd-space-16);
+}
+
+.speed-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cd-space-16);
+  min-width: 0;
+  padding: var(--cd-space-24);
+}
+
+.speed-card--fast {
+  border-inline-start: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+}
+
+.speed-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--cd-space-8) var(--cd-space-16);
+}
+
+.speed-card h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: var(--cd-font-weight-ultrabold);
+  line-height: var(--cd-line-height-tight);
+}
+
+.speed-card__metric {
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.95rem;
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.speed-card__metric--accent {
+  color: var(--cd-color-brand-energy);
+}
+
+.speed-bar {
+  height: var(--cd-space-12);
+  overflow: clip;
+  border-radius: var(--cd-radius-pill);
+  background: var(--cd-color-background-deep);
+}
+
+.speed-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+}
+
+.speed-bar__fill--slow {
+  width: 100%;
+  background: var(--cd-color-border-on-dark-strong);
+}
+
+.speed-bar__fill--fast {
+  width: 7%;
+  min-width: var(--cd-space-12);
+  background: var(--cd-color-brand-energy);
+}
+
+.speed-card p {
+  margin: 0;
+  color: var(--cd-color-text-muted-on-dark);
+  line-height: var(--cd-line-height-normal);
+}
+
+@supports (animation-timeline: view()) and (view-timeline-name: --speed-compare) {
+  @media (prefers-reduced-motion: no-preference) {
+    .speed-compare {
+      view-timeline-name: --speed-compare;
+    }
+
+    .speed-bar__fill {
+      animation: speed-bar-grow 1ms var(--cd-motion-easing-entrance) both;
+      animation-timeline: --speed-compare;
+      animation-range: entry 15% entry 75%;
+    }
+  }
+}
+
+@keyframes speed-bar-grow {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+
+.speed-table-wrap {
+  margin-top: var(--cd-space-24);
+  overflow: clip;
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  border-radius: var(--cd-radius-lg);
+  background: var(--cd-color-surface-elevated-dark);
+}
+
+.speed-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.speed-table caption {
+  caption-side: bottom;
+  padding: var(--cd-space-12) var(--cd-space-16);
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.85rem;
+  line-height: var(--cd-line-height-normal);
+  text-align: start;
+}
+
+.speed-table th,
+.speed-table td {
+  padding: var(--cd-space-12) var(--cd-space-16);
+  border-bottom: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.speed-table thead th {
+  color: var(--cd-color-text-muted-on-dark);
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.speed-table tbody th {
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.speed-table__accent {
+  color: var(--cd-color-brand-energy);
+  font-weight: var(--cd-font-weight-semibold);
+}
+
 /* ============ Sobre mim ============ */
 .about__cover-frame {
   display: block;
@@ -694,6 +902,18 @@
   font-weight: var(--cd-font-weight-ultrabold);
   line-height: var(--cd-line-height-tight);
   letter-spacing: -0.015em;
+}
+
+.contact__inner details {
+  color: var(--cd-color-neutral-black);
+}
+
+.contact__inner summary {
+  cursor: pointer;
+}
+
+.contact__inner summary:focus-visible {
+  outline-color: currentColor;
 }
 
 .contact__actions {
@@ -858,7 +1078,8 @@
 
 @media (max-width: 700px) {
   .portfolio__list--sites,
-  .portfolio__feature {
+  .portfolio__feature,
+  .speed-compare {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -888,6 +1109,20 @@
 
   .about__portrait {
     width: 7.5rem;
+  }
+
+  .speed-card {
+    padding: var(--cd-space-16);
+  }
+
+  .speed-table {
+    table-layout: fixed;
+    font-size: 0.8rem;
+  }
+
+  .speed-table th,
+  .speed-table td {
+    padding: var(--cd-space-8) var(--cd-space-12);
   }
 
   .capability-grid,
@@ -925,7 +1160,23 @@
 
   .hero__hex,
   .hero__orbiter,
-  .hero__orbiter-raio {
+  .hero__orbiter-raio,
+  .speed-bar__fill {
     animation: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+
+  .header__brand,
+  .hero__title,
+  #luz-de-estudio,
+  #case-commerce,
+  #case-ai-studio,
+  #case-real-estate {
+    view-transition-name: none;
   }
 }

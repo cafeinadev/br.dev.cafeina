@@ -49,6 +49,7 @@
     <meta name="twitter:image" content="https://design-system.cafeina.dev.br/brand/og/lab-laje.3eb19f8e48.jpg" />
     <meta name="twitter:image:alt" content="Laje em camadas: Configure sua laje pré-moldada treliçada em 3D, compare lajota cerâmica e EPS e gere uma proposta técnica em PDF A4 pronta para assinar." />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","@id":"https://design-system.cafeina.dev.br/lab/laje/#webpage","url":"https://design-system.cafeina.dev.br/lab/laje/","name":"Laje em camadas | Cafeína Dev Design System","description":"Configure sua laje pré-moldada treliçada em 3D, compare lajota cerâmica e EPS e gere uma proposta técnica em PDF A4 pronta para assinar.","inLanguage":"pt-BR","image":"https://design-system.cafeina.dev.br/brand/og/lab-laje.3eb19f8e48.jpg","isPartOf":{"@type":"WebSite","@id":"https://design-system.cafeina.dev.br/#website","name":"Design System da Cafeína Dev","url":"https://design-system.cafeina.dev.br/"},"author":{"@id":"https://cafeina.dev.br/#person"},"publisher":{"@id":"https://cafeina.dev.br/#organization"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","url":"https://design-system.cafeina.dev.br/lab/laje/","@graph":[{"@type":"Service","name":"Laje em camadas","url":"https://design-system.cafeina.dev.br/lab/laje/","offers":{"@type":"Offer","url":"https://design-system.cafeina.dev.br/lab/laje/","description":"Simulação demonstrativa com valores de referência, sem compromisso comercial."}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Os valores são definitivos?","acceptedAnswer":{"@type":"Answer","text":"Simulação demonstrativa com valores de referência, sem compromisso comercial."}}]},{"@type":"HowTo","name":"Como simular o projeto de laje","step":[{"@type":"HowToStep","position":1,"text":"Informe vão, largura, altura e enchimento."},{"@type":"HowToStep","position":2,"text":"Confira as camadas e os materiais por cômodo."},{"@type":"HowToStep","position":3,"text":"Gere a proposta de referência em PDF."}]}]}</script>
     <!-- og:end -->
   </head>
   <body>
@@ -128,13 +129,14 @@
                 <span data-layer="capa" hidden>Concreto</span>
               </div>
             </div>
-            <div class="lj-bar">
+            <div class="lj-bar lj-mat-actions">
               <button type="button" id="lj-load" class="lj-main" hidden>Abrir em 3D</button>
               <div class="lj-tools" id="lj-tools" hidden>
                 <button type="button" id="lj-build" class="lj-main">Ver a montagem</button>
                 <button type="button" id="lj-cut" aria-pressed="true">Ver por dentro</button>
                 <button type="button" id="lj-shot" aria-pressed="false">De perto</button>
               </div>
+              <button type="button" id="lj-voice" hidden>Falar medidas</button>
             </div>
             <fieldset class="lj-choice" id="lj-steps" hidden>
               <legend>Etapa da obra</legend>
@@ -146,7 +148,7 @@
                 ><input type="radio" name="etapa" value="5" checked /><span>Concreto</span></label
               >
             </fieldset>
-            <p class="lj-note" id="lj-status" role="status">
+            <p class="lj-note" id="lj-status" role="status" aria-live="polite">
               As medidas mudam a lista mesmo sem abrir o 3D.
             </p>
           </div>

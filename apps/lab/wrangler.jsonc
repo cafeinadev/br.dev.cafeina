@@ -8,8 +8,9 @@
   "assets": {
     "directory": "../../dist/creative-lab",
     "html_handling": "force-trailing-slash",
-    // Só a métrica de campo (#207) passa pelo Worker; o resto continua servido direto.
-    "run_worker_first": ["/_vitals"],
+    "binding": "ASSETS",
+    // Campanhas e negociação de conteúdo. Mídia, scripts e fontes continuam diretos.
+    "run_worker_first": ["/_vitals", "/api/agent/*", "/", "/laje/", "/solar/", "/real-estate/", "/commerce/"],
   },
   // O conjunto de dados é criado na primeira gravação.
   "analytics_engine_datasets": [{ "binding": "VITALS", "dataset": "cafeina_field_vitals" }],

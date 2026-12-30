@@ -2,7 +2,7 @@
 // Marque o trecho com <code data-lang="css">. As cores ficam em apps/lab/code.css.
 import { createHighlighter } from 'shiki';
 
-export const LANGUAGES = ['css', 'glsl', 'html', 'js', 'shell'];
+export const LANGUAGES = ['css', 'glsl', 'html', 'js', 'json', 'shell'];
 
 const BLOCK = /<code data-lang="([^"]*)">([\s\S]*?)<\/code>/g;
 const ENTITIES = { '&lt;': '<', '&gt;': '>', '&amp;': '&', '&quot;': '"', '&#39;': "'" };

@@ -1,0 +1,517 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Cafeína Dev — Agent Calculation & Registry API",
+    "version": "3.7.0",
+    "summary": "Endpoints stateless sem banco de dados para estimativa demonstrativa de laje pré-moldada e energia solar fotovoltaica, além do registry da marca.",
+    "description": "Especificação OpenAPI 3.1 para integração com ChatGPT Business (Custom GPT Actions) e MCP. Todos os cálculos são referências demonstrativas preliminares (não substituem projeto estrutural, vistoria técnica ou ART). As rotas HTML principais também suportam negociação de conteúdo via `Accept: text/markdown`.",
+    "contact": {
+      "name": "Cafeína Dev",
+      "url": "https://cafeina.dev.br/",
+      "email": "contato@cafeina.dev.br"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://lab.cafeina.dev.br",
+      "description": "Worker do Creative Lab (APIs stateless e OpenAPI)"
+    }
+  ],
+  "paths": {
+    "/api/agent/laje": {
+      "post": {
+        "operationId": "estimateLaje",
+        "summary": "Calcula quantitativo e orçamento demonstrativo de laje pré-moldada treliçada",
+        "description": "Reusa diretamente as funções puras `planSlab`, `estimateSlab` e `estimateCommercial` de `apps/lab/laje-math.ts` com os limites do bloco `laje` de `creative/3d/blueprint.json`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LajeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Quantitativo técnico, orçamento demonstrativo em R$ e link compartilhável da cena 3D/PDF.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LajeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo JSON inválido ou parâmetro fora dos limites permitidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Corpo da requisição excede 4096 bytes."
+          }
+        }
+      }
+    },
+    "/api/agent/solar": {
+      "post": {
+        "operationId": "estimateSolar",
+        "summary": "Dimensiona sistema fotovoltaico 550 Wp, geração mensal e payback em 25 anos",
+        "description": "Reusa diretamente `planSolar` e `buildSolarQuote` de `apps/lab/solar-math.ts` com os limites de `SOLAR_LIMITS`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolarRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dimensionamento físico, geração de 12 meses, retorno financeiro em 25 anos e link compartilhável 3D/PDF.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SolarResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corpo JSON inválido ou parâmetro fora dos limites permitidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Corpo da requisição excede 4096 bytes."
+          }
+        }
+      }
+    },
+    "/brand/registry.json": {
+      "get": {
+        "operationId": "getBrandRegistry",
+        "summary": "Obtém o manifesto de tokens, rotas MPA, componentes nativos e orçamentos",
+        "responses": {
+          "200": {
+            "description": "Manifesto JSON completo para agentes e ferramentas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LajeRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["span", "width"],
+        "properties": {
+          "span": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 6,
+            "description": "Vão da laje em metros (200–600 cm no blueprint)."
+          },
+          "width": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 8,
+            "description": "Largura da laje em metros (200–800 cm no blueprint)."
+          },
+          "height": {
+            "type": "integer",
+            "enum": [12, 16, 20],
+            "default": 12,
+            "description": "Altura total da laje em centímetros (enchimento + capa de 4 cm)."
+          },
+          "filling": {
+            "type": "string",
+            "enum": ["ceramica", "eps"],
+            "default": "ceramica",
+            "description": "Tipo de enchimento entre as vigotas treliçadas."
+          }
+        }
+      },
+      "LajeResponse": {
+        "type": "object",
+        "required": ["input", "disclaimer", "technical", "quote", "shareUrl", "openapiUrl"],
+        "properties": {
+          "input": {
+            "$ref": "#/components/schemas/LajeRequest"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "technical": {
+            "type": "object",
+            "properties": {
+              "joists": {
+                "type": "integer"
+              },
+              "joistLength": {
+                "type": "number"
+              },
+              "joistMeters": {
+                "type": "number"
+              },
+              "pieces": {
+                "type": "integer"
+              },
+              "edgePieces": {
+                "type": "integer"
+              },
+              "mesh": {
+                "type": "number"
+              },
+              "concrete": {
+                "type": "number"
+              },
+              "propLines": {
+                "type": "integer"
+              },
+              "propsPerLine": {
+                "type": "integer"
+              },
+              "props": {
+                "type": "integer"
+              },
+              "guideMeters": {
+                "type": "number"
+              },
+              "ribBoards": {
+                "type": "integer"
+              },
+              "ribBoardMeters": {
+                "type": "number"
+              },
+              "area": {
+                "type": "number"
+              },
+              "trussCm": {
+                "type": "integer"
+              },
+              "heightHintCm": {
+                "type": ["integer", "null"]
+              }
+            }
+          },
+          "quote": {
+            "type": "object",
+            "properties": {
+              "totalBrl": {
+                "type": "number"
+              },
+              "perSqmBrl": {
+                "type": "number"
+              },
+              "area": {
+                "type": "number"
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "shareUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "openapiUrl": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "SolarRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["billBrl"],
+        "properties": {
+          "billBrl": {
+            "type": "number",
+            "minimum": 150,
+            "maximum": 5000,
+            "description": "Valor médio da conta mensal de energia em R$."
+          },
+          "tariffBrl": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 1.8,
+            "default": 0.92,
+            "description": "Tarifa média de energia em R$/kWh."
+          },
+          "orientation": {
+            "type": "string",
+            "enum": ["norte", "nordeste", "noroeste", "leste", "oeste"],
+            "default": "norte",
+            "description": "Orientação predominante das águas do telhado."
+          },
+          "tiltDeg": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 30,
+            "default": 18,
+            "description": "Inclinação do telhado em graus."
+          },
+          "roofWidth": {
+            "type": "number",
+            "minimum": 4,
+            "maximum": 20,
+            "default": 8,
+            "description": "Largura útil do telhado em metros."
+          },
+          "roofLength": {
+            "type": "number",
+            "minimum": 4,
+            "maximum": 16,
+            "default": 6,
+            "description": "Comprimento útil do telhado em metros."
+          },
+          "hsp": {
+            "type": "number",
+            "minimum": 3.8,
+            "maximum": 6.2,
+            "default": 5.5,
+            "description": "Irradiação solar diária média (horas de sol pleno)."
+          }
+        }
+      },
+      "SolarResponse": {
+        "type": "object",
+        "required": [
+          "input",
+          "disclaimer",
+          "sizing",
+          "financial",
+          "months",
+          "quote",
+          "shareUrl",
+          "openapiUrl"
+        ],
+        "properties": {
+          "input": {
+            "$ref": "#/components/schemas/SolarRequest"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "sizing": {
+            "type": "object",
+            "properties": {
+              "modules": {
+                "type": "integer"
+              },
+              "maxModules": {
+                "type": "integer"
+              },
+              "roofLimited": {
+                "type": "boolean"
+              },
+              "kwp": {
+                "type": "number"
+              },
+              "inverterKw": {
+                "type": "number"
+              },
+              "inverterLabel": {
+                "type": "string"
+              },
+              "roofAreaM2": {
+                "type": "number"
+              },
+              "arrayAreaM2": {
+                "type": "number"
+              },
+              "monthlyAvgKwh": {
+                "type": "integer"
+              },
+              "annualKwh": {
+                "type": "integer"
+              },
+              "coveragePct": {
+                "type": "integer"
+              },
+              "co2KgYear": {
+                "type": "integer"
+              }
+            }
+          },
+          "financial": {
+            "type": "object",
+            "properties": {
+              "pricePerWp": {
+                "type": "number"
+              },
+              "investmentBrl": {
+                "type": "number"
+              },
+              "monthlySavingsBrl": {
+                "type": "number"
+              },
+              "annualSavingsBrl": {
+                "type": "number"
+              },
+              "paybackYears": {
+                "type": "number"
+              },
+              "savings25yBrl": {
+                "type": "number"
+              },
+              "net25yBrl": {
+                "type": "number"
+              }
+            }
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "quote": {
+            "type": "object"
+          },
+          "shareUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "openapiUrl": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "x-chatgpt-business": {
+    "authentication": "none (stateless public demonstration API, zero PII, zero DB)",
+    "importUrl": "https://lab.cafeina.dev.br/openapi.json",
+    "maxRequestBodyBytes": 4096,
+    "contentNegotiation": {
+      "header": "Accept: text/markdown",
+      "supportedPaths": ["/", "/laje/", "/solar/", "/real-estate/", "/commerce/"]
+    },
+    "setupSteps": [
+      "No ChatGPT Business, abra Custom GPTs → Create → Actions → Import from URL.",
+      "Informe https://lab.cafeina.dev.br/openapi.json e mantenha Authentication como None.",
+      "Nas instruções do GPT, oriente sempre destacar que os valores são demonstrativos e incluir o link shareUrl retornado pela API para o cliente abrir a cena 3D e emitir o PDF A4.",
+      "Para MCP, conecte https://lab.cafeina.dev.br/api/agent/mcp via Streamable HTTP sem autenticação e confira as ferramentas estimateLaje e estimateSolar."
+    ],
+    "mcp": {
+      "url": "https://lab.cafeina.dev.br/api/agent/mcp",
+      "transport": "streamable-http",
+      "protocolVersion": "2025-06-18",
+      "tools": ["estimateLaje", "estimateSolar"]
+    }
+  },
+  "x-schema-org-templates": {
+    "Service": {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      "name": "Desenvolvimento de Simuladores 3D e Landing Pages de Alta Performance",
+      "provider": {
+        "@type": "Organization",
+        "name": "Cafeína Dev",
+        "url": "https://cafeina.dev.br/"
+      },
+      "areaServed": "BR",
+      "serviceType": "Creative Development & Web Engineering",
+      "url": "https://lab.cafeina.dev.br/"
+    },
+    "Offer": {
+      "@context": "https://schema.org",
+      "@type": "Offer",
+      "name": "Estimativa Demonstrativa de Laje Pré-Moldada",
+      "priceCurrency": "BRL",
+      "priceSpecification": {
+        "@type": "PriceSpecification",
+        "priceCurrency": "BRL",
+        "minPrice": 26,
+        "maxPrice": 540
+      },
+      "availability": "https://schema.org/InStock",
+      "url": "https://lab.cafeina.dev.br/laje/"
+    },
+    "FAQPage": {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "As estimativas de laje e energia solar substituem projeto técnico?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Não. Os cálculos são referências demonstrativas preliminares para compra e decisão comercial; não substituem projeto estrutural, vistoria ou ART."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Como agentes de IA consultam o cálculo sem navegar na interface?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Via OpenAPI 3.1 em /openapi.json usando os endpoints stateless POST /api/agent/laje e POST /api/agent/solar, ou enviando Accept: text/markdown nas rotas suportadas."
+          }
+        }
+      ]
+    },
+    "HowTo": {
+      "@context": "https://schema.org",
+      "@type": "HowTo",
+      "name": "Como gerar uma estimativa de laje pré-moldada ou energia solar",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Definir medidas e premissas",
+          "text": "Informe vão/largura/altura/enchimento (laje) ou conta/tarifa/telhado/orientação (solar)."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Revisar quantitativo e referência financeira",
+          "text": "Confira materiais, potência em kWp, economia estimada e aviso demonstrativo retornados pela API ou cena 3D."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Abrir link compartilhável e emitir PDF A4",
+          "text": "Use o campo shareUrl para abrir a cena 3D já configurada e exportar a proposta técnica em PDF A4."
+        }
+      ]
+    }
+  }
+}

@@ -128,6 +128,41 @@ export function mountScopeConfigurator(section: HTMLElement): void {
     };
   };
 
+  // Compartilha só os itens e as condições comerciais. O contato fica fora do endereço.
+  const shareUrl = (q: ReturnType<typeof quote>) => {
+    const url = new URL(location.pathname, location.origin);
+    url.searchParams.set('preset', q.preset);
+    url.searchParams.set('months', String(q.months));
+    url.searchParams.set('urgency', q.urgency);
+    for (const item of q.items) url.searchParams.set(item.id, String(item.qty));
+    url.hash = section.id;
+    return url.href;
+  };
+
+  const restore = () => {
+    const params = new URLSearchParams(location.search);
+    const group = groups.find((g) => g.dataset.cmPreset === params.get('preset'));
+    if (!group) return;
+    const validQty = (input: HTMLInputElement, name: string) => {
+      const n = Number(params.get(name));
+      return Number.isInteger(n) && n >= Number(input.min) && n <= Number(input.max) ? n : null;
+    };
+    const items = [...group.querySelectorAll('[data-cm-item]')].map((row) => {
+      const check = row.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+      const qty = row.querySelector<HTMLInputElement>('input[type="number"]')!;
+      return { check, qty, value: validQty(qty, check.value) };
+    });
+    if (!items.some(({ value }) => value !== null)) return;
+    for (const radio of form.querySelectorAll<HTMLInputElement>('input[name="preset"]'))
+      radio.checked = radio.value === group.dataset.cmPreset;
+    if (months) months.value = String(validQty(months, 'months') ?? months.defaultValue);
+    if (urgency) urgency.value = params.get('urgency') === 'priority' ? 'priority' : 'standard';
+    for (const { check, qty, value } of items) {
+      check.checked = value !== null;
+      if (value !== null) qty.value = String(value);
+    }
+  };
+
   const render = () => {
     const q = quote();
     if (total) total.value = q.items.length ? brl.format(q.total) : 'R$ 0';
@@ -285,6 +320,7 @@ export function mountScopeConfigurator(section: HTMLElement): void {
       const modeTitle =
         q.preset === 'software' ? 'ENGENHARIA DE SOFTWARE' : 'LOCAÇÃO INDUSTRIAL';
       downloadProposalPdf({
+        source: 'commerce',
         filename: `proposta-comercial-${code.toLowerCase()}.pdf`,
         code,
         title: `PROPOSTA COMERCIAL — ${modeTitle}`,
@@ -313,7 +349,7 @@ export function mountScopeConfigurator(section: HTMLElement): void {
         } em ${q.leadTimeDays} dias úteis`,
         disclaimer:
           'Proposta comercial demonstrativa gerada no Commerce Studio (Cafeína Dev). Os valores unitários são referências fictícias para simulação de escopo e não constituem oferta vinculante da Cafeína Dev, Bravo Equipamentos ou Mega Equipamentos.',
-        shareUrl: window.location.href,
+        shareUrl: shareUrl(q),
       });
       if (status) status.textContent = `Proposta ${code} gerada em PDF.`;
     } finally {
@@ -321,6 +357,7 @@ export function mountScopeConfigurator(section: HTMLElement): void {
     }
   });
 
+  restore();
   syncPreset();
   syncRows();
   render();

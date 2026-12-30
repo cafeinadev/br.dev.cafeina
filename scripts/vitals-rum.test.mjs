@@ -39,8 +39,8 @@ test('uma visita válida vira um ponto só com valores de listas fechadas', asyn
   assert.deepEqual(points, [
     {
       indexes: ['creative-lab /vfx/'],
-      blobs: ['creative-lab', '/vfx/', 'mobile', 'measured', 'WebGL2', 'no-api', 'full'],
-      doubles: [1240, 0.012, 48],
+      blobs: ['creative-lab', '/vfx/', 'mobile', 'measured', 'WebGL2', 'no-api', 'full', ''],
+      doubles: [1240, 0.012, 48, 0, 1, 0],
     },
   ]);
   assert.ok(body().length <= 260, `${body().length} B`);
@@ -48,7 +48,7 @@ test('uma visita válida vira um ponto só com valores de listas fechadas', asyn
 
 test('métrica ausente é gravada como -1, nunca como zero', () => {
   const point = toDataPoint(body({ lcp: null, cls: null, inp: null, inpStatus: 'no-input' }));
-  assert.deepEqual(point.doubles, [-1, -1, -1]);
+  assert.deepEqual(point.doubles, [-1, -1, -1, 0, 1, 0]);
 });
 
 test('o que foge do contrato é recusado sem gravar', async () => {
@@ -94,9 +94,17 @@ test('outra origem, corpo grande e pedido de privacidade não gravam', async () 
   assert.equal((await worker.fetch(request, {})).status, 204);
 });
 
-test('só o caminho da métrica passa antes dos arquivos estáticos', () => {
+test('campanhas, agentes e métrica passam antes dos arquivos estáticos', () => {
   const config = readFileSync('apps/lab/wrangler.jsonc', 'utf8');
-  assert.match(config, /"run_worker_first": \["\/_vitals"\]/);
+  const paths = JSON.parse(config.match(/"run_worker_first": (\[[^\]]+\])/)[1]);
+  const api = JSON.parse(readFileSync('public/openapi.json', 'utf8'));
+  for (const path of [
+    '/_vitals',
+    '/api/agent/*',
+    ...api['x-chatgpt-business'].contentNegotiation.supportedPaths,
+  ])
+    assert.ok(paths.includes(path), path);
+  assert.match(config, /"binding": "ASSETS"/);
   assert.match(config, /"binding": "VITALS"/);
 });
 
@@ -161,4 +169,23 @@ test('sem dados, a seção diz que ainda não há visitas suficientes', () => {
   assert.match(renderBlock(null), /Ainda não há visitas suficientes/);
   const empty = Object.fromEntries(Object.keys(rows()).map((key) => [key, []]));
   assert.match(renderBlock(summarize(empty, options)), /Ainda não há visitas suficientes/);
+});
+
+test('variante, chegada pelo CTA, cena e PDF são dimensões fechadas da visita', () => {
+  const point = toDataPoint(body({ variant: 'B', cta: true, pdf: true }));
+  assert.equal(point.blobs[7], 'B');
+  assert.deepEqual(point.doubles.slice(3), [1, 1, 1]);
+  for (const invalid of [
+    { variant: 'A;DROP' },
+    { variant: ' b ' },
+    { variant: 1 },
+    { cta: '1' },
+    { pdf: 'cliente' },
+  ]) {
+    assert.equal(toDataPoint(body(invalid)), null);
+  }
+  assert.match(
+    buildQueries('cafeina_field_vitals', 28).variants,
+    /blob8 IN \('A','B'\) GROUP BY variant/,
+  );
 });

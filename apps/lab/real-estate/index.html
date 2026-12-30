@@ -12,6 +12,20 @@
     <link rel="canonical" href="https://design-system.cafeina.dev.br/lab/real-estate/" />
     <title>Real Estate | Cafeína Dev Design System</title>
     <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-SemiBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-UltraBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <style>
       @import '../../../src/shared/experience.css';
       @import './real-estate.css';
@@ -36,6 +50,7 @@
     <meta name="twitter:image" content="https://design-system.cafeina.dev.br/brand/og/lab-real-estate.b2e04c405d.jpg" />
     <meta name="twitter:image:alt" content="Real Estate: Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas, maquete 3D e mapa sob demanda, narrativa de lançamento na rolagem e estudo de luz nas varandas." />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","@id":"https://design-system.cafeina.dev.br/lab/real-estate/#webpage","url":"https://design-system.cafeina.dev.br/lab/real-estate/","name":"Real Estate | Cafeína Dev Design System","description":"Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas, maquete 3D e mapa sob demanda, narrativa de lançamento na rolagem e estudo de luz nas varandas.","inLanguage":"pt-BR","image":"https://design-system.cafeina.dev.br/brand/og/lab-real-estate.b2e04c405d.jpg","isPartOf":{"@type":"WebSite","@id":"https://design-system.cafeina.dev.br/#website","name":"Design System da Cafeína Dev","url":"https://design-system.cafeina.dev.br/"},"author":{"@id":"https://cafeina.dev.br/#person"},"publisher":{"@id":"https://cafeina.dev.br/#organization"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","url":"https://design-system.cafeina.dev.br/lab/real-estate/","@graph":[{"@type":"Service","name":"Real Estate","url":"https://design-system.cafeina.dev.br/lab/real-estate/","offers":{"@type":"Offer","url":"https://design-system.cafeina.dev.br/lab/real-estate/","description":"Simulação demonstrativa com valores de referência, sem compromisso comercial."}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Os valores são definitivos?","acceptedAnswer":{"@type":"Answer","text":"Simulação demonstrativa com valores de referência, sem compromisso comercial."}}]}]}</script>
     <!-- og:end -->
   </head>
   <body>
@@ -178,6 +193,7 @@
             <label><input type="radio" name="quartos" id="quartos-3" value="3" /> 3 ou mais</label>
             <label><input type="radio" name="quartos" id="quartos-4" value="4" /> 4 ou mais</label>
           </fieldset>
+          <button type="button" id="re-voice" hidden>Buscar por voz</button>
         </form>
         <div class="search__results">
           <ul class="search__list" role="list">

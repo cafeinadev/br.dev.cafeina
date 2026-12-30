@@ -28,6 +28,14 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "FAQPage",
+            "mainEntity": [{
+              "@type": "Question",
+              "name": "Como pedir um orçamento?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Envie uma mensagem pelo WhatsApp com o objetivo do projeto." }
+            }]
+          },
+          {
             "@type": "WebSite",
             "@id": "https://cafeina.dev.br/#website",
             "url": "https://cafeina.dev.br/",
@@ -183,6 +191,7 @@
           <nav class="nav" aria-label="Seções da página">
             <a href="#portfolio">Portfólio</a>
             <a href="#metodo">Como trabalho</a>
+            <a href="#velocidade">Velocidade</a>
             <a href="#sobre">Sobre mim</a>
             <a href="#contato">Contato</a>
             <a href="#canais">Canais</a>
@@ -201,14 +210,14 @@
       <main id="conteudo" tabindex="-1">
         <section class="hero">
           <div class="hero__copy">
-            <p class="eyebrow" lang="en">Creative Developer</p>
-            <h1 class="hero__title">Código que ganha <span class="accent">movimento.</span></h1>
-            <p class="hero__lead">
+            <p class="eyebrow" data-edge-kicker><span lang="en">Creative Developer</span></p>
+            <h1 class="hero__title" data-edge-headline>Código que ganha <span class="accent">movimento.</span></h1>
+            <p class="hero__lead" data-edge-subheadline>
               Sou Thiago Prazeres. Crio sites e landing pages com direção de arte e movimento.
               Também produzo fotografia com IA para campanhas e páginas de produto.
             </p>
             <div class="hero__actions">
-              <a class="btn btn--primary" href="#contato">Solicitar orçamento</a>
+              <a class="btn btn--primary" href="#contato" data-edge-cta>Solicitar orçamento</a>
               <a class="btn btn--ghost" href="#portfolio">Ver portfólio</a>
             </div>
           </div>
@@ -243,6 +252,12 @@
           <div class="section__head">
             <h2 id="portfolio-title">Portfólio</h2>
           </div>
+
+          <nav class="edge-cases" aria-label="Demonstrações por setor">
+            <a class="btn btn--ghost" data-edge-case="construcao" href="https://lab.cafeina.dev.br/laje/">Laje em 3D</a>
+            <a class="btn btn--ghost" data-edge-case="imobiliario" href="https://lab.cafeina.dev.br/real-estate/">Maquete de imóvel</a>
+            <a class="btn btn--ghost" data-edge-case="solar" href="https://lab.cafeina.dev.br/solar/">Energia solar</a>
+          </nav>
 
           <section class="portfolio__group" id="sites" aria-labelledby="sites-title">
             <header>
@@ -856,6 +871,67 @@
           </div>
         </section>
 
+        <section class="section" id="velocidade" aria-labelledby="velocidade-title">
+          <div class="section__head">
+            <h2 id="velocidade-title">Quanto tempo até a oferta aparecer?</h2>
+            <p>
+              O LCP mede quanto tempo o maior conteúdo visível leva para aparecer.
+              Compare dois exemplos ilustrativos no celular.
+            </p>
+          </div>
+
+          <div class="speed-compare">
+            <article class="card speed-card">
+              <div class="speed-card__head">
+                <h3>Landing lenta típica</h3>
+                <strong class="speed-card__metric">LCP ~4,5 s</strong>
+              </div>
+              <div class="speed-bar" aria-hidden="true">
+                <span class="speed-bar__fill speed-bar__fill--slow"></span>
+              </div>
+              <p>+350 kB JS · mais dados para baixar no 4G.</p>
+            </article>
+
+            <article class="card speed-card speed-card--fast">
+              <div class="speed-card__head">
+                <h3>Arquitetura Cafeína Dev</h3>
+                <strong class="speed-card__metric speed-card__metric--accent">LCP &lt; 0,3 s</strong>
+              </div>
+              <div class="speed-bar" aria-hidden="true">
+                <span class="speed-bar__fill speed-bar__fill--fast"></span>
+              </div>
+              <p>0 B JS de módulo na página inicial · conteúdo direto no HTML.</p>
+            </article>
+          </div>
+
+          <div class="speed-table-wrap">
+            <table class="speed-table">
+              <caption>
+                Valores ilustrativos de referência de mercado. Os tempos variam conforme o aparelho e a conexão.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Métrica</th>
+                  <th scope="col">Típica</th>
+                  <th scope="col">Cafeína Dev</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">LCP</th>
+                  <td>~4,5 s</td>
+                  <td class="speed-table__accent">&lt; 0,3 s</td>
+                </tr>
+                <tr>
+                  <th scope="row">JS de módulo inicial</th>
+                  <td>+350 kB</td>
+                  <td class="speed-table__accent">0 B</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <section class="section" id="sobre" aria-labelledby="sobre-title">
           <picture class="about__cover-frame">
             <img
@@ -909,6 +985,10 @@
         <section class="contact" id="contato" aria-labelledby="contato-title">
           <div class="contact__inner">
             <h2 id="contato-title">O que você quer criar para a web?</h2>
+            <details>
+              <summary>Como pedir um orçamento?</summary>
+              <p>Envie uma mensagem pelo WhatsApp com o objetivo do projeto.</p>
+            </details>
             <div class="contact__actions">
               <a
                 class="btn btn--contact"

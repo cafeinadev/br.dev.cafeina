@@ -20,6 +20,9 @@ export interface FieldVitals {
   /** O pior backend entre as cenas da página; `none` quando nenhuma cena abriu. */
   gpu: 'none' | 'WebGPU' | 'WebGL2' | 'software' | 'poster';
   reason: string;
+  variant?: string;
+  cta?: boolean;
+  pdf?: boolean;
 }
 
 const BACKENDS = ['none', 'WebGPU', 'WebGL2', 'software', 'poster'] as const;
@@ -84,6 +87,13 @@ function collect() {
   window.labGpu = { push: read };
   queue?.forEach(read);
 
+  // O CTA 0-JS marca a chegada ao destino. O Worker injeta a variante antes do JS.
+  const variant = document.documentElement.dataset.edgeVariant;
+  const cta = new URLSearchParams(location.search).get('from') === 'cta';
+  let pdf = false;
+  document.addEventListener('cafeina:pdf', () => {
+    pdf = true;
+  });
   let sent = false;
   const send = () => {
     if (sent) return;
@@ -111,6 +121,7 @@ function collect() {
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
       gpu: BACKENDS[gpu]!,
       reason,
+      ...(variant && { variant, cta, pdf }),
     };
     navigator.sendBeacon('/_vitals', JSON.stringify(data));
   };

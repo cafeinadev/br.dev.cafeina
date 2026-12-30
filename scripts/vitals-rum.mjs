@@ -32,6 +32,7 @@ export function buildQueries(dataset, days) {
   const from = `FROM ${dataset} WHERE timestamp > NOW() - INTERVAL '${days}' DAY AND blob1 = 'creative-lab'`;
   const visits = 'SUM(_sample_interval) AS visits';
   const queries = {
+    variants: `SELECT blob8 AS variant, ${visits}, SUM(double4 * _sample_interval) AS cta, SUM(double5 * _sample_interval) AS scene, SUM(double6 * _sample_interval) AS pdf ${from} AND blob8 IN ('A','B') GROUP BY variant`,
     status: `SELECT blob4 AS status, ${visits} ${from} GROUP BY status`,
     gpu: `SELECT blob5 AS backend, blob6 AS reason, ${visits} ${from} GROUP BY backend, reason`,
     motion: `SELECT blob7 AS motion, ${visits} ${from} GROUP BY motion`,
@@ -94,6 +95,7 @@ export function summarize(rows, { days, generatedAt, routes }) {
     minVisits: MIN_VISITS,
     visits: motion.reduce((sum, { visits }) => sum + visits, 0),
     reducedMotion: motion.find((row) => row.motion === 'reduce')?.visits ?? 0,
+    variants: count(rows.variants ?? []).filter((row) => row.visits >= MIN_VISITS),
     inpStatus: Object.fromEntries(count(rows.status).map((row) => [row.status, row.visits])),
     total: join('total'),
     routes: join('route'),
@@ -140,6 +142,10 @@ export function renderText(summary) {
         .map(([status, visits]) => `${status} ${visits}`)
         .join(', ') || 'sem dados'
     }. Movimento reduzido: ${summary.reducedMotion}.`,
+    ...(summary.variants ?? []).map(
+      (row) =>
+        `Variante ${row.variant}: ${row.visits} visitas, ${row.cta} chegadas pelo CTA, ${row.scene} cenas abertas e ${row.pdf} visitas com PDF.`,
+    ),
     summary.gpu
       ? `Backend em ${summary.gpu.visits} visitas com cena aberta: ${gpuLines(summary.gpu).join('; ')}.`
       : 'Backend: visitas com cena aberta abaixo do mínimo.',

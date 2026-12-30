@@ -396,6 +396,7 @@ export function mountSolar(section: HTMLElement): void {
     try {
       const { downloadProposalPdf } = await import('./proposal-pdf');
       const { filename } = downloadProposalPdf({
+        source: 'solar',
         filename: `proposta-solar-${code.toLowerCase()}.pdf`,
         code,
         title: 'PROPOSTA TECNICA — ENERGIA SOLAR',
@@ -443,6 +444,34 @@ export function mountSolar(section: HTMLElement): void {
   $<HTMLFieldSetElement>('#sl-controls').disabled = false;
   render(false);
   shareBtn.hidden = loadBtn.hidden = false;
+  const voiceBtn = form.querySelector<HTMLButtonElement>('#sl-voice');
+  if (voiceBtn && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
+    void import('./voice-parser').then(({ attachVoiceInput, voiceFeedback, parseVoiceSolar }) => {
+      attachVoiceInput(
+        voiceBtn,
+        (text) => {
+          const parsed = parseVoiceSolar(text);
+          if (parsed.billBrl !== undefined) bill.value = String(parsed.billBrl);
+          if (parsed.tiltDeg !== undefined) tilt.value = String(parsed.tiltDeg);
+          if (parsed.roofWidth !== undefined) width.value = String(parsed.roofWidth);
+          if (parsed.roofLength !== undefined) length.value = String(parsed.roofLength);
+          if (parsed.orientation !== undefined) {
+            const o = form.querySelector<HTMLInputElement>(
+              `input[name="orientacao"][value="${parsed.orientation}"]`,
+            );
+            if (o) o.checked = true;
+          }
+          if (parsed.matchedSummary) {
+            render(true);
+            say(voiceFeedback(parsed));
+          } else {
+            say(`Voz: "${parsed.raw}". Não reconheci conta, orientação ou telhado.`);
+          }
+        },
+        (msg) => say(msg),
+      );
+    });
+  }
   new ResizeObserver(() => scene?.resize()).observe(stage);
   new IntersectionObserver(([e]) => {
     inView = e?.isIntersecting ?? true;
