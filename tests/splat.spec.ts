@@ -12,6 +12,8 @@ async function openScene(page: Page) {
   await page.locator('#gaussian-splat').scrollIntoViewIfNeeded();
   await page.locator('#gs-load').click();
   await expect(stage(page)).toHaveAttribute('data-backend', 'WebGL2', { timeout: 30_000 });
+  // As imagens que chegam depois empurram a página, e a cena só desenha com o palco na tela.
+  await stage(page).scrollIntoViewIfNeeded();
 }
 
 test.describe('Objeto real em 3D (/lab/spatial/#gaussian-splat)', () => {

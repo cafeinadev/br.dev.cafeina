@@ -341,8 +341,9 @@ export function mountSplat(section: HTMLElement): void {
   });
   resetBtn.addEventListener('click', reset);
   new ResizeObserver(request).observe(stage);
-  new IntersectionObserver(([entry]) => {
-    inView = entry!.isIntersecting;
+  new IntersectionObserver((entries) => {
+    // Com a página ocupada, várias mudanças chegam juntas: só a última vale.
+    inView = entries.at(-1)!.isIntersecting;
     request();
   }).observe(stage);
   document.addEventListener('visibilitychange', request);
