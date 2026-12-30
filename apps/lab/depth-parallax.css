@@ -1,0 +1,24 @@
+/* Palco do Depth Parallax 2.5D, usado por VFX (#depth-parallax) e AI Studio (#local-depth). */
+.dp-stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  touch-action: pan-y;
+}
+
+.dp-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dp-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--cd-radius-md);
+}
+
+/* O display acima não pode vencer o atributo hidden. */
+.dp-stage [hidden] {
+  display: none;
+}

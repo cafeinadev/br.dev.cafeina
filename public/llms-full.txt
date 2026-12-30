@@ -164,6 +164,7 @@ Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Prompt & Art Direction Matrix: https://design-system.cafeina.dev.br/lab/ai-studio/#prompt-matrix
 - Inspetor Multimodelo: https://design-system.cafeina.dev.br/lab/ai-studio/#model-inspector
+- Luz na sua foto, sem enviar nada: https://design-system.cafeina.dev.br/lab/ai-studio/#local-depth
 
 ### Film & Cinematography (/lab/film/)
 https://design-system.cafeina.dev.br/lab/film/

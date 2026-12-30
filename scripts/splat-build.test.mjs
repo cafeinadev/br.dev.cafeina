@@ -100,7 +100,11 @@ test('procedência em dia, licença comercial e crédito visível na página (#2
   const { publicOrigin } = JSON.parse(readFileSync('apps/lab/media/videos.json', 'utf8'));
   assert.deepEqual(checkSplats(manifest), []);
   // Hash, bytes e chave valem mesmo quando o arquivo já saiu do disco.
-  const splats = manifest.splats.map((item) => ({ ...item, hosted: 'r2', localPath: 'ausente' }));
+  const splats = manifest.splats.map((item) => ({
+    ...item,
+    hosted: 'r2',
+    localPath: 'ausente.cspl',
+  }));
   assert.deepEqual(validateSplatsManifest({ splats }, publicOrigin), []);
   const bad = (change) =>
     validateSplatsManifest({ splats: [{ ...splats[0], ...change }] }, publicOrigin).join(' ');
