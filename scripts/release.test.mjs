@@ -117,6 +117,8 @@ const SAMPLE = {
   'apps/design-system/engineering/index.html': (v) =>
     `<p class="experience-kicker">Design System ${v}</p>`,
   'apps/lab/film/index.html': (v) => `<p class="experience-kicker">Design System ${v} · Film</p>`,
+  'apps/lab/automation-studio.ts': (v) => `const DS_VERSION = '${v}';`,
+  'apps/lab/automation/index.html': (v) => `<text>DS ${v} · Creative Automation</text>`,
   'scripts/export-tokens.mjs': (v) => `const meta = { version: '${v}' };`,
   'public/brand/tokens.json': (v) =>
     JSON.stringify({ $extensions: { 'br.dev.cafeina.meta': { version: v } } }),
