@@ -179,7 +179,7 @@ const payload = {
   ...groups,
   $extensions: {
     'br.dev.cafeina.meta': {
-      version: '3.4',
+      version: '3.5',
       format: `DTCG ${DTCG_VERSION}`,
       source: 'src/shared/tokens.css',
     },

@@ -83,7 +83,7 @@ Toda rota do sitemap e a landing passam, em toda mudança:
 - **320 px:** `scrollWidth` igual a 320 px e o h1 inteiro, sem palavra quebrada fora de um `&shy;`, com a fonte da marca e com a fonte larga `Cafeina Wide Fallback` (recorte da DejaVu Sans em `tests/fixtures/fonts/`, com as larguras da Verdana). Título com palavra longa ganha um `&shy;` no ponto certo; `overflow-wrap: anywhere` não conta como solução.
 - **Sem JavaScript:** conteúdo legível e alternativas estáticas visíveis.
 - **Movimento reduzido:** estado final imediato, sem animação contínua.
-- **Capturas:** 390 px e 1440 px por rota no artefato `visual-references-3.4`, e regressão visual da primeira dobra e das seções de `tests/visual-sections.json` contra `tests/visual/` (até 1% dos pixels, gerada na imagem Docker do Playwright).
+- **Capturas:** 390 px e 1440 px por rota no artefato `visual-references-3.5`, e regressão visual da primeira dobra e das seções de `tests/visual-sections.json` contra `tests/visual/` (até 1% dos pixels, gerada na imagem Docker do Playwright).
 - **Web Vitals de laboratório** dentro dos limites do bloco gerado, com INP medido (uma rota sem entrada observada reprova) e o registro do commit comparado com a main no resumo do job.
 - **Web Vitals de campo (#207):** só do Lab, em seção separada da de laboratório e sem limite que reprove. Nada que identifique a pessoa é coletado, sem script de terceiros.
 - **Fallback WebGPU:** WGSL compilado no Tint (projeto `chromium-webgpu`) e caminho WebGL2 coberto no projeto `chromium`.
