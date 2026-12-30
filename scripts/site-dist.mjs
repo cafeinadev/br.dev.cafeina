@@ -152,6 +152,10 @@ export function checkDist(distRoot) {
           errors.push(`${site.dir}${asset} citado no index.html e ausente`);
       }
     }
+    // Sem 404.html a Pages devolve a página inicial com 200 para qualquer caminho ausente.
+    const notFound = read('404.html');
+    if (notFound !== null && !/<meta name="robots" content="noindex"/.test(notFound))
+      errors.push(`${site.dir}/404.html sem noindex`);
     const sitemap = read('sitemap.xml');
     if (sitemap !== null)
       errors.push(...sitemapErrors(sitemap, site.origin).map((e) => `${site.dir}/${e}`));
