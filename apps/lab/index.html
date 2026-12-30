@@ -74,7 +74,7 @@
         </figure>
         <button type="button" class="experience-action hub-hero__pause" hidden>Pausar anéis</button>
         <div class="lab-hero__copy">
-          <p class="experience-kicker">Design System 3.5 · 17 estúdios</p>
+          <p class="experience-kicker">Design System 3.5 · 18 estúdios</p>
           <h1 lang="en">Creative Lab<span aria-hidden="true">.</span></h1>
           <p>Tempo, luz, código e perspectiva para você mexer, girar e desmontar.</p>
           <a class="experience-action" href="#estudios">Ver os estúdios</a>
@@ -154,10 +154,37 @@
       </section>
       <section class="hub-section" id="estudios" aria-labelledby="estudios-title">
         <h2 id="estudios-title">Todos os estúdios</h2>
+        <fieldset class="hub-sectors" aria-label="Filtrar estúdios por setor">
+          <div class="hub-sectors__pills">
+            <label class="hub-sector-pill">
+              <input type="radio" name="hub-sector" value="todos" checked />
+              <span>Todos</span>
+            </label>
+            <label class="hub-sector-pill">
+              <input type="radio" name="hub-sector" value="construcao" />
+              <span>Construção &amp; Indústria</span>
+            </label>
+            <label class="hub-sector-pill">
+              <input type="radio" name="hub-sector" value="imobiliario" />
+              <span>Imobiliário</span>
+            </label>
+            <label class="hub-sector-pill">
+              <input type="radio" name="hub-sector" value="marca" />
+              <span>Produto, Marca &amp; Vídeo</span>
+            </label>
+            <label class="hub-sector-pill">
+              <input type="radio" name="hub-sector" value="engenharia" />
+              <span>Engenharia, IA &amp; WebGPU</span>
+            </label>
+          </div>
+        </fieldset>
+        <p class="hub-sector-note" id="hub-sector-note" role="status">
+          17 estúdios abertos para explorar por setor, disciplina ou entrega.
+        </p>
         <div class="hub-group">
           <h3 id="grupo-negocios">Para negócios</h3>
           <ul class="hub-grid" role="list" aria-labelledby="grupo-negocios">
-            <li class="hub-card" id="real-estate-route">
+            <li class="hub-card" id="real-estate-route" data-sectors="imobiliario">
               <div class="hub-card__media">
                 <svg
                   class="hub-card__plan"
@@ -174,7 +201,7 @@
               <h4 data-vt="real-estate"><a href="/lab/real-estate/" lang="en">Real Estate</a></h4>
               <p>Busca com mapa, plantas, maquete 3D e estudo de luz para vender imóveis.</p>
             </li>
-            <li class="hub-card" id="commerce-studio">
+            <li class="hub-card" id="commerce-studio" data-sectors="construcao imobiliario marca">
               <div class="hub-card__media">
                 <img
                   src="/brand/ingest/commerce-configurador-528.webp"
@@ -188,7 +215,7 @@
               <h4 data-vt="commerce"><a href="/lab/commerce/" lang="en">Commerce Studio</a></h4>
               <p>Configurador de escopo com cotação e simulador de retorno.</p>
             </li>
-            <li class="hub-card" id="showcase">
+            <li class="hub-card" id="showcase" data-sectors="imobiliario marca">
               <div class="hub-card__media">
                 <img
                   src="/brand/ingest/vitrine-bravo-depois-528.webp"
@@ -202,7 +229,11 @@
               <h4 data-vt="showcase"><a href="/lab/showcase/" lang="en">Showcase</a></h4>
               <p>Abertura editorial e galeria horizontal de projetos.</p>
             </li>
-            <li class="hub-card" id="creative-automation">
+            <li
+              class="hub-card"
+              id="creative-automation"
+              data-sectors="imobiliario marca engenharia"
+            >
               <div class="hub-card__media">
                 <svg
                   class="hub-card__plan"
@@ -221,7 +252,7 @@
               </h4>
               <p>Um briefing vira peças para Open Graph, feed, story e thumbnail.</p>
             </li>
-            <li class="hub-card" id="laje">
+            <li class="hub-card" id="laje" data-sectors="construcao">
               <div class="hub-card__media">
                 <img
                   src="./media/laje-poster.webp"
@@ -233,14 +264,37 @@
                 />
               </div>
               <h4 data-vt="laje"><a href="/lab/laje/">Laje em camadas</a></h4>
-              <p>Laje pré-moldada em 3D, com medidas e lista de materiais.</p>
+              <p>
+                Laje pré-moldada em 3D guiada pela rolagem, lista de materiais e proposta em PDF
+                pronta para assinar.
+              </p>
+            </li>
+            <li class="hub-card" id="solar" data-sectors="construcao">
+              <div class="hub-card__media">
+                <svg
+                  class="hub-card__plan"
+                  viewBox="0 0 160 100"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M24 72L48 34H112L136 72Z" />
+                  <path class="hub-card__plan-on" d="M40 44H120L128 66H32Z" />
+                  <path d="M62 44L56 66M80 44V66M98 44L104 66M36 55H124" />
+                  <circle cx="80" cy="18" r="8" />
+                </svg>
+              </div>
+              <h4 data-vt="solar"><a href="/lab/solar/">Energia Solar 3D</a></h4>
+              <p>
+                Telhado fotovoltaico paramétrico em 3D, insolação real, payback em 25 anos e PDF
+                pronto para assinar.
+              </p>
             </li>
           </ul>
         </div>
         <div class="hub-group">
           <h3 id="grupo-imagem">Imagem e filme</h3>
           <ul class="hub-grid" role="list" aria-labelledby="grupo-imagem">
-            <li class="hub-card" id="portrait-studio">
+            <li class="hub-card" id="portrait-studio" data-sectors="imobiliario marca">
               <div class="hub-card__media">
                 <img
                   src="./media/portraits/cinematic.webp"
@@ -256,7 +310,7 @@
               </h4>
               <p>Retratos com direção fotográfica e ambientes decorados com IA.</p>
             </li>
-            <li class="hub-card" id="ai-studio">
+            <li class="hub-card" id="ai-studio" data-sectors="marca engenharia">
               <div class="hub-card__media">
                 <img
                   src="/brand/ingest/ai-studio-inspetor-528.webp"
@@ -270,7 +324,7 @@
               <h4 data-vt="ai-studio"><a href="/lab/ai-studio/" lang="en">AI Studio</a></h4>
               <p>Direções de arte prontas para gerar imagem e vídeo, com inspetor.</p>
             </li>
-            <li class="hub-card" id="cinematography-studio">
+            <li class="hub-card" id="cinematography-studio" data-sectors="marca">
               <div class="hub-card__media">
                 <img
                   src="./media/luz-de-estudio-poster.webp"
@@ -284,7 +338,7 @@
               <h4 data-vt="cinema-studio"><a href="/lab/film/" lang="en">Film</a></h4>
               <p>O filme Luz de estúdio e a história da caneca contada pela rolagem.</p>
             </li>
-            <li class="hub-card" id="cinema">
+            <li class="hub-card" id="cinema" data-sectors="marca">
               <div class="hub-card__media">
                 <img
                   src="./media/cinema-frames/luz-528.webp"
@@ -303,7 +357,7 @@
         <div class="hub-group">
           <h3 id="grupo-codigo">3D e código</h3>
           <ul class="hub-grid" role="list" aria-labelledby="grupo-codigo">
-            <li class="hub-card" id="spatial-design">
+            <li class="hub-card" id="spatial-design" data-sectors="imobiliario marca engenharia">
               <div class="hub-card__media">
                 <img
                   src="./media/caneca-poster.webp"
@@ -319,7 +373,7 @@
               </h4>
               <p>Canecas e copo em 3D, estúdio navegável e antes e depois de cases.</p>
             </li>
-            <li class="hub-card" id="vfx-bench">
+            <li class="hub-card" id="vfx-bench" data-sectors="engenharia">
               <div class="hub-card__media">
                 <img
                   src="./media/sdf-march-poster.webp"
@@ -333,7 +387,7 @@
               <h4 data-vt="vfx"><a href="/lab/vfx/" lang="en">Shaders &amp; VFX</a></h4>
               <p>Luz, partículas e formas desenhadas pela placa de vídeo.</p>
             </li>
-            <li class="hub-card" id="css-nativo">
+            <li class="hub-card" id="css-nativo" data-sectors="engenharia">
               <div class="hub-card__media">
                 <span class="hub-card__type hub-card__type--dark" aria-hidden="true"
                   ><code>:has()</code></span
@@ -342,7 +396,7 @@
               <h4 data-vt="native"><a href="/lab/native/">CSS nativo</a></h4>
               <p>Camadas em 3D, cor e rolagem sem bibliotecas.</p>
             </li>
-            <li class="hub-card" id="css-experimental">
+            <li class="hub-card" id="css-experimental" data-sectors="engenharia">
               <div class="hub-card__media">
                 <span class="hub-card__type hub-card__type--dark" aria-hidden="true"
                   ><code>if()</code></span
@@ -356,7 +410,7 @@
         <div class="hub-group">
           <h3 id="grupo-marca">Marca e interação</h3>
           <ul class="hub-grid" role="list" aria-labelledby="grupo-marca">
-            <li class="hub-card" id="motion-branding">
+            <li class="hub-card" id="motion-branding" data-sectors="construcao marca">
               <span id="art-direction"></span><span id="industrial-pilot"></span>
               <div class="hub-card__media">
                 <img
@@ -373,7 +427,7 @@
               </h4>
               <p>O símbolo em movimento, direção de arte e o piloto industrial.</p>
             </li>
-            <li class="hub-card" id="kinetic-typography">
+            <li class="hub-card" id="kinetic-typography" data-sectors="marca">
               <div class="hub-card__media">
                 <span class="hub-card__type" aria-hidden="true">Aa</span>
               </div>
@@ -382,7 +436,7 @@
               </h4>
               <p>Dez tratamentos de texto em movimento, com código para copiar.</p>
             </li>
-            <li class="hub-card" id="interaction-studio">
+            <li class="hub-card" id="interaction-studio" data-sectors="marca engenharia">
               <div class="hub-card__media">
                 <img
                   src="./media/marca-poster.webp"
@@ -398,7 +452,7 @@
               </h4>
               <p>Busca por teclado, dock magnético, sons e mapa corporal.</p>
             </li>
-            <li class="hub-card" id="html-vivo">
+            <li class="hub-card" id="html-vivo" data-sectors="engenharia">
               <div class="hub-card__media">
                 <img
                   src="./media/html-vivo-poster.webp"

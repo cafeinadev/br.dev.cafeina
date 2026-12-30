@@ -522,6 +522,10 @@ fieldset.experiment__controls {
   view-transition-name: vt-laje;
 }
 
+[data-vt='solar'] {
+  view-transition-name: vt-solar;
+}
+
 [data-vt='creative-automation'] {
   view-transition-name: vt-creative-automation;
 }

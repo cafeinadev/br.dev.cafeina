@@ -5,12 +5,23 @@
  * o tamanho mudam. Sem GPU ou sem JavaScript ficam o pôster e a tabela, calculados com a mesma
  * latitude e as mesmas medidas.
  */
+import { predio } from '../../creative/3d/blueprint.json';
 import type { SunScene } from './estate-sun-scene';
 import { reportBackend, webGpuUnavailableReason } from './gpu-support';
 
 const MODEL_URL = new URL('./media/predio.glb', import.meta.url).href;
 const LATITUDE = -8.42;
 const DECLINATION: Record<string, number> = { jun: 23.44, equinocio: 0, dez: -23.44 };
+type WindSeasonKey = keyof typeof predio.ventos;
+const DATE_TO_WIND: Record<string, WindSeasonKey> = {
+  jun: 'outonoInverno',
+  equinocio: 'outonoInverno',
+  dez: 'primaveraVerao',
+};
+const WIND_TO_DATE: Record<WindSeasonKey, string> = {
+  outonoInverno: 'jun',
+  primaveraVerao: 'dez',
+};
 const rad = Math.PI / 180;
 
 /** Direção do sol (x leste, y para cima, z norte) na hora solar h. */
@@ -53,10 +64,32 @@ export async function mountSunStudy(section: HTMLElement): Promise<void> {
   const readout = section.querySelector<HTMLOutputElement>('[data-sun-readout]');
   const status = section.querySelector<HTMLElement>('[data-sun-status]');
   const floors = section.querySelector<HTMLSelectElement>('[data-sun-floor]');
+  const windToggle = section.querySelector<HTMLButtonElement>('[data-wind-toggle]');
+  const windSeason = section.querySelector<HTMLSelectElement>('[data-wind-season]');
+  const windArrow = section.querySelector<SVGElement>('[data-wind-arrow]');
+  const windSummary = section.querySelector<HTMLElement>('[data-wind-summary]');
   if (!stage || !canvas || !controls || !hourInput || !readout || !status || !floors) return;
 
   const date = () =>
     section.querySelector<HTMLInputElement>('input[name="sun-date"]:checked')?.value ?? 'jun';
+  let activeWindSeason: WindSeasonKey = DATE_TO_WIND[date()] ?? 'outonoInverno';
+  let windEnabled = false;
+  let scene: SunScene | null = null;
+
+  const syncWindUi = () => {
+    const info = predio.ventos[activeWindSeason];
+    if (windSeason && windSeason.value !== activeWindSeason) {
+      windSeason.value = activeWindSeason;
+    }
+    if (windArrow) {
+      windArrow.setAttribute('transform', `rotate(${info.azimute} 48 48)`);
+    }
+    if (windSummary) {
+      windSummary.textContent = `${info.estacao} · ${info.direcao} (${info.azimute}°) · ${info.velocidadeKmH} km/h — ${info.resumo}`;
+    }
+    scene?.setWind({ enabled: windEnabled, azimuthDeg: info.azimute });
+  };
+
   const update = () => {
     const hour = Number(hourInput.value);
     const text = describeSun(hour, DECLINATION[date()]);
@@ -67,9 +100,25 @@ export async function mountSunStudy(section: HTMLElement): Promise<void> {
 
   // Controles valem mesmo sem GPU: a frase do readout sai do mesmo cálculo da tabela.
   controls.hidden = false;
+  if (windSeason) windSeason.closest('label')!.hidden = false;
   update();
+  syncWindUi();
 
-  let scene: SunScene;
+  windSeason?.addEventListener('change', () => {
+    const next = windSeason.value as WindSeasonKey;
+    if (!(next in predio.ventos)) return;
+    activeWindSeason = next;
+    const targetDate = WIND_TO_DATE[next];
+    const radio = section.querySelector<HTMLInputElement>(
+      `input[name="sun-date"][value="${targetDate}"]`,
+    );
+    if (radio && !radio.checked) {
+      radio.checked = true;
+      radio.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    syncWindUi();
+  });
+
   let reason = '';
   const options = { instant: matchMedia('(prefers-reduced-motion: reduce)').matches };
   try {
@@ -96,7 +145,7 @@ export async function mountSunStudy(section: HTMLElement): Promise<void> {
   let frame = 0;
   const draw = () => {
     frame = 0;
-    scene.setSun(sunDirection(update(), DECLINATION[date()]!));
+    scene?.setSun(sunDirection(update(), DECLINATION[date()]!));
   };
   const request = () => {
     if (!frame) frame = requestAnimationFrame(draw);
@@ -106,21 +155,46 @@ export async function mountSunStudy(section: HTMLElement): Promise<void> {
   scene.resize();
   draw();
   floors.closest('label')!.hidden = false;
+  if (windToggle) {
+    windToggle.hidden = false;
+    windToggle.addEventListener('click', () => {
+      windEnabled = !windEnabled;
+      windToggle.setAttribute('aria-pressed', String(windEnabled));
+      syncWindUi();
+      const info = predio.ventos[activeWindSeason];
+      status.textContent = windEnabled
+        ? `Ventos predominantes ativados (${info.direcao}, ${info.azimute}°).`
+        : 'Ventos predominantes ocultados.';
+    });
+  }
+  syncWindUi();
   // O canvas entra por cima do pôster no mesmo enquadramento e aparece aos poucos (CSS).
   stage.dataset.backend = scene.backend;
   reportBackend(scene.backend, reason);
   status.textContent = `Estudo de luz aberto em ${scene.backend}.`;
   section.addEventListener('input', (event) => {
-    if (event.target === floors) return;
+    const target = event.target as HTMLElement | null;
+    if (target === floors || target === windSeason) return;
+    if (target instanceof HTMLInputElement && target.name === 'sun-date') {
+      activeWindSeason = DATE_TO_WIND[target.value] ?? 'outonoInverno';
+      syncWindUi();
+    }
     request();
   });
   floors.addEventListener('change', () => {
     const level = Number(floors.value);
-    scene.open(level);
+    scene?.open(level);
     stage.dataset.floor = floors.value;
     status.textContent = level
       ? `${floors.selectedOptions[0]!.text} aberto. A sombra dos andares de cima continua valendo.`
       : 'Prédio fechado.';
   });
-  new ResizeObserver(() => scene.resize()).observe(canvas);
+  new ResizeObserver(() => scene?.resize()).observe(canvas);
+  new IntersectionObserver(
+    (entries) => {
+      const visible = entries.some((entry) => entry.isIntersecting);
+      scene?.setRunning(visible);
+    },
+    { threshold: 0.05 },
+  ).observe(stage);
 }

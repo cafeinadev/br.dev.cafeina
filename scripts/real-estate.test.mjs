@@ -90,3 +90,25 @@ test('Composição local valida entradas, fila e saída', async () => {
       error,
     );
 });
+
+test('blueprint.json define ventos predominantes sazonais do Prédio Maré Mansa', () => {
+  const blueprint = JSON.parse(readFileSync('creative/3d/blueprint.json', 'utf8'));
+  const ventos = blueprint.predio?.ventos;
+  assert.ok(ventos && typeof ventos === 'object', 'predio.ventos deve existir');
+  for (const [key, expectedAz] of [
+    ['outonoInverno', 135],
+    ['primaveraVerao', 95],
+  ]) {
+    const season = ventos[key];
+    assert.ok(season, `predio.ventos.${key} deve existir`);
+    assert.equal(typeof season.estacao, 'string');
+    assert.ok(season.estacao.length > 0);
+    assert.equal(typeof season.direcao, 'string');
+    assert.ok(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].includes(season.direcao));
+    assert.equal(season.azimute, expectedAz);
+    assert.ok(season.azimute >= 0 && season.azimute < 360);
+    assert.ok(typeof season.velocidadeKmH === 'number' && season.velocidadeKmH > 0);
+    assert.equal(typeof season.resumo, 'string');
+    assert.ok(season.resumo.length > 10);
+  }
+});

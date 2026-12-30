@@ -397,6 +397,22 @@ const ICONS = {
       },
     ),
   ),
+  // Painel fotovoltaico com raios do sol.
+  solar: [
+    shape(
+      [
+        [-10, 1],
+        [10, 1],
+        [7, 10],
+        [-7, 10],
+      ],
+      { move: { scaleY: pop(0.92, 1.05, 4).scaleY } },
+    ),
+    circle(3.8, {
+      at: [0, -6.5],
+      move: { scaleX: pop(0.85, 1.2, 0).scaleX, scaleY: pop(0.85, 1.2, 0).scaleY },
+    }),
+  ],
 };
 
 // ── Cena ────────────────────────────────────────────────────────────────────────────────────

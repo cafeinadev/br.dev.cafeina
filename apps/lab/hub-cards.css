@@ -343,6 +343,95 @@
   margin-top: var(--cd-space-32);
 }
 
+/* Vitrine por setor: filtragem pura em CSS :has(), sem JS (#254). */
+.hub-sectors {
+  margin: 0 0 var(--cd-space-12);
+  padding: 0;
+  border: 0;
+}
+
+.hub-sectors__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8);
+}
+
+.hub-sector-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: var(--cd-space-8) var(--cd-space-16);
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-pill);
+  background: var(--cd-color-surface-elevated-dark);
+  color: var(--cd-color-text-primary);
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.hub-sector-pill input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hub-sector-pill:hover {
+  border-color: var(--cd-color-brand-energy);
+  background: var(--cd-color-surface-elevated-dark-hover);
+}
+
+.hub-sector-pill:has(input:checked) {
+  border-color: var(--cd-color-brand-energy);
+  background: var(--cd-color-brand-energy);
+  color: var(--cd-color-neutral-black);
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.hub-sector-pill:has(input:focus-visible) {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hub-sector-pill {
+    transition:
+      background-color var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard),
+      border-color var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard),
+      color var(--cd-motion-duration-feedback) var(--cd-motion-easing-standard);
+  }
+}
+
+.hub-sector-note {
+  margin: 0 0 var(--cd-space-24);
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.9375rem;
+}
+
+#estudios:has(input[name='hub-sector'][value='construcao']:checked)
+  .hub-card:not([data-sectors~='construcao']),
+#estudios:has(input[name='hub-sector'][value='construcao']:checked)
+  .hub-group:not(:has(.hub-card[data-sectors~='construcao'])),
+#estudios:has(input[name='hub-sector'][value='imobiliario']:checked)
+  .hub-card:not([data-sectors~='imobiliario']),
+#estudios:has(input[name='hub-sector'][value='imobiliario']:checked)
+  .hub-group:not(:has(.hub-card[data-sectors~='imobiliario'])),
+#estudios:has(input[name='hub-sector'][value='marca']:checked)
+  .hub-card:not([data-sectors~='marca']),
+#estudios:has(input[name='hub-sector'][value='marca']:checked)
+  .hub-group:not(:has(.hub-card[data-sectors~='marca'])),
+#estudios:has(input[name='hub-sector'][value='engenharia']:checked)
+  .hub-card:not([data-sectors~='engenharia']),
+#estudios:has(input[name='hub-sector'][value='engenharia']:checked)
+  .hub-group:not(:has(.hub-card[data-sectors~='engenharia'])) {
+  display: none;
+}
+
 .hub-group h3 {
   margin: 0 0 var(--cd-space-12);
   color: var(--cd-color-brand-energy);
@@ -357,6 +446,10 @@
 @media (min-width: 1100px) {
   .hub-grid:has(> :nth-child(5):last-child) {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  #estudios:has(input[name='hub-sector']:not([value='todos']):checked) .hub-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

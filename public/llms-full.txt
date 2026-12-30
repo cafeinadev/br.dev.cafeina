@@ -144,6 +144,7 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - WGSL & GLSL Shader Bench (4 Presets): https://design-system.cafeina.dev.br/lab/vfx/#vfx-bench
 - Depth Parallax 2.5D em GPU: https://design-system.cafeina.dev.br/lab/vfx/#depth-parallax
 - Partículas em compute shader WGSL: https://design-system.cafeina.dev.br/lab/vfx/#vfx-particles
+- Fluido 2D Euleriano (WebGPU Compute): https://design-system.cafeina.dev.br/lab/vfx/#fluid-sim
 - Fundo SDF reativo: https://design-system.cafeina.dev.br/lab/vfx/#sdf-field
 - Texto SDF e ray marching: https://design-system.cafeina.dev.br/lab/vfx/#sdf-studio
 - Do grão ao raio: https://design-system.cafeina.dev.br/lab/vfx/#ray-cafe
@@ -165,6 +166,7 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Prompt & Art Direction Matrix: https://design-system.cafeina.dev.br/lab/ai-studio/#prompt-matrix
 - Inspetor Multimodelo: https://design-system.cafeina.dev.br/lab/ai-studio/#model-inspector
 - Luz na sua foto, sem enviar nada: https://design-system.cafeina.dev.br/lab/ai-studio/#local-depth
+- Teste no seu ambiente: https://design-system.cafeina.dev.br/lab/ai-studio/#teste-no-ambiente
 
 ### Film & Cinematography (/lab/film/)
 https://design-system.cafeina.dev.br/lab/film/
@@ -196,7 +198,7 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 ### Real Estate (/lab/real-estate/)
 https://design-system.cafeina.dev.br/lab/real-estate/
 Busca de imóveis com mapa por região de Pernambuco e ficha com galeria, plantas, maquete 3D e mapa sob demanda, narrativa de lançamento na rolagem e estudo de luz nas varandas.
-Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
+Orçamento HTML + CSS: 98 kB raw / 22 kB gzip.
 Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Busca com mapa: https://design-system.cafeina.dev.br/lab/real-estate/#real-estate-search
 - Residencial Maré Mansa: https://design-system.cafeina.dev.br/lab/real-estate/#real-estate
@@ -220,6 +222,15 @@ Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
 - Como a laje é feita, camada por camada: https://design-system.cafeina.dev.br/lab/laje/#jornada
 - Qual enchimento escolher?: https://design-system.cafeina.dev.br/lab/laje/#comparativo
 - Emita sua proposta em PDF pronta para assinar: https://design-system.cafeina.dev.br/lab/laje/#proposta
+
+### Energia Solar 3D (/lab/solar/)
+https://design-system.cafeina.dev.br/lab/solar/
+Dimensione seu sistema fotovoltaico em 3D, simule insolação real de 7h às 17h, veja o payback em 25 anos e emita proposta em PDF pronta para assinar.
+Orçamento HTML + CSS: 85 kB raw / 18 kB gzip.
+Web Vitals de laboratório: LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms.
+- Configurador fotovoltaico 3D: https://design-system.cafeina.dev.br/lab/solar/#solar
+- Jornada do projeto em 4 etapas: https://design-system.cafeina.dev.br/lab/solar/#jornada
+- Emita sua proposta em PDF pronta para assinar: https://design-system.cafeina.dev.br/lab/solar/#proposta
 
 ### Engineering (/engineering/)
 https://design-system.cafeina.dev.br/engineering/
@@ -299,10 +310,10 @@ Contraste auditado (WCAG):
 - <dialog>: Modal nativo com showModal(), Esc e retorno de foco. Rotas: /, /lab/spatial/, /lab/branding/, /lab/showcase/, /lab/commerce/, /lab/film/.
 - [popover]: Popover API com light dismiss. Rotas: /, /lab/css/, /lab/native/.
 - <details name>: Acordeão exclusivo sem JavaScript. Rotas: /, /lab/branding/, /lab/film/.
-- <form> + :user-invalid: Validação HTML nativa com :user-invalid e aria-live. Rotas: /, /lab/branding/, /lab/typography/, /lab/automation/, /lab/interaction/, /lab/commerce/, /lab/ai-studio/, /lab/film/, /lab/real-estate/, /lab/html-vivo/, /lab/laje/.
-- <output>: Resultados calculados anunciados por tecnologia assistiva. Rotas: /lab/commerce/, /lab/ai-studio/, /lab/real-estate/, /lab/html-vivo/, /lab/laje/.
-- <table>: Tabela semântica como alternativa acessível a gráficos. Rotas: /lab/commerce/, /lab/ai-studio/, /lab/real-estate/, /engineering/.
-- <canvas>: Canvas 2D/WebGL com alternativa estática. Rotas: /lab/, /lab/spatial/, /lab/branding/, /lab/interaction/, /lab/vfx/, /lab/ai-studio/, /lab/film/, /lab/real-estate/, /lab/html-vivo/, /lab/laje/.
+- <form> + :user-invalid: Validação HTML nativa com :user-invalid e aria-live. Rotas: /, /lab/branding/, /lab/typography/, /lab/automation/, /lab/interaction/, /lab/commerce/, /lab/ai-studio/, /lab/film/, /lab/real-estate/, /lab/html-vivo/, /lab/laje/, /lab/solar/.
+- <output>: Resultados calculados anunciados por tecnologia assistiva. Rotas: /lab/commerce/, /lab/ai-studio/, /lab/real-estate/, /lab/html-vivo/, /lab/laje/, /lab/solar/.
+- <table>: Tabela semântica como alternativa acessível a gráficos. Rotas: /lab/commerce/, /lab/ai-studio/, /lab/real-estate/, /lab/solar/, /engineering/.
+- <canvas>: Canvas 2D/WebGL com alternativa estática. Rotas: /lab/, /lab/spatial/, /lab/branding/, /lab/interaction/, /lab/vfx/, /lab/ai-studio/, /lab/film/, /lab/real-estate/, /lab/html-vivo/, /lab/laje/, /lab/solar/.
 - <filter>: Filtros SVG (refração, gooey, displacement). Rotas: /lab/branding/, /lab/showcase/, /lab/ai-studio/, /lab/native/.
 
 ## Tratamentos tipográficos (Kinetic Typography)
@@ -342,7 +353,7 @@ Contraste auditado (WCAG):
 ## Contratos
 
 - Acessibilidade: WCAG 2.2 AA, 0 violações axe, 0 px de overflow em 320 px (fonte Cafeina Wide Fallback, com as larguras da Verdana). Estado final imediato; experiências do Creative Lab oferecem alternativa estática. Conteúdo base legível com JavaScript desativado. Todos os controles operáveis por teclado com foco visível.
-- JS inicial do Hub: 8 kB raw / 3.5 kB gzip; sub-rotas: 5 kB; módulos sob demanda: 25 kB raw / 9 kB gzip.
+- JS inicial do Hub: 8 kB raw / 3.5 kB gzip; sub-rotas: 5.5 kB; módulos sob demanda: 25 kB raw / 9 kB gzip.
 - Web Vitals de laboratório: padrão LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms em toda rota e na landing, medidos por tests/web-vitals.spec.ts (PerformanceObserver no Playwright).
 - Mídia: fotos até 90 KiB, vídeos até 2 MiB, larguras 528, 960, 1344w.
 - Zero dependências novas de produção; GSAP só no filme Luz de estúdio, sob demanda.

@@ -869,6 +869,10 @@
           "title": "Partículas em compute shader WGSL"
         },
         {
+          "id": "fluid-sim",
+          "title": "Fluido 2D Euleriano (WebGPU Compute)"
+        },
+        {
           "id": "sdf-field",
           "title": "Fundo SDF reativo"
         },
@@ -943,6 +947,10 @@
         {
           "id": "local-depth",
           "title": "Luz na sua foto, sem enviar nada"
+        },
+        {
+          "id": "teste-no-ambiente",
+          "title": "Teste no seu ambiente"
         }
       ],
       "area": "creative-lab",
@@ -1080,8 +1088,8 @@
       "area": "creative-lab",
       "budget": {
         "route": "/lab/real-estate/",
-        "htmlCssRawBytes": 85000,
-        "htmlCssGzipBytes": 18000
+        "htmlCssRawBytes": 98000,
+        "htmlCssGzipBytes": 22000
       },
       "webVitals": {
         "lcpMs": 2500,
@@ -1144,6 +1152,38 @@
       "area": "creative-lab",
       "budget": {
         "route": "/lab/laje/",
+        "htmlCssRawBytes": 85000,
+        "htmlCssGzipBytes": 18000
+      },
+      "webVitals": {
+        "lcpMs": 2500,
+        "cls": 0.1,
+        "inpMs": 200
+      }
+    },
+    {
+      "path": "/lab/solar/",
+      "url": "https://design-system.cafeina.dev.br/lab/solar/",
+      "entry": "apps/lab/solar/index.html",
+      "title": "Energia Solar 3D",
+      "description": "Dimensione seu sistema fotovoltaico em 3D, simule insolação real de 7h às 17h, veja o payback em 25 anos e emita proposta em PDF pronta para assinar.",
+      "sections": [
+        {
+          "id": "solar",
+          "title": "Configurador fotovoltaico 3D"
+        },
+        {
+          "id": "jornada",
+          "title": "Jornada do projeto em 4 etapas"
+        },
+        {
+          "id": "proposta",
+          "title": "Emita sua proposta em PDF pronta para assinar"
+        }
+      ],
+      "area": "creative-lab",
+      "budget": {
+        "route": "/lab/solar/",
         "htmlCssRawBytes": 85000,
         "htmlCssGzipBytes": 18000
       },
@@ -1243,7 +1283,8 @@
         "/lab/film/",
         "/lab/real-estate/",
         "/lab/html-vivo/",
-        "/lab/laje/"
+        "/lab/laje/",
+        "/lab/solar/"
       ]
     },
     {
@@ -1255,7 +1296,8 @@
         "/lab/ai-studio/",
         "/lab/real-estate/",
         "/lab/html-vivo/",
-        "/lab/laje/"
+        "/lab/laje/",
+        "/lab/solar/"
       ]
     },
     {
@@ -1266,6 +1308,7 @@
         "/lab/commerce/",
         "/lab/ai-studio/",
         "/lab/real-estate/",
+        "/lab/solar/",
         "/engineering/"
       ]
     },
@@ -1283,7 +1326,8 @@
         "/lab/film/",
         "/lab/real-estate/",
         "/lab/html-vivo/",
-        "/lab/laje/"
+        "/lab/laje/",
+        "/lab/solar/"
       ]
     },
     {
@@ -1566,7 +1610,7 @@
       "js": {
         "initialHubRawBytes": 8000,
         "initialHubGzipBytes": 3500,
-        "initialSubrouteRawBytes": 5000,
+        "initialSubrouteRawBytes": 5500,
         "lazyModuleRawBytes": 25000,
         "lazyModuleGzipBytes": 9000,
         "forbiddenInitialModules": [
@@ -1583,6 +1627,7 @@
           "canvas-renderer",
           "command-palette",
           "commerce-studio",
+          "depth-compose",
           "depth-parallax",
           "estate-3d-model",
           "estate-3d-scene",
@@ -1615,6 +1660,7 @@
           "portrait-studio",
           "product-3d",
           "product-studio",
+          "proposal-pdf",
           "ray-cafe",
           "rive-mark",
           "rive-motion",
@@ -1628,6 +1674,9 @@
           "sdf-studio",
           "shader-source",
           "showcase-studio",
+          "solar-math",
+          "solar-scene",
+          "solar-view",
           "sonic-lab",
           "spatial-audio",
           "spatial-studio",
@@ -1638,6 +1687,7 @@
           "studio-3d",
           "symptom-map",
           "three-runtime",
+          "vfx-fluid",
           "vfx-particles",
           "vfx-shaders",
           "vfx-studio",

@@ -140,6 +140,22 @@
       "noiteHorizonte": "#4a3a44",
       "noiteAlto": "#141a28"
     },
+    "ventos": {
+      "outonoInverno": {
+        "estacao": "Outono / Inverno (abr–set)",
+        "direcao": "SE",
+        "azimute": 135,
+        "velocidadeKmH": 18,
+        "resumo": "Alísios de Sudeste (SE/ESE): constantes e mais frescos, batendo direto na fachada nascente/sul."
+      },
+      "primaveraVerao": {
+        "estacao": "Primavera / Verão (out–mar)",
+        "direcao": "E",
+        "azimute": 95,
+        "velocidadeKmH": 15,
+        "resumo": "Alísios de Leste/Nordeste (E/ENE): brisa marinha direta sobre as varandas."
+      }
+    },
     "camera": { "posicao": [40, 20, -20], "alvo": [1, 8, 0], "abertura": 32.8 },
     "materiais": [
       ["Fachada", "#ede8db", "Reboco claro com juntas"],
