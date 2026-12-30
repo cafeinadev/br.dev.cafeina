@@ -332,7 +332,8 @@
       { "chunkPrefix": "hero-rings-worker-", "rawBytes": 4000, "gzipBytes": 2000 },
       { "chunkPrefix": "vfx-particles-worker-", "rawBytes": 10000, "gzipBytes": 4500 },
       { "chunkPrefix": "frame-scrubber-worker-", "rawBytes": 8000, "gzipBytes": 3500 },
-      { "chunkPrefix": "flow-sound-worklet-", "rawBytes": 5000, "gzipBytes": 2000 }
+      { "chunkPrefix": "flow-sound-worklet-", "rawBytes": 5000, "gzipBytes": 2000 },
+      { "chunkPrefix": "local-depth-worker-", "rawBytes": 20000, "gzipBytes": 8000 }
     ],
     "fieldVitals": {
       "chunkPrefix": "field-vitals-",
@@ -439,6 +440,7 @@
       "hero-rings",
       "canvas-renderer",
       "depth-parallax",
+      "local-depth",
       "commerce-studio",
       "ai-matrix",
       "ai-inspector",

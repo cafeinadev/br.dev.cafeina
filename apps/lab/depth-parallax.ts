@@ -25,18 +25,27 @@ import retratoBgLight from './media/depth/retrato-bg-light.webp';
 import retratoFgLight from './media/depth/retrato-fg-light.webp';
 
 type PhotoId = 'luz' | 'bravo' | 'retrato';
+/** Endereço de um WebP ou pixels já prontos, como os da foto do visitante (#211). */
+type Layer = string | HTMLImageElement | HTMLCanvasElement | ImageData;
 
-interface Photo {
+export interface Photo {
   url: string;
   label: string;
   /** Fundo, objeto, profundidade, luz do fundo e luz do objeto, nesta ordem. */
-  layers: [string, string, string, string, string];
+  layers: [Layer, Layer, Layer, Layer, Layer];
   /** Profundidade (0 longe, 1 perto) que fica parada: o plano em que a câmera orbita. */
   focus: number;
   /** Nível do sombreamento novo, para a foto não clarear nem escurecer no total. */
   exposure: number;
   /** Centro vertical do recorte (0 topo, 1 base): numa foto em pé, segura o rosto no quadro. */
   centerY?: number;
+  /** Proporção de uma foto com medida própria: o palco se ajusta a ela, dentro de limites. */
+  aspect?: number;
+}
+
+export interface DepthParallax {
+  /** Acrescenta uma foto ao seletor (ou troca a que tem o mesmo id) e a mostra. */
+  show(id: string, photo: Photo): void;
 }
 
 const PHOTOS: Record<PhotoId, Photo> = {
@@ -159,16 +168,17 @@ void main() {
   gl_FragColor = vec4(mix(bg, obj, fg.a), 1.0);
 }`;
 
-const loadImage = (url: string) =>
-  new Promise<HTMLImageElement>((resolve, reject) => {
+const loadLayer = (layer: Layer) =>
+  new Promise<Exclude<Layer, string>>((resolve, reject) => {
+    if (typeof layer !== 'string') return resolve(layer);
     const image = new Image();
     image.decoding = 'async';
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error(`falha ao carregar ${url}`));
-    image.src = url;
+    image.onerror = () => reject(new Error(`falha ao carregar ${layer}`));
+    image.src = layer;
   });
 
-export function mountDepthParallax(section: HTMLElement): void {
+export function mountDepthParallax(section: HTMLElement): DepthParallax | undefined {
   const stage = section.querySelector<HTMLElement>('#dp-stage');
   const img = section.querySelector<HTMLImageElement>('#dp-fallback-img');
   const canvas = section.querySelector<HTMLCanvasElement>('#dp-canvas');
@@ -194,6 +204,7 @@ export function mountDepthParallax(section: HTMLElement): void {
   let imageReady = false;
   let imageAspect = 16 / 9;
   let loadToken = 0;
+  const photos: Record<string, Photo> = { ...PHOTOS };
   let photo: Photo = PHOTOS.luz;
   // Inclinação suavizada: o ponteiro define o alvo e a câmera chega lá em poucos quadros.
   const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -336,17 +347,18 @@ export function mountDepthParallax(section: HTMLElement): void {
     }
   };
 
-  const upload = (index: number, image: HTMLImageElement) => {
+  const upload = (index: number, image: Exclude<Layer, string>) => {
     if (!gl || !textures[index]) return;
     gl.bindTexture(gl.TEXTURE_2D, textures[index]!);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
   };
 
-  const loadPhoto = (id: PhotoId) => {
-    photo = PHOTOS[id] ?? PHOTOS.luz;
+  const loadPhoto = (id: string) => {
+    photo = photos[id] ?? PHOTOS.luz;
     img.src = photo.url;
     img.alt = photo.label;
     img.style.objectPosition = `50% ${Math.round((photo.centerY ?? 0.5) * 100)}%`;
+    stage.style.aspectRatio = photo.aspect ? String(Math.min(Math.max(photo.aspect, 0.8), 2)) : '';
     imageReady = false;
     const token = ++loadToken;
     if (!gl || !prog) {
@@ -354,12 +366,12 @@ export function mountDepthParallax(section: HTMLElement): void {
       updateStatus();
       return;
     }
-    Promise.all(photo.layers.map(loadImage))
+    Promise.all(photo.layers.map(loadLayer))
       .then((images) => {
         // Ignora uma foto anterior que termine de carregar depois da escolha atual.
         if (token !== loadToken) return;
         images.forEach((image, i) => upload(i, image));
-        imageAspect = images[0]!.naturalWidth / Math.max(1, images[0]!.naturalHeight);
+        imageAspect = photo.aspect ?? images[0]!.width / Math.max(1, images[0]!.height);
         imageReady = true;
         draw(true);
         updateStatus();
@@ -371,7 +383,7 @@ export function mountDepthParallax(section: HTMLElement): void {
       });
   };
 
-  photoSelect?.addEventListener('change', () => loadPhoto((photoSelect.value as PhotoId) || 'luz'));
+  photoSelect?.addEventListener('change', () => loadPhoto(photoSelect.value));
   // O desenho acompanha cada ajuste; o status (aria-live) só muda quando o ajuste termina.
   [tiltXIn, tiltYIn, strengthIn, lightIn, viewSelect].forEach((el) => {
     el?.addEventListener('input', () => draw(true));
@@ -402,5 +414,17 @@ export function mountDepthParallax(section: HTMLElement): void {
     render();
     updateStatus();
   });
-  loadPhoto((photoSelect?.value as PhotoId) || 'luz');
+  loadPhoto(photoSelect?.value ?? 'luz');
+
+  return {
+    show(id, own) {
+      photos[id] = own;
+      if (photoSelect) {
+        if (!photoSelect.querySelector(`[value="${id}"]`))
+          photoSelect.add(new Option(own.label, id));
+        photoSelect.value = id;
+      }
+      loadPhoto(id);
+    },
+  };
 }

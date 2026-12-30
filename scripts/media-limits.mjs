@@ -13,3 +13,6 @@ export const maxHostedVideoBytes = (seconds) =>
 
 /** Teto de cada modelo USDZ de realidade aumentada, só no R2 (#209). */
 export const MAX_AR_MODEL_BYTES = 8 * 1024 * 1024;
+
+/** Teto do modelo de IA que roda no navegador, só no R2 e com autorização do visitante (#211). */
+export const MAX_AI_MODEL_BYTES = 32 * 1024 * 1024;

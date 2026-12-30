@@ -1,4 +1,5 @@
-// media:upload — gerencia e publica no Cloudflare R2 os vídeos (#194) e os modelos USDZ (#209) do Lab.
+// media:upload — gerencia e publica no Cloudflare R2 os vídeos (#194), os modelos USDZ (#209) e o
+// modelo de IA que roda no navegador (#211).
 // Uso:
 //   npm run media:upload -- --check          # valida os manifestos e os hashes offline
 //   npm run media:upload -- --dry-run        # mostra os comandos wrangler sem publicar
@@ -10,11 +11,12 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { MAX_AR_MODEL_BYTES, maxHostedVideoBytes } from './media-limits.mjs';
+import { MAX_AI_MODEL_BYTES, MAX_AR_MODEL_BYTES, maxHostedVideoBytes } from './media-limits.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 export const VIDEOS_MANIFEST = resolve(ROOT, 'apps/lab/media/videos.json');
 export const MODELS_MANIFEST = resolve(ROOT, 'apps/lab/media/models.json');
+export const AI_MODELS_MANIFEST = resolve(ROOT, 'apps/lab/media/ai-models.json');
 const LAB_ORIGIN = 'https://lab.cafeina.dev.br';
 const SHA256_RE = /^[a-f0-9]{64}$/;
 const ID_RE = /^[a-z0-9-]+$/;
@@ -28,9 +30,18 @@ export function loadModelsManifest(filePath = MODELS_MANIFEST) {
   return JSON.parse(readFileSync(filePath, 'utf8'));
 }
 
+/** Pesos de IA baixados pelo navegador, com a origem e a licença. */
+export function loadAiModelsManifest(filePath = AI_MODELS_MANIFEST) {
+  return JSON.parse(readFileSync(filePath, 'utf8'));
+}
+
+/** Licenças aceitas para modelo servido ao visitante (SPEC.md). */
+const AI_LICENSES = ['Apache-2.0', 'MIT'];
+
 const KINDS = {
   'video/mp4': { folder: 'videos', extension: 'mp4' },
   'model/vnd.usdz+zip': { folder: 'models', extension: 'usdz' },
+  'application/octet-stream': { folder: 'models', extension: 'bin' },
 };
 
 export function sha256File(filePath) {
@@ -106,6 +117,27 @@ export function validateModelsManifest(manifest, publicOrigin, root = ROOT) {
   return errors;
 }
 
+export function validateAiModelsManifest(manifest, publicOrigin, root = ROOT) {
+  if (!Array.isArray(manifest?.models) || manifest.models.length === 0) {
+    return ['Lista de modelos de IA vazia.'];
+  }
+  const errors = validateFiles(manifest.models, {
+    contentType: 'application/octet-stream',
+    publicOrigin,
+    maxBytes: () => MAX_AI_MODEL_BYTES,
+    root,
+  });
+  for (const { id, source } of manifest.models) {
+    if (!AI_LICENSES.includes(source?.license)) {
+      errors.push(`${id}: licença fora da lista (${source?.license ?? 'ausente'}).`);
+    }
+    if (!/^[a-f0-9]{40}$/.test(source?.revision ?? '') || !SHA256_RE.test(source?.sha256 ?? '')) {
+      errors.push(`${id}: revisão ou SHA-256 da origem ausente.`);
+    }
+  }
+  return errors;
+}
+
 /** Identidade, chave, URL, tipo, bytes e hash de cada arquivo hospedado no R2. */
 function validateFiles(files, { contentType, publicOrigin, maxBytes, root }) {
   const errors = [];
@@ -166,7 +198,13 @@ function validateFiles(files, { contentType, publicOrigin, maxBytes, root }) {
           errors.push(`${label}: sha256 divergente (disco ${hash}, manifesto ${file.sha256}).`);
         }
       }
-    } else if (file.hosted === 'r2' && absPath && existsSync(absPath)) {
+    } else if (
+      file.hosted === 'r2' &&
+      absPath &&
+      // inputs/ nunca entra no Git, então a cópia de trabalho pode ficar lá.
+      !file.localPath.startsWith('inputs/') &&
+      existsSync(absPath)
+    ) {
       errors.push(
         `${label}: marcado como "r2", mas ainda existe no repositório (${file.localPath}).`,
       );
@@ -239,10 +277,12 @@ async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const manifest = loadVideosManifest();
   const { models } = loadModelsManifest();
-  const files = [...manifest.videos, ...models];
+  const aiModels = loadAiModelsManifest();
+  const files = [...manifest.videos, ...models, ...aiModels.models];
   const errors = [
     ...validateVideosManifest(manifest),
     ...validateModelsManifest({ models }, manifest.publicOrigin),
+    ...validateAiModelsManifest(aiModels, manifest.publicOrigin),
   ];
   if (errors.length > 0) {
     console.error(`✗ Manifesto R2 inválido:\n  - ${errors.join('\n  - ')}`);
@@ -258,7 +298,7 @@ async function main() {
   if (opts.check) {
     const r2Count = files.filter((v) => v.hosted === 'r2').length;
     console.log(
-      `✓ arquivos R2 válidos (${manifest.videos.length} vídeos e ${models.length} modelos, ${r2Count} no R2, ${files.length - r2Count} locais)`,
+      `✓ arquivos R2 válidos (${manifest.videos.length} vídeos, ${models.length} modelos 3D e ${aiModels.models.length} de IA, ${r2Count} no R2, ${files.length - r2Count} locais)`,
     );
     return;
   }

@@ -71,6 +71,7 @@
             <a href="/lab/">← Todos os estúdios (/lab/)</a>
             <a href="#prompt-matrix" lang="en">Prompt Matrix</a>
             <a href="#model-inspector">Inspetor Multimodelo</a>
+            <a href="#local-depth">Luz na sua foto</a>
           </div>
         </div>
         <div class="experience-index__group" role="group" aria-labelledby="ai-nav-next">
@@ -562,6 +563,118 @@ Use the attached reference image as the identity and geometry anchor; change onl
               </table>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- Luz na sua foto: inferência local em WebGPU (#211) -->
+      <section class="experiment" id="local-depth" aria-labelledby="ld-title">
+        <div class="experiment__intro">
+          <h2 id="ld-title">Luz na sua foto, sem enviar nada</h2>
+          <p>
+            Escolha uma foto sua e acenda uma luz nova nela. A profundidade é calculada pela placa de
+            vídeo do seu aparelho, dentro do navegador, e a foto nunca sai dele.
+          </p>
+          <dl class="experiment__notes">
+            <dt>O que é baixado</dt>
+            <dd>
+              Só o modelo, uma vez e com a sua autorização. Ele fica guardado no navegador para as
+              próximas visitas, e você pode apagá-lo aqui mesmo. O arquivo só roda se o SHA-256 bater
+              com o publicado.
+            </dd>
+            <dt>Modelo</dt>
+            <dd>
+              <span lang="en">Depth Anything V2 Small</span>, de licença Apache 2.0, convertido para 8
+              bits. O motor é WGSL escrito para esta página, sem biblioteca de IA.
+            </dd>
+            <dt>Requisitos</dt>
+            <dd>
+              Um navegador com WebGPU e uma placa de vídeo compatível. Sem isso, ou com movimento
+              reduzido, ficam as três fotos prontas, preparadas antes com modelos maiores.
+            </dd>
+          </dl>
+        </div>
+        <div class="experiment__panel">
+          <div class="ld-own" id="ld-own" hidden>
+            <h3>Use a sua foto</h3>
+            <p class="experiment__note" id="ld-status" role="status"></p>
+            <progress id="ld-progress" max="1" value="0" aria-label="Andamento" hidden></progress>
+            <div class="ad-ctas">
+              <button type="button" id="ld-start" hidden></button>
+              <button type="button" class="ad-btn--ghost" id="ld-cancel" hidden>Cancelar</button>
+              <label class="ai-field" id="ld-pick" hidden
+                >Foto (não é enviada)
+                <input type="file" id="ld-file" accept="image/*" />
+              </label>
+              <button type="button" class="ad-btn--ghost" id="ld-forget" hidden>
+                Apagar modelo salvo
+              </button>
+            </div>
+          </div>
+          <div class="experiment__controls">
+            <label>
+              Fotografia
+              <select id="dp-photo">
+                <option value="luz">Luz de estúdio (Produto)</option>
+                <option value="bravo">Bravo Equipamentos (Industrial)</option>
+                <option value="retrato" lang="en">Environmental Portrait</option>
+              </select>
+            </label>
+            <label
+              >Inclinação X
+              <input type="range" id="dp-tilt-x" min="-100" max="100" value="0" aria-valuetext="0%"
+            /></label>
+            <label
+              >Inclinação Y
+              <input type="range" id="dp-tilt-y" min="-100" max="100" value="0" aria-valuetext="0%"
+            /></label>
+            <label
+              >Profundidade
+              <input
+                type="range"
+                id="dp-strength"
+                min="0"
+                max="100"
+                value="55"
+                aria-valuetext="55%"
+            /></label>
+            <label
+              >Luz nova
+              <input type="range" id="dp-light" min="0" max="100" value="70" aria-valuetext="70%"
+            /></label>
+            <label>
+              Inspecionar
+              <select id="dp-view">
+                <option value="photo">Fotografia</option>
+                <option value="depth">Profundidade</option>
+                <option value="normals">Normais</option>
+                <option value="shading">Luz nova</option>
+              </select>
+            </label>
+            <button type="button" class="ad-btn--ghost" id="dp-reset">Centralizar</button>
+          </div>
+          <div class="experiment__stage dp-stage" id="dp-stage">
+            <img
+              id="dp-fallback-img"
+              src="../media/luz-de-estudio-poster.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="Fotografia com deslocamento espacial 2.5D"
+            />
+            <canvas
+              id="dp-canvas"
+              width="640"
+              height="400"
+              role="img"
+              aria-label="Renderização Depth Parallax 2.5D na GPU"
+              hidden
+            ></canvas>
+          </div>
+          <p class="experiment__note" id="dp-status" role="status" aria-live="polite">
+            Mova o ponteiro sobre a fotografia para levar a luz e a câmera, ou ajuste Inclinação X/Y
+            pelo teclado.
+          </p>
         </div>
       </section>
     </main>

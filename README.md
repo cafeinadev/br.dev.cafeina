@@ -87,6 +87,19 @@ A seção `#depth-parallax` de `/lab/vfx/` reacende uma foto com uma luz que seg
 
 O site recebe cinco WebP por foto em `apps/lab/media/depth/`: fundo, objeto com alfa, profundidade empacotada e duas texturas de luz (normal x/y em RG e sombreamento em B, sem alfa). Todos os modelos têm licença que permite uso comercial (Apache 2.0, MIT ou OpenRAIL++). Por isso o RMBG-2.0, o Depth Pro e o Depth Anything V2 Base/Large ficam de fora. Para regenerar, use o ambiente fixado e os modelos registrados em [`scripts/depth/sources.json`](scripts/depth/sources.json); os passos, versões e hashes estão em [Procedência e reprodução dos pipelines offline](#procedência-e-reprodução-dos-pipelines-offline). O build não precisa do Python.
 
+### Luz na sua foto (inferência local em WebGPU)
+
+A seção `#local-depth` de `/lab/ai-studio/` reacende uma foto do visitante sem enviá-la (#211). A placa de vídeo dele calcula a profundidade, e o resultado entra no mesmo shader do Depth Parallax.
+
+- **Modelo:** Depth Anything V2 Small, Apache 2.0. `scripts/depth/web_model.py` converte os pesos originais para 8 bits, num arquivo próprio de 25,2 MB. Contra o ONNX original, nas três fotos do Lab, a referência em precisão cheia dá o mesmo resultado, e a de 8 bits difere em média de 0,5% a 0,7% da faixa de profundidade.
+- **Motor próprio:** `apps/lab/local-depth-engine.ts` tem só as operações que esta rede usa, em WGSL, e roda num worker. O onnxruntime-web seria uma dependência nova, com um WASM de vários megabytes.
+- **Autorização:** nada é baixado antes do clique em **Baixar o modelo**, que mostra o tamanho. O arquivo só roda se o SHA-256 bater com `apps/lab/media/ai-models.json`, fica no Cache Storage e pode ser apagado na própria seção.
+- **Uma camada só:** as fotos prontas têm objeto recortado e fundo preenchido. A do visitante anda inteira, com as normais tiradas da profundidade (`local-depth-layers.ts`), então o contorno estica um pouco nos ângulos maiores.
+- **Sem WebGPU ou com movimento reduzido:** ficam as três fotos prontas, com o motivo na tela, e nenhum modelo é oferecido.
+- **Gerar o modelo:** baixe o `model.safetensors` da revisão registrada em `ai-models.json` e rode `python scripts/depth/web_model.py --weights model.safetensors --out inputs/models` (só precisa de NumPy). `--compare model.onnx --photo foto.webp` mede a diferença e `--tiny tests/fixtures/local-depth` refaz o modelo dos testes.
+- **Publicar:** siga os passos de [Vídeos no Cloudflare R2](#vídeos-no-cloudflare-r2) com `npm run media:upload -- --only depth-anything-v2-small-int8`. A chave é `models/<id>.<12 primeiros caracteres do SHA-256>.bin`, o tipo é `application/octet-stream` e o teto é de 32 MiB.
+- **Testes:** `tests/local-depth-webgpu.spec.ts` compara o motor com a referência em NumPy e confere que nenhum pedido de rede sai depois da escolha da foto.
+
 ### Procedência e reprodução dos pipelines offline
 
 Os pipelines de IA e Blender registram o que entrou, o que rodou e o que saiu, e o `npm run provenance:check` valida isso sem rede, GPU, Python ou Blender. O mesmo comando roda no `npm run doctor` e na CI.
