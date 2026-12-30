@@ -6,7 +6,12 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { format, resolveConfig } from 'prettier';
 import { readBudgets } from './export-registry.mjs';
-import { MAX_PHOTO_BYTES, MAX_SVG_BYTES, MAX_VIDEO_BYTES } from './media-limits.mjs';
+import {
+  MAX_AR_MODEL_BYTES,
+  MAX_PHOTO_BYTES,
+  MAX_SVG_BYTES,
+  MAX_VIDEO_BYTES,
+} from './media-limits.mjs';
 import { loadRoutes } from './routes.mjs';
 
 const ROOT = resolve('.');
@@ -58,7 +63,7 @@ export function buildSpecBlock(root = ROOT) {
     `- **Workers sob demanda:** ${manifest.bundles.workers.map(({ chunkPrefix, rawBytes, gzipBytes }) => `\`${chunkPrefix.slice(0, -1)}\` até ${kb(rawBytes)} raw / ${kb(gzipBytes)} gzip`).join(', ')}.`,
     `- **Métrica de campo:** \`field-vitals\` com as dependências até ${kb(manifest.bundles.fieldVitals.rawBytes)} raw / ${kb(manifest.bundles.fieldVitals.gzipBytes)} gzip, sob demanda e só no domínio publicado do Lab.`,
     `- **Proibidos no JS inicial de qualquer rota:** ${js.forbiddenInitialModules.map((m) => `\`${m}\``).join(', ')}.`,
-    `- **Mídia:** foto até ${kib(MAX_PHOTO_BYTES)} (também na landing: ${kib(landing.image)}), vídeo até ${kib(MAX_VIDEO_BYTES)}, SVG até ${kib(MAX_SVG_BYTES)}, modelo \`.glb\` até ${kib(modelBytes)}.`,
+    `- **Mídia:** foto até ${kib(MAX_PHOTO_BYTES)} (também na landing: ${kib(landing.image)}), vídeo até ${kib(MAX_VIDEO_BYTES)}, SVG até ${kib(MAX_SVG_BYTES)}, modelo \`.glb\` até ${kib(modelBytes)}, \`.usdz\` no R2 até ${kib(MAX_AR_MODEL_BYTES)}.`,
     `- **Web Vitals de laboratório:** LCP ≤ ${vitals.lcpMs} ms, CLS ≤ ${vitals.cls} e INP ≤ ${vitals.inpMs} ms em ${budgets.webVitals.routes.length} rotas (landing e todo o sitemap do Design System).`,
     '',
     '### Dependências de produção (de `apps/lab/package.json`)',

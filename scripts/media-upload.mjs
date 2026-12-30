@@ -1,8 +1,8 @@
-// media:upload — gerencia e publica vídeos do Creative Lab no Cloudflare R2 (#194).
+// media:upload — gerencia e publica no Cloudflare R2 os vídeos (#194) e os modelos USDZ (#209) do Lab.
 // Uso:
-//   npm run media:upload -- --check          # valida manifesto e hashes offline
+//   npm run media:upload -- --check          # valida os manifestos e os hashes offline
 //   npm run media:upload -- --dry-run        # mostra os comandos wrangler sem publicar
-//   npm run media:upload -- --only <id>      # filtra um vídeo específico
+//   npm run media:upload -- --only <id>      # filtra um vídeo ou modelo
 //   npm run media:upload -- --verify         # testa HTTP Range, Cache-Control e CORS em produção
 //   npm run media:upload                     # envia para o R2 (--remote) usando wrangler fixado
 import { execFileSync } from 'node:child_process';
@@ -10,10 +10,11 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { maxHostedVideoBytes } from './media-limits.mjs';
+import { MAX_AR_MODEL_BYTES, maxHostedVideoBytes } from './media-limits.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 export const VIDEOS_MANIFEST = resolve(ROOT, 'apps/lab/media/videos.json');
+export const MODELS_MANIFEST = resolve(ROOT, 'apps/lab/media/models.json');
 const LAB_ORIGIN = 'https://lab.cafeina.dev.br';
 const SHA256_RE = /^[a-f0-9]{64}$/;
 const ID_RE = /^[a-z0-9-]+$/;
@@ -22,12 +23,23 @@ export function loadVideosManifest(filePath = VIDEOS_MANIFEST) {
   return JSON.parse(readFileSync(filePath, 'utf8'));
 }
 
+/** Modelos para realidade aumentada; conta, bucket, cache e CORS são os de videos.json. */
+export function loadModelsManifest(filePath = MODELS_MANIFEST) {
+  return JSON.parse(readFileSync(filePath, 'utf8'));
+}
+
+const KINDS = {
+  'video/mp4': { folder: 'videos', extension: 'mp4' },
+  'model/vnd.usdz+zip': { folder: 'models', extension: 'usdz' },
+};
+
 export function sha256File(filePath) {
   return createHash('sha256').update(readFileSync(filePath)).digest('hex');
 }
 
-export function expectedKey(video) {
-  return `videos/${video.id}.${video.sha256.slice(0, 12)}.mp4`;
+export function expectedKey(file) {
+  const { folder, extension } = KINDS[file.contentType] ?? KINDS['video/mp4'];
+  return `${folder}/${file.id}.${file.sha256.slice(0, 12)}.${extension}`;
 }
 
 export function validateVideosManifest(manifest, root = ROOT) {
@@ -65,65 +77,98 @@ export function validateVideosManifest(manifest, root = ROOT) {
     return errors;
   }
 
+  errors.push(
+    ...validateFiles(manifest.videos, {
+      contentType: 'video/mp4',
+      publicOrigin: manifest.publicOrigin,
+      maxBytes: (video) => maxHostedVideoBytes(video.durationSeconds),
+      root,
+    }),
+  );
+  return errors;
+}
+
+export function validateModelsManifest(manifest, publicOrigin, root = ROOT) {
+  if (!Array.isArray(manifest?.models) || manifest.models.length === 0) {
+    return ['Lista de modelos vazia.'];
+  }
+  const errors = validateFiles(manifest.models, {
+    contentType: 'model/vnd.usdz+zip',
+    publicOrigin,
+    maxBytes: () => MAX_AR_MODEL_BYTES,
+    root,
+  });
+  for (const { id, sizeMetres } of manifest.models) {
+    if (sizeMetres?.length !== 3 || !sizeMetres.every((side) => side > 0)) {
+      errors.push(`${id}: tamanho em metros ausente.`);
+    }
+  }
+  return errors;
+}
+
+/** Identidade, chave, URL, tipo, bytes e hash de cada arquivo hospedado no R2. */
+function validateFiles(files, { contentType, publicOrigin, maxBytes, root }) {
+  const errors = [];
   const seenIds = new Set();
   const seenKeys = new Set();
   const seenUrls = new Set();
 
-  for (const video of manifest.videos) {
-    const label = video?.id ?? '(sem id)';
-    if (!ID_RE.test(video?.id ?? '')) errors.push(`${label}: id inválido.`);
-    if (seenIds.has(video.id)) errors.push(`${label}: id duplicado.`);
-    seenIds.add(video.id);
+  for (const file of files) {
+    const limit = maxBytes(file);
+    const label = file?.id ?? '(sem id)';
+    if (!ID_RE.test(file?.id ?? '')) errors.push(`${label}: id inválido.`);
+    if (seenIds.has(file.id)) errors.push(`${label}: id duplicado.`);
+    seenIds.add(file.id);
 
-    if (!SHA256_RE.test(video.sha256 ?? '')) {
+    if (!SHA256_RE.test(file.sha256 ?? '')) {
       errors.push(`${label}: sha256 inválido.`);
       continue;
     }
-    const key = expectedKey(video);
-    if (video.key !== key) {
-      errors.push(`${label}: key divergente (esperado ${key}, recebido ${video.key}).`);
+    const key = expectedKey(file);
+    if (file.key !== key) {
+      errors.push(`${label}: key divergente (esperado ${key}, recebido ${file.key}).`);
     }
-    if (seenKeys.has(video.key)) errors.push(`${label}: key duplicada.`);
-    seenKeys.add(video.key);
+    if (seenKeys.has(file.key)) errors.push(`${label}: key duplicada.`);
+    seenKeys.add(file.key);
 
-    const url = `${manifest.publicOrigin}/${video.key}`;
-    if (video.url !== url) {
-      errors.push(`${label}: url divergente (esperado ${url}, recebido ${video.url}).`);
+    const url = `${publicOrigin}/${file.key}`;
+    if (file.url !== url) {
+      errors.push(`${label}: url divergente (esperado ${url}, recebido ${file.url}).`);
     }
-    if (seenUrls.has(video.url)) errors.push(`${label}: url duplicada.`);
-    seenUrls.add(video.url);
+    if (seenUrls.has(file.url)) errors.push(`${label}: url duplicada.`);
+    seenUrls.add(file.url);
 
-    if (video.contentType !== 'video/mp4') {
-      errors.push(`${label}: contentType inesperado (${video.contentType}).`);
+    if (file.contentType !== contentType) {
+      errors.push(`${label}: contentType inesperado (${file.contentType}).`);
     }
-    if (!Number.isInteger(video.bytes) || video.bytes <= 0) {
-      errors.push(`${label}: bytes inválido (${video.bytes}).`);
-    } else if (video.bytes > maxHostedVideoBytes(video.durationSeconds)) {
+    if (!Number.isInteger(file.bytes) || file.bytes <= 0) {
+      errors.push(`${label}: bytes inválido (${file.bytes}).`);
+    } else if (file.bytes > limit) {
       errors.push(
-        `${label}: ${video.bytes} bytes, acima do teto de ${maxHostedVideoBytes(video.durationSeconds)} para ${video.durationSeconds} s.`,
+        `${label}: ${file.bytes} bytes, acima do teto de ${limit}${file.durationSeconds ? ` para ${file.durationSeconds} s` : ''}.`,
       );
     }
-    if (!['local', 'r2'].includes(video.hosted)) {
-      errors.push(`${label}: hosted inválido (${video.hosted}; use "local" ou "r2").`);
+    if (!['local', 'r2'].includes(file.hosted)) {
+      errors.push(`${label}: hosted inválido (${file.hosted}; use "local" ou "r2").`);
     }
 
-    const absPath = video.localPath ? resolve(root, video.localPath) : '';
-    if (video.hosted === 'local') {
+    const absPath = file.localPath ? resolve(root, file.localPath) : '';
+    if (file.hosted === 'local') {
       if (!absPath || !existsSync(absPath)) {
-        errors.push(`${label}: arquivo local ausente (${video.localPath}).`);
+        errors.push(`${label}: arquivo local ausente (${file.localPath}).`);
       } else {
         const size = statSync(absPath).size;
-        if (size !== video.bytes) {
-          errors.push(`${label}: bytes divergentes (disco ${size}, manifesto ${video.bytes}).`);
+        if (size !== file.bytes) {
+          errors.push(`${label}: bytes divergentes (disco ${size}, manifesto ${file.bytes}).`);
         }
         const hash = sha256File(absPath);
-        if (hash !== video.sha256) {
-          errors.push(`${label}: sha256 divergente (disco ${hash}, manifesto ${video.sha256}).`);
+        if (hash !== file.sha256) {
+          errors.push(`${label}: sha256 divergente (disco ${hash}, manifesto ${file.sha256}).`);
         }
       }
-    } else if (video.hosted === 'r2' && absPath && existsSync(absPath)) {
+    } else if (file.hosted === 'r2' && absPath && existsSync(absPath)) {
       errors.push(
-        `${label}: marcado como "r2", mas ainda existe no repositório (${video.localPath}).`,
+        `${label}: marcado como "r2", mas ainda existe no repositório (${file.localPath}).`,
       );
     }
   }
@@ -155,7 +200,7 @@ export function verifyVideoResponse(video, response) {
     errors.push(`${video.id}: status HTTP inesperado (${response.status}).`);
   }
   const type = response.headers.get('content-type') ?? '';
-  if (!type.toLowerCase().includes('video/mp4')) {
+  if (!type.toLowerCase().includes(video.contentType)) {
     errors.push(`${video.id}: content-type inesperado (${type || 'ausente'}).`);
   }
   const cache = response.headers.get('cache-control') ?? '';
@@ -193,22 +238,27 @@ function parseArgs(argv) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const manifest = loadVideosManifest();
-  const errors = validateVideosManifest(manifest);
+  const { models } = loadModelsManifest();
+  const files = [...manifest.videos, ...models];
+  const errors = [
+    ...validateVideosManifest(manifest),
+    ...validateModelsManifest({ models }, manifest.publicOrigin),
+  ];
   if (errors.length > 0) {
     console.error(`✗ Manifesto R2 inválido:\n  - ${errors.join('\n  - ')}`);
     process.exit(1);
   }
 
-  const selected = opts.only ? manifest.videos.filter((v) => v.id === opts.only) : manifest.videos;
+  const selected = opts.only ? files.filter((v) => v.id === opts.only) : files;
   if (selected.length === 0) {
-    console.error(`✗ Vídeo não encontrado: ${opts.only}`);
+    console.error(`✗ Arquivo não encontrado: ${opts.only}`);
     process.exit(1);
   }
 
   if (opts.check) {
-    const r2Count = manifest.videos.filter((v) => v.hosted === 'r2').length;
+    const r2Count = files.filter((v) => v.hosted === 'r2').length;
     console.log(
-      `✓ vídeos R2 válidos (${manifest.videos.length} entradas, ${r2Count} no R2, ${manifest.videos.length - r2Count} locais)`,
+      `✓ arquivos R2 válidos (${manifest.videos.length} vídeos e ${models.length} modelos, ${r2Count} no R2, ${files.length - r2Count} locais)`,
     );
     return;
   }
@@ -230,7 +280,7 @@ async function main() {
       console.error(`✗ Verificação R2 falhou:\n  - ${verifyErrors.join('\n  - ')}`);
       process.exit(1);
     }
-    console.log(`✓ ${selected.length} vídeo(s) verificados em ${manifest.publicOrigin}`);
+    console.log(`✓ ${selected.length} arquivo(s) verificados em ${manifest.publicOrigin}`);
     return;
   }
 

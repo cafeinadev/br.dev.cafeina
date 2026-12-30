@@ -376,7 +376,8 @@
         "estate-sun-scene-",
         "spatial-three-",
         "ray-cafe-scene-",
-        "html-canvas-scene-"
+        "html-canvas-scene-",
+        "ar-scene-"
       ],
       "rawBytes": 150000,
       "gzipBytes": 50000,
@@ -440,7 +441,10 @@
       "ai-inspector",
       "estate-listing",
       "estate-3d-scene",
+      "estate-3d-model",
       "estate-sun",
+      "ar-view",
+      "ar-scene",
       "field-vitals"
     ]
   }

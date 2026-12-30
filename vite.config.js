@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { arLinks } from './scripts/ar-links.mjs';
 import { highlightCode } from './scripts/code-highlight.mjs';
 import { loadRoutes, sitemapXml } from './scripts/routes.mjs';
 import { labSpeculationRules } from './scripts/speculation.mjs';
@@ -139,7 +140,7 @@ function htmlPartialsPlugin(partialsDir) {
       order: 'pre',
       handler(html, ctx) {
         const fileDir = ctx.filename ? dirname(ctx.filename) : appRoot;
-        return publicLinks(resolveIncludes(html, fileDir))
+        return arLinks(publicLinks(resolveIncludes(html, fileDir)), labOrigin)
           .replaceAll('{{PHOTO_LIMIT}}', PHOTO_LIMIT)
           .replaceAll('{{VIDEO_LIMIT}}', VIDEO_LIMIT);
       },

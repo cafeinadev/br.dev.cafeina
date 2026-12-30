@@ -10,3 +10,6 @@ export const LONG_VIDEO_SECONDS = 60;
 export const LONG_VIDEO_BYTES_PER_SECOND = 60 * 1024;
 export const maxHostedVideoBytes = (seconds) =>
   seconds > LONG_VIDEO_SECONDS ? seconds * LONG_VIDEO_BYTES_PER_SECOND : MAX_VIDEO_BYTES;
+
+/** Teto de cada modelo USDZ de realidade aumentada, só no R2 (#209). */
+export const MAX_AR_MODEL_BYTES = 8 * 1024 * 1024;

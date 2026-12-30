@@ -9,6 +9,10 @@ observeSections({
     const { mountProduct3d } = await import('../product-3d');
     mountProduct3d(section);
   },
+  'product-ar': async (section) => {
+    const { mountAr } = await import('../ar-view');
+    await mountAr(section);
+  },
   'before-after': async (section) => {
     const { mountBeforeAfter } = await import('../before-after');
     mountBeforeAfter(section);
