@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {
   buildPutArgs,
   expectedKey,
+  loadModelsManifest,
   loadVideosManifest,
+  validateModelsManifest,
   validateVideosManifest,
   verifyVideoResponse,
 } from './media-upload.mjs';
@@ -88,4 +90,27 @@ test('verifyVideoResponse aceita 206 com Range, immutable e CORS e recusa falhas
   assert.ok(errs.some((e) => e.includes('content-type')));
   assert.ok(errs.some((e) => e.includes('immutable')));
   assert.ok(errs.some((e) => e.includes('CORS')));
+});
+
+test('manifesto de modelos USDZ usa a mesma validação, com chave e tipo próprios (#209)', () => {
+  const { publicOrigin, ...manifest } = loadVideosManifest();
+  const { models } = loadModelsManifest();
+  // Hash, bytes e chave valem mesmo quando os arquivos já saíram do disco.
+  const hosted = models.map((model) => ({ ...model, hosted: 'r2', localPath: 'ausente.usdz' }));
+  assert.deepEqual(validateModelsManifest({ models: hosted }, publicOrigin), []);
+  assert.equal(models.length, 11);
+  for (const model of models) {
+    assert.equal(model.key, `models/${model.id}.${model.sha256.slice(0, 12)}.usdz`);
+    const args = buildPutArgs(manifest, model);
+    assert.ok(args.includes('model/vnd.usdz+zip'));
+    assert.ok(args.includes(manifest.cacheControl));
+  }
+  const bad = (change) =>
+    validateModelsManifest({ models: [{ ...hosted[0], ...change }] }, publicOrigin).join(' ');
+  assert.match(bad({ bytes: 8 * 1024 * 1024 + 1 }), /acima do teto/);
+  assert.match(bad({ contentType: 'video/mp4' }), /contentType/);
+  assert.match(bad({ sizeMetres: null }), /tamanho em metros/);
+  assert.match(bad({ hosted: 'local' }), /arquivo local ausente/);
+  const response = new Response('', { headers: { 'content-type': 'video/mp4' } });
+  assert.ok(verifyVideoResponse(hosted[0], response).some((e) => e.includes('content-type')));
 });

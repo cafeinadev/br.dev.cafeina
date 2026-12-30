@@ -1,0 +1,77 @@
+/* Realidade aumentada (#209): links do Quick Look, botões de WebXR e QR Code. */
+.ar {
+  display: grid;
+  gap: var(--cd-space-12);
+  margin-top: var(--cd-space-24);
+}
+
+.ar__models {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--cd-space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ar__models li {
+  display: grid;
+  gap: var(--cd-space-8);
+  align-content: start;
+}
+
+.ar__models a,
+.experiment .ar__models button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cd-radius-md);
+  background: none;
+  cursor: pointer;
+}
+
+.ar__models :is(a, button):focus-visible {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+  outline-offset: 2px;
+}
+
+.ar__models img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+  border-radius: var(--cd-radius-md);
+  background: radial-gradient(
+    ellipse 60% 75% at 50% 42%,
+    color-mix(in srgb, var(--cd-color-surface-elevated-dark), white 14%),
+    var(--cd-color-background-deep)
+  );
+}
+
+.ar__models :is(a, button):hover img {
+  border-color: var(--cd-color-brand-energy);
+}
+
+.ar__qr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cd-space-16);
+  margin: 0;
+}
+
+.ar__qr svg {
+  width: 8.5rem;
+  height: 8.5rem;
+  border-radius: var(--cd-radius-md);
+}
+
+.ar__qr figcaption {
+  flex: 1 1 12rem;
+}
+
+/* Quem já está num aparelho com realidade aumentada não precisa do código. */
+.ar:is([data-ar-mode='quicklook'], [data-ar-mode='webxr']) .ar__qr {
+  display: none;
+}

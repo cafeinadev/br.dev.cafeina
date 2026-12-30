@@ -1,0 +1,625 @@
+{
+  "schemaVersion": 1,
+  "issue": 209,
+  "tools": {
+    "blender": "5.3.1",
+    "basisu": "2.50.0",
+    "platform": "linux-x64"
+  },
+  "models": [
+    {
+      "id": "caneca",
+      "localPath": "apps/lab/media/ar/caneca.usdz",
+      "key": "models/caneca.b332402df06a.usdz",
+      "url": "https://media.cafeina.dev.br/models/caneca.b332402df06a.usdz",
+      "bytes": 759637,
+      "sha256": "b332402df06ae7a6a59ecd4d359e6aefc54926adfb8578c189b0ecc0bf59af1a",
+      "contentType": "model/vnd.usdz+zip",
+      "hosted": "r2",
+      "scale": 0.1,
+      "sizeMetres": [
+        0.1128,
+        0.0966,
+        0.0864
+      ],
+      "triangles": 31334,
+      "thumbnail": {
+        "path": "apps/lab/media/ar/caneca.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 10592,
+        "sha256": "79c7472340821c45eb871a4b807d231675a67f4f5f978f75d668ebbc75fa844f"
+      },
+      "inputs": [
+        {
+          "path": "scripts/ar-build.mjs",
+          "sha256": "a604ffe467bf81d584e0cd541d50b75508afc490f68cc0061df6c1040546d8a8"
+        },
+        {
+          "path": "scripts/blender/realidade_aumentada.py",
+          "sha256": "415484c08ff00184193ccb261d5344fde043cc2f47a250234d1e604a954a2448"
+        },
+        {
+          "path": "scripts/blender/lab3d.py",
+          "sha256": "791535d0f6a736fbb73d95f70aa63ea92701dca5a1157c74bcdd64a078ae1ee3"
+        },
+        {
+          "path": "apps/lab/studio-lights.json",
+          "sha256": "f67a0f727f6ff314e65b1a4b6b96e3accb2e3b42bacf713c5eb88edc54a8910a"
+        },
+        {
+          "path": "apps/lab/media/caneca.glb",
+          "sha256": "cc874189677b02d117b7fe3bdcf99a6988b94de516be1a1b4d66ff970554fcda"
+        },
+        {
+          "path": "creative/3d/realidade-aumentada.json",
+          "sha256": "cb6570a4d19a1a1c9b5adf47ff36dea46e15ff68e8b0012ae78ff1701298d564"
+        }
+      ]
+    },
+    {
+      "id": "caneca-conica",
+      "localPath": "apps/lab/media/ar/caneca-conica.usdz",
+      "key": "models/caneca-conica.c90f4ff8a82f.usdz",
+      "url": "https://media.cafeina.dev.br/models/caneca-conica.c90f4ff8a82f.usdz",
+      "bytes": 298001,
+      "sha256": "c90f4ff8a82f8c86c9405f1162738b729556ba2d1d89cccff9d553842568f7d7",
+      "contentType": "model/vnd.usdz+zip",
+      "hosted": "r2",
+      "scale": 0.1,
+      "sizeMetres": [
+        0.1068,
+        0.095,
+        0.0837
+      ],
+      "triangles": 12672,
+      "thumbnail": {
+        "path": "apps/lab/media/ar/caneca-conica.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 10314,
+        "sha256": "cba2ce692a8b294e65fcfd4cff6276d44d39c47d16fc354320694f4403a250a7"
+      },
+      "inputs": [
+        {
+          "path": "scripts/ar-build.mjs",
+          "sha256": "a604ffe467bf81d584e0cd541d50b75508afc490f68cc0061df6c1040546d8a8"
+        },
+        {
+          "path": "scripts/blender/realidade_aumentada.py",
+          "sha256": "415484c08ff00184193ccb261d5344fde043cc2f47a250234d1e604a954a2448"
+        },
+        {
+          "path": "scripts/blender/lab3d.py",
+          "sha256": "791535d0f6a736fbb73d95f70aa63ea92701dca5a1157c74bcdd64a078ae1ee3"
+        },
+        {
+          "path": "apps/lab/studio-lights.json",
+          "sha256": "f67a0f727f6ff314e65b1a4b6b96e3accb2e3b42bacf713c5eb88edc54a8910a"
+        },
+        {
+          "path": "apps/lab/media/caneca-conica.glb",
+          "sha256": "b2c1ef46f0100ad4c0648e6e0ad03bd00b7fdc0e17e6482c9642c2b90d728f98"
+        },
+        {
+          "path": "creative/3d/realidade-aumentada.json",
+          "sha256": "fcbcbe33726f40df8d2a5a5e9a870821ad21b65d2490719170f6a1c417bcb167"
+        }
+      ]
+    },
+    {
+      "id": "copo-termico",
+      "localPath": "apps/lab/media/ar/copo-termico.usdz",
+      "key": "models/copo-termico.2689fa7fa794.usdz",
+      "url": "https://media.cafeina.dev.br/models/copo-termico.2689fa7fa794.usdz",
+      "bytes": 309660,
+      "sha256": "2689fa7fa79497f2500e4ee3ef16949ec7201efdb9ba313644fd7f9af3ce4e6e",
+      "contentType": "model/vnd.usdz+zip",
+      "hosted": "r2",
+      "scale": 0.166667,
+      "sizeMetres": [
+        0.1506,
+        0.3601,
+        0.1046
+      ],
+      "triangles": 19556,
+      "thumbnail": {
+        "path": "apps/lab/media/ar/copo-termico.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 5642,
+        "sha256": "c504a97a625f1bae8abdfc3fc7f28f5a2720207f1510b748f014a4698b170c78"
+      },
+      "inputs": [
+        {
+          "path": "scripts/ar-build.mjs",
+          "sha256": "a604ffe467bf81d584e0cd541d50b75508afc490f68cc0061df6c1040546d8a8"
+        },
+        {
+          "path": "scripts/blender/realidade_aumentada.py",
+          "sha256": "415484c08ff00184193ccb261d5344fde043cc2f47a250234d1e604a954a2448"
+        },
+        {
+          "path": "scripts/blender/lab3d.py",
+          "sha256": "791535d0f6a736fbb73d95f70aa63ea92701dca5a1157c74bcdd64a078ae1ee3"
+        },
+        {
+          "path": "apps/lab/studio-lights.json",
+          "sha256": "f67a0f727f6ff314e65b1a4b6b96e3accb2e3b42bacf713c5eb88edc54a8910a"
+        },
+        {
+          "path": "apps/lab/media/copo-termico.glb",
+          "sha256": "5c25913bc37ede50b50f68edd7139bef791421b209d1c1f239d4750faa2479fb"
+        },
+        {
+          "path": "creative/3d/realidade-aumentada.json",
+          "sha256": "ca9d4e129d83d9379deceac60572caacb2c2c7a2a781ba4984abcdd55c8baae8"
+        }
+      ]
+    },
+    {
+      "id": "planta-1-mesa",
+      "localPath": "apps/lab/media/ar/planta-1-mesa.usdz",
+      "key": "models/planta-1-mesa.bf91b16b5166.usdz",
+      "url": "https://media.cafeina.dev.br/models/planta-1-mesa.bf91b16b5166.usdz",
+      "bytes": 5863347,
+      "sha256": "bf91b16b51665d2f745a18575754264e37b35d244751371b7b914f84be32def5",
+      "contentType": "model/vnd.usdz+zip",
+      "hosted": "r2",
+      "scale": 0.02,
+      "sizeMetres": [
+        0.2029,
+        0.0492,
+        0.1744
+      ],
+      "triangles": 126872,
+      "thumbnail": {
+        "path": "apps/lab/media/ar/planta-1-mesa.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 18184,
+        "sha256": "2835479a094f0a6d033910386220ad1fcb097c3fdbfdda40c06b3ba2128ef9f1"
+      },
+      "inputs": [
+        {
+          "path": "scripts/ar-build.mjs",
+          "sha256": "a604ffe467bf81d584e0cd541d50b75508afc490f68cc0061df6c1040546d8a8"
+        },
+        {
+          "path": "scripts/blender/realidade_aumentada.py",
+          "sha256": "415484c08ff00184193ccb261d5344fde043cc2f47a250234d1e604a954a2448"
+        },
+        {
+          "path": "scripts/blender/lab3d.py",
+          "sha256": "791535d0f6a736fbb73d95f70aa63ea92701dca5a1157c74bcdd64a078ae1ee3"
+        },
+        {
+          "path": "apps/lab/studio-lights.json",
+          "sha256": "f67a0f727f6ff314e65b1a4b6b96e3accb2e3b42bacf713c5eb88edc54a8910a"
+        },
+        {
+          "path": "apps/lab/media/moveis.glb",
+          "sha256": "f21eea5ece74c442962fbcfe3ec039285c619b645fe40b2f6ad02c54bef7b1b1"
+        },
+        {
+          "path": "apps/lab/estate-3d-model.ts",
+          "sha256": "8269d67ef1c4a81c63340df589524d4845f2d2ccd5a8bf253a624c589585a446"
+        },
+        {
+          "path": "apps/lab/estate-3d-layout.ts",
+          "sha256": "59be31831769c64816f4ac8e3a39307f1f191f861d9591df65045739c8a5fbaf"
+        },
+        {
+          "path": "apps/lab/real-estate/index.html#planta-1",
+          "sha256": "ba1d607eaef9e91dfb8e01f8dc09e573ec5ef939f5f72b7885eaf3f1e79e2b80"
+        }
+      ]
+    },
+    {
+      "id": "planta-1-real",
+      "localPath": "apps/lab/media/ar/planta-1-real.usdz",
+      "key": "models/planta-1-real.a3ed4d3a9362.usdz",
+      "url": "https://media.cafeina.dev.br/models/planta-1-real.a3ed4d3a9362.usdz",
+      "bytes": 5876047,
+      "sha256": "a3ed4d3a9362b682efdaecd55f581dc65dbfebc7dd5ce31ee3db4643cb8a9363",
+      "contentType": "model/vnd.usdz+zip",
+      "hosted": "r2",
+      "scale": 1,
+      "sizeMetres": [
+        10.145,
+        2.6,
+        8.71
+      ],
+      "triangles": 127100,
+      "thumbnail": {
+        "path": "apps/lab/media/ar/planta-1-real.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 12134,
+        "sha256": "caba7eb0b0a583f97ca19428b9af1d6c22415b6e7d8c77435ea98ced28b1329f"
+      },
+      "inputs": [
+        {
+          "path": "scripts/ar-build.mjs",
+          "sha256": "a604ffe467bf81d584e0cd541d50b75508afc490f68cc0061df6c1040546d8a8"
+        },
+        {
+          "path": "scripts/blender/realidade_aumentada.py",
+          "sha256": "415484c08ff00184193ccb261d5344fde043cc2f47a250234d1e604a954a2448"
+        },
+        {
+          "path": "scripts/blender/lab3d.py",
+          "sha256": "791535d0f6a736fbb73d95f70aa63ea92701dca5a1157c74bcdd64a078ae1ee3"
+        },
+        {
+          "path": "apps/lab/studio-lights.json",
+          "sha256": "f67a0f727f6ff314e65b1a4b6b96e3accb2e3b42bacf713c5eb88edc54a8910a"
+        },
+        {
+          "path": "apps/lab/media/moveis.glb",
+          "sha256": "f21eea5ece74c442962fbcfe3ec039285c619b645fe40b2f6ad02c54bef7b1b1"
+        },
+        {
+          "path": "apps/lab/estate-3d-model.ts",
+          "sha256": "8269d67ef1c4a81c63340df589524d4845f2d2ccd5a8bf253a624c589585a446"
+        },
+        {
+          "path": "apps/lab/estate-3d-layout.ts",
+          "sha256": "59be31831769c64816f4ac8e3a39307f1f191f861d9591df65045739c8a5fbaf"
+        },
+        {
+          "path": "apps/lab/real-estate/index.html#planta-1",
+          "sha256": "47c848ec71d8674278b7fbc5db9617d895b313be73b84d39d2941273b7a4e3e2"
+        }
+      ]
+    },
+    {
+      "id": "planta-2-mesa",
+      "localPath": "apps/lab/media/ar/planta-2-mesa.usdz",
+      "key": "models/planta-2-mesa.cfe935d859bd.usdz",
+      "url": "https://media.cafeina.dev.br/models/planta-2-mesa.cfe935d859bd.usdz",
+      "bytes": 5841981,
+      "sha256": "cfe935d859bd8a44ef245ab1cec53d40afa1d45d6b6fd04924559fe8b6ddcc7e",
+      "contentType": "model/vnd.usdz+zip",
+      "hosted": "r2",
+      "scale": 0.02,
+      "sizeMetres": [
+        0.2174,
+        0.0492,
+        0.1824
+      ],
+      "triangles": 126872,
+      "thumbnail": {
+        "path": "apps/lab/media/ar/planta-2-mesa.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 17954,
+        "sha256": "4cdd9d2339f42771c1fe94232bbaf9b8f6f4dae37c4073639612ae391418d1cb"
+      },
+      "inputs": [
+        {
+          "path": "scripts/ar-build.mjs",
+          "sha256": "a604ffe467bf81d584e0cd541d50b75508afc490f68cc0061df6c1040546d8a8"
+        },
+        {
+          "path": "scripts/blender/realidade_aumentada.py",
+          "sha256": "415484c08ff00184193ccb261d5344fde043cc2f47a250234d1e604a954a2448"
+        },
+        {
+          "path": "scripts/blender/lab3d.py",
+          "sha256": "791535d0f6a736fbb73d95f70aa63ea92701dca5a1157c74bcdd64a078ae1ee3"
+        },
+        {
+          "path": "apps/lab/studio-lights.json",
+          "sha256": "f67a0f727f6ff314e65b1a4b6b96e3accb2e3b42bacf713c5eb88edc54a8910a"
+        },
+        {
+          "path": "apps/lab/media/moveis.glb",
+          "sha256": "f21eea5ece74c442962fbcfe3ec039285c619b645fe40b2f6ad02c54bef7b1b1"
+        },
+        {
+          "path": "apps/lab/estate-3d-model.ts",
+          "sha256": "8269d67ef1c4a81c63340df589524d4845f2d2ccd5a8bf253a624c589585a446"
+        },
+        {
+          "path": "apps/lab/estate-3d-layout.ts",
+          "sha256": "59be31831769c64816f4ac8e3a39307f1f191f861d9591df65045739c8a5fbaf"
+        },
+        {
+          "path": "apps/lab/real-estate/index.html#planta-2",
+          "sha256": "f0d8ef069b2976b125821a85c39582e36c8a1966f3d147d324d167f8bcc1f43a"
+        }
+      ]
+    },
+    {
+      "id": "planta-2-real",
+      "localPath": "apps/lab/media/ar/planta-2-real.usdz",
+      "key": "models/planta-2-real.cf83040cbd85.usdz",
+      "url": "https://media.cafeina.dev.br/models/planta-2-real.cf83040cbd85.usdz",
+      "bytes": 5857642,
+      "sha256": "cf83040cbd85be218bb563117aa09468fcb6f26e38b64f87c5dbcb8fc860ce9c",
+      "contentType": "model/vnd.usdz+zip",
+      "hosted": "r2",
+      "scale": 1,
+      "sizeMetres": [
+        10.87,
+        2.6,
+        9.11
+      ],
+      "triangles": 127100,
+      "thumbnail": {
+        "path": "apps/lab/media/ar/planta-2-real.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 12032,
+        "sha256": "3b9a0fb4e208a5e7fa77787b1653b60c8f417f294839479df149577f2b75db23"
+      },
+      "inputs": [
+        {
+          "path": "scripts/ar-build.mjs",
+          "sha256": "a604ffe467bf81d584e0cd541d50b75508afc490f68cc0061df6c1040546d8a8"
+        },
+        {
+          "path": "scripts/blender/realidade_aumentada.py",
+          "sha256": "415484c08ff00184193ccb261d5344fde043cc2f47a250234d1e604a954a2448"
+        },
+        {
+          "path": "scripts/blender/lab3d.py",
+          "sha256": "791535d0f6a736fbb73d95f70aa63ea92701dca5a1157c74bcdd64a078ae1ee3"
+        },
+        {
+          "path": "apps/lab/studio-lights.json",
+          "sha256": "f67a0f727f6ff314e65b1a4b6b96e3accb2e3b42bacf713c5eb88edc54a8910a"
+        },
+        {
+          "path": "apps/lab/media/moveis.glb",
+          "sha256": "f21eea5ece74c442962fbcfe3ec039285c619b645fe40b2f6ad02c54bef7b1b1"
+        },
+        {
+          "path": "apps/lab/estate-3d-model.ts",
+          "sha256": "8269d67ef1c4a81c63340df589524d4845f2d2ccd5a8bf253a624c589585a446"
+        },
+        {
+          "path": "apps/lab/estate-3d-layout.ts",
+          "sha256": "59be31831769c64816f4ac8e3a39307f1f191f861d9591df65045739c8a5fbaf"
+        },
+        {
+          "path": "apps/lab/real-estate/index.html#planta-2",
+          "sha256": "fe3570835d8a099b5beb9af2c4bcc0c6174ed832988e9946e091ec75755ec8aa"
+        }
+      ]
+    },
+    {
+      "id": "planta-3-mesa",
+      "localPath": "apps/lab/media/ar/planta-3-mesa.usdz",
+      "key": "models/planta-3-mesa.ee3ef26282ac.usdz",
+      "url": "https://media.cafeina.dev.br/models/planta-3-mesa.ee3ef26282ac.usdz",
+      "bytes": 6079650,
+      "sha256": "ee3ef26282acae5102996c68dc158ac25fcdeee2e5408de89f55ed3479c6082c",
+      "contentType": "model/vnd.usdz+zip",
+      "hosted": "r2",
+      "scale": 0.02,
+      "sizeMetres": [
+        0.2244,
+        0.0492,
+        0.1824
+      ],
+      "triangles": 136914,
+      "thumbnail": {
+        "path": "apps/lab/media/ar/planta-3-mesa.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 18104,
+        "sha256": "23441787252869f6596cfafbd969ab1b12c41a52dce94b7bcdcd5ffa8f6f8d3c"
+      },
+      "inputs": [
+        {
+          "path": "scripts/ar-build.mjs",
+          "sha256": "a604ffe467bf81d584e0cd541d50b75508afc490f68cc0061df6c1040546d8a8"
+        },
+        {
+          "path": "scripts/blender/realidade_aumentada.py",
+          "sha256": "415484c08ff00184193ccb261d5344fde043cc2f47a250234d1e604a954a2448"
+        },
+        {
+          "path": "scripts/blender/lab3d.py",
+          "sha256": "791535d0f6a736fbb73d95f70aa63ea92701dca5a1157c74bcdd64a078ae1ee3"
+        },
+        {
+          "path": "apps/lab/studio-lights.json",
+          "sha256": "f67a0f727f6ff314e65b1a4b6b96e3accb2e3b42bacf713c5eb88edc54a8910a"
+        },
+        {
+          "path": "apps/lab/media/moveis.glb",
+          "sha256": "f21eea5ece74c442962fbcfe3ec039285c619b645fe40b2f6ad02c54bef7b1b1"
+        },
+        {
+          "path": "apps/lab/estate-3d-model.ts",
+          "sha256": "8269d67ef1c4a81c63340df589524d4845f2d2ccd5a8bf253a624c589585a446"
+        },
+        {
+          "path": "apps/lab/estate-3d-layout.ts",
+          "sha256": "59be31831769c64816f4ac8e3a39307f1f191f861d9591df65045739c8a5fbaf"
+        },
+        {
+          "path": "apps/lab/real-estate/index.html#planta-3",
+          "sha256": "781f33b52d47450072e5e47581962392194b0dbfd66ead62176532815db8a7f2"
+        }
+      ]
+    },
+    {
+      "id": "planta-3-real",
+      "localPath": "apps/lab/media/ar/planta-3-real.usdz",
+      "key": "models/planta-3-real.e4bd255834f2.usdz",
+      "url": "https://media.cafeina.dev.br/models/planta-3-real.e4bd255834f2.usdz",
+      "bytes": 6103175,
+      "sha256": "e4bd255834f20900f35f0321a089dd1376bc16b85a3c0cac51267493eaba8a3b",
+      "contentType": "model/vnd.usdz+zip",
+      "hosted": "r2",
+      "scale": 1,
+      "sizeMetres": [
+        11.22,
+        2.6,
+        9.11
+      ],
+      "triangles": 137226,
+      "thumbnail": {
+        "path": "apps/lab/media/ar/planta-3-real.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 11860,
+        "sha256": "0ef564c40bca873afedde5a1e10ca791ed5b77d984258a5278f2880fc3116290"
+      },
+      "inputs": [
+        {
+          "path": "scripts/ar-build.mjs",
+          "sha256": "a604ffe467bf81d584e0cd541d50b75508afc490f68cc0061df6c1040546d8a8"
+        },
+        {
+          "path": "scripts/blender/realidade_aumentada.py",
+          "sha256": "415484c08ff00184193ccb261d5344fde043cc2f47a250234d1e604a954a2448"
+        },
+        {
+          "path": "scripts/blender/lab3d.py",
+          "sha256": "791535d0f6a736fbb73d95f70aa63ea92701dca5a1157c74bcdd64a078ae1ee3"
+        },
+        {
+          "path": "apps/lab/studio-lights.json",
+          "sha256": "f67a0f727f6ff314e65b1a4b6b96e3accb2e3b42bacf713c5eb88edc54a8910a"
+        },
+        {
+          "path": "apps/lab/media/moveis.glb",
+          "sha256": "f21eea5ece74c442962fbcfe3ec039285c619b645fe40b2f6ad02c54bef7b1b1"
+        },
+        {
+          "path": "apps/lab/estate-3d-model.ts",
+          "sha256": "8269d67ef1c4a81c63340df589524d4845f2d2ccd5a8bf253a624c589585a446"
+        },
+        {
+          "path": "apps/lab/estate-3d-layout.ts",
+          "sha256": "59be31831769c64816f4ac8e3a39307f1f191f861d9591df65045739c8a5fbaf"
+        },
+        {
+          "path": "apps/lab/real-estate/index.html#planta-3",
+          "sha256": "6d2876ab185afe94c40e5ae0acc0a02c2de1c4331758d555674a14f1fac63b01"
+        }
+      ]
+    },
+    {
+      "id": "planta-4-mesa",
+      "localPath": "apps/lab/media/ar/planta-4-mesa.usdz",
+      "key": "models/planta-4-mesa.cb48547b23a3.usdz",
+      "url": "https://media.cafeina.dev.br/models/planta-4-mesa.cb48547b23a3.usdz",
+      "bytes": 6065628,
+      "sha256": "cb48547b23a3a40bdc40ec218b60a5b8e18e7d7582782ea9852912794978f476",
+      "contentType": "model/vnd.usdz+zip",
+      "hosted": "r2",
+      "scale": 0.02,
+      "sizeMetres": [
+        0.2534,
+        0.0492,
+        0.1904
+      ],
+      "triangles": 136926,
+      "thumbnail": {
+        "path": "apps/lab/media/ar/planta-4-mesa.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 17504,
+        "sha256": "e2cc41e1aedb3a3c4baf69b7faf1c1f3c466f25dec8bce658e5e25043b49dbf9"
+      },
+      "inputs": [
+        {
+          "path": "scripts/ar-build.mjs",
+          "sha256": "a604ffe467bf81d584e0cd541d50b75508afc490f68cc0061df6c1040546d8a8"
+        },
+        {
+          "path": "scripts/blender/realidade_aumentada.py",
+          "sha256": "415484c08ff00184193ccb261d5344fde043cc2f47a250234d1e604a954a2448"
+        },
+        {
+          "path": "scripts/blender/lab3d.py",
+          "sha256": "791535d0f6a736fbb73d95f70aa63ea92701dca5a1157c74bcdd64a078ae1ee3"
+        },
+        {
+          "path": "apps/lab/studio-lights.json",
+          "sha256": "f67a0f727f6ff314e65b1a4b6b96e3accb2e3b42bacf713c5eb88edc54a8910a"
+        },
+        {
+          "path": "apps/lab/media/moveis.glb",
+          "sha256": "f21eea5ece74c442962fbcfe3ec039285c619b645fe40b2f6ad02c54bef7b1b1"
+        },
+        {
+          "path": "apps/lab/estate-3d-model.ts",
+          "sha256": "8269d67ef1c4a81c63340df589524d4845f2d2ccd5a8bf253a624c589585a446"
+        },
+        {
+          "path": "apps/lab/estate-3d-layout.ts",
+          "sha256": "59be31831769c64816f4ac8e3a39307f1f191f861d9591df65045739c8a5fbaf"
+        },
+        {
+          "path": "apps/lab/real-estate/index.html#planta-4",
+          "sha256": "58720817f0e3b49877bf0ed848204f7730aa5a25ccb93632683edd649e1605c4"
+        }
+      ]
+    },
+    {
+      "id": "planta-4-real",
+      "localPath": "apps/lab/media/ar/planta-4-real.usdz",
+      "key": "models/planta-4-real.cc14c946fb4e.usdz",
+      "url": "https://media.cafeina.dev.br/models/planta-4-real.cc14c946fb4e.usdz",
+      "bytes": 6084937,
+      "sha256": "cc14c946fb4e85750d781e7be237b3b071a183b78fc8b92017f3a3f9f53ae603",
+      "contentType": "model/vnd.usdz+zip",
+      "hosted": "r2",
+      "scale": 1,
+      "sizeMetres": [
+        12.67,
+        2.6,
+        9.51
+      ],
+      "triangles": 137238,
+      "thumbnail": {
+        "path": "apps/lab/media/ar/planta-4-real.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 12092,
+        "sha256": "d94a1247a01f746972f1cc7c047eb30801ced47e5b610ee745b7af121a76f136"
+      },
+      "inputs": [
+        {
+          "path": "scripts/ar-build.mjs",
+          "sha256": "a604ffe467bf81d584e0cd541d50b75508afc490f68cc0061df6c1040546d8a8"
+        },
+        {
+          "path": "scripts/blender/realidade_aumentada.py",
+          "sha256": "415484c08ff00184193ccb261d5344fde043cc2f47a250234d1e604a954a2448"
+        },
+        {
+          "path": "scripts/blender/lab3d.py",
+          "sha256": "791535d0f6a736fbb73d95f70aa63ea92701dca5a1157c74bcdd64a078ae1ee3"
+        },
+        {
+          "path": "apps/lab/studio-lights.json",
+          "sha256": "f67a0f727f6ff314e65b1a4b6b96e3accb2e3b42bacf713c5eb88edc54a8910a"
+        },
+        {
+          "path": "apps/lab/media/moveis.glb",
+          "sha256": "f21eea5ece74c442962fbcfe3ec039285c619b645fe40b2f6ad02c54bef7b1b1"
+        },
+        {
+          "path": "apps/lab/estate-3d-model.ts",
+          "sha256": "8269d67ef1c4a81c63340df589524d4845f2d2ccd5a8bf253a624c589585a446"
+        },
+        {
+          "path": "apps/lab/estate-3d-layout.ts",
+          "sha256": "59be31831769c64816f4ac8e3a39307f1f191f861d9591df65045739c8a5fbaf"
+        },
+        {
+          "path": "apps/lab/real-estate/index.html#planta-4",
+          "sha256": "13f1e473eac4ee621bbf81cfaacf24710fd69755f473998ff4a7fa6017350364"
+        }
+      ]
+    }
+  ]
+}

@@ -139,7 +139,8 @@ allOk =
     }
     for (const file of files) verifyManifest(dirname(file));
     execNode('node', ['scripts/media-upload.mjs', '--check']);
-    return files.length + ' lotes + manifesto R2 de vídeos';
+    execNode('node', ['scripts/ar-build.mjs', '--check']);
+    return files.length + ' lotes + manifestos R2 de vídeos e modelos';
   }) && allOk;
 
 allOk =

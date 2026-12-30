@@ -32,6 +32,7 @@
       @import '../code.css';
       @import './spatial.css';
       @import '../audio-control.css';
+      @import '../ar-view.css';
     </style>
     <script type="module" src="./spatial.ts"></script>
     <!-- og:start (gerado por npm run og:export) -->
@@ -326,6 +327,51 @@ vec3 color = uBaseColor * (0.22 + ndotl * 0.86) + uEmissive
             Pôster estático renderizado no Blender. Com JavaScript, carregue a cena 3D para
             manipular o modelo.
           </p>
+          <div class="ar" id="product-ar">
+            <h3>Na sua mesa, em tamanho real</h3>
+            <ul class="ar__models">
+              <li>
+                <a rel="ar" data-ar-model="caneca" href="{{AR:caneca}}#allowsContentScaling=0"
+                  ><img
+                    src="../media/ar/caneca.webp"
+                    width="480"
+                    height="360"
+                    loading="lazy"
+                    alt="Caneca clássica em realidade aumentada"
+                /></a>
+                <span><strong>Clássica</strong>, 9,7 cm de altura</span>
+              </li>
+              <li>
+                <a rel="ar" data-ar-model="caneca-conica" href="{{AR:caneca-conica}}#allowsContentScaling=0"
+                  ><img
+                    src="../media/ar/caneca-conica.webp"
+                    width="480"
+                    height="360"
+                    loading="lazy"
+                    alt="Caneca cônica em realidade aumentada"
+                /></a>
+                <span><strong>Cônica</strong>, 9,5 cm de altura</span>
+              </li>
+              <li>
+                <a rel="ar" data-ar-model="copo-termico" href="{{AR:copo-termico}}#allowsContentScaling=0"
+                  ><img
+                    src="../media/ar/copo-termico.webp"
+                    width="480"
+                    height="360"
+                    loading="lazy"
+                    alt="Copo térmico em realidade aumentada"
+                /></a>
+                <span><strong>Copo térmico</strong>, 36 cm com o canudo</span>
+              </li>
+            </ul>
+            <p class="experiment__note" role="status" data-ar-status>
+              No iPhone e no iPad, toque na imagem para ver o objeto pela câmera.
+            </p>
+            <figure class="ar__qr">
+              <!-- @qr /spatial/#product-ar -->
+              <figcaption>Está no computador? Aponte a câmera do celular para abrir esta seção.</figcaption>
+            </figure>
+          </div>
         </div>
       </section>
       <section class="experiment" id="before-after" aria-labelledby="ba-title">
