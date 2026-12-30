@@ -1,6 +1,9 @@
 import { readToken } from '../../src/shared/token-values';
 import type { VideoInfo } from './video-export';
 
+/** Versão no rodapé das peças e no manifesto. O `release:prepare` cobra que ela siga o site. */
+const DS_VERSION = '3.2';
+
 export type FormatId = 'og' | 'square' | 'story' | 'thumb';
 export type TemplateId = 'editorial' | 'spotlight' | 'kinetic';
 export type ThemeId = 'dark' | 'deep' | 'energy';
@@ -84,7 +87,7 @@ const PRESETS: Record<PresetId, Omit<AutomationState, 'format'>> = {
     template: 'editorial',
     theme: 'dark',
     seed: 25,
-    kicker: 'Design System 3.2',
+    kicker: `Design System ${DS_VERSION}`,
     headline: 'Automação criativa com tokens vivos',
     subline: 'Uma mesma fonte CSS gera peças multiformato, JSON DTCG e auditoria WCAG.',
   },
@@ -416,7 +419,7 @@ export function buildBrandSvg(spec: FormatSpec, state: AutomationState, palette:
   <g data-motion="foot">
   <line x1="${padX}" y1="${footerY - 32}" x2="${width - padX}" y2="${footerY - 32}" stroke="${colors.hairline}" stroke-width="1"/>
   <text x="${padX}" y="${footerY}" fill="${colors.ink}" font-family="${fontFamily}" font-size="22" font-weight="600">cafeina.dev.br</text>
-  <text x="${width - padX}" y="${footerY}" text-anchor="end" fill="${colors.subInk}" font-family="${fontFamily}" font-size="20" font-weight="400">DS 3.1 · Creative Automation</text>
+  <text x="${width - padX}" y="${footerY}" text-anchor="end" fill="${colors.subInk}" font-family="${fontFamily}" font-size="20" font-weight="400">DS ${DS_VERSION} · Creative Automation</text>
   </g>
 </svg>`;
 }
@@ -683,7 +686,7 @@ export function mountAutomationStudio(section: HTMLElement) {
       accentOnBackground: contrastRatio(colors.accent, colors.bg),
     };
     const manifest = {
-      version: '3.2',
+      version: DS_VERSION,
       format: spec,
       template: state.template,
       theme: state.theme,

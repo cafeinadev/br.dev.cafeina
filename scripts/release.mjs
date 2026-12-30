@@ -72,6 +72,16 @@ export const VERSION_SOURCES = [
     pattern: /experience-kicker">Design System (\d+\.\d+(?:\.\d+)?)/g,
   },
   {
+    label: 'Peças do Creative Automation',
+    file: 'apps/lab/automation-studio.ts',
+    pattern: /DS_VERSION = '(\d+\.\d+(?:\.\d+)?)'/g,
+  },
+  {
+    label: 'Página do Creative Automation (peça inicial e preset)',
+    file: 'apps/lab/automation/index.html',
+    pattern: /\b(?:DS|DESIGN SYSTEM) (\d+\.\d+(?:\.\d+)?)/g,
+  },
+  {
     label: 'Fonte dos tokens (scripts/export-tokens.mjs)',
     file: 'scripts/export-tokens.mjs',
     pattern: /version: '(\d+\.\d+(?:\.\d+)?)'/g,
