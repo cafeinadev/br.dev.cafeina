@@ -2,6 +2,7 @@
 // Nome na tela do computador, laje em camadas, hora do sol e café em loop.
 import { montarComputador } from './landing-computador.ts';
 import { limitar, perseguir, Sequencia } from './landing-quadros.ts';
+import { mensagem } from './landing-topo.ts';
 import sol1 from './media/sol-1.webp?url&no-inline';
 import sol2 from './media/sol-2.webp?url&no-inline';
 import sol4 from './media/sol-4.webp?url&no-inline';
@@ -110,9 +111,7 @@ function montarNome() {
   const mostrar = () => {
     const empresa = nome.value.trim();
     pegar('marca').textContent = empresa || 'Sua empresa';
-    whatsapp.href = empresa
-      ? `https://wa.me/5581997070825?text=${encodeURIComponent(`Oi, Thiago! Sou da ${empresa} e quero conversar sobre um site.`)}`
-      : padrao;
+    whatsapp.href = empresa ? mensagem({ empresa }) : padrao;
   };
   nome.addEventListener('input', mostrar);
   mostrar();

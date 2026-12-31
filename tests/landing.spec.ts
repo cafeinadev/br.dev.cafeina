@@ -188,7 +188,7 @@ test.describe('Landing · matriz de qualidade', () => {
     await expect(page.locator('h1')).toHaveText(texto);
   });
 
-  test('computador: gira ao arrastar e pelo teclado, pulsa e a rolagem atravessa a tela até a laje', async ({
+  test('computador: gira ao arrastar e pelo teclado, pulsa e a rolagem atravessa a tela até os sites reais', async ({
     page,
   }) => {
     for (const viewport of [
@@ -239,7 +239,7 @@ test.describe('Landing · matriz de qualidade', () => {
       await expect(page.locator('.tunel')).toBeAttached();
       await ir(1);
       await expect(page.locator('#tela')).toHaveClass(/passou/);
-      const alvo = await page.locator('#laje-titulo').boundingBox();
+      const alvo = await page.locator('#portfolio-titulo').boundingBox();
       expect(alvo!.y).toBeLessThan(viewport.height);
       // O foco de volta num controle atravessado traz a cena de volta.
       await page.locator('#nome').focus();

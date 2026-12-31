@@ -368,10 +368,15 @@ export function montarComputador(parado: () => boolean) {
   };
 
   const seguir = perseguir(0, entrar);
+  // A rolagem para em pixel inteiro: a folga de 0,3% garante que o fim da cena seja alcançado.
   const lido = () =>
-    limitar(((topo - secao.getBoundingClientRect().top) / curso - inicio) / (1 - inicio));
+    limitar(((topo - secao.getBoundingClientRect().top) / curso - inicio) / (0.997 - inicio));
+  let antesY = scrollY;
   const rolar = () => {
-    if (curso > 40 && !parado()) seguir(lido());
+    // Um link do topo pula a cena inteira: sem isso, o túnel passaria por cima do destino.
+    const pulou = Math.abs(scrollY - antesY) > innerHeight * 1.5;
+    antesY = scrollY;
+    if (curso > 40 && !parado()) seguir(lido(), pulou);
   };
   const medir = () => {
     topo = Math.min(0, innerHeight - cena.offsetHeight);

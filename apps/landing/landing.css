@@ -323,7 +323,7 @@ h1 .ruido {
 /* A altura vem do CSS, e não do módulo, para a página não mudar de tamanho ao carregar. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .fita:not(.parada) {
-    height: 520svh;
+    height: 280svh;
 
     & .palco {
       position: sticky;
@@ -357,7 +357,7 @@ h1 .ruido {
     }
 
     & + .tela {
-      margin-top: -45svh;
+      margin-top: -20svh;
     }
   }
 }
@@ -951,6 +951,16 @@ input[type='range']::-moz-range-thumb {
   aspect-ratio: 1440 / 757;
 }
 
+@media (min-width: 1100px) {
+  .mais {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    & h3 {
+      font-size: 1.375rem;
+    }
+  }
+}
+
 .fotos img {
   width: 100%;
   transition: transform 0.5s var(--cd-motion-easing-entrance);
@@ -1310,7 +1320,7 @@ footer a {
 /* Cenas presas: a seção é mais alta que a tela e a rolagem conduz o que está dentro dela. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   :root:not(.economia) :is(.laje, .sol) {
-    height: 340svh;
+    height: 180svh;
 
     & .cena {
       position: sticky;
@@ -1319,7 +1329,7 @@ footer a {
     }
   }
 
-  /* No fim da seção a rolagem entra na tela e sai na laje, que já espera presa por baixo. */
+  /* No fim da seção a rolagem entra na tela e sai nos sites reais, que já sobem por baixo. */
   :root:not(.economia) {
     & .tela::after {
       content: '';
@@ -1333,9 +1343,9 @@ footer a {
       min-height: 100svh;
     }
 
-    & .laje {
+    & .ar {
       margin-top: -100svh;
-      box-shadow: 0 -100svh 0 var(--branco);
+      box-shadow: 0 -100svh 0 var(--tinta);
     }
 
     & .entrando .pc {
@@ -1430,7 +1440,7 @@ footer a {
       }
 
       :root:not(.economia) .tela::after {
-        height: 370svh;
+        height: 330svh;
       }
 
       .pc {
