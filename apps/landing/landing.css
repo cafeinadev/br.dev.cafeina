@@ -1,4 +1,5 @@
 @import '../../src/shared/tokens.css';
+@import './landing-topo.css';
 @import './landing-tela.css';
 
 :root {
@@ -73,40 +74,6 @@ main:focus {
 .lead {
   max-width: 29em;
   font-size: clamp(1.125rem, 1.5vw, 1.45rem);
-}
-
-.top {
-  position: absolute;
-  z-index: 5;
-  inset: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 28px;
-  padding: 18px var(--margem);
-  color: var(--branco);
-}
-
-.top > a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-}
-
-.top nav {
-  display: flex;
-  gap: 28px;
-}
-
-.top nav a {
-  padding: 10px 0;
-  font-size: 1rem;
-  font-weight: var(--cd-font-weight-semibold);
-  text-decoration: none;
-}
-
-.top nav a:hover {
-  text-decoration: underline;
 }
 
 /* Abertura: estúdio, grão e luz. Sem movimento, é a foto seguida das duas frases. */
@@ -240,20 +207,20 @@ main:focus {
     animation: abrir 2.6s cubic-bezier(0.6, 0, 0.3, 1) forwards;
   }
 
-  .fita .abre p,
+  .fita .abre > :not(h1),
   .fita h1,
   .fita .ia,
   .fita .quadro::before {
     transition: opacity 0.9s;
   }
 
-  .fita:not(.acesa, .decifrando) :is(h1, .abre p, .ia),
+  .fita:not(.acesa, .decifrando) :is(.abre > *, .ia),
   .fita:not(.acesa, .decifrando) .quadro::before,
-  .fita.decifrando:not(.acesa) :is(.abre p, .ia) {
+  .fita.decifrando:not(.acesa) :is(.abre > :not(h1), .ia) {
     animation: surgir 0.7s 6s backwards;
   }
 
-  .fita.acendendo:not(.acesa) :is(.escuro:not(.abrindo), h1, .abre p, .ia),
+  .fita.acendendo:not(.acesa) :is(.escuro:not(.abrindo), .abre > *, .ia),
   .fita.acendendo:not(.acesa) .quadro::before {
     animation-play-state: paused;
   }
@@ -892,6 +859,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 .hora b {
+  font-variant-numeric: tabular-nums;
   font-size: 2.75rem;
   font-weight: var(--cd-font-weight-ultrabold);
   letter-spacing: -0.03em;
@@ -1158,23 +1126,6 @@ footer a {
 }
 
 @media (max-width: 860px) {
-  .top {
-    gap: 20px;
-    padding-block: 10px;
-  }
-
-  .top nav {
-    gap: 20px;
-  }
-
-  .top nav a:first-child {
-    display: none;
-  }
-
-  .top img {
-    width: 142px;
-  }
-
   .quadro::before {
     background: linear-gradient(
       #0b0a0ce0,
@@ -1198,21 +1149,51 @@ footer a {
 
   .tela .cena {
     grid-template: none / minmax(0, 1fr);
-    gap: 30px;
+    gap: 22px;
     min-height: 0;
-    padding: 64px var(--margem) 36px;
+    padding: 64px var(--margem) 16px;
   }
 
   .pc {
     grid-column: 1;
     order: 1;
-    width: 118%;
-    margin-left: -11%;
+    width: 130%;
+    margin-left: -12%;
   }
 
   .teste {
     order: 2;
+    gap: 12px;
     max-width: none;
+
+    /* Os quatro ramos cabem em uma linha, e o computador fica inteiro à vista com os controles. */
+    & .nome {
+      gap: 6px;
+    }
+
+    & .nome input {
+      height: 50px;
+    }
+
+    & fieldset {
+      gap: 6px;
+    }
+
+    & fieldset label {
+      flex: 1 1 auto;
+    }
+
+    @media (max-width: 350px) {
+      & fieldset label {
+        flex-basis: 40%;
+      }
+    }
+
+    & fieldset span {
+      justify-content: center;
+      padding: 0 8px;
+      font-size: 0.9375rem;
+    }
   }
 
   .laje .cena {
@@ -1318,18 +1299,8 @@ footer a {
   }
 }
 
-/* Cenas presas: a seção é mais alta que a tela e a rolagem conduz o que está dentro dela. */
+/* Computador preso: a seção é mais alta que a tela e a rolagem conduz o que está dentro dela. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  :root:not(.economia) :is(.laje, .sol) {
-    height: 180svh;
-
-    & .cena {
-      position: sticky;
-      top: var(--topo, 0px);
-      min-height: 100svh;
-    }
-  }
-
   /* No fim da seção a rolagem entra na tela e sai nos sites reais, que já sobem por baixo. */
   :root:not(.economia) {
     & .tela::after {
@@ -1379,8 +1350,7 @@ footer a {
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    :is(.laje, .sol, .ar, .eu, .fim) h2,
-    :is(.laje, .sol) .lead,
+    :is(.ar, .eu, .fim) h2,
     .fotos li:not(:first-child),
     .mais li {
       animation: subir linear both;

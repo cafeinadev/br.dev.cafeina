@@ -425,11 +425,19 @@ export function montarComputador(parado: () => boolean) {
   addEventListener('scroll', rolar, { passive: true });
   addEventListener('resize', medir);
   // Quem volta pelo teclado para um controle já atravessado volta também para a cena.
-  secao.addEventListener('focusin', () => {
+  const trazer = () => {
     if (curso < 40 || lido() <= 0) return;
     const base = secao.getBoundingClientRect().top + scrollY - topo;
     scrollTo({ top: base + curso * inicio * 0.96, behavior: 'instant' });
+  };
+  let espera: AbortController | undefined;
+  secao.addEventListener('focusin', () => {
+    trazer();
+    // A rolagem suave do próprio foco vem depois e pode passar do ponto: confere quando ela para.
+    espera = new AbortController();
+    addEventListener('scrollend', trazer, { once: true, signal: espera.signal });
   });
+  secao.addEventListener('focusout', () => espera?.abort());
   girar();
   medir();
   // Se o módulo não chegar, a tela continua como ilustração.

@@ -205,3 +205,19 @@ test('tela do computador: movimento reduzido usa tudo sem onda, e sem JavaScript
   await expect(lente(parada).locator('i')).toHaveText(/Calcular material/);
   await semJs.close();
 });
+
+test('tela do computador: em celular baixo, o Tab sai do giro e chega aos controles da tela', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await abrir(page);
+  await page.locator('#nome').focus();
+  for (let i = 0; i < 2; i++) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(700);
+  }
+  await expect(page.locator('#giro')).toBeFocused();
+  await expect(page.locator('#tela')).not.toHaveClass(/entrando/);
+  await page.keyboard.press('Tab');
+  await expect(naTela(page, 'Pôr vigotas')).toBeFocused();
+});

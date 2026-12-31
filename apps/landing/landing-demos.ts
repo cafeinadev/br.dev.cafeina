@@ -26,6 +26,7 @@ const CAFE = 'https://media.cafeina.dev.br/videos/koar-loop.48ef59c9b7e7.mp4';
 
 type Hora = { hora: string; luz: string; ceu: string; noite?: true };
 
+// Texto branco só no amanhecer: no pôr do sol o céu é claro, e o escuro é que passa de 4,5:1.
 const HORAS: Hora[] = [
   { hora: '5:48', luz: 'O sol acabou de nascer', ceu: '#765a5b', noite: true },
   { hora: '6:36', luz: 'Sol direto na varanda', ceu: '#b9acb3' },
@@ -34,61 +35,93 @@ const HORAS: Hora[] = [
   { hora: '12:00', luz: 'Varanda na sombra', ceu: '#b0c5d7' },
   { hora: '15:00', luz: 'Varanda na sombra', ceu: '#b0c5d7' },
   { hora: '17:00', luz: 'Varanda na sombra', ceu: '#b4bdcb' },
-  { hora: '17:48', luz: 'O sol está se pondo', ceu: '#b69694', noite: true },
+  { hora: '17:48', luz: 'O sol está se pondo', ceu: '#b69694' },
 ];
 
-/** Sem rolagem conduzida: movimento reduzido ou economia de dados. */
+/** Sem animação pela rolagem: movimento reduzido ou economia de dados. */
 const parado = () =>
   document.documentElement.classList.contains('economia') ||
   matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const pegar = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
+/** Baixa um quadro e avisa quando ele já pode ser desenhado. */
+const baixar = (endereco: string) => {
+  const imagem = new Image();
+  imagem.src = endereco;
+  return imagem.decode();
+};
+
 /**
- * Liga um controle à rolagem da cena presa. A rolagem é a posição única: arrastar o controle rola
- * a página até o ponto certo. Se a cena não está presa, o controle age sozinho.
+ * Deixa a cena na mão de quem visita. A rolagem faz só a entrada: uma vez, enquanto a seção chega,
+ * o valor vai do mínimo até o que está no HTML. O primeiro uso do controle encerra a entrada, e
+ * dali em diante só ele muda a cena.
  */
 function conduzir(
   secao: HTMLElement,
   controle: HTMLInputElement,
+  entrada: Promise<unknown>,
   aplicar: (valor: number) => void,
 ) {
-  const cena = secao.querySelector<HTMLElement>('.cena')!;
+  const imagem = secao.querySelector('img')!;
   const min = Number(controle.min);
-  const passos = Number(controle.max) - min;
+  const final = Number(controle.defaultValue) - min;
   const seguir = perseguir(controle.valueAsNumber - min, aplicar);
-  let topo = 0;
-  let curso = 0;
-  const lido = () => limitar(((topo - secao.getBoundingClientRect().top) / curso - 0.04) / 0.84);
-  const rolar = () => {
-    if (curso < 40) return;
-    const valor = lido() * passos;
-    controle.value = String(Math.round(valor) + min);
-    seguir(valor);
+  const fim = new AbortController();
+  let chegou = 0;
+  let naMao = false;
+  let antes = { valor: controle.value, naMao };
+  /** De 0, com a imagem apontando na base da tela, a 1, com a seção quase toda à vista. */
+  const lido = () => {
+    const topo = imagem.getBoundingClientRect().top;
+    const falta = secao.getBoundingClientRect().bottom - innerHeight * 1.08;
+    const andado = innerHeight * 0.8 - topo;
+    return falta <= 0 ? 1 : limitar(andado / (andado + falta));
   };
-  const medir = () => {
-    // Cena mais alta que a tela: prende pela base, para a imagem e o controle ficarem à vista.
-    topo = Math.min(0, innerHeight - cena.offsetHeight);
-    curso = secao.offsetHeight - cena.offsetHeight;
-    cena.style.setProperty('--topo', `${topo}px`);
-    rolar();
+  const entrar = () => {
+    if (naMao) return;
+    const agora = lido();
+    // Rolar de volta não desmonta o que já entrou.
+    if (agora < chegou) return;
+    chegou = agora;
+    controle.value = String(Math.round(chegou * final) + min);
+    seguir(chegou * final);
+    if (chegou === 1) fim.abort();
   };
+  const usar = () => seguir(controle.valueAsNumber - min, parado());
   controle.addEventListener('input', () => {
-    const valor = controle.valueAsNumber - min;
-    if (curso < 40) {
-      seguir(valor, parado());
-      return;
-    }
-    const inicio = secao.getBoundingClientRect().top + scrollY - topo;
-    scrollTo({
-      top: inicio + (0.04 + (valor / passos) * 0.84) * curso,
-      behavior: 'instant',
-    });
+    naMao = true;
+    controle.removeAttribute('autocomplete');
+    usar();
   });
-  addEventListener('scroll', rolar, { passive: true });
-  addEventListener('resize', medir);
+  // O dedo que rola a página por cima do controle muda o valor ao encostar: desfaz quando rola.
+  controle.addEventListener('pointerdown', () => {
+    antes = { valor: controle.value, naMao };
+  });
+  controle.addEventListener('pointercancel', () => {
+    controle.value = antes.valor;
+    naMao = antes.naMao;
+    if (!naMao && chegou < 1) controle.autocomplete = 'off';
+    usar();
+  });
   aplicar(controle.valueAsNumber - min);
-  medir();
+  // O navegador pode devolver, ao recarregar, o valor que a pessoa tinha escolhido.
+  if (parado() || controle.value !== controle.defaultValue) return;
+  entrada.then(
+    () => {
+      // Com a cena já à vista, voltar ao começo seria um salto: fica o valor do HTML.
+      if (naMao || lido() > 0) return;
+      addEventListener('scroll', entrar, { passive: true, signal: fim.signal });
+      addEventListener('resize', entrar, { signal: fim.signal });
+      // Só a escolha da pessoa volta com o histórico: o meio da entrada não é escolha.
+      controle.autocomplete = 'off';
+      controle.value = controle.min;
+      seguir(0, true);
+    },
+    () => {
+      // Sem o primeiro quadro não há entrada, e o controle funciona do mesmo jeito.
+    },
+  );
 }
 
 /** Baixa e liga cada demonstração só quando ela chega perto da tela. */
@@ -106,12 +139,12 @@ function aoChegar(alvo: HTMLElement, montar: () => void) {
 
 function montarNome() {
   const nome = pegar<HTMLInputElement>('nome');
-  const whatsapp = pegar<HTMLAnchorElement>('whatsapp');
-  const padrao = whatsapp.href;
+  const botoes = document.querySelectorAll<HTMLAnchorElement>('[data-whatsapp]');
+  const padrao = pegar<HTMLAnchorElement>('whatsapp').href;
   const mostrar = () => {
     const empresa = nome.value.trim();
     pegar('marca').textContent = empresa || 'Sua empresa';
-    whatsapp.href = empresa ? mensagem({ empresa }) : padrao;
+    for (const botao of botoes) botao.href = empresa ? mensagem({ empresa }) : padrao;
   };
   nome.addEventListener('input', mostrar);
   mostrar();
@@ -147,7 +180,7 @@ function montarLaje() {
     pilha.classList.add('viva');
   };
   const sequencia = new Sequencia(pintar);
-  conduzir(pegar('laje'), etapa, (valor) => {
+  conduzir(pegar('laje'), etapa, parado() ? Promise.resolve() : baixar(LAJE[0]!), (valor) => {
     agora = valor;
     const atual = Math.round(valor);
     pecas.forEach((peca, i) => peca.classList.toggle('on', i === atual));
@@ -171,7 +204,7 @@ function montarSol() {
   });
   ceu.append(...imagens);
   ceu.classList.add('viva');
-  conduzir(secao, controle, (valor) => {
+  conduzir(secao, controle, Promise.all([sol1, sol2].map(baixar)), (valor) => {
     const atual = Math.round(valor);
     const base = Math.floor(valor);
     // A hora seguinte aparece por cima da atual, então a luz muda sem escurecer no meio.
