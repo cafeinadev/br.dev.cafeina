@@ -98,7 +98,7 @@ test('teclado: o foco de volta não para embaixo do topo', async ({ page }) => {
 
 test('todos os botões levam o nome da empresa e voltam ao texto padrão', async ({ page }) => {
   await page.goto(LANDING);
-  const botoes = page.locator('a[href^="https://wa.me/"]');
+  const botoes = page.locator('[data-whatsapp]');
   await expect(botoes).toHaveCount(3);
   const enderecos = () =>
     botoes.evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
@@ -155,4 +155,30 @@ test('axe em cada cor de seção e 320 px sem rolagem lateral, também com fonte
     const vizinho = page.locator(id === 'inicio' ? '.top nav' : '.top .botao');
     expect((await vizinho.boundingBox())!.x).toBeGreaterThanOrEqual(logo.x + logo.width);
   }
+});
+
+test('celular deitado: botão da primeira tela inteiro, sem rolar', async ({ page }) => {
+  for (const viewport of [
+    { width: 844, height: 390 },
+    { width: 667, height: 375 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto(LANDING);
+    await expect(page.locator('.abre .botao')).toBeInViewport({ ratio: 1 });
+    const titulo = (await page.locator('h1').boundingBox())!;
+    expect(titulo.y).toBeGreaterThanOrEqual(56);
+  }
+});
+
+test('nome devolvido pelo histórico chega aos botões antes da rolagem', async ({ page }) => {
+  await page.goto(LANDING);
+  await page.locator('#tela').scrollIntoViewIfNeeded();
+  await page.locator('#nome').fill('Lajes X');
+  // O navegador guarda o formulário pouco depois da mudança.
+  await page.waitForTimeout(700);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.goto('about:blank');
+  await page.goBack();
+  await expect(page.locator('#nome')).toHaveValue('Lajes X');
+  await expect(page.locator('.abre [data-whatsapp]')).toHaveAttribute('href', /Lajes%20X/);
 });

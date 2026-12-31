@@ -171,6 +171,36 @@ body:has(#tela.entrando:not(.passou)) .top:not(:has(:focus-visible)) {
   }
 }
 
+/* Janela baixa, como o celular deitado: título, texto e botão cabem sem rolar. */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .fita .palco,
+  .fita:not(.parada) .palco,
+  .fita .quadro {
+    min-height: 0;
+  }
+
+  .fita .abre {
+    justify-content: center;
+    gap: 12px;
+    width: min(46vw, 560px);
+    padding: var(--barra) 0 12px;
+  }
+
+  .fita .abre h1 {
+    font-size: clamp(1.5rem, 8svh, 2.75rem);
+  }
+
+  .fita .abre p {
+    margin-top: 0;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .fita .abre .botao {
+    min-height: 44px;
+  }
+}
+
 /* Primeira tela: topo transparente e sem botão, porque o botão está junto do texto. */
 @supports (animation-timeline: scroll()) {
   .top,
