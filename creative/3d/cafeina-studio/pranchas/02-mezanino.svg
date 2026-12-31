@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200" role="img" aria-labelledby="titulo descricao">
+<title id="titulo">Cafeína Studio · Planta do mezanino</title>
+<desc id="descricao">Edição, áudio e biblioteca ligados por uma faixa livre até a escada.</desc>
+<style>
+text {font: 20px 'Friends', Arial, sans-serif;fill:#ffffff}
+.title {font-size:42px;font-weight:800}
+.h {font-size:25px;font-weight:600}
+.kicker {font-weight:600;letter-spacing:2px;fill:#fdda0d;font-size:17px}
+.sub {fill:rgba(255, 255, 255, 0.72);font-size:18px}
+.label {font-weight:600;font-size:17px}
+.pin {font-size:17px;font-weight:800;fill:#111209}
+.measure {font-size:17px;fill:#fdda0d}
+.halo {paint-order:stroke;stroke:#111209;stroke-width:6;stroke-linejoin:round}
+rect,path,line,circle,polygon{fill:none;stroke:#ffffff;stroke-width:2}
+.paper{fill:#111209;stroke:none}
+.solid{fill:#1f211d}
+.wall{stroke-width:5}
+.thin{stroke:rgba(255, 255, 255, 0.72);stroke-width:1}
+.grid{stroke:#ffffff;stroke-width:1;stroke-opacity:.12}
+.dash{stroke:rgba(255, 255, 255, 0.72);stroke-width:1.5;stroke-dasharray:9 6}
+.yellow{stroke:#fdda0d}
+.filled{fill:#fdda0d;stroke:none}
+.dim{stroke:#fdda0d;stroke-width:1.2}
+.cut{stroke:#fdda0d;stroke-dasharray:16 6 3 6;stroke-width:1.3}
+.cone{fill:#fdda0d;fill-opacity:.06;stroke:#fdda0d;stroke-width:1.4}
+.glass{fill:url(#vidro)}
+.hatch{fill:url(#trama)}
+</style>
+<defs>
+<pattern id="vidro" width="18" height="18" patternUnits="userSpaceOnUse"><path class="grid" d="M0 18L18 0"/></pattern>
+<pattern id="trama" width="11" height="11" patternUnits="userSpaceOnUse"><path class="thin" d="M0 11L11 0"/></pattern>
+</defs>
+<rect x="0" y="0" width="1600" height="1200" class="paper"/>
+<text x="70" y="55" class="kicker" text-anchor="start">CAFEÍNA STUDIO    /    CS03     ·     0.2</text>
+<text x="70" y="111" class="title" text-anchor="start">Planta do mezanino</text>
+<text x="1530" y="56" class="sub" text-anchor="end">CENOGRAFIA VIRTUAL</text>
+<text x="1530" y="109" class="h" text-anchor="end">02    /    08</text>
+<line x1="70" y1="140" x2="1530" y2="140" class="thin"/>
+<g id="mezanino">
+<line x1="116" y1="720" x2="116" y2="288" class="grid"/><line x1="188" y1="720" x2="188" y2="288" class="grid"/><line x1="260" y1="720" x2="260" y2="288" class="grid"/><line x1="332" y1="720" x2="332" y2="288" class="grid"/><line x1="404" y1="720" x2="404" y2="288" class="grid"/><line x1="476" y1="720" x2="476" y2="288" class="grid"/><line x1="548" y1="720" x2="548" y2="288" class="grid"/><line x1="620" y1="720" x2="620" y2="288" class="grid"/><line x1="692" y1="720" x2="692" y2="288" class="grid"/><line x1="764" y1="720" x2="764" y2="288" class="grid"/><line x1="836" y1="720" x2="836" y2="288" class="grid"/><line x1="908" y1="720" x2="908" y2="288" class="grid"/><line x1="980" y1="720" x2="980" y2="288" class="grid"/><line x1="116" y1="720" x2="980" y2="720" class="grid"/><line x1="116" y1="648" x2="980" y2="648" class="grid"/><line x1="116" y1="576" x2="980" y2="576" class="grid"/><line x1="116" y1="504" x2="980" y2="504" class="grid"/><line x1="116" y1="432" x2="980" y2="432" class="grid"/><line x1="116" y1="360" x2="980" y2="360" class="grid"/><line x1="116" y1="288" x2="980" y2="288" class="grid"/>
+<g id="edicao" data-material="madeira"><title>Edição</title><rect x="116" y="288" width="432" height="288" class="dash"/><text x="332" y="422" class="label halo" text-anchor="middle">Edição</text><text x="332" y="455" class="sub halo" text-anchor="middle">24,00 m²</text></g>
+<g id="audio" data-material="feltro"><title>Áudio</title><rect x="548" y="288" width="288" height="288" class="glass"/><text x="692" y="422" class="label halo" text-anchor="middle">Áudio</text><text x="692" y="455" class="sub halo" text-anchor="middle">16,00 m²</text></g>
+<g id="biblioteca" data-material="madeira"><title>Biblioteca</title><rect x="836" y="288" width="144" height="288" class="dash"/><text x="908" y="422" class="label halo" text-anchor="middle">Biblioteca</text><text x="908" y="455" class="sub halo" text-anchor="middle">8,00 m²</text></g>
+<rect x="620" y="573" width="86.4" height="6" class="paper"/>
+<line x1="116" y1="288" x2="980" y2="288" class="wall"/>
+<line x1="116" y1="720" x2="116" y2="288" class="wall"/>
+<line x1="980" y1="720" x2="980" y2="288" class="wall"/>
+<line x1="116" y1="720" x2="879.2" y2="720" class="yellow"/>
+<line x1="965.6" y1="720" x2="980" y2="720" class="yellow"/>
+<rect x="879.2" y="633.6" width="86.4" height="86.4" class="dash"/>
+<text x="478.88" y="648" class="label halo" text-anchor="middle">Circulação     /     2,00 m livres</text>
+</g>
+<g id="cotas">
+<g transform="translate(116 246)"><line x1="0" y1="0" x2="864" y2="0" class="dim"/><line x1="-5" y1="5" x2="5" y2="-5" class="dim"/><line x1="859" y1="5" x2="869" y2="-5" class="dim"/><text x="432" y="-9" class="measure halo" text-anchor="middle">12,00</text></g>
+<g transform="translate(90 720) rotate(-90)"><line x1="0" y1="0" x2="432" y2="0" class="dim"/><line x1="-5" y1="5" x2="5" y2="-5" class="dim"/><line x1="427" y1="5" x2="437" y2="-5" class="dim"/><text x="216" y="-9" class="measure halo" text-anchor="middle">6,00</text></g>
+<g transform="translate(879.2 767)"><line x1="0" y1="0" x2="86.4" y2="0" class="dim"/><line x1="-5" y1="5" x2="5" y2="-5" class="dim"/><line x1="81.4" y1="5" x2="91.4" y2="-5" class="dim"/><text x="43.2" y="-9" class="measure halo" text-anchor="middle">1,20</text></g>
+</g>
+<text x="1060" y="222" class="kicker" text-anchor="start">EDIÇÃO    /    edicao</text><text x="1060" y="261" class="sub" text-anchor="start">6,00 × 4,00 m</text><text x="1060" y="291" class="sub" text-anchor="start">Madeira natural</text>
+<text x="1060" y="364" class="kicker" text-anchor="start">ÁUDIO    /    audio</text><text x="1060" y="403" class="sub" text-anchor="start">4,00 × 4,00 m</text><text x="1060" y="433" class="sub" text-anchor="start">Feltro acústico</text>
+<text x="1060" y="506" class="kicker" text-anchor="start">BIBLIOTECA    /    biblioteca</text><text x="1060" y="545" class="sub" text-anchor="start">2,00 × 4,00 m</text><text x="1060" y="575" class="sub" text-anchor="start">Madeira natural</text>
+<text x="1060" y="650" class="kicker" text-anchor="start">CIRCULAÇÃO</text><text x="1060" y="689" class="sub" text-anchor="start">Porta de áudio    1,20 × 2,20 m</text><text x="1060" y="719" class="sub" text-anchor="start">Patamar    1,20 × 1,20 m</text>
+<text x="116" y="859" class="kicker" text-anchor="start">NÍVEL    /    +3,60</text><text x="116" y="898" class="sub" text-anchor="start">Laje de 72,00 m² com espessura de 0,25 m.</text><text x="116" y="928" class="sub" text-anchor="start">A linha amarela marca o guarda-corpo de 1,10 m.</text>
+<text x="880" y="859" class="kicker" text-anchor="start">ESCADA    /    SUBIDA EM +Y</text><text x="880" y="898" class="sub" text-anchor="start">20 espelhos de 0,18 m e 19 pisos de 0,30 m.</text><text x="880" y="928" class="sub" text-anchor="start">A chegada ocupa a faixa livre junto à borda da laje.</text>
+<line x1="70" y1="1116" x2="1530" y2="1116" class="thin"/>
+<rect x="72" y="1142" width="72" height="9" class="filled"/><rect x="144" y="1142" width="72" height="9" class="dim"/><rect x="216" y="1142" width="72" height="9" class="filled"/><rect x="288" y="1142" width="72" height="9" class="dim"/><text x="72" y="1177" class="sub" text-anchor="start">0</text><text x="360" y="1177" class="sub" text-anchor="middle">4 m</text>
+<text x="405" y="1162" class="sub" text-anchor="start">+X direita     /     +Y fundo     /     +Z acima</text>
+<text x="1530" y="1162" class="sub" text-anchor="end">Cotas em metros    /    1 m = 72 un. SVG</text>
+</svg>
