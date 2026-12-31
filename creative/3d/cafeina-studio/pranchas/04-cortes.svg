@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200" role="img" aria-labelledby="titulo descricao">
+<title id="titulo">Cafeína Studio · Cortes ortogonais</title>
+<desc id="descricao">Dois planos verticais passam pela base do braço. O ponto amarelo indica a fixação.</desc>
+<style>
+text {font: 20px 'Friends', Arial, sans-serif;fill:#ffffff}
+.title {font-size:42px;font-weight:800}
+.h {font-size:25px;font-weight:600}
+.kicker {font-weight:600;letter-spacing:2px;fill:#fdda0d;font-size:17px}
+.sub {fill:rgba(255, 255, 255, 0.72);font-size:18px}
+.label {font-weight:600;font-size:17px}
+.pin {font-size:17px;font-weight:800;fill:#111209}
+.measure {font-size:17px;fill:#fdda0d}
+.halo {paint-order:stroke;stroke:#111209;stroke-width:6;stroke-linejoin:round}
+rect,path,line,circle,polygon{fill:none;stroke:#ffffff;stroke-width:2}
+.paper{fill:#111209;stroke:none}
+.solid{fill:#1f211d}
+.wall{stroke-width:5}
+.thin{stroke:rgba(255, 255, 255, 0.72);stroke-width:1}
+.grid{stroke:#ffffff;stroke-width:1;stroke-opacity:.12}
+.dash{stroke:rgba(255, 255, 255, 0.72);stroke-width:1.5;stroke-dasharray:9 6}
+.yellow{stroke:#fdda0d}
+.filled{fill:#fdda0d;stroke:none}
+.dim{stroke:#fdda0d;stroke-width:1.2}
+.cut{stroke:#fdda0d;stroke-dasharray:16 6 3 6;stroke-width:1.3}
+.cone{fill:#fdda0d;fill-opacity:.06;stroke:#fdda0d;stroke-width:1.4}
+.glass{fill:url(#vidro)}
+.hatch{fill:url(#trama)}
+</style>
+<defs>
+<pattern id="vidro" width="18" height="18" patternUnits="userSpaceOnUse"><path class="grid" d="M0 18L18 0"/></pattern>
+<pattern id="trama" width="11" height="11" patternUnits="userSpaceOnUse"><path class="thin" d="M0 11L11 0"/></pattern>
+</defs>
+<rect x="0" y="0" width="1600" height="1200" class="paper"/>
+<text x="70" y="55" class="kicker" text-anchor="start">CAFEÍNA STUDIO    /    CS03     ·     0.2</text>
+<text x="70" y="111" class="title" text-anchor="start">Cortes ortogonais</text>
+<text x="1530" y="56" class="sub" text-anchor="end">CENOGRAFIA VIRTUAL</text>
+<text x="1530" y="109" class="h" text-anchor="end">04    /    08</text>
+<line x1="70" y1="140" x2="1530" y2="140" class="thin"/>
+<g id="corte-aa">
+<rect x="124" y="208" width="828" height="322" class=""/>
+<g transform="translate(124 574)"><line x1="0" y1="0" x2="828" y2="0" class="dim"/><line x1="-5" y1="5" x2="5" y2="-5" class="dim"/><line x1="823" y1="5" x2="833" y2="-5" class="dim"/><text x="414" y="-9" class="measure halo" text-anchor="middle">18,00</text></g>
+<g transform="translate(99 530) rotate(-90)"><line x1="0" y1="0" x2="322" y2="0" class="dim"/><line x1="-5" y1="5" x2="5" y2="-5" class="dim"/><line x1="317" y1="5" x2="327" y2="-5" class="dim"/><text x="161" y="-9" class="measure halo" text-anchor="middle">7,00</text></g>
+<rect x="170" y="226.4" width="690" height="285.2" class="glass yellow"/>
+<line x1="676" y1="313.8" x2="676" y2="364.4" class="yellow"/>
+<rect x="676" y="364.4" width="276" height="11.5" class="hatch"/>
+<g id="aa-cafe" data-material="pedra"><title>Café</title><rect x="308" y="487.68" width="46" height="42.32" class="solid"/><text x="331" y="474.68" class="label halo" text-anchor="middle">Café</text></g>
+<g id="aa-robotica" data-material="aco"><title>Robótica</title><rect x="492" y="488.6" width="69" height="41.4" class="solid"/><text x="526.5" y="475.6" class="label halo" text-anchor="middle">Robótica</text></g>
+<g id="aa-desenvolvimento" data-material="madeira"><title>Desenvolvimento</title><rect x="841.6" y="495.5" width="46" height="34.5" class="solid"/><text x="864.6" y="482.5" class="label halo" text-anchor="middle">Desenvolvimento</text></g>
+<circle cx="526.5" cy="488.6" r="5" class="filled"/>
+</g>
+<g id="corte-bb">
+<rect x="124" y="693" width="552" height="322" class=""/>
+<g transform="translate(124 1059)"><line x1="0" y1="0" x2="552" y2="0" class="dim"/><line x1="-5" y1="5" x2="5" y2="-5" class="dim"/><line x1="547" y1="5" x2="557" y2="-5" class="dim"/><text x="276" y="-9" class="measure halo" text-anchor="middle">12,00</text></g>
+<g transform="translate(99 1015) rotate(-90)"><line x1="0" y1="0" x2="322" y2="0" class="dim"/><line x1="-5" y1="5" x2="5" y2="-5" class="dim"/><line x1="317" y1="5" x2="327" y2="-5" class="dim"/><text x="161" y="-9" class="measure halo" text-anchor="middle">7,00</text></g>
+<g id="painel">
+<rect x="265.68" y="911.96" width="73.6" height="41.4" class="filled"/><rect x="265.68" y="869.64" width="73.6" height="41.4" class="filled"/><rect x="340.2" y="911.96" width="73.6" height="41.4" class="filled"/><rect x="340.2" y="869.64" width="73.6" height="41.4" class="filled"/><rect x="414.72" y="911.96" width="73.6" height="41.4" class="filled"/><rect x="414.72" y="869.64" width="73.6" height="41.4" class="filled"/>
+</g>
+<line x1="124" y1="798.8" x2="611.6" y2="798.8" class="yellow"/>
+<line x1="611.6" y1="940.48" x2="666.8" y2="940.48" class="wall"/>
+<rect x="124" y="849.4" width="552" height="11.5" class="solid"/>
+<g id="bb-robotica" data-material="aco"><title>Robótica</title><rect x="331" y="973.6" width="138" height="41.4" class="solid"/><text x="400" y="1000.3" class="label halo" text-anchor="middle">Robótica</text></g>
+<circle cx="372.4" cy="973.6" r="5" class="filled"/>
+</g>
+<text x="1040" y="220" class="kicker" text-anchor="start">A–A    /    LONGITUDINAL</text><text x="1040" y="259" class="sub" text-anchor="start">X = 5,40 m    ·    vista para −X</text><text x="1040" y="289" class="sub" text-anchor="start">Café, oficina e mesa de desenvolvimento.</text><text x="1040" y="319" class="sub" text-anchor="start">Janela na parede à esquerda de quem entra.</text>
+<text x="1040" y="405" class="kicker" text-anchor="start">NÍVEIS</text><text x="1040" y="444" class="sub" text-anchor="start">Cobertura    +7,00 m</text><text x="1040" y="474" class="sub" text-anchor="start">Guarda-corpo    +4,70 m</text><text x="1040" y="504" class="sub" text-anchor="start">Piso superior    +3,60 m</text><text x="1040" y="534" class="sub" text-anchor="start">Sob a laje    +3,35 m</text>
+<text x="843" y="735" class="kicker" text-anchor="start">B–B    /    TRANSVERSAL</text><text x="843" y="774" class="sub" text-anchor="start">Y = 8,75 m    ·    vista para +Y</text><text x="843" y="804" class="sub" text-anchor="start">O corte atravessa a mesa e a escada à direita.</text><text x="843" y="834" class="sub" text-anchor="start">O painel e a laje aparecem em projeção.</text>
+<text x="843" y="925" class="kicker" text-anchor="start">BANCADAS</text><text x="843" y="964" class="sub" text-anchor="start">Café    3,60 × 1,00 m    ·    tampo a 0,92 m</text><text x="843" y="994" class="sub" text-anchor="start">Oficina    3,00 × 1,50 m    ·    tampo a 0,90 m</text>
+<line x1="70" y1="1116" x2="1530" y2="1116" class="thin"/>
+<rect x="72" y="1142" width="46" height="9" class="filled"/><rect x="118" y="1142" width="46" height="9" class="dim"/><rect x="164" y="1142" width="46" height="9" class="filled"/><rect x="210" y="1142" width="46" height="9" class="dim"/><text x="72" y="1177" class="sub" text-anchor="start">0</text><text x="256" y="1177" class="sub" text-anchor="middle">4 m</text>
+<text x="405" y="1162" class="sub" text-anchor="start">Ponto amarelo    /    base do braço     ·     +Z acima</text>
+<text x="1530" y="1162" class="sub" text-anchor="end">Cotas em metros    /    1 m = 46 un. SVG</text>
+</svg>

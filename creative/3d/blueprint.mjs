@@ -1,11 +1,13 @@
 /**
  * Pranchas do blueprint 3D do Lab: lê blueprint.json (as mesmas medidas que os scripts do
- * Blender usam) e desenha uma prancha SVG por cena, com vistas cotadas, materiais, luz e câmera.
+ * Blender usam) e desenha pranchas SVG por cena, com vistas cotadas, materiais, luz e câmera.
  *
- * Uso: node creative/3d/blueprint.mjs   → creative/3d/prancha-*.svg
+ * Uso: node creative/3d/blueprint.mjs [--out pasta]   → prancha-*.svg e cafeina-studio/pranchas/*.svg
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import { studioSheets } from './cafeina-studio/pranchas.mjs';
 
 const DIR = import.meta.dirname;
 const data = JSON.parse(readFileSync(resolve(DIR, 'blueprint.json'), 'utf8'));
@@ -559,5 +561,15 @@ const sheets = {
   'prancha-4-predio': predio(data.predio),
   'prancha-5-laje': laje(data.laje),
 };
-for (const [name, svg] of Object.entries(sheets)) writeFileSync(resolve(DIR, `${name}.svg`), svg);
-console.log(`Pranchas: ${Object.keys(sheets).join(', ')}`);
+function writeSheets(dir, drawings) {
+  mkdirSync(dir, { recursive: true });
+  for (const [name, svg] of Object.entries(drawings))
+    writeFileSync(resolve(dir, name + '.svg'), svg);
+  console.log(`Pranchas: ${Object.keys(drawings).join(', ')}`);
+}
+
+const { values } = parseArgs({ options: { out: { type: 'string' } } });
+const output = values.out ? resolve(values.out) : DIR;
+const studio = studioSheets(data.cafeinaStudio);
+writeSheets(output, sheets);
+writeSheets(resolve(output, 'cafeina-studio/pranchas'), studio);

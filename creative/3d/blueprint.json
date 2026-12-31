@@ -258,5 +258,140 @@
     ],
     "sol": [-4, 6.5, 3.5],
     "camera": { "giro": 32, "inclinacao": 30, "abertura": 30, "alvo": -0.2, "distancia": 3.1 }
+  },
+  "cafeinaStudio": {
+    "titulo": "Cafeína Studio",
+    "unidade": "m",
+    "eixos": {
+      "origem": "Canto frontal esquerdo do térreo",
+      "x": "Direita",
+      "y": "Fundo",
+      "z": "Cima",
+      "gltf": ["x", "z", "-y"]
+    },
+    "largura": 12,
+    "profundidade": 18,
+    "altura": 7,
+    "mezanino": { "profundidade": 6, "nivel": 3.6, "espessura": 0.25, "guarda": 1.1 },
+    "escada": { "x": 10.6, "largura": 1.2, "espelhos": 20, "piso": 0.3 },
+    "entrada": { "x": 4, "largura": 4, "altura": 3 },
+    "janela": { "y": 1, "largura": 15, "peitoril": 0.4, "altura": 6.2 },
+    "portaAudio": { "x": 7, "largura": 1.2, "altura": 2.2 },
+    "painel": {
+      "x": 5.5,
+      "z": 2.25,
+      "largura": 1.6,
+      "altura": 0.9,
+      "junta": 0.02,
+      "colunas": 3,
+      "linhas": 2
+    },
+    "braco": { "base": [5.4, 8.75], "peca": [6.45, 8.75], "raio": 1.35 },
+    "apresentador": { "posicao": [3.65, 5.5, 0], "altura": 1.75, "diametro": 0.6 },
+    "materiais": {
+      "pedra": "Pedra acetinada",
+      "aco": "Aço escovado",
+      "madeira": "Madeira natural",
+      "couro": "Couro",
+      "terracota": "Terracota",
+      "feltro": "Feltro acústico",
+      "concreto": "Concreto aparente",
+      "vidro": "Vidro claro"
+    },
+    "acabamentos": {
+      "piso": "concreto",
+      "mezanino": "concreto",
+      "guarda": "vidro",
+      "janela": "vidro",
+      "forro": "madeira",
+      "escada": "aco",
+      "cobogo": "terracota"
+    },
+    "pecas": {
+      "cafe": {
+        "nome": "Café",
+        "posicao": [2, 4, 0],
+        "dimensoes": [3.6, 1, 0.92],
+        "material": "pedra"
+      },
+      "robotica": {
+        "nome": "Robótica",
+        "posicao": [4.5, 8, 0],
+        "dimensoes": [3, 1.5, 0.9],
+        "material": "aco"
+      },
+      "desenvolvimento": {
+        "nome": "Desenvolvimento",
+        "posicao": [3, 15.6, 0],
+        "dimensoes": [5, 1, 0.75],
+        "material": "madeira"
+      },
+      "lounge": {
+        "nome": "Lounge",
+        "posicao": [8.2, 10, 0],
+        "dimensoes": [1.8, 1.8, 0.9],
+        "material": "couro"
+      },
+      "jardim": {
+        "nome": "Jardim",
+        "posicao": [9, 16, 0],
+        "dimensoes": [3, 2, 3.35],
+        "material": "terracota"
+      },
+      "edicao": {
+        "nome": "Edição",
+        "posicao": [0, 14, 3.6],
+        "dimensoes": [6, 4, 0],
+        "material": "madeira"
+      },
+      "audio": {
+        "nome": "Áudio",
+        "posicao": [6, 14, 3.6],
+        "dimensoes": [4, 4, 3.4],
+        "material": "feltro"
+      },
+      "biblioteca": {
+        "nome": "Biblioteca",
+        "posicao": [10, 14, 3.6],
+        "dimensoes": [2, 4, 0],
+        "material": "madeira"
+      }
+    },
+    "cameras": {
+      "A": {
+        "nome": "Bancada",
+        "posicao": [3.8, 2, 1.5],
+        "alvo": [3.8, 5.5, 1.28],
+        "abertura": 33,
+        "formato": "9:16"
+      },
+      "B": {
+        "nome": "Geral",
+        "posicao": [8, 2, 1.8],
+        "alvo": [6, 8.75, 1.45],
+        "abertura": 74,
+        "formato": "16:9"
+      },
+      "C": {
+        "nome": "Oficina",
+        "posicao": [3.6, 6.5, 1.5],
+        "alvo": [6.45, 8.75, 1.2],
+        "abertura": 45,
+        "formato": "16:9"
+      }
+    },
+    "ensaioC": {
+      "nome": "Ensaio C",
+      "posicao": [6, 6, 1.5],
+      "alvo": [6.45, 8.75, 1.2],
+      "abertura": 50,
+      "formato": "16:9"
+    },
+    "luzes": {
+      "L1": { "nome": "Janela do rio", "posicao": [0, 8.5, 3.5] },
+      "L2": { "nome": "Bancada", "posicao": [2.4, 3, 3.1] },
+      "L3": { "nome": "Oficina", "posicao": [7.9, 9.8, 4.2] },
+      "L4": { "nome": "Sob o mezanino", "posicao": [5.5, 12.5, 3.3] }
+    }
   }
 }

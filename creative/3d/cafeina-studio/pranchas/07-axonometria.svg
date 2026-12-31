@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200" role="img" aria-labelledby="titulo descricao">
+<title id="titulo">Cafeína Studio · Axonometria explodida</title>
+<desc id="descricao">Planos da cobertura, do mezanino e do térreo vistos da frente direita. O tracejado liga pontos homólogos.</desc>
+<style>
+text {font: 20px 'Friends', Arial, sans-serif;fill:#ffffff}
+.title {font-size:42px;font-weight:800}
+.h {font-size:25px;font-weight:600}
+.kicker {font-weight:600;letter-spacing:2px;fill:#fdda0d;font-size:17px}
+.sub {fill:rgba(255, 255, 255, 0.72);font-size:18px}
+.label {font-weight:600;font-size:17px}
+.pin {font-size:17px;font-weight:800;fill:#111209}
+.measure {font-size:17px;fill:#fdda0d}
+.halo {paint-order:stroke;stroke:#111209;stroke-width:6;stroke-linejoin:round}
+rect,path,line,circle,polygon{fill:none;stroke:#ffffff;stroke-width:2}
+.paper{fill:#111209;stroke:none}
+.solid{fill:#1f211d}
+.wall{stroke-width:5}
+.thin{stroke:rgba(255, 255, 255, 0.72);stroke-width:1}
+.grid{stroke:#ffffff;stroke-width:1;stroke-opacity:.12}
+.dash{stroke:rgba(255, 255, 255, 0.72);stroke-width:1.5;stroke-dasharray:9 6}
+.yellow{stroke:#fdda0d}
+.filled{fill:#fdda0d;stroke:none}
+.dim{stroke:#fdda0d;stroke-width:1.2}
+.cut{stroke:#fdda0d;stroke-dasharray:16 6 3 6;stroke-width:1.3}
+.cone{fill:#fdda0d;fill-opacity:.06;stroke:#fdda0d;stroke-width:1.4}
+.glass{fill:url(#vidro)}
+.hatch{fill:url(#trama)}
+</style>
+<defs>
+<pattern id="vidro" width="18" height="18" patternUnits="userSpaceOnUse"><path class="grid" d="M0 18L18 0"/></pattern>
+<pattern id="trama" width="11" height="11" patternUnits="userSpaceOnUse"><path class="thin" d="M0 11L11 0"/></pattern>
+</defs>
+<rect x="0" y="0" width="1600" height="1200" class="paper"/>
+<text x="70" y="55" class="kicker" text-anchor="start">CAFEÍNA STUDIO    /    CS03     ·     0.2</text>
+<text x="70" y="111" class="title" text-anchor="start">Axonometria explodida</text>
+<text x="1530" y="56" class="sub" text-anchor="end">CENOGRAFIA VIRTUAL</text>
+<text x="1530" y="109" class="h" text-anchor="end">07    /    08</text>
+<line x1="70" y1="140" x2="1530" y2="140" class="thin"/>
+<g id="alinhamento">
+<line x1="120" y1="935" x2="120" y2="403.75" class="dash"/>
+<line x1="509.711" y1="710" x2="509.711" y2="178.75" class="dash"/>
+<line x1="379.808" y1="785" x2="379.808" y2="253.75" class="dash"/>
+<line x1="379.808" y1="1085" x2="379.808" y2="553.75" class="dash"/>
+<line x1="769.519" y1="860" x2="769.519" y2="328.75" class="dash"/>
+<line x1="639.615" y1="935" x2="639.615" y2="403.75" class="dash"/>
+</g>
+<g id="terreo">
+<polygon class="solid" points="120,935 379.808,1085 769.519,860 509.711,710"/>
+<g id="cafe" data-material="pedra"><title>Café</title><polygon class="solid" points="249.904,910 327.846,955 327.846,932 249.904,887"/><polygon class="solid" points="327.846,955 349.497,942.5 349.497,919.5 327.846,932"/><polygon class="solid" points="249.904,887 327.846,932 349.497,919.5 271.554,874.5"/></g>
+<g id="robotica" data-material="aco"><title>Robótica</title><polygon class="solid" points="390.633,891.25 455.585,928.75 455.585,906.25 390.633,868.75"/><polygon class="solid" points="455.585,928.75 488.061,910 488.061,887.5 455.585,906.25"/><polygon class="solid" points="390.633,868.75 455.585,906.25 488.061,887.5 423.109,850"/></g>
+<g id="desenvolvimento" data-material="madeira"><title>Desenvolvimento</title><polygon class="solid" points="522.702,777.5 630.955,840 630.955,821.25 522.702,758.75"/><polygon class="solid" points="630.955,840 652.606,827.5 652.606,808.75 630.955,821.25"/><polygon class="solid" points="522.702,758.75 630.955,821.25 652.606,808.75 544.352,746.25"/></g>
+<g id="lounge" data-material="couro"><title>Lounge</title><polygon class="solid" points="514.042,912.5 553.013,935 553.013,912.5 514.042,890"/><polygon class="solid" points="553.013,935 591.984,912.5 591.984,890 553.013,912.5"/><polygon class="solid" points="514.042,890 553.013,912.5 591.984,890 553.013,867.5"/></g>
+<g id="jardim" data-material="terracota"><title>Jardim</title><polygon class="solid" points="661.266,847.5 726.218,885 726.218,801.25 661.266,763.75"/><polygon class="solid" points="726.218,885 769.519,860 769.519,776.25 726.218,801.25"/><polygon class="solid" points="661.266,763.75 726.218,801.25 769.519,776.25 704.567,738.75"/></g>
+<polygon class="solid" points="485.896,984.25 511.876,999.25 518.372,995.5 492.391,980.5"/><polygon class="solid" points="492.391,976 518.372,991 524.867,987.25 498.886,972.25"/><polygon class="solid" points="498.886,967.75 524.867,982.75 531.362,979 505.381,964"/><polygon class="solid" points="505.381,959.5 531.362,974.5 537.857,970.75 511.876,955.75"/><polygon class="solid" points="511.876,951.25 537.857,966.25 544.352,962.5 518.372,947.5"/><polygon class="solid" points="518.372,943 544.352,958 550.848,954.25 524.867,939.25"/><polygon class="solid" points="524.867,934.75 550.848,949.75 557.343,946 531.362,931"/><polygon class="solid" points="531.362,926.5 557.343,941.5 563.838,937.75 537.857,922.75"/><polygon class="solid" points="537.857,918.25 563.838,933.25 570.333,929.5 544.352,914.5"/><polygon class="solid" points="544.352,910 570.333,925 576.828,921.25 550.848,906.25"/><polygon class="solid" points="550.848,901.75 576.828,916.75 583.324,913 557.343,898"/><polygon class="solid" points="557.343,893.5 583.324,908.5 589.819,904.75 563.838,889.75"/><polygon class="solid" points="563.838,885.25 589.819,900.25 596.314,896.5 570.333,881.5"/><polygon class="solid" points="570.333,877 596.314,892 602.809,888.25 576.828,873.25"/><polygon class="solid" points="576.828,868.75 602.809,883.75 609.304,880 583.324,865"/><polygon class="solid" points="583.324,860.5 609.304,875.5 615.8,871.75 589.819,856.75"/><polygon class="solid" points="589.819,852.25 615.8,867.25 622.295,863.5 596.314,848.5"/><polygon class="solid" points="596.314,844 622.295,859 628.79,855.25 602.809,840.25"/><polygon class="solid" points="602.809,835.75 628.79,850.75 635.285,847 609.304,832"/>
+<line x1="120" y1="935" x2="184.952" y2="972.5" class="yellow"/><text x="192.952" y="977.5" class="measure halo" text-anchor="start">+X</text>
+<line x1="120" y1="935" x2="184.952" y2="897.5" class="yellow"/><text x="192.952" y="902.5" class="measure halo" text-anchor="start">+Y</text>
+<line x1="120" y1="935" x2="120" y2="860" class="yellow"/><text x="110" y="865" class="measure halo" text-anchor="end">+Z</text>
+</g>
+<g id="mezanino">
+<polygon class="solid" points="379.808,596.25 639.615,746.25 639.615,740 379.808,590"/><polygon class="solid" points="639.615,746.25 769.519,671.25 769.519,665 639.615,740"/><polygon class="solid" points="379.808,590 639.615,740 769.519,665 509.711,515"/>
+<g id="edicao" data-material="madeira"><title>Edição</title><polygon class="dash" points="423.109,565 553.013,640 639.615,590 509.711,515"/></g>
+<g id="audio" data-material="feltro"><title>Áudio</title><polygon class="glass" points="553.013,640 639.615,690 726.218,640 639.615,590"/></g>
+<g id="biblioteca" data-material="madeira"><title>Biblioteca</title><polygon class="dash" points="639.615,690 682.917,715 769.519,665 726.218,640"/></g>
+<line x1="379.808" y1="590" x2="379.808" y2="562.5" class="yellow"/>
+<line x1="379.808" y1="562.5" x2="609.304" y2="695" class="yellow"/>
+<line x1="609.304" y1="695" x2="609.304" y2="722.5" class="yellow"/>
+</g>
+<g id="cobertura">
+<polygon class="solid" points="120,403.75 379.808,553.75 769.519,328.75 509.711,178.75"/>
+<polygon class="glass" points="120,403.75 379.808,553.75 769.519,328.75 509.711,178.75"/>
+</g>
+<line x1="769.519" y1="328.75" x2="913" y2="328.75" class="dim"/>
+<circle cx="769.519" cy="328.75" r="5" class="filled"/>
+<text x="944" y="334.75" class="kicker" text-anchor="start">03    /    COBERTURA</text><text x="944" y="373.75" class="sub" text-anchor="start">+7,00 m     ·     216,00 m²</text><text x="944" y="403.75" class="sub" text-anchor="start">Limite superior do volume.</text>
+<line x1="769.519" y1="665" x2="913" y2="665" class="dim"/>
+<circle cx="769.519" cy="665" r="5" class="filled"/>
+<text x="944" y="671" class="kicker" text-anchor="start">02    /    MEZANINO</text><text x="944" y="710" class="sub" text-anchor="start">+3,60 m     ·     72,00 m²</text><text x="944" y="740" class="sub" text-anchor="start">Edição, sala de áudio e biblioteca.</text>
+<line x1="769.519" y1="860" x2="913" y2="860" class="dim"/>
+<circle cx="769.519" cy="860" r="5" class="filled"/>
+<text x="944" y="866" class="kicker" text-anchor="start">01    /    TÉRREO</text><text x="944" y="905" class="sub" text-anchor="start">±0,00 m     ·     216,00 m²</text><text x="944" y="935" class="sub" text-anchor="start">Café, robótica e desenvolvimento.</text>
+<text x="944" y="994" class="kicker" text-anchor="start">ÁREA CENOGRÁFICA    /    288,00 m²</text><text x="944" y="1033" class="sub" text-anchor="start">Os volumes indicam a ocupação das peças.</text><text x="944" y="1063" class="sub" text-anchor="start">A cobertura não entra na soma dos pisos.</text>
+<line x1="70" y1="1116" x2="1530" y2="1116" class="thin"/>
+
+<text x="70" y="1162" class="sub" text-anchor="start">Linhas tracejadas    /    alinhamento entre planos</text>
+<text x="1530" y="1162" class="sub" text-anchor="end">Projeção isométrica    /    Níveis separados</text>
+</svg>
