@@ -19,6 +19,8 @@ const RAD = Math.PI / 180;
 /** Tamanho da foto, em que os cantos da tela são medidos, e o da página que vai na tela. */
 const FOTO = 1700;
 const PAGINA = [800, 600] as const;
+/** Quanto o dedo anda, em px, antes de um toque na tela virar giro. */
+const LIMIAR = 8;
 
 type Ponto = readonly [number, number];
 type Quadro = readonly [Ponto, Ponto, Ponto, Ponto];
@@ -101,6 +103,7 @@ export function montarComputador(parado: () => boolean) {
   const maquina = secao.querySelector<HTMLElement>('.maquina')!;
   const foto = maquina.querySelector<HTMLImageElement>(':scope > img')!;
   const site = secao.querySelector<HTMLElement>('.site')!;
+  const lente = secao.querySelector<HTMLElement>('.lente')!;
   const controle = secao.querySelector<HTMLInputElement>('#giro')!;
 
   // --- Giro ---
@@ -132,6 +135,9 @@ export function montarComputador(parado: () => boolean) {
     }
     const tela = cantos(mostrado);
     site.style.visibility = tela ? '' : 'hidden';
+    // De costas ou dentro do túnel, os controles da tela saem do foco.
+    const fora = !tela || entrada > 0;
+    if (lente.inert !== fora) lente.inert = fora;
     if (tela) {
       const [w, h] = PAGINA;
       site.style.transform = css(vezes(doQuadrado(tela), [1 / w, 0, 0, 0, 1 / h, 0, 0, 0, 1]));
@@ -179,7 +185,8 @@ export function montarComputador(parado: () => boolean) {
       ).onfinish = () => onda.remove();
     }
     for (const parte of site.children)
-      if (!parte.classList.contains('onda'))
+      // Os controles ficam parados, para o próximo toque acertar o alvo.
+      if (!parte.matches('.onda, .uso, .fecho'))
         parte.animate([{ scale: 1 }, { scale: 1.035, offset: 0.3 }, { scale: 1 }], {
           duration: 520,
           easing: 'ease-out',
@@ -193,6 +200,9 @@ export function montarComputador(parado: () => boolean) {
   let antesT = 0;
   let velocidade = 0;
   let rodado = 0;
+  /** Onde o toque na tela começou. Até passar do limiar, ele ainda é um toque no site. */
+  let toque: Ponto | null = null;
+  let arrastou = false;
   const rodar = (graus: number) => {
     giro += graus;
     rodado += Math.abs(graus);
@@ -219,14 +229,25 @@ export function montarComputador(parado: () => boolean) {
     baixar();
     cancelAnimationFrame(inercia);
     ponteiro = evento.pointerId;
-    pc.setPointerCapture(ponteiro);
+    arrastou = false;
+    const ponto = noSite(evento);
+    // Com a captura já aqui, o clique iria para o computador, e não para o botão tocado.
+    toque = ponto && [evento.clientX, evento.clientY];
+    if (!toque) pc.setPointerCapture(ponteiro);
     antesX = evento.clientX;
     antesT = evento.timeStamp;
     velocidade = rodado = 0;
-    pulsar(...(noSite(evento) ?? []));
+    pulsar(...(ponto ?? []));
   });
-  pc.addEventListener('pointermove', (evento) => {
+  // Na janela, porque um movimento rápido sai do computador antes da captura.
+  addEventListener('pointermove', (evento) => {
     if (evento.pointerId !== ponteiro) return;
+    if (toque) {
+      if (Math.hypot(evento.clientX - toque[0], evento.clientY - toque[1]) < LIMIAR) return;
+      toque = null;
+      arrastou = true;
+      pc.setPointerCapture(ponteiro);
+    }
     // Uma largura do computador vale meia volta.
     const graus = (-(evento.clientX - antesX) / pc.clientWidth) * 200;
     const tempo = Math.max(1, evento.timeStamp - antesT);
@@ -238,6 +259,12 @@ export function montarComputador(parado: () => boolean) {
   const soltar = (evento: PointerEvent) => {
     if (evento.pointerId !== ponteiro) return;
     ponteiro = -1;
+    // O clique que vem logo depois de um arraste não aciona nada; os seguintes, sim.
+    setTimeout(() => (arrastou = false));
+    if (toque) {
+      toque = null;
+      return;
+    }
     if (parado() || evento.timeStamp - antesT > 80) return;
     let antes = 0;
     const seguir = (agora: number) => {
@@ -250,8 +277,17 @@ export function montarComputador(parado: () => boolean) {
     };
     inercia = requestAnimationFrame(seguir);
   };
-  pc.addEventListener('pointerup', soltar);
-  pc.addEventListener('pointercancel', soltar);
+  addEventListener('pointerup', soltar);
+  addEventListener('pointercancel', soltar);
+  pc.addEventListener(
+    'click',
+    (evento) => {
+      if (!arrastou) return;
+      evento.preventDefault();
+      evento.stopPropagation();
+    },
+    true,
+  );
 
   controle.addEventListener('input', () => {
     baixar();
@@ -396,4 +432,8 @@ export function montarComputador(parado: () => boolean) {
   });
   girar();
   medir();
+  // Se o módulo não chegar, a tela continua como ilustração.
+  void import('./landing-tela.ts')
+    .then((modulo) => modulo.montarTela(secao, parado))
+    .catch(() => {});
 }

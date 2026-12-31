@@ -1,0 +1,384 @@
+/* Site em uso dentro do computador (landing-tela.ts). A página tem 800 × 600 e, no celular, encolhe
+   para cerca de 22%: 116 unidades de altura dão os 24 px reais de um alvo de toque. */
+.maquina > :is(img, canvas),
+.onda {
+  pointer-events: none;
+}
+
+.vivo {
+  --alvo: 116px;
+  --cor: var(--tinta);
+  --papel: var(--branco);
+
+  & .foto {
+    background: none;
+  }
+
+  & .foto img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 86% 100%;
+  }
+
+  & strong {
+    padding-top: 12px;
+    font-size: 68px;
+  }
+
+  & .barra b {
+    font-size: 38px;
+  }
+
+  & .estado {
+    flex: none;
+    font-size: 38px;
+  }
+
+  /* Acima da onda do pulso: a resposta ao toque se lê na hora. */
+  & :is(.uso, .fecho) {
+    z-index: 3;
+  }
+
+  & .uso {
+    position: absolute;
+    inset: 0;
+  }
+
+  & [hidden] {
+    display: none !important;
+  }
+
+  & :is(button, a) {
+    display: grid;
+    place-content: center;
+    min-width: var(--alvo);
+    height: var(--alvo);
+    margin: 0;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 30px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 44px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-align: center;
+    text-decoration: none;
+    text-shadow: none;
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  & :focus-visible {
+    outline: 9px solid var(--cor);
+    outline-offset: 5px;
+    box-shadow: 0 0 0 5px var(--papel);
+  }
+
+  & .principal {
+    margin-left: auto;
+    padding: 0 34px;
+    background: var(--cor);
+    color: var(--papel);
+  }
+
+  & .outro {
+    background: #e9e6dc;
+    color: var(--tinta);
+  }
+
+  & [aria-pressed='true'] {
+    background: var(--tinta);
+    color: var(--branco);
+  }
+
+  & .doca {
+    position: absolute;
+    inset: auto 28px 26px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  & .trilho {
+    display: flex;
+    border-radius: 30px;
+    background: var(--branco);
+
+    & button {
+      flex: 1;
+      padding: 0 14px;
+    }
+  }
+
+  /* Fim: a escolha e o convite. */
+  & .fecho {
+    position: absolute;
+    inset: auto 22px 22px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px 16px;
+    padding: 30px 26px 26px;
+    border-radius: 44px;
+    background: var(--branco);
+    color: var(--tinta);
+    text-shadow: none;
+
+    & p {
+      grid-column: 1 / -1;
+      padding: 0 8px;
+      outline: 0;
+      box-shadow: none;
+    }
+
+    & b,
+    & p span {
+      display: block;
+    }
+
+    & b {
+      font-size: 62px;
+      font-weight: var(--cd-font-weight-ultrabold);
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+    }
+
+    & p span {
+      margin-top: 8px;
+      font-size: 38px;
+      line-height: 1.2;
+    }
+
+    & :is(a, button) {
+      --cor: var(--tinta);
+      --papel: var(--branco);
+
+      height: 130px;
+    }
+
+    & .mandar {
+      background: var(--amarelo);
+    }
+  }
+
+  &.pronto strong {
+    display: none;
+  }
+
+  & .aviso {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Obra: a laje no meio e uma peça por toque. */
+.tela:has([value='obra']:checked) .vivo {
+  & .foto {
+    inset: 156px 84px auto;
+    height: 296px;
+    background: none;
+  }
+
+  &.pronto .foto {
+    inset: 12px 200px auto;
+    height: 250px;
+  }
+
+  & .foto img {
+    object-fit: contain;
+    object-position: 50%;
+  }
+
+  & .doca .outro {
+    font-size: 64px;
+  }
+
+  & .outro:disabled {
+    visibility: hidden;
+  }
+}
+
+.passos {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+
+  & span {
+    flex: 1;
+    height: 14px;
+    border-radius: 7px;
+    background: #d9d5c8;
+  }
+
+  & .on {
+    background: #b4532c;
+  }
+}
+
+/* Imóvel: a hora troca a luz da foto inteira. */
+.tela:has([value='imovel']:checked) .vivo .foto {
+  background: none;
+}
+
+.legenda {
+  position: absolute;
+  bottom: 158px;
+  left: 28px;
+  padding: 10px 24px;
+  border-radius: 30px;
+  background: var(--branco);
+  font-size: 36px;
+  line-height: 1.2;
+}
+
+/* Produto: a chave acende a luminária, e a cor muda a luz. */
+.tela:has([value='loja']:checked) .vivo {
+  --cor: var(--branco);
+  --papel: var(--tinta);
+
+  & .foto {
+    transition: filter 0.5s;
+  }
+
+  &[data-luz='rosa'] .foto {
+    filter: hue-rotate(-52deg);
+  }
+
+  &[data-luz='verde'] .foto {
+    filter: hue-rotate(62deg);
+  }
+
+  &.apagada .foto {
+    filter: brightness(0.42) saturate(0.55);
+  }
+
+  /* A luminária sobe para não ficar atrás do cartão do fim. */
+  &.pronto .foto {
+    transform: scale(1.1) translate(4%, -13%);
+  }
+
+  & .chave {
+    position: absolute;
+    top: 318px;
+    left: 28px;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 20px;
+    padding: 0 26px 0 30px;
+    background: #fff;
+    color: var(--tinta);
+
+    &::after {
+      content: '';
+      width: 100px;
+      height: 58px;
+      border-radius: 29px;
+      background: radial-gradient(circle at 29px, #fff 21px, #0000 22px) #6b6a63;
+    }
+
+    &[aria-checked='true']::after {
+      background: radial-gradient(circle at 71px, var(--tinta) 21px, #0000 22px) var(--amarelo);
+    }
+  }
+}
+
+.cores {
+  display: flex;
+  gap: 14px;
+}
+
+.vivo .cor {
+  border: 9px solid #0000;
+  border-radius: 50%;
+  background: var(--luz) padding-box;
+
+  &[aria-pressed='true'] {
+    border-color: var(--branco);
+    background: var(--luz) content-box;
+    padding: 9px;
+  }
+}
+
+.cor--0 {
+  --luz: #f59a23;
+}
+
+.cor--1 {
+  --luz: #f0608f;
+}
+
+.cor--2 {
+  --luz: #58b947;
+}
+
+/* Serviço: dia em cima, hora embaixo. */
+.marcacao {
+  position: absolute;
+  inset: 188px 28px auto;
+  display: grid;
+  gap: 14px;
+}
+
+.vivo .horas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+
+  & button {
+    background: #fbe7d6;
+  }
+
+  & [aria-pressed='true'] {
+    background: var(--tinta);
+  }
+
+  & :disabled {
+    background: none;
+    color: #6d5a4c;
+    text-decoration: line-through;
+    cursor: default;
+  }
+}
+
+.vivo .marcacao + .doca .principal {
+  flex: 1;
+
+  &:disabled {
+    background: #17181414;
+    color: #5b4a3d;
+    cursor: default;
+  }
+}
+
+.tela:has([value='servico']:checked) .fecho b {
+  font-size: 96px;
+}
+
+/* No celular, o link do fim precisa de 44 px reais. */
+@media (max-width: 860px) {
+  .vivo .fecho :is(a, button) {
+    height: 206px;
+  }
+
+  .vivo .fecho .mandar {
+    font-size: 50px;
+    white-space: normal;
+  }
+
+  .tela:has([value='obra']:checked) .vivo.pronto .foto {
+    height: 176px;
+  }
+}
+
+.economia .vivo * {
+  transition: none !important;
+}

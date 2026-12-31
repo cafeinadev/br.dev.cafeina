@@ -1,4 +1,5 @@
 @import '../../src/shared/tokens.css';
+@import './landing-tela.css';
 
 :root {
   --amarelo: var(--cd-color-brand-energy);
