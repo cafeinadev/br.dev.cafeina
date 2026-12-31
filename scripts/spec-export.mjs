@@ -28,7 +28,7 @@ export function buildSpecBlock(root = ROOT) {
     raw: landingRoute.htmlCss.rawBytes,
     gzip: landingRoute.htmlCss.gzipBytes,
   };
-  const { scene3d, modelBytes } = manifest.bundles;
+  const { scene3d, modelBytes, scrollScene } = manifest.bundles;
   // Sub-rotas do Lab com teto de JS inicial abaixo do comum (hoje só /lab/showcase/).
   const tighter = manifest.apps['creative-lab'].routes.filter(
     (route) =>
@@ -65,6 +65,7 @@ export function buildSpecBlock(root = ROOT) {
     '- **Tetos próprios:** cenas 3D, workers, métrica de campo, Three.js, Rive e Basis Universal têm o limite de cada arquivo em `bundles`, no [`routes.json`](routes.json).',
     '- **Proibidos no JS inicial de qualquer rota:** os módulos de `bundles.forbiddenInitialModules`, no [`routes.json`](routes.json).',
     `- **Foto:** até ${kib(MAX_PHOTO_BYTES)}, também na landing.`,
+    `- **Abertura da landing por rolagem:** ${scrollScene.frames} quadros e até ${kb(scrollScene.totalBytes)} por formato de tela, e só um formato é baixado.`,
     `- **Vídeo:** até ${kib(MAX_VIDEO_BYTES)}.`,
     `- **SVG:** até ${kib(MAX_SVG_BYTES)}.`,
     `- **Modelo \`.glb\`:** até ${kib(modelBytes)}.`,

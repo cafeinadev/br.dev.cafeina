@@ -25,7 +25,7 @@
             "cls": 0.1,
             "inpMs": 200
           },
-          "note": "Paridade 0-JS obrigatória (Sprint 4.0); micro-bootstrapper <= 3,5 kB para ilha sob demanda (#prototipador); Three.js/GSAP/Rive/WASM proibidos."
+          "note": "Paridade 0-JS obrigatória; micro-bootstrapper <= 3,5 kB para a abertura por rolagem e as demonstrações; Three.js/GSAP/Rive/WASM proibidos."
         }
       ]
     },
@@ -355,6 +355,11 @@
     }
   },
   "bundles": {
+    "scrollScene": {
+      "folders": ["apps/landing/media/cena-deitada", "apps/landing/media/cena-em-pe"],
+      "frames": 64,
+      "totalBytes": 2200000
+    },
     "lazyModule": {
       "rawBytes": 25000,
       "gzipBytes": 9000

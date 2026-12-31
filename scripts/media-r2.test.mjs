@@ -18,7 +18,7 @@ test('manifesto R2 de vídeos é válido e bate com os arquivos locais', () => {
   assert.deepEqual(errors, []);
   assert.equal(manifest.bucket, 'cafeina-media');
   assert.equal(manifest.publicOrigin, 'https://media.cafeina.dev.br');
-  assert.equal(manifest.videos.length, 9);
+  assert.equal(manifest.videos.length, 10);
   for (const video of manifest.videos) {
     assert.equal(video.key, expectedKey(video));
     assert.equal(video.url, `${manifest.publicOrigin}/${video.key}`);

@@ -22,6 +22,7 @@ const {
   basisRuntime,
   modelBytes,
   optInVendorPrefixes,
+  scrollScene,
 } = manifest.bundles;
 const FORBIDDEN_INITIAL_MODULES = manifest.bundles.forbiddenInitialModules;
 const labHub = manifest.integration.find(
@@ -267,7 +268,7 @@ if (
 )
   throw new Error('Transcoder local KTX2 ausente (JS ou WASM).');
 
-// Landing (Sprint 4.0): paridade 0-JS + micro-bootstrapper sob demanda e imagens dentro do teto de mídia.
+// Landing: paridade 0-JS + micro-bootstrapper sob demanda e imagens dentro do teto de mídia.
 const LANDING_ROOT = resolve('dist/landing');
 const landingRoute = manifest.apps.landing.routes.find((route) => route.path === '/');
 const LANDING_BUDGET = {
@@ -358,6 +359,27 @@ if (existsSync(landingAssetsDir)) {
   }
 }
 
+// Abertura por rolagem: duas sequências de quadros, e o visitante baixa só a do formato da tela.
+const sceneLines = [];
+for (const folder of scrollScene.folders) {
+  const frames = readdirSync(resolve(folder)).filter((name) => name.endsWith('.webp'));
+  const sizes = frames.map((name) => statSync(resolve(folder, name)).size);
+  const bytes = sizes.reduce((sum, size) => sum + size, 0);
+  if (
+    frames.length !== scrollScene.frames ||
+    bytes > scrollScene.totalBytes ||
+    Math.max(...sizes) > MAX_PHOTO_BYTES
+  ) {
+    console.error(
+      `Cena por rolagem fora do limite em ${folder}: ${frames.length} quadros, ${bytes} B, maior com ${Math.max(...sizes)} B (limite ${scrollScene.frames} quadros, ${scrollScene.totalBytes} B e ${MAX_PHOTO_BYTES} B por quadro).`,
+    );
+    process.exit(1);
+  }
+  sceneLines.push(
+    `  - ${folder}: ${frames.length} quadros, ${formatKb(bytes)} (${Math.round((bytes / scrollScene.totalBytes) * 100)}% do limite)`,
+  );
+}
+
 const landingImages = new Set();
 for (const match of landingHtml.toString('utf8').matchAll(/(?:src|srcset|poster)="([^"]+)"/g)) {
   for (const candidate of match[1].split(',')) {
@@ -385,6 +407,8 @@ for (const url of landingImages) {
 reportLines.push(
   `Landing (/): ${formatKb(landingRaw)} raw (${Math.round((landingRaw / LANDING_BUDGET.maxRaw) * 100)}% do limite) | ${formatKb(landingGzip)} gzip (${Math.round((landingGzip / LANDING_BUDGET.maxGzip) * 100)}%) | initJS ${formatKb(landingJsRaw)} (${formatKb(landingJsGzip)} gzip) | ${landingImages.size} imagens, ${formatKb(landingImageBytes)} (cada uma ≤ ${PHOTO_LIMIT})`,
 );
+
+reportLines.push('Abertura da landing por rolagem (só uma é baixada):', ...sceneLines);
 
 // Web Vitals (#53): o routes.json só carrega se toda rota tiver os três limites, nenhum acima do
 // padrão "bom" (webVitalsCeiling).

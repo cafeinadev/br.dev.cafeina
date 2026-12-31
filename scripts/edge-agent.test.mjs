@@ -57,12 +57,11 @@ test('markdownForPath devolve conteúdo estruturado para as 6 rotas principais',
   assert.equal(markdownForPath('/rota-inexistente/'), null);
 
   const rootMd = markdownForPath('/');
-  assert.match(rootMd, /Vaca Roxa/);
   assert.match(rootMd, /Mega Equipamentos/);
   assert.match(rootMd, /https:\/\/megaequip\.com\.br/);
-  assert.match(rootMd, /#prototipador/);
-  assert.match(rootMd, /Canvas 2D/);
-  assert.match(rootMd, /PDF A4/);
+  assert.match(rootMd, /Recife Outlet/);
+  assert.match(rootMd, /R\$ 3\.200/);
+  assert.doesNotMatch(rootMd, /prototipador/i);
 
   const res = createMarkdownResponse(markdownForPath('/lab/laje/'));
   assert.equal(res.status, 200);
@@ -358,10 +357,9 @@ test('public/openapi.json é OpenAPI 3.1 válido e espelha limites de blueprint 
   assert.ok(Array.isArray(spec['x-chatgpt-business']?.setupSteps));
   assert.ok(spec['x-chatgpt-business'].setupSteps.length >= 3);
 
-  // Landing 4.0 prototyper metadata.
-  assert.equal(spec['x-landing-prototyper']?.featuredCase?.url, 'https://megaequip.com.br');
-  assert.match(spec['x-landing-prototyper']?.url ?? '', /#prototipador/);
-  assert.match(spec.info.description, /Mega Equipamentos/);
+  // O prototipador saiu da landing: a especificação não anuncia mais o que a página não tem.
+  assert.equal(spec['x-landing-prototyper'], undefined);
+  assert.doesNotMatch(spec.info.description, /prototipador/i);
 
   // Templates Schema.org em openapi.json batem com o helper.
   const templates = buildSchemaOrgTemplates();
