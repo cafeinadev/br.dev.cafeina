@@ -161,6 +161,7 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 - **Proibidos no JS inicial de qualquer rota:** os módulos de `bundles.forbiddenInitialModules`, no [`routes.json`](routes.json).
 - **Foto:** até 90 KiB, também na landing.
 - **Cenas da landing por rolagem (abertura e laje):** 64 quadros e até 2.200 kB por sequência. Da abertura, só o formato da tela é baixado, e a laje só vem quando a seção se aproxima.
+- **Computador da landing em 360°:** 96 quadros e até 1.800 kB, baixados quando a seção se aproxima.
 - **Vídeo:** até 2.048 KiB.
 - **SVG:** até 32 KiB.
 - **Modelo `.glb`:** até 3.072 KiB.
