@@ -4,7 +4,7 @@
 
 O café ocupa o primeiro plano. Atrás do apresentador, a garra branca se recorta contra as telas escuras. O reflexo da ponte no rio ainda aparece pela janela quando as luzes internas já estão acesas. Essa passagem do café à oficina deve funcionar com uma única disposição do mobiliário.
 
-[Estudo dimensional · CS02](CS02.md) · [Pranchas e memorial · CS03](CS03.md)
+[Estudo dimensional · CS02](CS02.md) · [Pranchas e memorial · CS03](CS03.md) · [Volume e câmeras · CS04](CS04.md)
 
 ## Implantação
 

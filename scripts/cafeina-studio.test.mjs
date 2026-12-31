@@ -81,7 +81,7 @@ test('CS03 · a proposta para C traz o jardim para a direita, com a base do bra�
     posicao: [x, y],
     dimensoes: [a, b],
   } = spec.pecas.jardim;
-  for (const camera of [spec.cameras.C, spec.ensaioC]) {
+  for (const camera of [spec.camerasCS03.C, spec.ensaioC, spec.cameras.C]) {
     const [cx, cy] = camera.posicao;
     const angle = ([u, v]) => (Math.atan2(u - cx, v - cy) * 180) / Math.PI;
     const offset = (p) => angle(p) - angle(camera.alvo);
@@ -91,10 +91,15 @@ test('CS03 · a proposta para C traz o jardim para a direita, com a base do bra�
       [x, y + b],
       [x + a, y + b],
     ].map(offset);
-    assert.deepEqual(camera.alvo.slice(0, 2), spec.braco.peca);
+    if (camera !== spec.cameras.C) assert.deepEqual(camera.alvo.slice(0, 2), spec.braco.peca);
+    assert.ok(Math.abs(offset(spec.braco.peca)) < camera.abertura / 2);
     assert.ok(Math.abs(offset(spec.braco.base)) < camera.abertura / 2);
-    if (camera === spec.cameras.C) assert.ok(Math.max(...corners) < 0);
-    else assert.ok(Math.min(...corners) > 0 && Math.max(...corners) < camera.abertura / 2);
+    if (camera === spec.camerasCS03.C) assert.ok(Math.max(...corners) < 0);
+    else
+      assert.ok(
+        Math.min(...corners) > offset(spec.braco.peca) &&
+          Math.max(...corners) < camera.abertura / 2,
+      );
   }
 });
 
@@ -119,4 +124,65 @@ test('CS03 · duas gerações limpas reproduzem as oito pranchas e as cinco orig
       );
     }
   }
+});
+
+test('CS04 · as reservas de câmera deixam livres a circulação e o alcance do braço', () => {
+  const { escada, braco, apresentador, secaoPilar, pecas } = spec;
+  const patamar = spec.profundidade - spec.mezanino.profundidade;
+  const lance = (escada.espelhos - 1) * escada.piso;
+  const radius = apresentador.diametro / 2;
+  const axis = [...braco.base, 0, 0];
+  const host = [...apresentador.posicao.slice(0, 2), 0, 0];
+  // Retângulos em planta [x, y, largura, profundidade], incluindo segmentos e pontos.
+  const distance = ([x, y, w, h], [a, b, u, v]) =>
+    Math.hypot(Math.max(0, a - x - w, x - a - u), Math.max(0, b - y - h, y - b - v));
+  const centered = ([x, y], size) => [x - size / 2, y - size / 2, size, size];
+  const footprint = ({ posicao, dimensoes }) => [...posicao.slice(0, 2), ...dimensoes.slice(0, 2)];
+  const workshop = footprint(pecas.robotica);
+  const blocks = [
+    workshop,
+    ...Object.values(pecas)
+      .filter((p) => p.posicao[2] === 0 && p !== pecas.robotica)
+      .map(footprint),
+    ...spec.pilares.map((p) => centered(p, secaoPilar)),
+    ...Object.values(spec.cameras).map(({ posicao }) => centered(posicao, 1)),
+  ];
+  const stairs = [escada.x, patamar - lance, escada.largura, lance];
+  for (const [i, block] of blocks.entries()) {
+    const [x, y, w, h] = block;
+    assert.ok(x >= 0 && y >= 0 && x + w <= spec.largura && y + h <= spec.profundidade);
+    for (const other of [...blocks.slice(i + 1), stairs]) assert.ok(distance(block, other) > 0);
+    assert.ok(distance(block, host) > radius);
+    if (block !== workshop) assert.ok(distance(block, axis) > braco.raio);
+  }
+  assert.equal(distance(workshop, axis), 0);
+  assert.ok(distance(axis, [...braco.peca, 0, 0]) <= braco.raio);
+  assert.ok(distance(axis, host) > braco.raio + radius);
+  assert.equal(pecas.robotica.posicao[1] - pecas.cafe.posicao[1] - pecas.cafe.dimensoes[1], 3);
+  assert.deepEqual(spec.percursos.escada.at(-1), [escada.x + escada.largura / 2, patamar]);
+  // Na subida, o percurso passa entre os dois corrimãos.
+  for (const edge of [escada.x + 0.04, escada.x + escada.largura - 0.04])
+    blocks.push([edge - 0.028, patamar - lance, 0.056, lance]);
+  let min = Infinity;
+  for (const route of Object.values(spec.percursos)) {
+    for (let i = 1; i < route.length; i++) {
+      const [x, y] = route[i - 1],
+        [u, v] = route[i];
+      assert.ok(x === u || y === v);
+      const segment = [Math.min(x, u), Math.min(y, v), Math.abs(x - u), Math.abs(y - v)];
+      min = Math.min(
+        min,
+        x,
+        u,
+        y,
+        v,
+        spec.largura - Math.max(x, u),
+        spec.profundidade - Math.max(y, v),
+        distance(segment, axis) - braco.raio,
+        distance(segment, host) - radius,
+        ...blocks.map((block) => distance(segment, block)),
+      );
+    }
+  }
+  assert.ok(min - radius >= 0.1 - 1e-8, 'Folga mínima de 10 cm ao longo do trajeto');
 });

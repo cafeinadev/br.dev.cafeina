@@ -59,7 +59,7 @@ export function dim(x, y, length, value, vertical = false) {
   const d = `translate(${n(x)} ${n(y)})${vertical ? ' rotate(-90)' : ''}`;
   return `<g transform="${d}">${line(0, 0, length, 0, 'dim')}${[0, length].map((p) => line(p - 5, 5, p + 5, -5, 'dim')).join('')}${mid(length / 2, -9, fmt(value), 'measure halo')}</g>`;
 }
-export function sheet(id, title, desc, scale, axes, content) {
+export function sheet(id, title, desc, scale, axes, content, revision = 'CS03     ·     0.2') {
   const bar = scale
     ? repeat(4, (i) => rect(72 + i * scale, 1142, scale, 9, i % 2 === 0 ? 'filled' : 'dim')) +
       text(72, 1177, '0', 'sub') +
@@ -74,7 +74,7 @@ export function sheet(id, title, desc, scale, axes, content) {
 <pattern id="trama" width="11" height="11" patternUnits="userSpaceOnUse"><path class="thin" d="M0 11L11 0"/></pattern>
 </defs>
 ${rect(0, 0, 1600, 1200, 'paper')}
-${text(70, 55, 'CAFEÍNA STUDIO    /    CS03     ·     0.2', 'kicker')}
+${text(70, 55, 'CAFEÍNA STUDIO    /    ' + revision, 'kicker')}
 ${text(70, 111, title, 'title')}
 ${text(1530, 56, 'CENOGRAFIA VIRTUAL', 'sub', 'end')}
 ${text(1530, 109, id + '    /    08', 'h', 'end')}

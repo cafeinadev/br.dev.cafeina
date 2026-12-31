@@ -128,6 +128,18 @@ function floor(s, map = false) {
     line(X(0) + 6, Y(j.y), X(0) + 6, Y(j.y + j.largura), 'yellow'),
     line(X(0), Y(deck), X(s.escada.x), Y(deck), 'dash'),
     stairPlan(s, X(s.escada.x), Y(deck), k),
+    layer(
+      'pilares',
+      s.pilares.map(([x, y]) =>
+        rect(
+          X(x - s.secaoPilar / 2),
+          Y(y + s.secaoPilar / 2),
+          s.secaoPilar * k,
+          s.secaoPilar * k,
+          'hatch',
+        ),
+      ),
+    ),
   ];
   const objects = [],
     labels = [],
@@ -194,7 +206,7 @@ function floor(s, map = false) {
         200,
         'PISO    /    ±0,00',
         xy([w, d]) + ' m    ·    ' + fmt(w * d) + ' m²',
-        'Janela para o rio à esquerda. Entrada na base.',
+        'Janela à esquerda. Pilares hachurados de ' + fmt(s.secaoPilar) + ' m de lado.',
       ),
       ...info,
       note(
@@ -239,8 +251,8 @@ function floor(s, map = false) {
         936,
         'REVISÃO    /    CS04',
         'Cruzes indicam luzes. Os círculos vazios marcam alvos.',
-        'Em C, o jardim aparece à esquerda da peça.',
-        'Testar a segunda posição prevista no memorial.',
+        'Em C, a garra e o cabo ficam dentro do quadro.',
+        'O jardim aparece à direita da peça. Sensor horizontal de ' + s.sensorHorizontalMm + ' mm.',
       ),
     );
   }
@@ -253,6 +265,7 @@ function floor(s, map = false) {
     k,
     axes,
     parts,
+    'CS04     ·     0.3',
   );
 }
 
@@ -598,6 +611,14 @@ function sections(s) {
     out.push(
       rect(X(left), Z(m.nivel), (span - left) * k, m.espessura * k, across ? 'solid' : 'hatch'),
     );
+    for (const [index, center] of s.pilares.entries()) {
+      // Os dois cortes olham para o fundo (+Y) e para a janela (−X).
+      if (across ? center[1] < offset : center[0] > offset) continue;
+      const height = index === 0 ? h : m.nivel - m.espessura;
+      out.push(
+        rect(X(center[axis] - s.secaoPilar / 2), Z(height), s.secaoPilar * k, height * k, 'solid'),
+      );
+    }
     for (const [id, part] of Object.entries(p)) {
       const { posicao: pos, dimensoes: size } = part;
       if (pos[2] !== 0 || offset < pos[1 - axis] || offset > pos[1 - axis] + size[1 - axis])
@@ -665,6 +686,7 @@ function sections(s) {
           ' m',
       ),
     ],
+    'CS04     ·     0.3',
   );
 }
 

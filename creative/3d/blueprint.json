@@ -287,7 +287,7 @@
       "linhas": 2
     },
     "braco": { "base": [5.4, 8.75], "peca": [6.45, 8.75], "raio": 1.35 },
-    "apresentador": { "posicao": [3.65, 5.5, 0], "altura": 1.75, "diametro": 0.6 },
+    "apresentador": { "posicao": [4.64, 5.34, 0], "altura": 1.75, "diametro": 0.6 },
     "materiais": {
       "pedra": "Pedra acetinada",
       "aco": "Aço escovado",
@@ -360,6 +360,52 @@
     "cameras": {
       "A": {
         "nome": "Bancada",
+        "posicao": [5.1, 3.22, 1.55],
+        "alvo": [4.82, 5.02, 1.26],
+        "abertura": 42,
+        "formato": "9:16"
+      },
+      "B": {
+        "nome": "Geral",
+        "posicao": [6.28, 1.91, 2.18],
+        "alvo": [5.44, 8.75, 1.64],
+        "abertura": 80,
+        "formato": "16:9"
+      },
+      "C": {
+        "nome": "Oficina",
+        "posicao": [6.02, 5.8, 1.68],
+        "alvo": [6.33, 8.75, 1.46],
+        "abertura": 53,
+        "formato": "16:9"
+      }
+    },
+    "ensaioC": {
+      "nome": "Ensaio C",
+      "posicao": [6, 6, 1.5],
+      "alvo": [6.45, 8.75, 1.2],
+      "abertura": 50,
+      "formato": "16:9"
+    },
+    "luzes": {
+      "L1": { "nome": "Janela do rio", "posicao": [0, 8.5, 3.5] },
+      "L2": { "nome": "Bancada", "posicao": [3.35, 3, 3.1] },
+      "L3": { "nome": "Oficina", "posicao": [7.9, 9.8, 4.2] },
+      "L4": { "nome": "Sob o mezanino", "posicao": [5.5, 12.5, 3.3] }
+    },
+    "apoiosCafe": {
+      "barista": [5.03, 4.32],
+      "caneca": [5.24, 4.42],
+      "koar": [3.8, 4.7],
+      "chaleira": [4.1, 4.68]
+    },
+    "pilares": [
+      [2.7, 12],
+      [8.5, 17.45]
+    ],
+    "camerasCS03": {
+      "A": {
+        "nome": "Bancada",
         "posicao": [3.8, 2, 1.5],
         "alvo": [3.8, 5.5, 1.28],
         "abertura": 33,
@@ -380,18 +426,30 @@
         "formato": "16:9"
       }
     },
-    "ensaioC": {
-      "nome": "Ensaio C",
-      "posicao": [6, 6, 1.5],
-      "alvo": [6.45, 8.75, 1.2],
-      "abertura": 50,
-      "formato": "16:9"
-    },
-    "luzes": {
-      "L1": { "nome": "Janela do rio", "posicao": [0, 8.5, 3.5] },
-      "L2": { "nome": "Bancada", "posicao": [2.4, 3, 3.1] },
-      "L3": { "nome": "Oficina", "posicao": [7.9, 9.8, 4.2] },
-      "L4": { "nome": "Sob o mezanino", "posicao": [5.5, 12.5, 3.3] }
+    "sensorHorizontalMm": 36,
+    "secaoPilar": 0.5,
+    "percursos": {
+      "jardim": [
+        [6, 0.5],
+        [6, 1],
+        [1, 1],
+        [1, 6],
+        [2, 6],
+        [2, 13.5],
+        [8.6, 13.5],
+        [8.6, 16.5]
+      ],
+      "mesa": [
+        [5.5, 13.5],
+        [5.5, 15]
+      ],
+      "escada": [
+        [6, 1],
+        [9.6, 1],
+        [9.6, 5.7],
+        [11.2, 5.7],
+        [11.2, 12]
+      ]
     }
   }
 }

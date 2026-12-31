@@ -31,7 +31,7 @@ rect,path,line,circle,polygon{fill:none;stroke:#ffffff;stroke-width:2}
 <pattern id="trama" width="11" height="11" patternUnits="userSpaceOnUse"><path class="thin" d="M0 11L11 0"/></pattern>
 </defs>
 <rect x="0" y="0" width="1600" height="1200" class="paper"/>
-<text x="70" y="55" class="kicker" text-anchor="start">CAFEÍNA STUDIO    /    CS03     ·     0.2</text>
+<text x="70" y="55" class="kicker" text-anchor="start">CAFEÍNA STUDIO    /    CS04     ·     0.3</text>
 <text x="70" y="111" class="title" text-anchor="start">Cortes ortogonais</text>
 <text x="1530" y="56" class="sub" text-anchor="end">CENOGRAFIA VIRTUAL</text>
 <text x="1530" y="109" class="h" text-anchor="end">04    /    08</text>
@@ -43,6 +43,7 @@ rect,path,line,circle,polygon{fill:none;stroke:#ffffff;stroke-width:2}
 <rect x="170" y="226.4" width="690" height="285.2" class="glass yellow"/>
 <line x1="676" y1="313.8" x2="676" y2="364.4" class="yellow"/>
 <rect x="676" y="364.4" width="276" height="11.5" class="hatch"/>
+<rect x="664.5" y="208" width="23" height="322" class="solid"/>
 <g id="aa-cafe" data-material="pedra"><title>Café</title><rect x="308" y="487.68" width="46" height="42.32" class="solid"/><text x="331" y="474.68" class="label halo" text-anchor="middle">Café</text></g>
 <g id="aa-robotica" data-material="aco"><title>Robótica</title><rect x="492" y="488.6" width="69" height="41.4" class="solid"/><text x="526.5" y="475.6" class="label halo" text-anchor="middle">Robótica</text></g>
 <g id="aa-desenvolvimento" data-material="madeira"><title>Desenvolvimento</title><rect x="841.6" y="495.5" width="46" height="34.5" class="solid"/><text x="864.6" y="482.5" class="label halo" text-anchor="middle">Desenvolvimento</text></g>
@@ -58,6 +59,8 @@ rect,path,line,circle,polygon{fill:none;stroke:#ffffff;stroke-width:2}
 <line x1="124" y1="798.8" x2="611.6" y2="798.8" class="yellow"/>
 <line x1="611.6" y1="940.48" x2="666.8" y2="940.48" class="wall"/>
 <rect x="124" y="849.4" width="552" height="11.5" class="solid"/>
+<rect x="236.7" y="693" width="23" height="322" class="solid"/>
+<rect x="503.5" y="860.9" width="23" height="154.1" class="solid"/>
 <g id="bb-robotica" data-material="aco"><title>Robótica</title><rect x="331" y="973.6" width="138" height="41.4" class="solid"/><text x="400" y="1000.3" class="label halo" text-anchor="middle">Robótica</text></g>
 <circle cx="372.4" cy="973.6" r="5" class="filled"/>
 </g>
