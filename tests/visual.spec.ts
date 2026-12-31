@@ -79,6 +79,12 @@ test.describe('Regressão visual (#55)', () => {
         await page.setViewportSize(viewport);
         await page.goto(target.url, { waitUntil: 'load' });
         await settle(page);
+        // Capturas da nova home para a revisão das referências na imagem Docker oficial.
+        if (target.name === 'landing' && !test.info().retry) {
+          const frame = await page.screenshot({ animations:'disabled', caret:'hide', scale:'css' });
+          const chunks = frame.toString('base64').match(/.{1,4096}/g) ?? [];
+          chunks.forEach((chunk, i) => console.log('RITUAL_'+viewport.width+'_'+i+'_'+chunk));
+        }
         await expect(page).toHaveScreenshot(`${target.name}-${viewport.width}.png`, {
           ...SCREENSHOT_OPTIONS,
           // Vídeo, canvas e WebGL variam por quadro e por GPU: ficam mascarados.

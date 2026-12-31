@@ -100,46 +100,6 @@
                 }
               ]
             }
-          },
-          {
-            "@type": "CreativeWork",
-            "@id": "https://cafeina.dev.br/#case-commerce",
-            "name": "Commerce Studio",
-            "description": "Configurador de escopo, simulador de ROI e teatro de cases para compradores B2B, sem backend.",
-            "url": "https://lab.cafeina.dev.br/commerce/",
-            "inLanguage": "pt-BR",
-            "creator": { "@id": "https://cafeina.dev.br/#person" },
-            "image": "https://cafeina.dev.br/brand/ingest/commerce-configurador-1344.webp"
-          },
-          {
-            "@type": "CreativeWork",
-            "@id": "https://cafeina.dev.br/#case-ai-studio",
-            "name": "AI Studio",
-            "description": "Direção de arte para ImageGen, Nano Banana Pro e Veo 3.1 com revisão por lupa 2,5× e histograma de luminância.",
-            "url": "https://lab.cafeina.dev.br/ai-studio/",
-            "inLanguage": "pt-BR",
-            "creator": { "@id": "https://cafeina.dev.br/#person" },
-            "image": "https://cafeina.dev.br/brand/ingest/ai-studio-inspetor-1344.webp"
-          },
-          {
-            "@type": "CreativeWork",
-            "@id": "https://cafeina.dev.br/#case-real-estate",
-            "name": "Vertical imobiliária",
-            "description": "Busca com mapa por região de Pernambuco e ficha de lançamento com plantas, maquete 3D e estudo de sol nas varandas, com dados fictícios.",
-            "url": "https://lab.cafeina.dev.br/real-estate/",
-            "inLanguage": "pt-BR",
-            "creator": { "@id": "https://cafeina.dev.br/#person" },
-            "image": "https://cafeina.dev.br/brand/case-real-estate/real-estate-predio-960.webp"
-          },
-          {
-            "@type": "CreativeWork",
-            "@id": "https://cafeina.dev.br/#luz-de-estudio",
-            "name": "Luz de estúdio",
-            "description": "Fotografia com IA para uma landing page de produto: plano aberto e plano de detalhe de uma luminária de vidro âmbar.",
-            "url": "https://cafeina.dev.br/#luz-de-estudio",
-            "inLanguage": "pt-BR",
-            "creator": { "@id": "https://cafeina.dev.br/#person" },
-            "image": "https://cafeina.dev.br/brand/portfolio/luz-de-estudio-1056.webp"
           }
         ]
       }
@@ -165,17 +125,8 @@
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-
-    <div class="page">
-      <div class="atmosphere" aria-hidden="true">
-        <span class="atmosphere__glow atmosphere__glow--a"></span>
-        <span class="atmosphere__glow atmosphere__glow--b"></span>
-        <span class="atmosphere__grid"></span>
-      </div>
-
-      <header class="header">
-        <div class="header__inner">
-          <a class="header__brand" href="/" aria-label="Cafeína Dev, início">
+    <header class="top">
+      <a class="header__brand" href="#faisca" aria-label="Cafeína Dev, início">
             <img
               src="/brand/logo-horizontal-branco-168.webp"
               srcset="
@@ -187,967 +138,142 @@
               width="168"
               height="26"
             />
-          </a>
-          <nav class="nav" aria-label="Seções da página">
-            <a href="#portfolio">Portfólio</a>
-            <a href="#metodo">Como trabalho</a>
-            <a href="#velocidade">Velocidade</a>
-            <a href="#sobre">Sobre mim</a>
-            <a href="#contato">Contato</a>
-            <a href="#canais">Canais</a>
-          </nav>
-          <a
-            class="btn btn--primary btn--sm header__cta"
-            href="https://www.linkedin.com/in/thbezerra/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Fale comigo no LinkedIn
-          </a>
+      </a>
+      <nav aria-label="Navegação principal">
+        <a href="#metodo">O ritual</a>
+        <a href="#portfolio">Projetos</a>
+        <a href="#sobre">Estúdio</a>
+      </nav>
+      <a class="talk" href="#contato" data-edge-cta>Vamos conversar <span aria-hidden="true">↗</span></a>
+    </header>
+    <main id="conteudo">
+      <section class="hero" id="faisca" aria-labelledby="titulo">
+        <div class="exposure"><img src="/brand/ritual/faisca-1344.webp" srcset="/brand/ritual/faisca-528.webp 528w, /brand/ritual/faisca-622.webp 622w, /brand/ritual/faisca-960.webp 960w, /brand/ritual/faisca-1344.webp 1344w" sizes="100vw"
+              width="1344" height="757" alt="Uma faísca dourada se abre sobre a bancada de madeira bruta." fetchpriority="high" /></div>
+        <div class="opening">
+          <p class="eyebrow" lang="en" data-edge-kicker>Creative Developer Studio</p>
+          <h1 id="titulo" class="hero__title" data-edge-headline>Tudo começa<br /> com uma <em>faísca.</em></h1>
+          <p class="lead" data-edge-subheadline>Sou Thiago Prazeres. Crio sites, landing pages e fotografia com IA no Recife.</p>
+          <a class="start" href="#raio"><span aria-hidden="true">↓</span> Explorar o ritual</a>
         </div>
-      </header>
-
-      <main id="conteudo" tabindex="-1">
-        <section class="hero">
-          <div class="hero__copy">
-            <p class="eyebrow" data-edge-kicker><span lang="en">Creative Developer</span></p>
-            <h1 class="hero__title" data-edge-headline>Código que ganha <span class="accent">movimento.</span></h1>
-            <p class="hero__lead" data-edge-subheadline>
-              Sou Thiago Prazeres. Crio sites e landing pages com direção de arte e movimento.
-              Também produzo fotografia com IA para campanhas e páginas de produto.
-            </p>
-            <div class="hero__actions">
-              <a class="btn btn--primary" href="#contato" data-edge-cta>Solicitar orçamento</a>
-              <a class="btn btn--ghost" href="#portfolio">Ver portfólio</a>
-            </div>
-          </div>
-
-          <div class="hero__visual" aria-hidden="true">
-            <span class="hero__glow"></span>
-            <span class="hero__orbit-line"></span>
-            <span class="hero__hex">
-              <img src="/brand/logos/simbolo-amarelo.svg" alt="" width="78" height="69" />
-            </span>
-            <span class="hero__orbit">
-              <span class="hero__orbiter hero__orbiter--1">
-                <span class="hero__orbiter-raio">
-                  <img src="/brand/logos/raio.png" alt="" width="74" height="104" />
-                </span>
-              </span>
-              <span class="hero__orbiter hero__orbiter--2">
-                <span class="hero__orbiter-raio">
-                  <img src="/brand/logos/raio.png" alt="" width="74" height="104" />
-                </span>
-              </span>
-              <span class="hero__orbiter hero__orbiter--3">
-                <span class="hero__orbiter-raio">
-                  <img src="/brand/logos/raio.png" alt="" width="74" height="104" />
-                </span>
-              </span>
-            </span>
+        <nav class="index" aria-label="Seis etapas do ritual">
+          <a href="#faisca"><span>01</span>Faísca</a>
+          <a href="#raio"><span>02</span>Raio</a>
+          <a href="#grao"><span>03</span>Grão</a>
+          <a href="#moagem"><span>04</span>Moagem</a>
+          <a href="#filtro"><span>05</span>Filtro</a>
+          <a href="#cafe"><span>06</span>Café</a>
+        </nav>
+      </section>
+      <div id="metodo">
+        <section id="raio" class="scene" aria-labelledby="raio-title">
+          <figure>
+            <img src="/brand/ritual/raio-622.webp" srcset="/brand/ritual/raio-528.webp 528w, /brand/ritual/raio-622.webp 622w" sizes="(min-width: 800px) 52vw, 100vw"
+              width="622" height="412" alt="Um raio ilumina o Recife pela janela do estúdio." loading="lazy" decoding="async" />
+            <figcaption>Imagem gerada com IA</figcaption>
+          </figure>
+          <div class="words">
+            <p class="eyebrow">02 / Raio · Ação</p>
+            <h2 id="raio-title">E se a gente tentar?</h2>
+            <p class="lead">Quando uma ideia me pega, abro o editor. Em poucas linhas de código, já dá pra sentir se ela funciona.</p>
+            <a class="next" href="#grao">Grão <span aria-hidden="true">↓</span></a>
           </div>
         </section>
-
-        <section class="section" id="portfolio" aria-labelledby="portfolio-title">
-          <div class="section__head">
-            <h2 id="portfolio-title">Portfólio</h2>
+        <section id="grao" class="scene" aria-labelledby="grao-title">
+          <figure>
+            <img src="/brand/ritual/grao-622.webp" srcset="/brand/ritual/grao-528.webp 528w, /brand/ritual/grao-622.webp 622w" sizes="(min-width: 800px) 52vw, 100vw"
+              width="622" height="412" alt="Um grão de café torrado suspenso na luz." loading="lazy" decoding="async" />
+            <figcaption>Imagem gerada com IA</figcaption>
+          </figure>
+          <div class="words">
+            <p class="eyebrow">03 / Grão · Iniciativa</p>
+            <h2 id="grao-title">A dose de cafeína.</h2>
+            <p class="lead">É aquela vontade de ir além do pedido. Você me traz um produto. Eu já estou imaginando como seria girá-lo com a ponta do dedo.</p>
+            <a class="next" href="#moagem">Moagem <span aria-hidden="true">↓</span></a>
           </div>
-
+        </section>
+        <section id="moagem" class="scene" aria-labelledby="moagem-title">
+          <figure>
+            <img src="/brand/ritual/moagem-622.webp" srcset="/brand/ritual/moagem-528.webp 528w, /brand/ritual/moagem-622.webp 622w" sizes="(min-width: 800px) 52vw, 100vw"
+              width="622" height="412" alt="Mãos giram a manivela de um moedor sobre a bancada." loading="lazy" decoding="async" />
+            <figcaption>Imagem gerada com IA</figcaption>
+          </figure>
+          <div class="words">
+            <p class="eyebrow">04 / Moagem · Execução</p>
+            <h2 id="moagem-title">É aqui que eu me divirto.</h2>
+            <p class="lead">Ajusto a luz, desenho as letras, programo o movimento. Às vezes, passo a tarde inteira acertando meio segundo.</p>
+            <a class="next" href="#filtro">Filtro <span aria-hidden="true">↓</span></a>
+          </div>
+        </section>
+        <section id="filtro" class="scene" aria-labelledby="filtro-title">
+          <figure>
+            <img src="/brand/ritual/koar-1344.webp" srcset="/brand/ritual/koar-528.webp 528w, /brand/ritual/koar-622.webp 622w, /brand/ritual/koar-960.webp 960w, /brand/ritual/koar-1344.webp 1344w" sizes="(min-width: 800px) 52vw, 100vw"
+              width="1344" height="896" alt="Água quente passa pelo café no Koar de cerâmica sobre uma jarra de vidro." loading="lazy" decoding="async" />
+            <figcaption>Koar de cerâmica · Imagem gerada com IA</figcaption>
+          </figure>
+          <div class="words">
+            <p class="eyebrow">05 / Filtro · Entrega</p>
+            <h2 id="filtro-title">O que fica?</h2>
+            <p class="lead">Tiro o que distrai. Testo com o teclado, no celular e na conexão lenta. Entrego quando a ideia chega inteira a quem está do outro lado.</p>
+            <a class="next" href="#cafe">Café <span aria-hidden="true">↓</span></a>
+          </div>
+        </section>
+        <section id="cafe" class="scene" aria-labelledby="cafe-title">
+          <figure>
+            <img src="/brand/ritual/cafe-622.webp" srcset="/brand/ritual/cafe-528.webp 528w, /brand/ritual/cafe-622.webp 622w" sizes="(min-width: 800px) 52vw, 100vw"
+              width="622" height="412" alt="Uma mão ergue a xícara de café quente na luz da janela." loading="lazy" decoding="async" />
+            <figcaption>Imagem gerada com IA</figcaption>
+          </figure>
+          <div class="words">
+            <p class="eyebrow">06 / Café · Resultado</p>
+            <h2 id="cafe-title">O primeiro gole.</h2>
+            <p class="lead">Minha parte favorita é ver alguém usar o site pela primeira vez. Sem eu explicar nada, a pessoa toca exatamente onde eu imaginei.</p>
+            <a class="next" href="#portfolio">Ver projetos <span aria-hidden="true">↓</span></a>
+          </div>
+        </section>
+      </div>
+      <section id="portfolio" class="work" aria-labelledby="work-title">
+        <p class="eyebrow">Portfólio</p>
+        <h2 id="work-title">Ideias que foram ao ar.</h2>
           <nav class="edge-cases" aria-label="Demonstrações por setor">
             <a class="btn btn--ghost" data-edge-case="construcao" href="https://lab.cafeina.dev.br/laje/">Laje em 3D</a>
             <a class="btn btn--ghost" data-edge-case="imobiliario" href="https://lab.cafeina.dev.br/real-estate/">Maquete de imóvel</a>
             <a class="btn btn--ghost" data-edge-case="solar" href="https://lab.cafeina.dev.br/solar/">Energia solar</a>
           </nav>
 
-          <section class="portfolio__group" id="sites" aria-labelledby="sites-title">
-            <header>
-              <h3 id="sites-title">Sites</h3>
-              <p class="portfolio__intro">
-                Sites institucionais, catálogos e portais de informação.
-              </p>
-            </header>
-            <ul class="portfolio__list portfolio__list--sites" role="list">
-              <li class="portfolio__project portfolio__project--featured">
-                <div class="portfolio__summary">
-                  <img
-                    class="portfolio__icon"
-                    src="/brand/portfolio/ru-ufpe.webp"
-                    width="36"
-                    height="36"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    fetchpriority="low"
-                  />
-                  <div>
-                    <h4>Restaurantes Universitários da UFPE</h4>
-                    <p>Cardápios, avisos e informações das unidades.</p>
-                  </div>
-                </div>
-                <div class="portfolio__links">
-                  <a
-                    href="https://ru.ufpe.br/"
-                    aria-label="Ver site dos Restaurantes Universitários da UFPE"
-                    >Ver site <span aria-hidden="true">↗</span></a
-                  >
-                </div>
-              </li>
-              <li class="portfolio__project">
-                <div class="portfolio__summary">
-                  <img
-                    class="portfolio__icon"
-                    src="/brand/portfolio/jairo-rocha.webp"
-                    width="36"
-                    height="36"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    fetchpriority="low"
-                  />
-                  <div>
-                    <h4>Jairo Rocha Imóveis</h4>
-                    <p>
-                      Catálogo de imóveis residenciais e comerciais em Pernambuco, do litoral ao
-                      interior.
-                    </p>
-                  </div>
-                </div>
-                <div class="portfolio__links">
-                  <a href="https://jairorocha.com.br/" aria-label="Site da Jairo Rocha Imóveis"
-                    >Site <span aria-hidden="true">↗</span></a
-                  >
-                </div>
-              </li>
-              <li class="portfolio__project">
-                <div class="portfolio__summary">
-                  <img
-                    class="portfolio__icon"
-                    src="/brand/portfolio/apply-brasil.webp"
-                    width="36"
-                    height="36"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    fetchpriority="low"
-                  />
-                  <div>
-                    <h4>Apply Brasil</h4>
-                    <p>
-                      Consultoria em tecnologia, com foco em processos, IA, nuvem e segurança
-                      digital.
-                    </p>
-                  </div>
-                </div>
-                <div class="portfolio__links">
-                  <a href="https://applybrasil.com/" aria-label="Site de Apply Brasil"
-                    >Site <span aria-hidden="true">↗</span></a
-                  >
-                </div>
-              </li>
-              <li class="portfolio__project">
-                <div class="portfolio__summary">
-                  <img
-                    class="portfolio__icon"
-                    src="/brand/portfolio/megaequip.webp"
-                    width="36"
-                    height="36"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    fetchpriority="low"
-                  />
-                  <div>
-                    <h4>Mega Equipamentos</h4>
-                    <p>Catálogo de equipamentos para locação em Caruaru e região.</p>
-                  </div>
-                </div>
-                <div class="portfolio__links">
-                  <a href="https://megaequip.com.br/" aria-label="Site de Mega Equipamentos"
-                    >Site <span aria-hidden="true">↗</span></a
-                  >
-                </div>
-              </li>
-              <li class="portfolio__project">
-                <div class="portfolio__summary">
-                  <img
-                    class="portfolio__icon"
-                    src="/brand/portfolio/cleydson.webp"
-                    width="36"
-                    height="36"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    fetchpriority="low"
-                  />
-                  <div>
-                    <h4>Cleydson Sobral</h4>
-                    <p>Atendimento nutricional individualizado em Recife e online.</p>
-                  </div>
-                </div>
-                <div class="portfolio__links">
-                  <a href="https://cleydsonsobral.com.br/" aria-label="Site de Cleydson Sobral"
-                    >Site <span aria-hidden="true">↗</span></a
-                  >
-                </div>
-              </li>
-              <li class="portfolio__project">
-                <div class="portfolio__summary">
-                  <img
-                    class="portfolio__icon"
-                    src="/brand/portfolio/luiza-moneta.webp"
-                    width="36"
-                    height="36"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    fetchpriority="low"
-                  />
-                  <div>
-                    <h4>Luiza Moneta</h4>
-                    <p>Site profissional de fisioterapia e bem-estar.</p>
-                  </div>
-                </div>
-                <div class="portfolio__links">
-                  <a href="https://luizamoneta.com.br/" aria-label="Site de Luiza Moneta"
-                    >Site <span aria-hidden="true">↗</span></a
-                  >
-                </div>
-              </li>
-              <li class="portfolio__project">
-                <div class="portfolio__summary">
-                  <img
-                    class="portfolio__icon"
-                    src="/brand/portfolio/dot7.webp"
-                    width="36"
-                    height="36"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    fetchpriority="low"
-                  />
-                  <div>
-                    <h4>Dot7 Tecnologia</h4>
-                    <p>Soluções de controle de acesso para escolas e empresas.</p>
-                  </div>
-                </div>
-                <div class="portfolio__links">
-                  <a href="https://dot7.com.br/" aria-label="Site de Dot7 Tecnologia"
-                    >Site <span aria-hidden="true">↗</span></a
-                  >
-                </div>
-              </li>
-            </ul>
-          </section>
-
-          <section
-            class="portfolio__group"
-            id="landing-pages"
-            aria-labelledby="landing-pages-title"
-          >
-            <header>
-              <h3 id="landing-pages-title" lang="en">Landing Pages</h3>
-              <p class="portfolio__intro">
-                Páginas de campanha com uma ação clara, como pedir um orçamento ou se inscrever.
-              </p>
-            </header>
-            <ul class="portfolio__list" role="list">
-              <li class="portfolio__project">
-                <div class="portfolio__summary">
-                  <img
-                    class="portfolio__icon"
-                    src="/brand/portfolio/bravo.webp"
-                    width="36"
-                    height="36"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    fetchpriority="low"
-                  />
-                  <div>
-                    <h4>Bravo Equipamentos</h4>
-                    <p>
-                      Página de captação de orçamentos para locação, venda e projetos com
-                      contêineres no Recife.
-                    </p>
-                  </div>
-                </div>
-                <div class="portfolio__links">
-                  <a
-                    href="https://bravoequipamentos.com/"
-                    aria-label="Ver página da Bravo Equipamentos"
-                    >Ver página <span aria-hidden="true">↗</span></a
-                  >
-                </div>
-              </li>
-            </ul>
-
-            <article
-              class="portfolio__feature portfolio__feature--study"
-              id="luz-de-estudio"
-              aria-labelledby="luz-de-estudio-title"
-            >
-              <header class="portfolio__feature-copy">
-                <p class="eyebrow">Estudo autoral</p>
-                <h4 id="luz-de-estudio-title">Luz de estúdio</h4>
-                <p>
-                  Fotografia com IA para uma landing page de produto. O plano aberto apresenta a
-                  silhueta da luminária e a luz sobre a mesa. O detalhe aproxima o encontro do vidro
-                  âmbar com a base de metal.
-                </p>
-                <div class="portfolio__links">
-                  <a href="https://lab.cafeina.dev.br/film/#cinematography-studio"
-                    >Ver o filme no Creative Lab <span aria-hidden="true">↗</span></a
-                  >
-                </div>
-              </header>
-              <figure>
-                <img
-                  class="portfolio__feature-image"
-                  src="/brand/portfolio/luz-de-estudio-1056.webp"
-                  srcset="
-                    /brand/portfolio/luz-de-estudio-528.webp   528w,
-                    /brand/portfolio/luz-de-estudio-1056.webp 1056w
-                  "
-                  sizes="(max-width: 560px) calc(100vw - 32px), (max-width: 700px) calc(100vw - 48px), (max-width: 1180px) calc(50vw - 24px), 566px"
-                  width="1056"
-                  height="704"
-                  alt="Luminária inteira com alça fina, cúpula de vidro âmbar e base de metal escuro sobre uma mesa texturizada"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <figcaption>Plano aberto · ImageGen</figcaption>
-              </figure>
-              <figure>
-                <img
-                  class="portfolio__feature-image"
-                  src="/brand/portfolio/luz-de-estudio-detalhe-1056.webp"
-                  srcset="
-                    /brand/portfolio/luz-de-estudio-detalhe-528.webp   528w,
-                    /brand/portfolio/luz-de-estudio-detalhe-1056.webp 1056w
-                  "
-                  sizes="(max-width: 560px) calc(100vw - 32px), (max-width: 700px) calc(100vw - 48px), (max-width: 1180px) calc(50vw - 24px), 566px"
-                  width="1056"
-                  height="704"
-                  alt="Close da junção entre a cúpula lisa de vidro âmbar e a base cilíndrica de metal grafite, com o difusor aceso"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <figcaption>Plano de detalhe · Nano Banana Pro</figcaption>
-              </figure>
-            </article>
-          </section>
-
-          <section class="portfolio__group" id="creative-lab" aria-labelledby="creative-lab-title">
-            <div class="portfolio__feature">
-              <img
-                class="portfolio__feature-image"
-                src="/brand/aneis.webp"
-                width="1280"
-                height="720"
-                alt="Escultura de anéis amarelos sobre fundo escuro, do experimento de Cinematography"
-                loading="lazy"
-                decoding="async"
-              />
-              <div class="portfolio__feature-copy">
-                <h3 id="creative-lab-title" lang="en">Creative Lab</h3>
-                <p>
-                  É onde testo motion, 3D em Canvas e interações de rolagem antes de levar essas
-                  técnicas aos projetos. As demos mostram como ajusto ritmo, desempenho e
-                  acessibilidade.
-                </p>
-                <div class="portfolio__links">
-                  <a href="https://lab.cafeina.dev.br/"
-                    >Explorar o Creative Lab <span aria-hidden="true">↗</span></a
-                  >
-                </div>
-              </div>
-            </div>
-
-            <article
-              class="portfolio__feature portfolio__feature--case"
-              id="case-commerce"
-              aria-labelledby="case-commerce-title"
-            >
-              <header class="portfolio__feature-copy">
-                <p class="eyebrow">Case do Creative Lab · B2B</p>
-                <h4 id="case-commerce-title">Commerce Studio</h4>
-                <p>
-                  Ferramentas de decisão para quem compra serviços: o cliente marca o escopo, vê a
-                  estimativa mudar na hora e envia o pedido pronto por WhatsApp, e-mail ou JSON para
-                  CRM. Também simula o retorno de uma página mais rápida. Tudo roda no navegador,
-                  sem backend.
-                </p>
-                <div class="portfolio__links">
-                  <a href="https://lab.cafeina.dev.br/commerce/#scope-configurator"
-                    >Montar um escopo no configurador <span aria-hidden="true">↗</span></a
-                  >
-                  <a href="#contato">Pedir um orçamento</a>
-                </div>
-              </header>
-              <figure>
-                <img
-                  class="portfolio__feature-image"
-                  src="/brand/ingest/commerce-configurador-960.webp"
-                  srcset="
-                    /brand/ingest/commerce-configurador-528.webp   528w,
-                    /brand/ingest/commerce-configurador-960.webp   960w,
-                    /brand/ingest/commerce-configurador-1344.webp 1344w
-                  "
-                  sizes="(max-width: 560px) calc(100vw - 32px), (max-width: 700px) calc(100vw - 48px), (max-width: 1180px) calc(50vw - 24px), 566px"
-                  width="960"
-                  height="640"
-                  alt="Configurador de escopo com itens de software marcados, como landing page de conversão e fotografia de produto com IA, e a estimativa total de R$ 7.200"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <figcaption>
-                  Captura do configurador de escopo no Creative Lab · valores de demonstração
-                </figcaption>
-              </figure>
-            </article>
-
-            <article
-              class="portfolio__feature portfolio__feature--case"
-              id="case-ai-studio"
-              aria-labelledby="case-ai-studio-title"
-            >
-              <header class="portfolio__feature-copy">
-                <p class="eyebrow">Case do Creative Lab · IA para conteúdo</p>
-                <h4 id="case-ai-studio-title">AI Studio</h4>
-                <p>
-                  A direção de arte vira especificação copiável para ImageGen, Nano Banana Pro e Veo
-                  3.1. Antes de publicar, cada imagem passa por uma lupa de 2,5× e um histograma de
-                  luminância para revisar pele, vidro e metal.
-                </p>
-                <div class="portfolio__links">
-                  <a href="https://lab.cafeina.dev.br/ai-studio/#model-inspector"
-                    >Abrir o inspetor multimodelo <span aria-hidden="true">↗</span></a
-                  >
-                  <a href="#contato">Pedir um orçamento</a>
-                </div>
-              </header>
-              <figure>
-                <img
-                  class="portfolio__feature-image"
-                  src="/brand/ingest/ai-studio-inspetor-960.webp"
-                  srcset="
-                    /brand/ingest/ai-studio-inspetor-528.webp   528w,
-                    /brand/ingest/ai-studio-inspetor-960.webp   960w,
-                    /brand/ingest/ai-studio-inspetor-1344.webp 1344w
-                  "
-                  sizes="(max-width: 560px) calc(100vw - 32px), (max-width: 700px) calc(100vw - 48px), (max-width: 1180px) calc(50vw - 24px), 566px"
-                  width="960"
-                  height="640"
-                  alt="Inspetor do AI Studio com um retrato masculino sob uma lupa circular e, ao lado, o histograma e a tabela de luminância da imagem e da região ampliada"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <figcaption>
-                  Captura do inspetor · retrato gerado com IA (Nano Banana Pro)
-                </figcaption>
-              </figure>
-            </article>
-
-            <article
-              class="portfolio__feature portfolio__feature--case"
-              id="case-real-estate"
-              aria-labelledby="case-real-estate-title"
-            >
-              <header class="portfolio__feature-copy">
-                <p class="eyebrow">Case do Creative Lab · Imobiliário</p>
-                <h4 id="case-real-estate-title">Vertical imobiliária</h4>
-                <p>
-                  Um catálogo com mapa por região de Pernambuco e a ficha de um lançamento, com
-                  plantas, maquete 3D e o sol nas varandas hora a hora. Busca e plantas funcionam
-                  mesmo com JavaScript desligado, e o 3D só carrega quando alguém pede.
-                </p>
-                <div class="portfolio__links">
-                  <a href="https://lab.cafeina.dev.br/real-estate/#real-estate-search"
-                    >Buscar no catálogo de demonstração <span aria-hidden="true">↗</span></a
-                  >
-                  <a href="#contato">Pedir um orçamento</a>
-                </div>
-              </header>
-              <figure>
-                <img
-                  class="portfolio__feature-image"
-                  src="/brand/case-real-estate/real-estate-predio-960.webp"
-                  srcset="
-                    /brand/case-real-estate/real-estate-predio-528.webp 528w,
-                    /brand/case-real-estate/real-estate-predio-960.webp 960w
-                  "
-                  sizes="(max-width: 560px) calc(100vw - 32px), (max-width: 700px) calc(100vw - 48px), (max-width: 1180px) calc(50vw - 24px), 566px"
-                  width="960"
-                  height="640"
-                  alt="Prédio residencial de seis andares com varandas de madeira e redes laranja, coqueiros, gramado e piscina, com a luz baixa da manhã vindo do leste"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <figcaption>
-                  Render do estudo de luz no Blender · empreendimento fictício
-                </figcaption>
-              </figure>
-            </article>
-          </section>
-
-          <!-- Categorias temporariamente fora da vitrine. -->
-          <template id="portfolio-arquivo">
-            <div class="portfolio__group">
-              <h3>Plataformas web</h3>
-              <ul class="portfolio__list" role="list">
-                <li class="portfolio__project">
-                  <div class="portfolio__summary">
-                    <img
-                      class="portfolio__icon"
-                      src="/brand/portfolio/ifpe.webp"
-                      width="36"
-                      height="36"
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      fetchpriority="low"
-                    />
-                    <div>
-                      <h4>Estágio IFPE Recife · 2026</h4>
-                      <p>Inscrições, envio de documentos e acompanhamento da seleção.</p>
-                    </div>
-                  </div>
-                  <div class="portfolio__links">
-                    <a
-                      href="https://ifehub.com.br/selecao/2026"
-                      aria-label="Portal de Estágio IFPE Recife · 2026"
-                      >Portal <span aria-hidden="true">↗</span></a
-                    >
-                  </div>
-                </li>
-                <li class="portfolio__project">
-                  <div class="portfolio__summary">
-                    <img
-                      class="portfolio__icon"
-                      src="/brand/portfolio/mega-gestor.webp"
-                      width="36"
-                      height="36"
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      fetchpriority="low"
-                    />
-                    <div>
-                      <h4>Gestor Mega Equipamentos</h4>
-                      <p>Portal de gestão da Mega Equipamentos.</p>
-                    </div>
-                  </div>
-                  <div class="portfolio__links">
-                    <a
-                      href="https://gestor.megaequip.com.br/"
-                      aria-label="Acessar de Gestor Mega Equipamentos"
-                      >Acessar <span aria-hidden="true">↗</span></a
-                    >
-                  </div>
-                </li>
-                <li class="portfolio__project">
-                  <div class="portfolio__summary">
-                    <img
-                      class="portfolio__icon"
-                      src="/brand/portfolio/avelloz.webp"
-                      width="36"
-                      height="36"
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      fetchpriority="low"
-                    />
-                    <div>
-                      <h4>Avelloz Web</h4>
-                      <p>Aplicação web da Avelloz.</p>
-                    </div>
-                  </div>
-                  <div class="portfolio__links">
-                    <a href="https://web.avelloz.com.br/" aria-label="Acessar de Avelloz Web"
-                      >Acessar <span aria-hidden="true">↗</span></a
-                    >
-                  </div>
-                </li>
-              </ul>
-            </div>
-
-            <div class="portfolio__group">
-              <h3>Aplicativos</h3>
-              <ul class="portfolio__list" role="list">
-                <li class="portfolio__project">
-                  <div class="portfolio__summary">
-                    <img
-                      class="portfolio__icon"
-                      src="/brand/portfolio/cp7id.webp"
-                      width="36"
-                      height="36"
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      fetchpriority="low"
-                    />
-                    <div>
-                      <h4>CP7ID</h4>
-                      <p>Cartão virtual de identificação para controle de acesso.</p>
-                    </div>
-                  </div>
-                  <div class="portfolio__links">
-                    <a
-                      href="https://play.google.com/store/apps/details?id=br.com.controledeportariaid&amp;hl=pt_BR"
-                      aria-label="Google Play de CP7ID"
-                      >Google Play <span aria-hidden="true">↗</span></a
-                    >
-                    <a
-                      href="https://apps.apple.com/br/app/cp7id/id1441819801"
-                      aria-label="App Store de CP7ID"
-                      >App Store <span aria-hidden="true">↗</span></a
-                    >
-                  </div>
-                </li>
-                <li class="portfolio__project">
-                  <div class="portfolio__summary">
-                    <img
-                      class="portfolio__icon"
-                      src="/brand/portfolio/voubuscar.webp"
-                      width="36"
-                      height="36"
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      fetchpriority="low"
-                    />
-                    <div>
-                      <h4>VouBusCar</h4>
-                      <p>Aplicativo para organizar a retirada de alunos na saída da escola.</p>
-                    </div>
-                  </div>
-                  <div class="portfolio__links">
-                    <a
-                      href="https://play.google.com/store/apps/details?id=br.com.dot7.cp7schoolgps&amp;hl=pt_BR"
-                      aria-label="Google Play de VouBusCar"
-                      >Google Play <span aria-hidden="true">↗</span></a
-                    >
-                    <a
-                      href="https://apps.apple.com/br/app/voubuscar/id985860347"
-                      aria-label="App Store de VouBusCar"
-                      >App Store <span aria-hidden="true">↗</span></a
-                    >
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </template>
-        </section>
-
-        <section class="section" id="metodo" aria-labelledby="metodo-title">
-          <div class="section__head">
-            <h2 id="metodo-title">Como trabalho</h2>
-          </div>
-
-          <div class="capability-grid">
-            <article class="card capability">
-              <span class="capability__mark" aria-hidden="true"></span>
-              <h3>Definir a direção visual</h3>
-              <p>
-                Escolho referências de composição, luz e ritmo para definir como a experiência deve
-                se comportar.
-              </p>
-            </article>
-            <article class="card capability">
-              <span class="capability__mark" aria-hidden="true"></span>
-              <h3>Prototipar o movimento</h3>
-              <p>
-                Testo transições, formas generativas e interações de rolagem direto no navegador.
-              </p>
-            </article>
-            <article class="card capability">
-              <span class="capability__mark" aria-hidden="true"></span>
-              <h3>Ajustar para a web</h3>
-              <p>
-                Refino os detalhes em telas reais, com atenção à carga inicial, ao teclado e ao
-                movimento reduzido.
-              </p>
-            </article>
-          </div>
-        </section>
-
-        <section class="section" id="velocidade" aria-labelledby="velocidade-title">
-          <div class="section__head">
-            <h2 id="velocidade-title">Quanto tempo até a oferta aparecer?</h2>
-            <p>
-              O LCP mede quanto tempo o maior conteúdo visível leva para aparecer.
-              Compare dois exemplos ilustrativos no celular.
-            </p>
-          </div>
-
-          <div class="speed-compare">
-            <article class="card speed-card">
-              <div class="speed-card__head">
-                <h3>Landing lenta típica</h3>
-                <strong class="speed-card__metric">LCP ~4,5 s</strong>
-              </div>
-              <div class="speed-bar" aria-hidden="true">
-                <span class="speed-bar__fill speed-bar__fill--slow"></span>
-              </div>
-              <p>+350 kB JS · mais dados para baixar no 4G.</p>
-            </article>
-
-            <article class="card speed-card speed-card--fast">
-              <div class="speed-card__head">
-                <h3>Arquitetura Cafeína Dev</h3>
-                <strong class="speed-card__metric speed-card__metric--accent">LCP &lt; 0,3 s</strong>
-              </div>
-              <div class="speed-bar" aria-hidden="true">
-                <span class="speed-bar__fill speed-bar__fill--fast"></span>
-              </div>
-              <p>0 B JS de módulo na página inicial · conteúdo direto no HTML.</p>
-            </article>
-          </div>
-
-          <div class="speed-table-wrap">
-            <table class="speed-table">
-              <caption>
-                Valores ilustrativos de referência de mercado. Os tempos variam conforme o aparelho e a conexão.
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Métrica</th>
-                  <th scope="col">Típica</th>
-                  <th scope="col">Cafeína Dev</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">LCP</th>
-                  <td>~4,5 s</td>
-                  <td class="speed-table__accent">&lt; 0,3 s</td>
-                </tr>
-                <tr>
-                  <th scope="row">JS de módulo inicial</th>
-                  <td>+350 kB</td>
-                  <td class="speed-table__accent">0 B</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="section" id="sobre" aria-labelledby="sobre-title">
-          <picture class="about__cover-frame">
-            <img
-              class="about__cover"
-              src="/brand/workspace-cafeina-realista-1344.webp"
-              srcset="
-                /brand/workspace-cafeina-realista-672.webp   672w,
-                /brand/workspace-cafeina-realista-1344.webp 1344w
-              "
-              sizes="(max-width: 560px) calc(100vw - 32px), (max-width: 1180px) calc(100vw - 48px), 1132px"
-              width="1344"
-              height="756"
-              alt=""
-              loading="lazy"
-              decoding="async"
-              fetchpriority="low"
-            />
-          </picture>
-          <div class="about__body">
-            <img
-              class="about__portrait"
-              src="/brand/perfil-thiago-prazeres-192.webp"
-              srcset="
-                /brand/perfil-thiago-prazeres-192.webp 192w,
-                /brand/perfil-thiago-prazeres-384.webp 384w
-              "
-              sizes="(max-width: 560px) 120px, 176px"
-              width="176"
-              height="176"
-              alt="Retrato de Thiago Prazeres"
-              loading="lazy"
-              decoding="async"
-              fetchpriority="low"
-            />
-            <div class="about__copy">
-              <p class="eyebrow">Sobre mim</p>
-              <h2 id="sobre-title">Thiago Prazeres</h2>
-              <p>
-                Gosto de explorar o que muda quando uma composição responde a um gesto, à rolagem ou
-                ao tempo. Uso o navegador como espaço de prototipagem para descobrir quais
-                interações valem a pena.
-              </p>
-              <p>
-                No Creative Lab, documento esses experimentos e as decisões de motion, performance e
-                acessibilidade que acompanham cada um.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section class="contact" id="contato" aria-labelledby="contato-title">
-          <div class="contact__inner">
-            <h2 id="contato-title">O que você quer criar para a web?</h2>
-            <details>
-              <summary>Como pedir um orçamento?</summary>
-              <p>Envie uma mensagem pelo WhatsApp com o objetivo do projeto.</p>
-            </details>
-            <div class="contact__actions">
-              <a
-                class="btn btn--contact"
-                href="https://wa.me/5581997070825?text=Ol%C3%A1%2C%20Thiago%21%20Vim%20pelo%20site%20da%20Cafe%C3%ADna%20Dev%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto."
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Pedir orçamento pelo WhatsApp
-              </a>
-              <a
-                class="btn btn--contact-ghost"
-                href="https://www.linkedin.com/in/thbezerra/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Fale comigo no LinkedIn
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section class="section" id="canais" aria-labelledby="canais-title">
-          <div class="section__head">
-            <h2 id="canais-title">Onde me encontrar</h2>
-          </div>
-          <div class="channel-grid">
-            <a
-              class="channel card"
-              href="https://www.linkedin.com/in/thbezerra/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <strong>LinkedIn</strong>
-              <p>Contato profissional com Thiago Prazeres.</p>
-              <span class="channel__cta" aria-hidden="true">Conectar →</span>
-            </a>
-            <a
-              class="channel card"
-              href="https://www.instagram.com/cafeina_dev/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <strong>Instagram</strong>
-              <p>Publicações e bastidores da Cafeína Dev.</p>
-              <span class="channel__cta" aria-hidden="true">Seguir →</span>
-            </a>
-            <a
-              class="channel card"
-              href="https://github.com/cafeinadesign"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <strong>GitHub</strong>
-              <p>Repositórios públicos da Cafeína.</p>
-              <span class="channel__cta" aria-hidden="true">Explorar →</span>
-            </a>
-            <a
-              class="channel card"
-              href="https://dev.to/cafeinadesign"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <strong>DEV Community</strong>
-              <p>Artigos da Cafeína Design.</p>
-              <span class="channel__cta" aria-hidden="true">Ler →</span>
-            </a>
-            <a
-              class="channel card"
-              href="https://thiagoprazeres.medium.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <strong>Medium</strong>
-              <p>Textos de Thiago Prazeres.</p>
-              <span class="channel__cta" aria-hidden="true">Ler →</span>
-            </a>
-            <a
-              class="channel card"
-              href="https://www.youtube.com/@cafeina_dev"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <strong>YouTube</strong>
-              <p>Vídeos da Cafeína Dev.</p>
-              <span class="channel__cta" aria-hidden="true">Assistir →</span>
-            </a>
-          </div>
-        </section>
-      </main>
-
-      <footer class="footer">
-        <p>© 2026 Cafeína Dev</p>
-        <ul class="footer__links" aria-label="Canais da Cafeína Dev">
-          <li>
-            <a
-              href="https://wa.me/5581997070825?text=Ol%C3%A1%2C%20Thiago%21%20Vim%20pelo%20site%20da%20Cafe%C3%ADna%20Dev%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto."
-              aria-label="Conversar com Thiago Prazeres no WhatsApp"
-              target="_blank"
-              rel="noopener noreferrer"
-              >WhatsApp</a
-            >
-          </li>
-          <li>
-            <a
-              href="https://www.linkedin.com/in/thbezerra/"
-              aria-label="Conectar com Thiago Prazeres no LinkedIn"
-              target="_blank"
-              rel="noopener noreferrer"
-              >LinkedIn</a
-            >
-          </li>
-          <li>
-            <a
-              href="https://www.instagram.com/cafeina_dev/"
-              aria-label="Abrir Instagram da Cafeína Dev"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Instagram</a
-            >
-          </li>
-          <li>
-            <a
-              href="https://github.com/cafeinadesign"
-              aria-label="Abrir organização Cafeína no GitHub"
-              target="_blank"
-              rel="noopener noreferrer"
-              >GitHub</a
-            >
-          </li>
-          <li>
-            <a
-              href="https://dev.to/cafeinadesign"
-              aria-label="Abrir perfil da Cafeína Design no DEV Community"
-              target="_blank"
-              rel="noopener noreferrer"
-              >DEV Community</a
-            >
-          </li>
-          <li>
-            <a
-              href="https://thiagoprazeres.medium.com/"
-              aria-label="Abrir Medium de Thiago Prazeres"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Medium</a
-            >
-          </li>
-          <li>
-            <a
-              href="https://www.youtube.com/@cafeina_dev"
-              aria-label="Abrir YouTube da Cafeína Dev"
-              target="_blank"
-              rel="noopener noreferrer"
-              >YouTube</a
-            >
-          </li>
-          <li><a href="https://design-system.cafeina.dev.br/">Design system</a></li>
+        <ul role="list">
+          <li><a href="https://ru.ufpe.br/"><strong>RU da UFPE</strong><span>Cardápios e avisos por campus</span><b aria-hidden="true">↗</b></a></li>
+          <li><a href="https://jairorocha.com.br/"><strong>Jairo Rocha</strong><span>Catálogo de imóveis em Pernambuco</span><b aria-hidden="true">↗</b></a></li>
+          <li><a href="https://bravoequipamentos.com/"><strong>Bravo Equipamentos</strong><span>Landing page para locação de contêineres</span><b aria-hidden="true">↗</b></a></li>
+          <li id="luz-de-estudio"><a href="https://lab.cafeina.dev.br/film/#cinematography-studio"><strong>Luz de estúdio</strong><span>Filme autoral de produto com IA</span><b aria-hidden="true">↗</b></a></li>
         </ul>
-      </footer>
-    </div>
+      </section>
+      <section id="sobre" class="studio" aria-labelledby="studio-title">
+        <img src="/brand/perfil-thiago-prazeres-192.webp" srcset="/brand/perfil-thiago-prazeres-384.webp 2x" width="192" height="192" loading="lazy" alt="Thiago Prazeres" />
+        <div>
+          <p class="eyebrow">O estúdio · Recife, PE</p>
+          <h2 id="studio-title">Prazer, Thiago.</h2>
+          <p class="lead">Na Cafeína Dev, eu cuido da direção de arte e escrevo o código. Da primeira conversa ao site no ar, você trabalha comigo.</p>
+          <details id="velocidade">
+            <summary>Como mantenho o site leve?</summary>
+            <p>Nesta página, a própria rolagem conduz as cenas em CSS. As fotos chegam no tamanho adequado à tela e todo o conteúdo funciona com o JavaScript desligado.</p>
+          </details>
+        </div>
+      </section>
+      <section id="contato" aria-labelledby="contato-title">
+        <h2 id="contato-title">Vamos tomar <em>um café?</em></h2>
+        <a class="button" href="https://wa.me/5581997070825?text=Oi%2C%20Thiago%21%20Quero%20conversar%20sobre%20um%20projeto.">Falar no WhatsApp <span aria-hidden="true">↗</span></a>
+        <details>
+          <summary>Como pedir um orçamento?</summary>
+          <p>Envie uma mensagem pelo WhatsApp com o objetivo do projeto.</p>
+        </details>
+      </section>
+    </main>
+    <footer id="canais">
+      <a href="#faisca">Cafeína Dev ↑</a>
+      <small>Ensaio autoral · Imagens do ritual geradas com IA</small>
+      <a href="https://www.instagram.com/cafeina_dev/">Instagram</a>
+      <a href="https://www.linkedin.com/in/thbezerra/">LinkedIn</a>
+    </footer>
   </body>
 </html>

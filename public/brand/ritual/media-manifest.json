@@ -1,0 +1,242 @@
+{
+  "generatedAt": "2026-12-31T00:54:22.377Z",
+  "publicBase": "/brand/ritual",
+  "caps": {
+    "photoBytes": 92160,
+    "videoBytes": 2097152
+  },
+  "entries": [
+    {
+      "source": "cafe.png",
+      "kind": "image",
+      "width": 622,
+      "height": 412,
+      "bytes": 371810,
+      "inputHash": "7cff1e0b7596455b19aa40acd89699543d0b37bb059893067a1606832597836a",
+      "ok": true,
+      "variants": [
+        {
+          "file": "cafe-528.webp",
+          "width": 528,
+          "height": 350,
+          "key": "ce9b9aea86d01c3534a348f82dc58b712ffc4994c01a9459b237f0f1197aa21c",
+          "bytes": 19324,
+          "sha256": "71243d2b32d72cdb8a4ae133a9a8ba08281b7afac50b048fdefa134b8eeacb00",
+          "ok": true,
+          "quality": 82
+        },
+        {
+          "file": "cafe-622.webp",
+          "width": 622,
+          "height": 412,
+          "key": "9794b388acf69cec71d3b8759905f7afce165d08e24dc58dc002def018b57afc",
+          "bytes": 27858,
+          "sha256": "d97fcc6c2177180336d2d02c43a1ee20786222feeab2fb160de06b5bebc2883c",
+          "ok": true,
+          "quality": 82
+        }
+      ],
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/ritual/cafe-622.webp\"\n  srcset=\"\n    /brand/ritual/cafe-528.webp 528w,\n    /brand/ritual/cafe-622.webp 622w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"622\"\n  height=\"412\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    },
+    {
+      "source": "faisca.png",
+      "kind": "image",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1595933,
+      "inputHash": "f94222ad9c05f59a0daf5483bebea439692073bcd9f82e6f6c606a0c7497ff59",
+      "ok": true,
+      "variants": [
+        {
+          "file": "faisca-528.webp",
+          "width": 528,
+          "height": 298,
+          "key": "bb68f040f2a4e4a7858fda766faf5255bdcf38c8a8f96036ed2e5e9a11785935",
+          "bytes": 22232,
+          "sha256": "15d7430f5649afaf8d7f74f08c76094b8437be512ceb83a76534f5cb9a366af4",
+          "ok": true,
+          "quality": 82
+        },
+        {
+          "file": "faisca-622.webp",
+          "width": 622,
+          "height": 351,
+          "key": "995e86be74222c9b974ad2f8dbce191c85267990475dea11fa8df3c534ca72c9",
+          "bytes": 28930,
+          "sha256": "ce19281fabc15916b289569254f7e3aff1396e37af132615586c876c6cade85d",
+          "ok": true,
+          "quality": 82
+        },
+        {
+          "file": "faisca-960.webp",
+          "width": 960,
+          "height": 541,
+          "key": "b0e1d1a1d6fb6ac9119f4ac4db26b849b537d26e8ad66539b2595c7483523654",
+          "bytes": 57166,
+          "sha256": "b94bd21e0f38b1da82263acf5d6b52097d594bda32495611f480aa8237223b42",
+          "ok": true,
+          "quality": 82
+        },
+        {
+          "file": "faisca-1344.webp",
+          "width": 1344,
+          "height": 757,
+          "key": "625d60fb8d63953e4f2dabf2d9d8b1bc9af4cffd305a672873bfc07acd496f8e",
+          "bytes": 71014,
+          "sha256": "5a29ffb230be6b8b38ad8109f913f7f591042a1fe7b9c54b843d726200b941c7",
+          "ok": true,
+          "quality": 74
+        }
+      ],
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/ritual/faisca-960.webp\"\n  srcset=\"\n    /brand/ritual/faisca-528.webp 528w,\n    /brand/ritual/faisca-622.webp 622w,\n    /brand/ritual/faisca-960.webp 960w,\n    /brand/ritual/faisca-1344.webp 1344w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"960\"\n  height=\"541\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    },
+    {
+      "source": "grao.png",
+      "kind": "image",
+      "width": 622,
+      "height": 412,
+      "bytes": 291157,
+      "inputHash": "5acdd102fe7f35b7c6198064fc8d89b41dd892dc7a978182a5024789a4f9abe5",
+      "ok": true,
+      "variants": [
+        {
+          "file": "grao-528.webp",
+          "width": 528,
+          "height": 350,
+          "key": "330507bfd9717604c42af669c30ba61e22f4db3f9bd014e95830253490f3efa9",
+          "bytes": 14980,
+          "sha256": "5765597387ad0c6560acfd8a2af90691b1c543d00f1aa2ccd48ee727106c38d7",
+          "ok": true,
+          "quality": 82
+        },
+        {
+          "file": "grao-622.webp",
+          "width": 622,
+          "height": 412,
+          "key": "e678d22c554e01835bfb59ad58e5b6fd1bab2e1bd80b1835a510073be446822b",
+          "bytes": 21992,
+          "sha256": "9b2502353f9433e607c77b32660a9af4a959d2b91863a59bdbceb2fe11b94176",
+          "ok": true,
+          "quality": 82
+        }
+      ],
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/ritual/grao-622.webp\"\n  srcset=\"\n    /brand/ritual/grao-528.webp 528w,\n    /brand/ritual/grao-622.webp 622w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"622\"\n  height=\"412\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    },
+    {
+      "source": "koar.png",
+      "kind": "image",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2362667,
+      "inputHash": "f8576d3921073eafb7e4a6d912595f41c9b186ba7873be0d524fe0fcb5d53233",
+      "ok": true,
+      "variants": [
+        {
+          "file": "koar-528.webp",
+          "width": 528,
+          "height": 352,
+          "key": "ddf291b0d92c1babd58301522defa482c41369d576813f8de694b4900286f123",
+          "bytes": 34270,
+          "sha256": "8e2cb0c3b1b70ac2e38854e6a09dee5843874aa052027098b9f866e58efca6e2",
+          "ok": true,
+          "quality": 82
+        },
+        {
+          "file": "koar-622.webp",
+          "width": 622,
+          "height": 415,
+          "key": "b885eb3e22937724a842d77632434f3cf49650e6f36d7d65bd702b3207d39c49",
+          "bytes": 44600,
+          "sha256": "bc6ca2a89fe658a69fad0cf5758368c3a327a75e10770ebba9930081a6dd6de5",
+          "ok": true,
+          "quality": 82
+        },
+        {
+          "file": "koar-960.webp",
+          "width": 960,
+          "height": 640,
+          "key": "541821da5d5abf251f2db4af06bf74c93231b4e52abdcd09ceede10c24c10424",
+          "bytes": 88342,
+          "sha256": "b43c2a3fc526ab3dd29b462bc9d8bbb16671f89c4e1d697507f90b8bd13c69f0",
+          "ok": true,
+          "quality": 82
+        },
+        {
+          "file": "koar-1344.webp",
+          "width": 1344,
+          "height": 896,
+          "key": "266304bd35900d3fba416cd65ef3da07b187711e118ca83d78a9286719193fff",
+          "bytes": 88914,
+          "sha256": "b263ed90d2c951bbf5b2c28dc00d5291e82cac1ae5d5645f967005ef530640b2",
+          "ok": true,
+          "quality": 58
+        }
+      ],
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/ritual/koar-960.webp\"\n  srcset=\"\n    /brand/ritual/koar-528.webp 528w,\n    /brand/ritual/koar-622.webp 622w,\n    /brand/ritual/koar-960.webp 960w,\n    /brand/ritual/koar-1344.webp 1344w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"960\"\n  height=\"640\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    },
+    {
+      "source": "moagem.png",
+      "kind": "image",
+      "width": 622,
+      "height": 412,
+      "bytes": 393956,
+      "inputHash": "fd6776641a7747ec555d5ce084c5bf718661550c4eec01746f3efbae63f0d262",
+      "ok": true,
+      "variants": [
+        {
+          "file": "moagem-528.webp",
+          "width": 528,
+          "height": 350,
+          "key": "cb4cfc0ad0e26bc5db25ee05fb90529a36fbdc622f6eb059aeffea727d5db101",
+          "bytes": 21792,
+          "sha256": "cbbaf3569a96aa893dde9e06df0e4a12a668f45ef5929fecd3b18c0741361d29",
+          "ok": true,
+          "quality": 82
+        },
+        {
+          "file": "moagem-622.webp",
+          "width": 622,
+          "height": 412,
+          "key": "685d0a901eb8a69fb4ba8a80d9404078720c79a89b68efcbbeacf79ff01fe1c2",
+          "bytes": 31584,
+          "sha256": "fdd8bdb7b3610612da828259a7f629b2e525853c6087b3e11347ca68f578a058",
+          "ok": true,
+          "quality": 82
+        }
+      ],
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/ritual/moagem-622.webp\"\n  srcset=\"\n    /brand/ritual/moagem-528.webp 528w,\n    /brand/ritual/moagem-622.webp 622w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"622\"\n  height=\"412\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    },
+    {
+      "source": "raio.png",
+      "kind": "image",
+      "width": 622,
+      "height": 412,
+      "bytes": 385197,
+      "inputHash": "389f1ebf484a3dd344fe045ef028ddcd88a4455b4e979d0b22b6de303ab8982c",
+      "ok": true,
+      "variants": [
+        {
+          "file": "raio-528.webp",
+          "width": 528,
+          "height": 350,
+          "key": "e85dfae873180a177d65731a0859f9e5203964f08da55a7c01de7e9b20826d23",
+          "bytes": 23070,
+          "sha256": "aa648b0b9db1b72f54b8448ee017b3e50429d3ec31a1782e7551ddfeef0bce80",
+          "ok": true,
+          "quality": 82
+        },
+        {
+          "file": "raio-622.webp",
+          "width": 622,
+          "height": 412,
+          "key": "9be3ec10bb397adfcfcf366289610e7840d1cab2272ae5de46e4abcec073f279",
+          "bytes": 33662,
+          "sha256": "aab96a367f465d8cef3c014a42d00a191545a231396631971f85327b2db47938",
+          "ok": true,
+          "quality": 82
+        }
+      ],
+      "snippet": "<!-- Descreva a imagem no alt e identifique na legenda que ela foi gerada com IA (DESIGN.md). -->\n<img\n  src=\"/brand/ritual/raio-622.webp\"\n  srcset=\"\n    /brand/ritual/raio-528.webp 528w,\n    /brand/ritual/raio-622.webp 622w\n  \"\n  sizes=\"(min-width: 960px) 50vw, 100vw\"\n  width=\"622\"\n  height=\"412\"\n  alt=\"DESCREVA A IMAGEM\"\n  loading=\"lazy\"\n  decoding=\"async\"\n/>"
+    }
+  ]
+}
