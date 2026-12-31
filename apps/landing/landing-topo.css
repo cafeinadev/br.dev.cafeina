@@ -1,0 +1,247 @@
+/* Cabeçalho da primeira tela, sinal de rolagem e WhatsApp flutuante. */
+.top {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  height: 72px;
+  padding: 0 var(--margem);
+  color: var(--branco);
+}
+
+.top > a:first-child {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: auto;
+}
+
+.top nav {
+  display: flex;
+  gap: 28px;
+}
+
+.top nav a {
+  padding: 10px 0;
+  font-size: 1rem;
+  font-weight: var(--cd-font-weight-semibold);
+  text-decoration: none;
+}
+
+.top nav a:hover {
+  text-decoration: underline;
+}
+
+/* O contorno escuro separa o ícone do fundo amarelo, e o amarelo o separa do escuro. */
+.zap {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--tinta);
+  border-radius: 50%;
+  background: var(--amarelo);
+  color: var(--tinta);
+}
+
+.zap:hover {
+  background: var(--cd-color-button-primary-hover);
+}
+
+.zap:focus-visible {
+  outline: 3px solid var(--branco);
+  box-shadow: 0 0 0 8px var(--tinta);
+}
+
+/* No túnel só existe o túnel. */
+body:has(#tela.entrando:not(.passou)) .zap:not(:focus-visible) {
+  visibility: hidden;
+}
+
+/* Sinal de que a página continua. A seta desce três vezes e para. */
+.desce {
+  position: absolute;
+  z-index: 2;
+  bottom: 20px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--branco);
+  font-weight: var(--cd-font-weight-semibold);
+  text-decoration: none;
+  opacity: var(--veu, 1);
+  translate: -50%;
+}
+
+.desce:hover {
+  text-decoration: underline;
+}
+
+.desce svg {
+  box-sizing: content-box;
+  padding: 8px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .acesa .desce path {
+    animation: descer 1.4s 1.2s var(--cd-motion-easing-entrance) 3;
+  }
+
+  /* Apagado pela rolagem, não recebe toque. O foco do teclado o traz de volta. */
+  .desce:not(:focus-visible) {
+    scale: min(1, var(--veu, 1) * 20);
+  }
+}
+
+.desce:focus-visible {
+  opacity: 1;
+}
+
+@keyframes descer {
+  0% {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+
+  40%,
+  70% {
+    opacity: 1;
+    translate: 0;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@media (max-width: 860px) {
+  .top nav {
+    gap: 20px;
+  }
+
+  .top nav a:first-child {
+    display: none;
+  }
+
+  .top img {
+    width: 142px;
+  }
+
+  .fita .abre {
+    gap: 16px;
+    padding-bottom: 92px;
+  }
+
+  .fita .abre p {
+    max-width: none;
+    margin-top: auto;
+    font-size: 1rem;
+    line-height: 1.4;
+    text-shadow: 0 1px 12px var(--noite);
+  }
+
+  .desce {
+    right: var(--margem);
+    left: auto;
+    translate: none;
+  }
+
+  /* O ícone flutuante não cobre o fim do controle. */
+  .girar {
+    margin-right: 64px;
+  }
+}
+
+@media (max-width: 360px) {
+  .fita .ia {
+    bottom: 6px;
+  }
+
+  .desce {
+    bottom: 28px;
+  }
+
+  .top img {
+    width: 110px;
+    height: auto;
+  }
+
+  .top nav {
+    gap: 14px;
+  }
+
+  .top nav a {
+    font-size: 0.9375rem;
+  }
+}
+
+/* Janela baixa, como o celular deitado: título, texto e sinal cabem sem rolar. */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .fita .palco,
+  .fita:not(.parada) .palco,
+  .fita .quadro {
+    min-height: 0;
+  }
+
+  .fita .abre {
+    justify-content: center;
+    gap: 12px;
+    width: min(46vw, 560px);
+    padding: 64px 0;
+  }
+
+  .fita .abre h1 {
+    font-size: clamp(1.5rem, 8svh, 2.75rem);
+  }
+
+  .fita .abre p {
+    margin-top: 0;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+}
+
+/* O ícone entra quando o cabeçalho sai e some no fecho, que tem o próprio botão. Sem suporte a
+   animação ligada à rolagem, ele fica sempre à vista. */
+@supports (animation-timeline: scroll()) and (timeline-scope: --fecho) {
+  :root {
+    timeline-scope: --fecho;
+  }
+
+  .fim {
+    view-timeline: --fecho;
+  }
+
+  .zap {
+    animation:
+      zap-entra linear both,
+      zap-sai linear forwards;
+    animation-timeline: scroll(root), --fecho;
+    animation-range:
+      72px 160px,
+      entry 40% entry 60%;
+  }
+}
+
+@keyframes zap-entra {
+  from {
+    visibility: hidden;
+    scale: 0;
+  }
+}
+
+@keyframes zap-sai {
+  to {
+    visibility: hidden;
+    scale: 0;
+  }
+}

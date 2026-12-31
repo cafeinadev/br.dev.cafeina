@@ -20,6 +20,47 @@ const EM_PE = Object.values(
 
 const suavizar = (valor: number) => valor * valor * (3 - 2 * valor);
 
+/** Segundos que o botão "Role para ver" leva para passar os quadros e dar tempo de ler as falas. */
+const PASSEIO = 12;
+
+/** Desce até o alvo do link no ritmo da cena. Qualquer gesto da pessoa devolve a rolagem a ela. */
+function passear(fita: HTMLElement, link: HTMLAnchorElement, parado: () => boolean) {
+  const alvo = document.querySelector<HTMLElement>(link.hash)!;
+  let gesto: AbortController | undefined;
+  link.addEventListener('click', (evento) => {
+    if (parado() || evento.ctrlKey || evento.metaKey || evento.shiftKey) return;
+    evento.preventDefault();
+    gesto?.abort();
+    const controle = (gesto = new AbortController());
+    const { signal } = controle;
+    for (const tipo of ['wheel', 'touchstart', 'pointerdown', 'keydown'])
+      addEventListener(tipo, () => controle.abort(), { passive: true, signal });
+    let onde = scrollY;
+    let antes = 0;
+    let velocidade = 0;
+    const passo = (agora: number) => {
+      if (signal.aborted) return;
+      const dt = Math.min(0.1, (agora - (antes || agora)) / 1000);
+      antes = agora;
+      const curso = Math.max(1, fita.offsetHeight - innerHeight);
+      const falta = alvo.getBoundingClientRect().top + scrollY - onde;
+      // Na luz amarela já não há o que ver, então acelera. Perto da seção, freia.
+      const cena = -fita.getBoundingClientRect().top / curso;
+      const ritmo = Math.min((curso / PASSEIO) * (cena > 0.88 ? 2.6 : 1), falta * 3 + 20);
+      velocidade += (ritmo - velocidade) * Math.min(1, dt * 4);
+      onde += Math.min(falta, velocidade * dt);
+      scrollTo({ top: onde, behavior: 'instant' });
+      if (falta > 1) requestAnimationFrame(passo);
+      else {
+        controle.abort();
+        // A âncora nativa fecha o percurso: grava o endereço e leva o foco para a seção.
+        location.hash = link.hash;
+      }
+    };
+    requestAnimationFrame(passo);
+  });
+}
+
 export function montarCena(fita: HTMLElement) {
   const canvas = fita.querySelector('canvas')!;
   const tinta = canvas.getContext('2d')!;
@@ -96,6 +137,7 @@ export function montarCena(fita: HTMLElement) {
       fita.dataset.cena = formato;
   };
 
+  passear(fita, fita.querySelector<HTMLAnchorElement>('.desce')!, () => reduzido.matches);
   emPe.addEventListener('change', () => void carregar());
   reduzido.addEventListener('change', () => {
     pedir();
