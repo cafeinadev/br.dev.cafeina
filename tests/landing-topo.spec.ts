@@ -2,14 +2,13 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { applyWideFallback, measureOverflow } from './fixtures/fonts/wide-fallback.mjs';
 
-// Topo fixo e botões de WhatsApp da landing (#304).
+// Sinal de rolagem e WhatsApp flutuante da landing (#304).
 const LANDING = 'http://127.0.0.1:4201/';
 const TELAS = [
   { width: 1440, height: 900 },
   { width: 390, height: 664 },
   { width: 320, height: 640 },
 ];
-const ROTULO = 'Conversar no WhatsApp';
 
 const rolar = (page: Page, seletor: string, fracao = 0) =>
   page.evaluate(
@@ -28,78 +27,72 @@ test.beforeEach(async ({ context }) => {
   await context.route('https://media.cafeina.dev.br/**', (route) => route.abort());
 });
 
+const zap = (page: Page) => page.locator('.zap');
+
 for (const viewport of TELAS) {
   const nome = `${viewport.width}x${viewport.height}`;
 
-  test(`primeira tela (${nome}): botão junto do texto, sem rolar`, async ({ page }) => {
+  test(`primeira tela (${nome}): sinal de rolagem e nenhum WhatsApp`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto(LANDING);
     await expect(page.locator('#inicio')).toHaveClass(/acesa/, { timeout: 10_000 });
-    const botao = page.locator('.abre').getByRole('link', { name: ROTULO });
-    await expect(botao).toBeInViewport({ ratio: 1 });
-    expect((await botao.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    await expect(page.locator('.top .botao')).toBeHidden();
+    const sinal = page.getByRole('link', { name: 'Role para ver' });
+    await expect(sinal).toBeInViewport({ ratio: 1 });
+    const caixa = (await sinal.boundingBox())!;
+    expect(caixa.height).toBeGreaterThanOrEqual(44);
+    for (const vizinho of ['.fita .ia', '.abre p']) {
+      const outro = (await page.locator(vizinho).boundingBox())!;
+      const separados =
+        outro.x + outro.width <= caixa.x ||
+        outro.y + outro.height <= caixa.y + 6 ||
+        outro.y >= caixa.y + caixa.height - 6;
+      expect(separados, vizinho).toBe(true);
+    }
+    await expect(zap(page)).toBeHidden();
+    await sinal.click();
+    await expect
+      .poll(() => page.evaluate(() => document.getElementById('tela')!.getBoundingClientRect().top))
+      .toBeLessThanOrEqual(1);
   });
 
-  test(`topo fixo (${nome}): à mão em toda seção e fora do túnel`, async ({ page }) => {
+  test(`WhatsApp flutuante (${nome}): nas seções, fora do túnel e do fecho`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto(LANDING);
-    const topo = page.locator('.top');
-    const botao = topo.getByRole('link', { name: ROTULO });
-    for (const id of ['tela', 'portfolio', 'laje', 'sol', 'sobre', 'contato']) {
+    for (const id of ['tela', 'portfolio', 'laje', 'sol', 'sobre']) {
       await rolar(page, `#${id}`);
-      await expect(botao, id).toBeInViewport({ ratio: 1 });
-      expect((await botao.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await expect(zap(page), id).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.top')).not.toBeInViewport();
     }
-    await expect(topo.locator('nav')).toBeVisible({ visible: viewport.width > 860 });
+    const icone = (await zap(page).boundingBox())!;
+    expect(icone.width).toBeGreaterThanOrEqual(44);
+    expect(icone.x + icone.width).toBeLessThanOrEqual(viewport.width);
+    // Com a cena presa, o ícone não cobre os controles.
+    for (const [id, controle] of [
+      ['tela', '#giro'],
+      ['laje', '#laje input[type=range]'],
+      ['sol', '#sol input[type=range]'],
+    ]) {
+      await rolar(page, `#${id}`, id === 'tela' ? 0.05 : 0.5);
+      const c = (await page.locator(controle).boundingBox())!;
+      const livre =
+        c.x + c.width <= icone.x || c.y + c.height <= icone.y || c.y >= icone.y + icone.height;
+      expect(livre, controle).toBe(true);
+    }
     await expect(async () => {
       await rolar(page, '#tela', 0.7);
       await expect(page.locator('#tela')).toHaveClass(/entrando/, { timeout: 300 });
     }).toPass();
-    await expect(topo).toBeHidden();
-    await rolar(page, '#portfolio');
-    await expect(botao).toBeVisible();
+    await expect(zap(page)).toBeHidden();
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await expect(zap(page)).toBeHidden();
+    await expect(page.locator('#whatsapp')).toBeVisible();
   });
 }
-
-test('âncoras param com o título abaixo do topo', async ({ page }) => {
-  for (const viewport of TELAS) {
-    await page.setViewportSize(viewport);
-    for (const id of ['portfolio', 'sobre', 'contato']) {
-      await page.goto('about:blank');
-      await page.goto(`${LANDING}#${id}`);
-      await expect(page.locator('.top')).toBeVisible();
-      await expect(async () => {
-        const topo = (await page.locator('.top').boundingBox())!;
-        const titulo = (await page.locator(`#${id}-titulo`).boundingBox())!;
-        expect(titulo.y).toBeGreaterThanOrEqual(topo.y + topo.height);
-      }).toPass();
-    }
-  }
-});
-
-test('teclado: o foco de volta não para embaixo do topo', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const viewport of TELAS) {
-    await page.setViewportSize(viewport);
-    await page.goto(LANDING);
-    await page.locator('#canais a').last().focus();
-    const base = (await page.locator('.top').boundingBox())!.height;
-    for (let i = 0; i < 12; i++) {
-      await page.keyboard.press('Shift+Tab');
-      const y = await page.evaluate(() => {
-        const alvo = document.activeElement!;
-        return alvo.closest('.top') ? null : alvo.getBoundingClientRect().top;
-      });
-      if (y !== null) expect(y).toBeGreaterThanOrEqual(base - 1);
-    }
-  }
-});
 
 test('todos os botões levam o nome da empresa e voltam ao texto padrão', async ({ page }) => {
   await page.goto(LANDING);
   const botoes = page.locator('[data-whatsapp]');
-  await expect(botoes).toHaveCount(3);
+  await expect(botoes).toHaveCount(2);
   const enderecos = () =>
     botoes.evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
   const original = await enderecos();
@@ -117,17 +110,14 @@ test('todos os botões levam o nome da empresa e voltam ao texto padrão', async
   expect(await enderecos()).toEqual(original);
 });
 
-test('sem JavaScript: botão na primeira tela e topo fixo com link pronto', async ({ browser }) => {
+test('sem JavaScript: sinal na primeira tela e WhatsApp com link pronto', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: TELAS[1] });
   const page = await context.newPage();
   await page.goto(LANDING);
-  await expect(page.locator('.abre .botao')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.desce')).toBeInViewport({ ratio: 1 });
   await rolar(page, '#sobre');
-  await expect(page.locator('.top .botao')).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('.top .botao')).toHaveAttribute(
-    'href',
-    /^https:\/\/wa\.me\/\d+\?text=/,
-  );
+  await expect(zap(page)).toBeInViewport({ ratio: 1 });
+  await expect(zap(page)).toHaveAttribute('href', /^https:\/\/wa\.me\/\d+\?text=/);
   await context.close();
 });
 
@@ -140,31 +130,33 @@ test('axe em cada cor de seção e 320 px sem rolagem lateral, também com fonte
     await page.goto(LANDING);
     for (const id of ['inicio', 'tela', 'portfolio', 'laje', 'sobre']) {
       await rolar(page, `#${id}`);
-      const { violations } = await new AxeBuilder({ page }).include('.top').analyze();
+      const { violations } = await new AxeBuilder({ page })
+        .include('#inicio')
+        .include('.zap')
+        .analyze();
       expect(violations, `${viewport.width} px, ${id}`).toEqual([]);
     }
   }
   await applyWideFallback(page);
-  for (const id of ['inicio', 'sobre']) {
-    await rolar(page, `#${id}`);
-    const { scrollWidth, offenders } = await measureOverflow(page);
-    expect(scrollWidth).toBe(320);
-    expect(offenders).toEqual([]);
-    // O logo não encosta no que está à direita dele.
-    const logo = (await page.locator('.top > a:first-child').boundingBox())!;
-    const vizinho = page.locator(id === 'inicio' ? '.top nav' : '.top .botao');
-    expect((await vizinho.boundingBox())!.x).toBeGreaterThanOrEqual(logo.x + logo.width);
-  }
+  await rolar(page, '#inicio');
+  const { scrollWidth, offenders } = await measureOverflow(page);
+  expect(scrollWidth).toBe(320);
+  expect(offenders).toEqual([]);
+  // O logo não encosta no menu.
+  const logo = (await page.locator('.top > a:first-child').boundingBox())!;
+  const menu = (await page.locator('.top nav').boundingBox())!;
+  expect(menu.x).toBeGreaterThanOrEqual(logo.x + logo.width);
+  expect(menu.x + menu.width).toBeLessThanOrEqual(320);
 });
 
-test('celular deitado: botão da primeira tela inteiro, sem rolar', async ({ page }) => {
+test('celular deitado: sinal de rolagem inteiro, sem rolar', async ({ page }) => {
   for (const viewport of [
     { width: 844, height: 390 },
     { width: 667, height: 375 },
   ]) {
     await page.setViewportSize(viewport);
     await page.goto(LANDING);
-    await expect(page.locator('.abre .botao')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.desce')).toBeInViewport({ ratio: 1 });
     const titulo = (await page.locator('h1').boundingBox())!;
     expect(titulo.y).toBeGreaterThanOrEqual(56);
   }
@@ -180,5 +172,5 @@ test('nome devolvido pelo histórico chega aos botões antes da rolagem', async 
   await page.goto('about:blank');
   await page.goBack();
   await expect(page.locator('#nome')).toHaveValue('Lajes X');
-  await expect(page.locator('.abre [data-whatsapp]')).toHaveAttribute('href', /Lajes%20X/);
+  await expect(page.locator('.zap')).toHaveAttribute('href', /Lajes%20X/);
 });

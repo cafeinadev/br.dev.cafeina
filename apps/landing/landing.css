@@ -148,8 +148,8 @@ main:focus {
 .ia {
   position: absolute;
   z-index: 2;
-  right: 20px;
   bottom: 14px;
+  left: var(--margem);
   font-size: 0.875rem;
 }
 
@@ -209,18 +209,18 @@ main:focus {
 
   .fita .abre > :not(h1),
   .fita h1,
-  .fita .ia,
+  .fita :is(.ia, .desce),
   .fita .quadro::before {
     transition: opacity 0.9s;
   }
 
-  .fita:not(.acesa, .decifrando) :is(.abre > *, .ia),
+  .fita:not(.acesa, .decifrando) :is(.abre > *, .ia, .desce),
   .fita:not(.acesa, .decifrando) .quadro::before,
-  .fita.decifrando:not(.acesa) :is(.abre > :not(h1), .ia) {
+  .fita.decifrando:not(.acesa) :is(.abre > :not(h1), .ia, .desce) {
     animation: surgir 0.7s 6s backwards;
   }
 
-  .fita.acendendo:not(.acesa) :is(.escuro:not(.abrindo), .abre > *, .ia),
+  .fita.acendendo:not(.acesa) :is(.escuro:not(.abrindo), .abre > *, .ia, .desce),
   .fita.acendendo:not(.acesa) .quadro::before {
     animation-play-state: paused;
   }
@@ -775,11 +775,6 @@ input[type='range']::-moz-range-thumb {
 .pecas ol {
   display: grid;
   gap: 20px;
-}
-
-.pecas li {
-  padding-top: 16px;
-  border-top: 3px solid var(--tinta);
 }
 
 .pecas h3 {
