@@ -267,13 +267,14 @@ if (
 )
   throw new Error('Transcoder local KTX2 ausente (JS ou WASM).');
 
-// Landing (#50): HTML + CSS sem JavaScript de módulo e imagens dentro do teto de mídia.
+// Landing (Sprint 4.0): paridade 0-JS + micro-bootstrapper sob demanda e imagens dentro do teto de mídia.
 const LANDING_ROOT = resolve('dist/landing');
 const landingRoute = manifest.apps.landing.routes.find((route) => route.path === '/');
 const LANDING_BUDGET = {
   maxRaw: landingRoute.htmlCss.rawBytes,
   maxGzip: landingRoute.htmlCss.gzipBytes,
   maxJsRaw: landingRoute.initialJs?.rawBytes ?? 0,
+  maxJsGzip: landingRoute.initialJs?.gzipBytes ?? Infinity,
   maxImageBytes: MAX_PHOTO_BYTES,
 };
 
@@ -291,8 +292,29 @@ const landingRaw = landingHtml.length + landingCssBufs.reduce((sum, buf) => sum 
 const landingGzip =
   gzipSync(landingHtml).length + landingCssBufs.reduce((sum, buf) => sum + gzipSync(buf).length, 0);
 
+let landingJsRaw = 0;
+let landingJsGzip = 0;
+for (const href of landingJs) {
+  const forbidden = FORBIDDEN_INITIAL_MODULES.find((name) => href.includes(name));
+  if (forbidden) {
+    console.error(
+      `Orçamento violado: landing referencia dependência opcional ${forbidden} no carregamento inicial (${href}).`,
+    );
+    process.exit(1);
+  }
+  const buf = readFileSync(resolve(LANDING_ROOT, href.replace(/^\//, '')));
+  landingJsRaw += buf.length;
+  landingJsGzip += gzipSync(buf).length;
+}
+
 if (LANDING_BUDGET.maxJsRaw === 0 && landingJs.length > 0) {
   console.error(`A landing deve funcionar sem JavaScript de módulo: ${landingJs.join(', ')}.`);
+  process.exit(1);
+}
+if (landingJsRaw > LANDING_BUDGET.maxJsRaw || landingJsGzip > LANDING_BUDGET.maxJsGzip) {
+  console.error(
+    `Orçamento de JS inicial excedido na landing: ${formatKb(landingJsRaw)} raw / ${formatKb(landingJsGzip)} gzip (limite ${LANDING_BUDGET.maxJsRaw} B raw${Number.isFinite(LANDING_BUDGET.maxJsGzip) ? ` / ${LANDING_BUDGET.maxJsGzip} B gzip` : ''}).`,
+  );
   process.exit(1);
 }
 if (landingRaw > LANDING_BUDGET.maxRaw || landingGzip > LANDING_BUDGET.maxGzip) {
@@ -300,6 +322,40 @@ if (landingRaw > LANDING_BUDGET.maxRaw || landingGzip > LANDING_BUDGET.maxGzip) 
     `Orçamento de HTML + CSS excedido na landing: ${formatKb(landingRaw)} raw / ${formatKb(landingGzip)} gzip (limite ${LANDING_BUDGET.maxRaw} B raw / ${LANDING_BUDGET.maxGzip} B gzip).`,
   );
   process.exit(1);
+}
+
+const landingAssetsDir = resolve(LANDING_ROOT, 'assets');
+if (existsSync(landingAssetsDir)) {
+  const initialLandingJs = new Set(landingJs.map((href) => href.replace(/^\//, '')));
+  const landingForbiddenVendors = ['three-runtime', 'rive-runtime', 'gsap'];
+  for (const file of readdirSync(landingAssetsDir)) {
+    const fullPath = join(landingAssetsDir, file);
+    if (!statSync(fullPath).isFile()) continue;
+    if (/\.(wasm|glb|sdf)$/i.test(file)) {
+      console.error(`Asset proibido na landing (WASM/GLB/SDF): ${file}.`);
+      process.exit(1);
+    }
+    if (file.endsWith('.js')) {
+      const forbiddenVendor = landingForbiddenVendors.find((name) =>
+        file.toLowerCase().includes(name),
+      );
+      if (forbiddenVendor) {
+        console.error(`Runtime proibido na landing (${forbiddenVendor}): ${file}.`);
+        process.exit(1);
+      }
+      if (!initialLandingJs.has(`assets/${file}`)) {
+        const buf = readFileSync(fullPath);
+        const rawBytes = buf.length;
+        const gzipBytes = gzipSync(buf).length;
+        if (rawBytes > lazyModule.rawBytes || gzipBytes > lazyModule.gzipBytes) {
+          console.error(
+            `Orçamento de módulo sob demanda excedido na landing em ${file}: ${rawBytes} B raw / ${gzipBytes} B gzip (limite ${lazyModule.rawBytes} B / ${lazyModule.gzipBytes} B).`,
+          );
+          process.exit(1);
+        }
+      }
+    }
+  }
 }
 
 const landingImages = new Set();
@@ -327,7 +383,7 @@ for (const url of landingImages) {
 }
 
 reportLines.push(
-  `Landing (/): ${formatKb(landingRaw)} raw (${Math.round((landingRaw / LANDING_BUDGET.maxRaw) * 100)}% do limite) | ${formatKb(landingGzip)} gzip (${Math.round((landingGzip / LANDING_BUDGET.maxGzip) * 100)}%) | JS 0 B | ${landingImages.size} imagens, ${formatKb(landingImageBytes)} (cada uma ≤ ${PHOTO_LIMIT})`,
+  `Landing (/): ${formatKb(landingRaw)} raw (${Math.round((landingRaw / LANDING_BUDGET.maxRaw) * 100)}% do limite) | ${formatKb(landingGzip)} gzip (${Math.round((landingGzip / LANDING_BUDGET.maxGzip) * 100)}%) | initJS ${formatKb(landingJsRaw)} (${formatKb(landingJsGzip)} gzip) | ${landingImages.size} imagens, ${formatKb(landingImageBytes)} (cada uma ≤ ${PHOTO_LIMIT})`,
 );
 
 // Web Vitals (#53): o routes.json só carrega se toda rota tiver os três limites, nenhum acima do

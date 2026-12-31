@@ -1,279 +1,713 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="utf-8" />
-    <title>Cafeína Dev | Creative Developer</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="canonical" href="https://cafeina.dev.br/" />
-    <meta
-      name="description"
-      content="Thiago Prazeres, Creative Developer. Criação de sites, landing pages e fotografia com IA para marcas, serviços e campanhas."
-    />
-    <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#191b16" />
-    <meta name="color-scheme" content="dark" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" href="/brand/icone-amarelo.png" />
-    <link rel="apple-touch-icon" href="/brand/icone-amarelo.png" />
-    <link
-      rel="preload"
-      href="/brand/fonts/Friends-UltraBold.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link rel="stylesheet" href="/landing.css" />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "FAQPage",
-            "mainEntity": [{
-              "@type": "Question",
-              "name": "Como pedir um orçamento?",
-              "acceptedAnswer": { "@type": "Answer", "text": "Envie uma mensagem pelo WhatsApp com o objetivo do projeto." }
-            }]
-          },
-          {
-            "@type": "WebSite",
-            "@id": "https://cafeina.dev.br/#website",
-            "url": "https://cafeina.dev.br/",
-            "name": "Cafeína Dev",
-            "inLanguage": "pt-BR"
-          },
-          {
-            "@type": "Person",
-            "@id": "https://cafeina.dev.br/#person",
-            "name": "Thiago Prazeres",
-            "jobTitle": "Creative Developer",
-            "url": "https://cafeina.dev.br/",
-            "email": "mailto:thiago@cafeina.dev.br",
-            "sameAs": [
-              "https://www.linkedin.com/in/thbezerra/",
-              "https://github.com/cafeinadesign",
-              "https://thiagoprazeres.medium.com/"
-            ]
-          },
-          {
-            "@type": "ProfessionalService",
-            "@id": "https://cafeina.dev.br/#organization",
-            "name": "Cafeína Dev",
-            "url": "https://cafeina.dev.br/",
-            "logo": "https://cafeina.dev.br/brand/pecas/avatar-cafeina-dev.png",
-            "image": "https://cafeina.dev.br/brand/pecas/avatar-cafeina-dev.png",
-            "description": "Thiago Prazeres cria sites, landing pages e fotografia com IA, integrando direção de arte e movimento à experiência na web.",
-            "founder": {
-              "@id": "https://cafeina.dev.br/#person"
-            },
-            "email": "mailto:contato@cafeina.dev.br",
-            "telephone": "+5581997070825",
-            "areaServed": [
-              { "@type": "City", "name": "Jaboatão dos Guararapes" },
-              { "@type": "City", "name": "Recife" },
-              { "@type": "City", "name": "Caruaru" },
-              { "@type": "State", "name": "Pernambuco" }
-            ],
-            "sameAs": [
-              "https://www.linkedin.com/in/thbezerra/",
-              "https://www.instagram.com/cafeina_dev/",
-              "https://github.com/cafeinadesign",
-              "https://dev.to/cafeinadesign",
-              "https://thiagoprazeres.medium.com/",
-              "https://www.youtube.com/@cafeina_dev"
-            ],
-            "hasOfferCatalog": {
-              "@type": "OfferCatalog",
-              "name": "Serviços",
-              "itemListElement": [
-                {
-                  "@type": "Offer",
-                  "itemOffered": { "@type": "Service", "name": "Criação de sites" }
-                },
-                {
-                  "@type": "Offer",
-                  "itemOffered": { "@type": "Service", "name": "Criação de landing pages" }
-                },
-                {
-                  "@type": "Offer",
-                  "itemOffered": { "@type": "Service", "name": "Fotografia com IA" }
-                }
-              ]
-            }
-          }
-        ]
-      }
-    </script>
+<head>
+<meta charset="utf-8" />
+<title>Cafeína Dev | Engenharia Criativa &amp; Landing Pages</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="canonical" href="https://cafeina.dev.br/" />
+<meta
+name="description"
+content="Thiago Prazeres, Engenharia Criativa na Cafeína Dev. Criação de sites, landing pages rápidas com prototipador ao vivo e fotografia com IA."
+/>
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#191b16" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" href="/brand/icone-amarelo.png" />
+<link rel="apple-touch-icon" href="/brand/icone-amarelo.png" />
+<link
+rel="preload"
+href="/brand/fonts/Friends-UltraBold.woff2"
+as="font"
+type="font/woff2"
+crossorigin
+/>
+<link
+rel="preload"
+href="/brand/fonts/Friends-SemiBold.woff2"
+as="font"
+type="font/woff2"
+crossorigin
+/>
+<link rel="stylesheet" href="/landing.css" />
+<script type="module" src="/landing-boot.ts"></script>
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "WebSite",
+"@id": "https://cafeina.dev.br/#website",
+"url": "https://cafeina.dev.br/",
+"name": "Cafeína Dev",
+"inLanguage": "pt-BR"
+},
+{
+"@type": "Person",
+"@id": "https://cafeina.dev.br/#person",
+"name": "Thiago Prazeres",
+"jobTitle": "Creative Developer",
+"url": "https://cafeina.dev.br/",
+"email": "mailto:thiago@cafeina.dev.br",
+"sameAs": [
+"https://www.linkedin.com/in/thbezerra/",
+"https://github.com/cafeinadesign",
+"https://thiagoprazeres.medium.com/"
+]
+},
+{
+"@type": "ProfessionalService",
+"@id": "https://cafeina.dev.br/#organization",
+"name": "Cafeína Dev",
+"url": "https://cafeina.dev.br/",
+"logo": "https://cafeina.dev.br/brand/pecas/avatar-cafeina-dev.png",
+"image": "https://cafeina.dev.br/brand/pecas/avatar-cafeina-dev.png",
+"description": "Engenharia Criativa para marcas B2B: criação de sites, landing pages interativas com simulação ao vivo e fotografia com IA. Cases no ar como Mega Equipamentos, Bravo Equipamentos, Jairo Rocha e RU da UFPE.",
+"founder": { "@id": "https://cafeina.dev.br/#person" },
+"email": "mailto:contato@cafeina.dev.br",
+"telephone": "+5581997070825",
+"areaServed": [
+{ "@type": "City", "name": "Jaboatão dos Guararapes" },
+{ "@type": "City", "name": "Recife" },
+{ "@type": "City", "name": "Caruaru" },
+{ "@type": "State", "name": "Pernambuco" }
+],
+"sameAs": [
+"https://www.linkedin.com/in/thbezerra/",
+"https://www.instagram.com/cafeina_dev/",
+"https://github.com/cafeinadesign",
+"https://dev.to/cafeinadesign",
+"https://thiagoprazeres.medium.com/",
+"https://www.youtube.com/@cafeina_dev"
+],
+"workExample": [
+{
+"@type": "WebSite",
+"name": "Mega Equipamentos",
+"url": "https://megaequip.com.br/",
+"description": "Catálogo e orçamento /meu-orcamento para locação de andaimes, escoras, betoneiras, compactadores e ferramentas em Caruaru e região com SSG."
+},
+{
+"@type": "WebSite",
+"name": "Bravo Equipamentos",
+"url": "https://bravoequipamentos.com/",
+"description": "Landing page de alta conversão para locação de contêineres."
+},
+{
+"@type": "WebSite",
+"name": "Jairo Rocha",
+"url": "https://jairorocha.com.br/",
+"description": "Catálogo de imóveis em Pernambuco."
+},
+{
+"@type": "WebSite",
+"name": "RU da UFPE",
+"url": "https://ru.ufpe.br/",
+"description": "Portal de cardápios e avisos por campus."
+}
+],
+"hasOfferCatalog": {
+"@type": "OfferCatalog",
+"name": "Serviços",
+"itemListElement": [
+{ "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Criação de sites" } },
+{ "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Criação de landing pages" } },
+{ "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Fotografia com IA" } }
+]
+}
+},
+{
+"@type": "FAQPage",
+"mainEntity": [
+{
+"@type": "Question",
+"name": "Quanto custa e qual o prazo de uma landing page?",
+"acceptedAnswer": {
+"@type": "Answer",
+"text": "Projetos de landing page partem de R$ 3.200 em 5 dias úteis e chegam a escopos com simulador e PDF A4 entre 8 e 12 dias úteis. O prototipador acima mostra uma estimativa imediata para alinhamento inicial."
+}
+},
+{
+"@type": "Question",
+"name": "Como funciona o protótipo e o orçamento em PDF nesta página?",
+"acceptedAnswer": {
+"@type": "Answer",
+"text": "Você escolhe segmento, motor comercial e estilo visual, vê a prévia mudar na hora, assina na tela ou por aceite eletrônico e baixa uma proposta A4 com código único pronta para enviar no WhatsApp ou e-mail."
+}
+},
+{
+"@type": "Question",
+"name": "As fotos da fachada e os áudios gravados são enviados para algum servidor?",
+"acceptedAnswer": {
+"@type": "Answer",
+"text": "Não. A foto da fachada, a extração da paleta e o recado de voz até 60 s são processados 100% no seu navegador. Nada é enviado automaticamente; você decide se quer compartilhar ou baixar os arquivos."
+}
+},
+{
+"@type": "Question",
+"name": "O site funciona rápido no 4G e mesmo com JavaScript limitado?",
+"acceptedAnswer": {
+"@type": "Answer",
+"text": "Sim. A dobra inicial entrega HTML semântico e CSS enxuto na borda da Cloudflare, com imagens Retina em WebP e recursos interativos carregados apenas sob demanda."
+}
+}
+]
+}
+]
+}
+</script>
     <!-- og:start (gerado por npm run og:export) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Cafeína Dev" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:url" content="https://cafeina.dev.br/" />
-    <meta property="og:title" content="Cafeína Dev | Creative Developer" />
-    <meta property="og:description" content="Thiago Prazeres, Creative Developer. Criação de sites, landing pages e fotografia com IA para marcas, serviços e campanhas." />
-    <meta property="og:image" content="https://cafeina.dev.br/brand/og/landing.d8d3199325.jpg" />
+    <meta property="og:title" content="Cafeína Dev | Engenharia Criativa &amp; Landing Pages" />
+    <meta property="og:description" content="Thiago Prazeres, Engenharia Criativa na Cafeína Dev. Criação de sites, landing pages rápidas com prototipador ao vivo e fotografia com IA." />
+    <meta property="og:image" content="https://cafeina.dev.br/brand/og/landing.7ccc96d34f.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Cafeína Dev: Thiago Prazeres, Creative Developer. Criação de sites, landing pages e fotografia com IA para marcas, serviços e campanhas." />
+    <meta property="og:image:alt" content="Cafeína Dev: Thiago Prazeres, Engenharia Criativa na Cafeína Dev. Criação de sites, landing pages rápidas com prototipador ao vivo e fotografia com IA." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Cafeína Dev | Creative Developer" />
-    <meta name="twitter:description" content="Thiago Prazeres, Creative Developer. Criação de sites, landing pages e fotografia com IA para marcas, serviços e campanhas." />
-    <meta name="twitter:image" content="https://cafeina.dev.br/brand/og/landing.d8d3199325.jpg" />
-    <meta name="twitter:image:alt" content="Cafeína Dev: Thiago Prazeres, Creative Developer. Criação de sites, landing pages e fotografia com IA para marcas, serviços e campanhas." />
+    <meta name="twitter:title" content="Cafeína Dev | Engenharia Criativa &amp; Landing Pages" />
+    <meta name="twitter:description" content="Thiago Prazeres, Engenharia Criativa na Cafeína Dev. Criação de sites, landing pages rápidas com prototipador ao vivo e fotografia com IA." />
+    <meta name="twitter:image" content="https://cafeina.dev.br/brand/og/landing.7ccc96d34f.jpg" />
+    <meta name="twitter:image:alt" content="Cafeína Dev: Thiago Prazeres, Engenharia Criativa na Cafeína Dev. Criação de sites, landing pages rápidas com prototipador ao vivo e fotografia com IA." />
     <!-- og:end -->
-  </head>
-  <body>
-    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-    <header class="top">
-      <a class="header__brand" href="#faisca" aria-label="Cafeína Dev, início">
-            <img
-              src="/brand/logo-horizontal-branco-168.webp"
-              srcset="
-                /brand/logo-horizontal-branco-168.webp 1x,
-                /brand/logo-horizontal-branco-336.webp 2x,
-                /brand/logo-horizontal-branco-504.webp 3x
-              "
-              alt="Cafeína Dev"
-              width="168"
-              height="26"
-            />
-      </a>
-      <nav aria-label="Navegação principal">
-        <a href="#metodo">O ritual</a>
-        <a href="#portfolio">Projetos</a>
-        <a href="#sobre">Estúdio</a>
-      </nav>
-      <a class="talk" href="#contato" data-edge-cta>Vamos conversar <span aria-hidden="true">↗</span></a>
-    </header>
-    <main id="conteudo">
-      <section class="hero" id="faisca" aria-labelledby="titulo">
-        <div class="exposure"><img src="/brand/ritual/faisca-1344.webp" srcset="/brand/ritual/faisca-528.webp 528w, /brand/ritual/faisca-622.webp 622w, /brand/ritual/faisca-960.webp 960w, /brand/ritual/faisca-1344.webp 1344w" sizes="100vw"
-              width="1344" height="757" alt="Uma faísca dourada se abre sobre a bancada de madeira bruta." fetchpriority="high" /></div>
-        <div class="opening">
-          <p class="eyebrow" lang="en" data-edge-kicker>Creative Developer Studio</p>
-          <h1 id="titulo" class="hero__title" data-edge-headline>Tudo começa<br /> com uma <em>faísca.</em></h1>
-          <p class="lead" data-edge-subheadline>Sou Thiago Prazeres. Crio sites, landing pages e fotografia com IA no Recife.</p>
-          <a class="start" href="#raio"><span aria-hidden="true">↓</span> Explorar o ritual</a>
-        </div>
-        <nav class="index" aria-label="Seis etapas do ritual">
-          <a href="#faisca"><span>01</span>Faísca</a>
-          <a href="#raio"><span>02</span>Raio</a>
-          <a href="#grao"><span>03</span>Grão</a>
-          <a href="#moagem"><span>04</span>Moagem</a>
-          <a href="#filtro"><span>05</span>Filtro</a>
-          <a href="#cafe"><span>06</span>Café</a>
-        </nav>
-      </section>
-      <div id="metodo">
-        <section id="raio" class="scene" aria-labelledby="raio-title">
-          <figure>
-            <img src="/brand/ritual/raio-622.webp" srcset="/brand/ritual/raio-528.webp 528w, /brand/ritual/raio-622.webp 622w" sizes="(min-width: 800px) 52vw, 100vw"
-              width="622" height="412" alt="Um raio ilumina o Recife pela janela do estúdio." loading="lazy" decoding="async" />
-            <figcaption>Imagem gerada com IA</figcaption>
-          </figure>
-          <div class="words">
-            <p class="eyebrow">02 / Raio · Ação</p>
-            <h2 id="raio-title">E se a gente tentar?</h2>
-            <p class="lead">Quando uma ideia me pega, abro o editor. Em poucas linhas de código, já dá pra sentir se ela funciona.</p>
-            <a class="next" href="#grao">Grão <span aria-hidden="true">↓</span></a>
-          </div>
-        </section>
-        <section id="grao" class="scene" aria-labelledby="grao-title">
-          <figure>
-            <img src="/brand/ritual/grao-622.webp" srcset="/brand/ritual/grao-528.webp 528w, /brand/ritual/grao-622.webp 622w" sizes="(min-width: 800px) 52vw, 100vw"
-              width="622" height="412" alt="Um grão de café torrado suspenso na luz." loading="lazy" decoding="async" />
-            <figcaption>Imagem gerada com IA</figcaption>
-          </figure>
-          <div class="words">
-            <p class="eyebrow">03 / Grão · Iniciativa</p>
-            <h2 id="grao-title">A dose de cafeína.</h2>
-            <p class="lead">É aquela vontade de ir além do pedido. Você me traz um produto. Eu já estou imaginando como seria girá-lo com a ponta do dedo.</p>
-            <a class="next" href="#moagem">Moagem <span aria-hidden="true">↓</span></a>
-          </div>
-        </section>
-        <section id="moagem" class="scene" aria-labelledby="moagem-title">
-          <figure>
-            <img src="/brand/ritual/moagem-622.webp" srcset="/brand/ritual/moagem-528.webp 528w, /brand/ritual/moagem-622.webp 622w" sizes="(min-width: 800px) 52vw, 100vw"
-              width="622" height="412" alt="Mãos giram a manivela de um moedor sobre a bancada." loading="lazy" decoding="async" />
-            <figcaption>Imagem gerada com IA</figcaption>
-          </figure>
-          <div class="words">
-            <p class="eyebrow">04 / Moagem · Execução</p>
-            <h2 id="moagem-title">É aqui que eu me divirto.</h2>
-            <p class="lead">Ajusto a luz, desenho as letras, programo o movimento. Às vezes, passo a tarde inteira acertando meio segundo.</p>
-            <a class="next" href="#filtro">Filtro <span aria-hidden="true">↓</span></a>
-          </div>
-        </section>
-        <section id="filtro" class="scene" aria-labelledby="filtro-title">
-          <figure>
-            <img src="/brand/ritual/koar-1344.webp" srcset="/brand/ritual/koar-528.webp 528w, /brand/ritual/koar-622.webp 622w, /brand/ritual/koar-960.webp 960w, /brand/ritual/koar-1344.webp 1344w" sizes="(min-width: 800px) 52vw, 100vw"
-              width="1344" height="896" alt="Água quente passa pelo café no Koar de cerâmica sobre uma jarra de vidro." loading="lazy" decoding="async" />
-            <figcaption>Koar de cerâmica · Imagem gerada com IA</figcaption>
-          </figure>
-          <div class="words">
-            <p class="eyebrow">05 / Filtro · Entrega</p>
-            <h2 id="filtro-title">O que fica?</h2>
-            <p class="lead">Tiro o que distrai. Testo com o teclado, no celular e na conexão lenta. Entrego quando a ideia chega inteira a quem está do outro lado.</p>
-            <a class="next" href="#cafe">Café <span aria-hidden="true">↓</span></a>
-          </div>
-        </section>
-        <section id="cafe" class="scene" aria-labelledby="cafe-title">
-          <figure>
-            <img src="/brand/ritual/cafe-622.webp" srcset="/brand/ritual/cafe-528.webp 528w, /brand/ritual/cafe-622.webp 622w" sizes="(min-width: 800px) 52vw, 100vw"
-              width="622" height="412" alt="Uma mão ergue a xícara de café quente na luz da janela." loading="lazy" decoding="async" />
-            <figcaption>Imagem gerada com IA</figcaption>
-          </figure>
-          <div class="words">
-            <p class="eyebrow">06 / Café · Resultado</p>
-            <h2 id="cafe-title">O primeiro gole.</h2>
-            <p class="lead">Minha parte favorita é ver alguém usar o site pela primeira vez. Sem eu explicar nada, a pessoa toca exatamente onde eu imaginei.</p>
-            <a class="next" href="#portfolio">Ver projetos <span aria-hidden="true">↓</span></a>
-          </div>
-        </section>
-      </div>
-      <section id="portfolio" class="work" aria-labelledby="work-title">
-        <p class="eyebrow">Portfólio</p>
-        <h2 id="work-title">Ideias que foram ao ar.</h2>
-          <nav class="edge-cases" aria-label="Demonstrações por setor">
-            <a class="btn btn--ghost" data-edge-case="construcao" href="https://lab.cafeina.dev.br/laje/">Laje em 3D</a>
-            <a class="btn btn--ghost" data-edge-case="imobiliario" href="https://lab.cafeina.dev.br/real-estate/">Maquete de imóvel</a>
-            <a class="btn btn--ghost" data-edge-case="solar" href="https://lab.cafeina.dev.br/solar/">Energia solar</a>
-          </nav>
-
-        <ul role="list">
-          <li><a href="https://ru.ufpe.br/"><strong>RU da UFPE</strong><span>Cardápios e avisos por campus</span><b aria-hidden="true">↗</b></a></li>
-          <li><a href="https://jairorocha.com.br/"><strong>Jairo Rocha</strong><span>Catálogo de imóveis em Pernambuco</span><b aria-hidden="true">↗</b></a></li>
-          <li><a href="https://bravoequipamentos.com/"><strong>Bravo Equipamentos</strong><span>Landing page para locação de contêineres</span><b aria-hidden="true">↗</b></a></li>
-          <li id="luz-de-estudio"><a href="https://lab.cafeina.dev.br/film/#cinematography-studio"><strong>Luz de estúdio</strong><span>Filme autoral de produto com IA</span><b aria-hidden="true">↗</b></a></li>
-        </ul>
-      </section>
-      <section id="sobre" class="studio" aria-labelledby="studio-title">
-        <img src="/brand/perfil-thiago-prazeres-192.webp" srcset="/brand/perfil-thiago-prazeres-384.webp 2x" width="192" height="192" loading="lazy" alt="Thiago Prazeres" />
-        <div>
-          <p class="eyebrow">O estúdio · Recife, PE</p>
-          <h2 id="studio-title">Prazer, Thiago.</h2>
-          <p class="lead">Na Cafeína Dev, eu cuido da direção de arte e escrevo o código. Da primeira conversa ao site no ar, você trabalha comigo.</p>
-          <details id="velocidade">
-            <summary>Como mantenho o site leve?</summary>
-            <p>Nesta página, a própria rolagem conduz as cenas em CSS. As fotos chegam no tamanho adequado à tela e todo o conteúdo funciona com o JavaScript desligado.</p>
-          </details>
-        </div>
-      </section>
-      <section id="contato" aria-labelledby="contato-title">
-        <h2 id="contato-title">Vamos tomar <em>um café?</em></h2>
-        <a class="button" href="https://wa.me/5581997070825?text=Oi%2C%20Thiago%21%20Quero%20conversar%20sobre%20um%20projeto.">Falar no WhatsApp <span aria-hidden="true">↗</span></a>
-        <details>
-          <summary>Como pedir um orçamento?</summary>
-          <p>Envie uma mensagem pelo WhatsApp com o objetivo do projeto.</p>
-        </details>
-      </section>
-    </main>
-    <footer id="canais">
-      <a href="#faisca">Cafeína Dev ↑</a>
-      <small>Ensaio autoral · Imagens do ritual geradas com IA</small>
-      <a href="https://www.instagram.com/cafeina_dev/">Instagram</a>
-      <a href="https://www.linkedin.com/in/thbezerra/">LinkedIn</a>
-    </footer>
-  </body>
+</head>
+<body>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<header class="top">
+<a class="header__brand" href="#inicio" aria-label="Cafeína Dev, início">
+<img
+src="/brand/logo-horizontal-branco-168.webp"
+srcset="/brand/logo-horizontal-branco-168.webp 1x, /brand/logo-horizontal-branco-336.webp 2x, /brand/logo-horizontal-branco-504.webp 3x"
+alt="Cafeína Dev"
+width="168"
+height="26"
+/>
+</a>
+<nav aria-label="Navegação principal">
+<a href="#metodo" class="nav-opt">Fluxo</a>
+<a href="#prototipador">Prototipar</a>
+<a href="#portfolio">Projetos</a>
+<a href="#sobre" class="nav-opt">Estúdio</a>
+</nav>
+<a class="talk" href="#prototipador" data-edge-cta>
+Prototipar agora
+<svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+<path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
+</a>
+</header>
+<main id="conteudo" tabindex="-1">
+<section class="hero" id="inicio" aria-labelledby="titulo">
+<div class="exposure">
+<img
+src="/brand/ritual/faisca-1344.webp"
+srcset="/brand/ritual/faisca-528.webp 528w, /brand/ritual/faisca-622.webp 622w, /brand/ritual/faisca-960.webp 960w, /brand/ritual/faisca-1344.webp 1344w"
+sizes="100vw"
+width="1344"
+height="757"
+alt="Luz âmbar quente sobre bancada escura de estúdio."
+fetchpriority="high"
+/>
+</div>
+<div class="opening">
+<p class="eyebrow" data-edge-kicker>Engenharia Criativa · Recife &amp; Brasil</p>
+<h1 id="titulo" class="hero__title" data-edge-headline>Páginas que <em>fecham venda</em> na hora.</h1>
+<p class="lead" data-edge-subheadline>Landing pages fora da curva: abrem em menos de 0,3 s, deixam seu cliente simular o serviço ao vivo e entregam orçamento em PDF pronto para assinar.</p>
+<p class="edge-region" data-edge-region></p>
+<div class="hero__actions">
+<a class="button" href="#prototipador">
+Prototipar minha landing
+<svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+<path d="M8 3.5v9M4 8.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
+</a>
+<a class="btn-outline" href="#portfolio">Ver projetos reais</a>
+</div>
+</div>
+</section>
+<section id="metodo" class="metodo" aria-labelledby="metodo-title">
+<header class="section-head">
+<p class="eyebrow">Fluxo comercial · 01 a 04</p>
+<h2 id="metodo-title">Do clique ao <em>contrato.</em></h2>
+<p class="lead">Cada dobra tem uma função clara: prender a atenção no primeiro segundo, mostrar sua operação real e encurtar o caminho até o orçamento.</p>
+</header>
+<div class="flow">
+<div class="flow-stage" aria-label="Etapas visuais do fluxo comercial">
+<figure class="flow-visual" data-flow-visual="1">
+<img
+src="/brand/ritual/koar-1344.webp"
+srcset="/brand/ritual/koar-528.webp 528w, /brand/ritual/koar-622.webp 622w, /brand/ritual/koar-960.webp 960w, /brand/ritual/koar-1344.webp 1344w"
+sizes="(min-width: 900px) 48vw, 100vw"
+width="1344"
+height="896"
+alt="Direção de luz quente destacando formas e texturas em fundo escuro."
+loading="lazy"
+decoding="async"
+/>
+<figcaption>Direção de arte autoral · Imagem gerada com IA</figcaption>
+</figure>
+<figure class="flow-visual" data-flow-visual="2">
+<img
+src="/brand/workspace-cafeina-realista-1344.webp"
+srcset="/brand/workspace-cafeina-realista-672.webp 672w, /brand/workspace-cafeina-realista-1344.webp 1344w"
+sizes="(min-width: 900px) 48vw, 100vw"
+width="1344"
+height="756"
+alt="Estúdio noturno com estação de desenvolvimento e iluminação âmbar."
+loading="lazy"
+decoding="async"
+/>
+<figcaption>Estúdio noturno · Imagem gerada com IA</figcaption>
+</figure>
+<figure class="flow-visual" data-flow-visual="3">
+<img
+src="/brand/ingest/commerce-configurador-1344.webp"
+srcset="/brand/ingest/commerce-configurador-528.webp 528w, /brand/ingest/commerce-configurador-960.webp 960w, /brand/ingest/commerce-configurador-1344.webp 1344w"
+sizes="(min-width: 900px) 48vw, 100vw"
+width="1344"
+height="896"
+alt="Configurador interativo de catálogo com prévia ao vivo."
+loading="lazy"
+decoding="async"
+/>
+<figcaption>Configurador interativo · Captura do Lab</figcaption>
+</figure>
+<figure class="flow-visual" data-flow-visual="4">
+<img
+src="/brand/real-estate/sala-decorada-1344.webp"
+srcset="/brand/real-estate/sala-decorada-528.webp 528w, /brand/real-estate/sala-decorada-960.webp 960w, /brand/real-estate/sala-decorada-1344.webp 1344w"
+sizes="(min-width: 900px) 48vw, 100vw"
+width="1344"
+height="896"
+alt="Cenário arquitetônico otimizado com iluminação realista."
+loading="lazy"
+decoding="async"
+/>
+<figcaption>Cenário otimizado · Imagem gerada com IA</figcaption>
+</figure>
+</div>
+<div class="flow-steps">
+<article class="flow-step" data-flow-step="1">
+<p class="eyebrow">01 / Posicionamento</p>
+<h3>Impossível de ignorar.</h3>
+<p>Substituímos promessas genéricas por uma abertura objetiva, contraste forte e prova real do que sua empresa entrega.</p>
+</article>
+<article class="flow-step" data-flow-step="2">
+<p class="eyebrow">02 / Identidade Real</p>
+<h3>A sua fachada na tela.</h3>
+<p>Paleta extraída do negócio, fotos reais tratadas em direção de estúdio e tipografia firme que transmite autoridade imediata.</p>
+</article>
+<article class="flow-step" data-flow-step="3">
+<p class="eyebrow">03 / Interatividade</p>
+<h3>Simula, testa e fecha.</h3>
+<p>Calculadoras, carrinhos de cotação e propostas em PDF que qualificam o cliente antes mesmo de abrir o WhatsApp.</p>
+</article>
+<article class="flow-step" data-flow-step="4">
+<p class="eyebrow">04 / Conversão &amp; Borda</p>
+<h3>Velocidade que vira venda.</h3>
+<p>HTML semântico servido na borda da Cloudflare, assets enxutos no 4G e código pronto para campanhas e buscas com IA.</p>
+</article>
+</div>
+</div>
+<div id="velocidade" class="speed-box">
+<div class="speed-box__head">
+<p class="eyebrow">Desempenho no 4G</p>
+<h3>Por que velocidade aumenta conversão.</h3>
+</div>
+<table class="speed-table">
+<caption>Valores ilustrativos de referência técnica em conexão 4G móvel.</caption>
+<thead>
+<tr>
+<th scope="col">Critério</th>
+<th scope="col">Landing lenta típica</th>
+<th scope="col">Padrão Cafeína Dev</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Carregamento (LCP)</th>
+<td>~4,5 s LCP</td>
+<td class="is-win">&lt; 0,3 s LCP</td>
+</tr>
+<tr>
+<th scope="row">Peso na dobra inicial</th>
+<td>+350 kB JS</td>
+<td class="is-win">Dobra instantânea</td>
+</tr>
+<tr>
+<th scope="row">Experiência comercial</th>
+<td>Abandono no 4G</td>
+<td class="is-win">Orçamento ao vivo</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="prototipador" class="proto" aria-labelledby="proto-title">
+<header class="section-head">
+<p class="eyebrow">Estúdio Prototipador Vivo · Zero cadastro</p>
+<h2 id="proto-title">Monte sua landing <em>ao vivo.</em></h2>
+<p class="lead">Escolha segmento, motor comercial e estilo visual. Teste sua fachada, grave um recado e gere a proposta em PDF com assinatura na hora.</p>
+</header>
+<div class="proto-grid">
+<div class="proto-controls">
+<form id="proto-form" novalidate>
+<fieldset class="proto-group">
+<legend>1. Segmento</legend>
+<div class="proto-pills">
+<label><input type="radio" name="proto-segment" value="locacao" checked /><span>Locação &amp; Obras</span></label>
+<label><input type="radio" name="proto-segment" value="construcao" /><span>Construção</span></label>
+<label><input type="radio" name="proto-segment" value="imobiliario" /><span>Imobiliário</span></label>
+<label><input type="radio" name="proto-segment" value="solar" /><span>Energia Solar</span></label>
+<label><input type="radio" name="proto-segment" value="comercio" /><span>Comércio</span></label>
+<label><input type="radio" name="proto-segment" value="servicos" /><span>Serviços</span></label>
+</div>
+</fieldset>
+<fieldset class="proto-group">
+<legend>2. Motor comercial</legend>
+<div class="proto-pills">
+<label><input type="radio" name="proto-motor" value="pdf" checked /><span>PDF na hora</span></label>
+<label><input type="radio" name="proto-motor" value="cotacao" /><span>Cotação B2B</span></label>
+<label><input type="radio" name="proto-motor" value="simulador" /><span>Simulador</span></label>
+<label><input type="radio" name="proto-motor" value="whatsapp" /><span>WhatsApp</span></label>
+</div>
+</fieldset>
+<fieldset class="proto-group">
+<legend>3. Estilo visual</legend>
+<div class="proto-pills">
+<label><input type="radio" name="proto-style" value="noturno" checked /><span>Noturno Editorial</span></label>
+<label><input type="radio" name="proto-style" value="arquitetonico" /><span>Claro Arquitetônico</span></label>
+<label><input type="radio" name="proto-style" value="industrial" /><span>Industrial</span></label>
+</div>
+</fieldset>
+<fieldset class="proto-group">
+<legend>4. Recursos extras</legend>
+<div class="proto-pills proto-pills--check">
+<label><input type="checkbox" name="proto-extra" value="fachada-ia" /><span>Direção de fachada</span></label>
+<label><input type="checkbox" name="proto-extra" value="voz-audio" /><span>Entrada por voz</span></label>
+<label><input type="checkbox" name="proto-extra" value="agentes-edge" /><span>Borda &amp; SEO IA</span></label>
+</div>
+</fieldset>
+<div class="proto-fields">
+<label class="proto-field">
+<span>Empresa ou loja</span>
+<input type="text" id="proto-company" maxlength="64" placeholder="Ex.: Mega Equipamentos" autocomplete="organization" />
+</label>
+<label class="proto-field">
+<span>Cidade</span>
+<input type="text" id="proto-city" maxlength="48" placeholder="Ex.: Caruaru, PE" autocomplete="address-level2" />
+</label>
+<label class="proto-field proto-field--full">
+<span>Oferta principal</span>
+<input type="text" id="proto-offer" maxlength="160" placeholder="Ex.: Locação de andaimes e betoneiras com cotação rápida" />
+</label>
+<label class="proto-field proto-field--full">
+<span>Seu WhatsApp ou e-mail</span>
+<input type="text" id="proto-contact" maxlength="80" placeholder="(81) 99999-0000 ou nome@empresa.com.br" autocomplete="email" />
+</label>
+</div>
+</form>
+<section id="proto-facade-panel" class="proto-subpanel" aria-label="Foto real da fachada ou produto">
+<h3>Fachada ou produto real (opcional)</h3>
+<div class="proto-row">
+<label class="btn-chip" for="proto-facade-file">Enviar foto</label>
+<input type="file" id="proto-facade-file" accept="image/*" capture="environment" class="sr-only" />
+<button type="button" id="proto-facade-cam-btn" class="btn-chip">Abrir câmera</button>
+<select id="proto-facade-treatment" aria-label="Tratamento visual da imagem">
+<option value="natural">Natural</option>
+<option value="editorial">Editorial</option>
+<option value="contraste">Alto contraste</option>
+</select>
+<button type="button" id="proto-facade-clear" class="btn-chip btn-chip--subtle" hidden>Remover foto</button>
+</div>
+<div id="proto-facade-samples" class="proto-row" role="group" aria-label="Amostras de estúdio">
+<button type="button" class="btn-chip btn-chip--subtle" data-sample="industrial">Amostra industrial</button>
+<button type="button" class="btn-chip btn-chip--subtle" data-sample="arquitetura">Amostra arquitetura</button>
+<button type="button" class="btn-chip btn-chip--subtle" data-sample="estudio">Amostra estúdio</button>
+</div>
+<div id="proto-facade-swatches" class="proto-swatches" aria-label="Paleta extraída"></div>
+<div id="proto-facade-camera-wrap" class="proto-cam-wrap" hidden>
+<video id="proto-facade-video" playsinline muted></video>
+<div class="proto-row">
+<button type="button" id="proto-facade-snap" class="btn-chip">Capturar foto</button>
+<button type="button" id="proto-facade-cam-close" class="btn-chip btn-chip--subtle">Fechar câmera</button>
+</div>
+</div>
+<p id="proto-facade-note" class="proto-note">Processamento 100% local no aparelho — zero envio automático.</p>
+</section>
+<section id="proto-voice-panel" class="proto-subpanel" aria-label="Briefing por voz ou recado de áudio">
+<h3>Briefing por voz (opcional)</h3>
+<div class="proto-row">
+<button type="button" id="proto-voice-dictate" class="btn-chip" hidden>Ditar briefing</button>
+<button type="button" id="proto-voice-record" class="btn-chip">Gravar recado (até 60 s)</button>
+<button type="button" id="proto-voice-stop" class="btn-chip" hidden>Parar gravação</button>
+<span id="proto-voice-timer" class="proto-timer">00:00 / 01:00</span>
+</div>
+<div id="proto-voice-meter" class="proto-meter" aria-hidden="true"><span></span></div>
+<audio id="proto-voice-audio" controls hidden></audio>
+<div class="proto-row">
+<a id="proto-voice-download" class="btn-chip btn-chip--subtle" hidden download="briefing-cafeina.webm">Baixar áudio</a>
+<button type="button" id="proto-voice-reset" class="btn-chip btn-chip--subtle" hidden>Regravar</button>
+</div>
+<p id="proto-voice-summary" class="proto-note" hidden></p>
+</section>
+</div>
+<div class="proto-aside">
+<div id="proto-stage" class="proto-stage" data-vt="proto-stage" data-style="noturno">
+<div class="proto-mock">
+<div class="proto-mock__bar" aria-hidden="true">
+<span class="proto-dots"><i></i><i></i><i></i></span>
+<span id="proto-mock-domain">sualocadora.com.br</span>
+</div>
+<div class="proto-mock__hero">
+<img id="proto-mock-facade-img" alt="" hidden />
+<div class="proto-mock__overlay" aria-hidden="true"></div>
+<div class="proto-mock__content">
+<span class="proto-mock__badge" id="proto-mock-badge">Proposta A4 pronta</span>
+<h3 class="proto-mock__title" id="proto-mock-title">Equipamentos prontos para sua obra.</h3>
+<p class="proto-mock__offer" id="proto-mock-offer">Andaimes, escoras, betoneiras e geradores com entrega rápida e cotação na hora.</p>
+<p class="proto-mock__proof" id="proto-mock-proof">Catálogo rápido no 4G · Cotação em segundos</p>
+<div class="proto-mock__motor" id="proto-mock-motor">Orçamento PDF instantâneo</div>
+<div class="proto-mock__foot">
+<span class="proto-mock__cta" id="proto-mock-cta">Solicitar orçamento</span>
+<span class="proto-mock__price" id="proto-mock-price">R$ 5.600</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<section id="proto-quote-panel" class="proto-quote" aria-label="Resumo do orçamento demonstrativo">
+<div class="proto-quote__stats">
+<div>
+<span class="proto-label">Investimento estimado</span>
+<output id="proto-total" for="proto-form">R$ 5.600</output>
+</div>
+<div>
+<span class="proto-label">Prazo médio</span>
+<output id="proto-days" for="proto-form">9 dias úteis</output>
+</div>
+<div>
+<span class="proto-label">Código</span>
+<output id="proto-code">CF-2026-0000</output>
+</div>
+</div>
+<ul id="proto-items" class="proto-items">
+<li><span>Landing Page Locação &amp; Obras</span><strong>R$ 3.800</strong></li>
+<li><span>Orçamento PDF instantâneo</span><strong>R$ 1.800</strong></li>
+</ul>
+<div class="proto-sig">
+<div class="proto-sig__head">
+<span class="proto-label">Assinatura da proposta (opcional)</span>
+<button type="button" id="proto-sig-clear" class="btn-chip btn-chip--subtle">Limpar assinatura</button>
+</div>
+<canvas id="proto-sig-canvas" width="320" height="100" aria-label="Área para assinatura manuscrita"></canvas>
+<label class="proto-check-inline">
+<input type="checkbox" id="proto-sig-typed" />
+<span>Aceite eletrônico simplificado (teclado)</span>
+</label>
+</div>
+<div class="proto-quote__actions">
+<button type="button" id="proto-pdf-btn" class="button">Baixar proposta em PDF</button>
+<button type="button" id="proto-share-btn" class="btn-outline" hidden>Enviar PDF + áudio</button>
+<a id="proto-wa-link" class="btn-outline" href="https://wa.me/5581997070825?text=Oi%2C%20Thiago%21%20Quero%20conversar%20sobre%20um%20projeto.">Enviar no WhatsApp</a>
+<a id="proto-mail-link" class="btn-outline" href="mailto:contato@cafeina.dev.br?subject=Proposta%20Landing%20Page">Enviar por e-mail</a>
+</div>
+<p class="proto-disclaimer">Valores demonstrativos de referência para alinhamento inicial de escopo.</p>
+</section>
+<p id="proto-status" class="proto-status" role="status" aria-live="polite"></p>
+</div>
+</div>
+</section>
+<section id="portfolio" class="work" aria-labelledby="work-title">
+<header class="section-head">
+<p class="eyebrow">Portfólio · Projetos no ar</p>
+<h2 id="work-title">Ideias que viram resultado.</h2>
+</header>
+<nav class="edge-cases" aria-label="Demonstrações interativas por setor">
+<a class="edge-case" data-edge-case="construcao" href="https://lab.cafeina.dev.br/laje/">Laje em 3D + PDF</a>
+<a class="edge-case" data-edge-case="imobiliario" href="https://lab.cafeina.dev.br/real-estate/">Imobiliário Sol &amp; Ventos</a>
+<a class="edge-case" data-edge-case="solar" href="https://lab.cafeina.dev.br/solar/">Energia Solar 3D + PDF</a>
+<a class="edge-case" data-edge-case="commerce" href="https://lab.cafeina.dev.br/commerce/">Commerce B2B + Plantão</a>
+</nav>
+<ul class="work-grid" role="list">
+<li class="work-card">
+<a href="https://megaequip.com.br/">
+<figure class="work-card__media">
+<img
+src="/brand/ingest/ai-studio-inspetor-960.webp"
+srcset="/brand/ingest/ai-studio-inspetor-528.webp 528w, /brand/ingest/ai-studio-inspetor-960.webp 960w, /brand/ingest/ai-studio-inspetor-1344.webp 1344w"
+sizes="(min-width: 800px) 44vw, 100vw"
+width="1344"
+height="896"
+alt="Estudo de catálogo e inspeção visual para equipamentos de obra."
+loading="lazy"
+decoding="async"
+/>
+</figure>
+<div class="work-card__body">
+<div class="work-card__brand">
+<img src="/brand/portfolio/megaequip.webp" width="32" height="32" alt="" loading="lazy" />
+<strong>Mega Equipamentos</strong>
+</div>
+<p>Locação de andaimes, escoras, betoneiras, compactadores e ferramentas para obras em Caruaru e região.</p>
+<span class="work-card__win">Carrinho /meu-orcamento + SSG rápido no 4G</span>
+</div>
+<span class="work-card__arrow" aria-hidden="true">
+<svg class="ico" viewBox="0 0 16 16" width="18" height="18">
+<path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
+</span>
+</a>
+</li>
+<li class="work-card">
+<a href="https://bravoequipamentos.com/">
+<figure class="work-card__media">
+<img
+src="/brand/ingest/vitrine-bravo-depois-960.webp"
+srcset="/brand/ingest/vitrine-bravo-depois-528.webp 528w, /brand/ingest/vitrine-bravo-depois-960.webp 960w, /brand/ingest/vitrine-bravo-depois-1344.webp 1344w"
+sizes="(min-width: 800px) 44vw, 100vw"
+width="1344"
+height="840"
+alt="Vitrine digital para locação de contêineres da Bravo Equipamentos."
+loading="lazy"
+decoding="async"
+/>
+</figure>
+<div class="work-card__body">
+<div class="work-card__brand">
+<img src="/brand/portfolio/bravo.webp" width="32" height="32" alt="" loading="lazy" />
+<strong>Bravo Equipamentos</strong>
+</div>
+<p>Landing page de alta conversão para locação de contêineres com leitura direta no celular.</p>
+<span class="work-card__win">Oferta clara na primeira dobra + contato direto</span>
+</div>
+<span class="work-card__arrow" aria-hidden="true">
+<svg class="ico" viewBox="0 0 16 16" width="18" height="18">
+<path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
+</span>
+</a>
+</li>
+<li class="work-card">
+<a href="https://jairorocha.com.br/">
+<figure class="work-card__media">
+<img
+src="/brand/case-real-estate/real-estate-predio-960.webp"
+srcset="/brand/case-real-estate/real-estate-predio-528.webp 528w, /brand/case-real-estate/real-estate-predio-960.webp 960w"
+sizes="(min-width: 800px) 44vw, 100vw"
+width="960"
+height="640"
+alt="Fachada residencial para catálogo de imóveis em Pernambuco."
+loading="lazy"
+decoding="async"
+/>
+</figure>
+<div class="work-card__body">
+<div class="work-card__brand">
+<img src="/brand/portfolio/jairo-rocha.webp" width="32" height="32" alt="" loading="lazy" />
+<strong>Jairo Rocha</strong>
+</div>
+<p>Catálogo de imóveis em Pernambuco com busca objetiva e apresentação fotográfica limpa.</p>
+<span class="work-card__win">Navegação rápida entre bairros e unidades</span>
+</div>
+<span class="work-card__arrow" aria-hidden="true">
+<svg class="ico" viewBox="0 0 16 16" width="18" height="18">
+<path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
+</span>
+</a>
+</li>
+<li class="work-card">
+<a href="https://ru.ufpe.br/">
+<figure class="work-card__media">
+<img
+src="/brand/workspace-cafeina-realista-672.webp"
+srcset="/brand/workspace-cafeina-realista-672.webp 672w, /brand/workspace-cafeina-realista-1344.webp 1344w"
+sizes="(min-width: 800px) 44vw, 100vw"
+width="1344"
+height="756"
+alt="Estação de desenvolvimento do estúdio Cafeína Dev."
+loading="lazy"
+decoding="async"
+/>
+</figure>
+<div class="work-card__body">
+<div class="work-card__brand">
+<img src="/brand/portfolio/ru-ufpe.webp" width="32" height="32" alt="" loading="lazy" />
+<strong>RU da UFPE</strong>
+</div>
+<p>Portal de cardápios e avisos por campus pensado para consulta rápida diária no celular.</p>
+<span class="work-card__win">Leitura imediata com baixo consumo de dados</span>
+</div>
+<span class="work-card__arrow" aria-hidden="true">
+<svg class="ico" viewBox="0 0 16 16" width="18" height="18">
+<path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
+</span>
+</a>
+</li>
+</ul>
+</section>
+<section id="sobre" class="studio" aria-labelledby="studio-title">
+<img
+src="/brand/perfil-thiago-prazeres-192.webp"
+srcset="/brand/perfil-thiago-prazeres-384.webp 2x"
+width="192"
+height="192"
+loading="lazy"
+decoding="async"
+alt="Thiago Prazeres, fundador da Cafeína Dev"
+/>
+<div>
+<p class="eyebrow">O estúdio · Recife, PE</p>
+<h2 id="studio-title">Prazer, Thiago.</h2>
+<p class="lead">Na Cafeína Dev, eu cuido da direção de arte e escrevo o código. Da primeira conversa até a página no ar, você fala direto com quem projeta e publica.</p>
+</div>
+</section>
+<section id="contato" class="contato" aria-labelledby="contato-title">
+<p class="eyebrow">Contato direto</p>
+<h2 id="contato-title">Vamos tirar sua página <em>do papel?</em></h2>
+<div class="contato__actions">
+<a class="button" href="https://wa.me/5581997070825?text=Oi%2C%20Thiago%21%20Quero%20conversar%20sobre%20um%20projeto.">
+Falar no WhatsApp
+<svg class="ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+<path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
+</a>
+<a class="btn-outline" href="mailto:contato@cafeina.dev.br?subject=Projeto%20Landing%20Page">
+contato@cafeina.dev.br
+</a>
+</div>
+<div class="faq-list">
+<details name="faq">
+<summary>Quanto custa e qual o prazo de uma landing page?</summary>
+<p>Projetos de landing page partem de R$ 3.200 em 5 dias úteis e chegam a escopos com simulador e PDF A4 entre 8 e 12 dias úteis. O prototipador acima mostra uma estimativa imediata para alinhamento inicial.</p>
+</details>
+<details name="faq">
+<summary>Como funciona o protótipo e o orçamento em PDF nesta página?</summary>
+<p>Você escolhe segmento, motor comercial e estilo visual, vê a prévia mudar na hora, assina na tela ou por aceite eletrônico e baixa uma proposta A4 com código único pronta para enviar no WhatsApp ou e-mail.</p>
+</details>
+<details name="faq">
+<summary>As fotos da fachada e os áudios gravados são enviados para algum servidor?</summary>
+<p>Não. A foto da fachada, a extração da paleta e o recado de voz até 60 s são processados 100% no seu navegador. Nada é enviado automaticamente; você decide se quer compartilhar ou baixar os arquivos.</p>
+</details>
+<details name="faq">
+<summary>O site funciona rápido no 4G e mesmo com JavaScript limitado?</summary>
+<p>Sim. A dobra inicial entrega HTML semântico e CSS enxuto na borda da Cloudflare, com imagens Retina em WebP e recursos interativos carregados apenas sob demanda.</p>
+</details>
+</div>
+</section>
+</main>
+<footer id="canais">
+<a href="#inicio">Cafeína Dev ↑</a>
+<small>Recife, PE · Algumas imagens conceituais geradas com IA</small>
+<a href="https://www.instagram.com/cafeina_dev/">Instagram</a>
+<a href="https://www.linkedin.com/in/thbezerra/">LinkedIn</a>
+<a href="https://lab.cafeina.dev.br/">Creative Lab</a>
+</footer>
+</body>
 </html>

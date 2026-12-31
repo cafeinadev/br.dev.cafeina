@@ -568,6 +568,31 @@ export function generateProposalPdf(config: ProposalPdfConfig): Uint8Array {
   return buildPdfBinary(c.ops.join('\n'), `${config.title} ${config.code}`, issuedAt);
 }
 
+const VALID_PROPOSAL_SOURCES = new Set<Exclude<LeadAlertSource, 'simulado'>>([
+  'laje',
+  'solar',
+  'commerce',
+  'real-estate',
+  'landing',
+]);
+
+/** Identifica a origem do alerta priorizando `config.source` sobre heurística de nome do arquivo. */
+export function detectSource(
+  config: Pick<ProposalPdfConfig, 'filename'> & { source?: ProposalPdfConfig['source'] },
+): Exclude<LeadAlertSource, 'simulado'> {
+  if (config.source && VALID_PROPOSAL_SOURCES.has(config.source)) {
+    return config.source;
+  }
+  const name = config.filename.toLowerCase();
+  if (name.includes('landing')) return 'landing';
+  if (name.includes('laje')) return 'laje';
+  if (name.includes('solar')) return 'solar';
+  if (name.includes('real-estate') || name.includes('imovel') || name.includes('imoveis')) {
+    return 'real-estate';
+  }
+  return 'commerce';
+}
+
 export function downloadProposalPdf(config: ProposalPdfConfig): {
   filename: string;
   code: string;
@@ -587,7 +612,7 @@ export function downloadProposalPdf(config: ProposalPdfConfig): {
     // O publicador chega junto com este módulo sob demanda, sem nova espera após o clique.
     publishLeadAlert({
       id: `${config.code}-${Date.now()}`,
-      source: config.source,
+      source: detectSource(config),
       code: config.code,
       client: config.lead.name,
       contact: config.lead.contact,

@@ -1655,6 +1655,10 @@
           "laje-pdf",
           "laje-scene",
           "laje-view",
+          "landing-facade",
+          "landing-prototyper",
+          "landing-quote-pdf",
+          "landing-voice",
           "live-alert",
           "local-depth",
           "motion-branding",
@@ -1786,7 +1790,7 @@
     },
     {
       "name": "cafeina-landing-section",
-      "description": "Cria ou altera uma seção da landing da Cafeína Dev (cafeina.dev.br) em HTML semântico e CSS puro, sem JavaScript, dentro dos orçamentos, com axe zero, 320 px e movimento reduzido. Use ao adicionar ou mudar seções, cases ou CTAs em apps/landing/.",
+      "description": "Cria ou altera uma seção da landing da Cafeína Dev (cafeina.dev.br) em HTML semântico e CSS puro, com paridade 0-JS e micro-bootstrapper <= 3,5 kB, dentro dos orçamentos, com axe zero, 320 px e movimento reduzido. Use ao adicionar ou mudar seções, cases ou CTAs em apps/landing/.",
       "path": ".agents/skills/cafeina-landing-section/SKILL.md"
     },
     {

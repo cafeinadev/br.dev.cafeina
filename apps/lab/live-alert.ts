@@ -5,7 +5,7 @@
 
 export const LEAD_ALERT_CHANNEL = 'cafeina-leads';
 
-export type LeadAlertSource = 'laje' | 'solar' | 'commerce' | 'real-estate' | 'simulado';
+export type LeadAlertSource = 'laje' | 'solar' | 'commerce' | 'real-estate' | 'landing' | 'simulado';
 
 export interface LeadAlertEvent {
   id: string;
@@ -19,13 +19,21 @@ export interface LeadAlertEvent {
   issuedAt: string;
 }
 
-const VALID_SOURCES = new Set<string>(['laje', 'solar', 'commerce', 'real-estate', 'simulado']);
+const VALID_SOURCES = new Set<string>([
+  'laje',
+  'solar',
+  'commerce',
+  'real-estate',
+  'landing',
+  'simulado',
+]);
 
 const SOURCE_LABEL: Record<LeadAlertSource, string> = {
   laje: 'Laje',
   solar: 'Solar',
   commerce: 'Commerce',
   'real-estate': 'Imóveis',
+  landing: 'Landing',
   simulado: 'Simulado',
 };
 

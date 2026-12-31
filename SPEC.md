@@ -7,7 +7,7 @@ Documentos vizinhos: [DESIGN.md](DESIGN.md) (identidade visual e tokens), [READM
 ## Princípios
 
 1. **Conteúdo primeiro.** Toda página funciona sem JavaScript, com HTML semântico. O JavaScript melhora a experiência, mas nunca é a única forma de chegar ao conteúdo.
-2. **A landing é leve.** HTML e CSS puros, zero JavaScript de módulo, sem Three.js, GSAP, Rive ou shaders. Experimentos moram no Lab.
+2. **A landing é leve (Landing 4.0).** HTML e CSS puros com paridade 0-JS obrigatória (100% do conteúdo legível e utilizável sem JavaScript) e apenas um micro-bootstrapper `<= 3,5 kB` raw para ilhas sob demanda (`#prototipador`). Three.js, GSAP, Rive e WASM são estritamente proibidos na landing. Experimentos moram no Lab.
 3. **Plataforma antes de biblioteca.** Use CSS (incluindo scroll-driven animations e view transitions), WAAPI, Web Audio, WebGL2 e WebGPU antes de qualquer dependência.
 4. **Tudo sob demanda.** Código pesado só chega com um gesto do usuário (clique) ou quando a seção entra na viewport, num chunk com orçamento próprio. A navegação antecipada do Lab baixa só o HTML do destino (`prefetch`, nunca `prerender`), com as regras de `scripts/speculation.mjs`.
 5. **Movimento é opcional.** `prefers-reduced-motion: reduce` sempre leva a um estado final imediato ou a um quadro estático.
@@ -152,9 +152,9 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 | `/lab/laje/`        | 85 kB          | 18 kB           |
 | `/lab/solar/`       | 85 kB          | 18 kB           |
 | `/engineering/`     | 48 kB          | 11,5 kB         |
-| Landing `/`         | 65 kB          | 13 kB           |
+| Landing `/`         | 78 kB          | 16 kB           |
 
-- **JS inicial:** Hub `/lab/` até 8 kB raw (3,5 kB gzip); sub-rotas do Lab até 5,5 kB raw (`/lab/imaging/` até 5 kB, `/lab/spatial/` até 5 kB, `/lab/branding/` até 5 kB, `/lab/typography/` até 5 kB, `/lab/css/` até 5 kB, `/lab/automation/` até 5 kB, `/lab/showcase/` até 3,5 kB, `/lab/interaction/` até 5 kB, `/lab/commerce/` até 5 kB, `/lab/ai-studio/` até 5 kB, `/lab/film/` até 5 kB, `/lab/native/` até 5 kB, `/lab/cinema/` até 5 kB, `/lab/real-estate/` até 5 kB, `/lab/html-vivo/` até 5 kB, `/lab/laje/` até 5 kB, `/lab/solar/` até 5 kB); a landing tem **zero** JS de módulo.
+- **JS inicial:** Hub `/lab/` até 8 kB raw (3,5 kB gzip); sub-rotas do Lab até 5,5 kB raw (`/lab/imaging/` até 5 kB, `/lab/spatial/` até 5 kB, `/lab/branding/` até 5 kB, `/lab/typography/` até 5 kB, `/lab/css/` até 5 kB, `/lab/automation/` até 5 kB, `/lab/showcase/` até 3,5 kB, `/lab/interaction/` até 5 kB, `/lab/commerce/` até 5 kB, `/lab/ai-studio/` até 5 kB, `/lab/film/` até 5 kB, `/lab/native/` até 5 kB, `/lab/cinema/` até 5 kB, `/lab/real-estate/` até 5 kB, `/lab/html-vivo/` até 5 kB, `/lab/laje/` até 5 kB, `/lab/solar/` até 5 kB); na landing, apenas micro-bootstrapper até 3,5 kB raw (1,6 kB gzip) com paridade 0-JS e módulos sob demanda.
 - **Módulos sob demanda:** até 25 kB raw (9 kB gzip) cada.
 - **Módulos de cena 3D:** até 150 kB raw (50 kB gzip) cada.
 - **Tetos próprios:** cenas 3D, workers, métrica de campo, Three.js, Rive e Basis Universal têm o limite de cada arquivo em `bundles`, no [`routes.json`](routes.json).

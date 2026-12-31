@@ -4,7 +4,7 @@
     "title": "Cafeína Dev — Agent Calculation & Registry API",
     "version": "3.7.0",
     "summary": "Endpoints stateless sem banco de dados para estimativa demonstrativa de laje pré-moldada e energia solar fotovoltaica, além do registry da marca.",
-    "description": "Especificação OpenAPI 3.1 para integração com ChatGPT Business (Custom GPT Actions) e MCP. Todos os cálculos são referências demonstrativas preliminares (não substituem projeto estrutural, vistoria técnica ou ART). As rotas HTML principais também suportam negociação de conteúdo via `Accept: text/markdown`.",
+    "description": "Especificação OpenAPI 3.1 para integração com ChatGPT Business (Custom GPT Actions) e MCP. Inclui a vitrine Landing 4.0 (\"Vaca Roxa\") com case Mega Equipamentos (https://megaequip.com.br) e prototipador ao vivo (#prototipador: CSS :has(), paleta de fachada em Canvas 2D, voz pt-BR/áudio e PDF A4 assinável). Todos os cálculos são referências demonstrativas preliminares (não substituem projeto estrutural, vistoria técnica ou ART). As rotas HTML principais também suportam negociação de conteúdo via `Accept: text/markdown`.",
     "contact": {
       "name": "Cafeína Dev",
       "url": "https://cafeina.dev.br/",
@@ -416,6 +416,25 @@
         }
       }
     }
+  },
+  "x-landing-prototyper": {
+    "name": "Landing 4.0 (\"Vaca Roxa\") — Prototipador ao Vivo",
+    "url": "https://cafeina.dev.br/#prototipador",
+    "featuredCase": {
+      "name": "Mega Equipamentos",
+      "url": "https://megaequip.com.br"
+    },
+    "capabilities": [
+      "Configuração progressiva em CSS :has() com paridade 0-JS",
+      "Captura de fachada em Canvas 2D com extração de paleta WCAG AA",
+      "Entrada por ditado e recado de voz local em pt-BR",
+      "Proposta preliminar em PDF 1.4 A4 com wireframe vetorial, assinatura e Web Share Kit"
+    ],
+    "shareParams": ["empresa", "cidade", "segmento", "motor", "estilo", "extras"],
+    "segments": ["locacao", "construcao", "imobiliario", "solar", "comercio", "servicos"],
+    "motors": ["pdf", "cotacao", "simulador", "whatsapp"],
+    "styles": ["noturno", "arquitetonico", "industrial"],
+    "extras": ["fachada-ia", "voz-audio", "agentes-edge"]
   },
   "x-chatgpt-business": {
     "authentication": "none (stateless public demonstration API, zero PII, zero DB)",

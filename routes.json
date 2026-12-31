@@ -13,18 +13,19 @@
         {
           "path": "/",
           "htmlCss": {
-            "rawBytes": 65000,
-            "gzipBytes": 13000
+            "rawBytes": 78000,
+            "gzipBytes": 16000
           },
           "initialJs": {
-            "rawBytes": 0
+            "rawBytes": 3500,
+            "gzipBytes": 1600
           },
           "webVitals": {
             "lcpMs": 2500,
             "cls": 0.1,
             "inpMs": 200
           },
-          "note": "Zero JS de módulo (#50); cada imagem cabe no teto de foto de scripts/media-limits.mjs."
+          "note": "Paridade 0-JS obrigatória (Sprint 4.0); micro-bootstrapper <= 3,5 kB para ilha sob demanda (#prototipador); Three.js/GSAP/Rive/WASM proibidos."
         }
       ]
     },
@@ -481,6 +482,10 @@
       "laje-pdf",
       "laje-scene",
       "laje-view",
+      "landing-facade",
+      "landing-prototyper",
+      "landing-quote-pdf",
+      "landing-voice",
       "live-alert",
       "local-depth",
       "motion-branding",

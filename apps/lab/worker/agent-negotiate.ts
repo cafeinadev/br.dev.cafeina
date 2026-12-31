@@ -55,21 +55,26 @@ function normalizePath(pathname: string): string {
 }
 
 const MARKDOWN_PAGES: Record<string, string> = {
-  '/': `# Cafeína Dev
+  '/': `# Cafeína Dev — Landing 4.0 ("Vaca Roxa")
 
 > Engenharia frontend, design systems nativos e simuladores comerciais 3D de alta performance.
 
 ## Proposta de valor
-- Sites e landing pages B2B em HTML semântico e CSS puro (zero JavaScript inicial na landing).
-- Simuladores técnicos interativos em WebGPU/WebGL2 com proposta comercial em PDF A4 gerada no navegador.
+- Landing 4.0 ("Vaca Roxa") em HTML semântico e CSS puro (paridade 0-JS na primeira dobra, com aprimoramento progressivo).
+- Prototipador ao vivo em \`#prototipador\` com alternância CSS \`:has()\`, captura de fachada em Canvas 2D (paleta WCAG AA), entrada/recado de voz em \`pt-BR\` e proposta em PDF A4 assinável no navegador.
 - Arquitetura pronta para agentes: OpenAPI 3.1, manifest de tokens/rotas e negociação \`Accept: text/markdown\`.
 
-## Faixas de referência demonstrativas
-- Landing page / institucional: consulte o configurador interativo em ${LAB_ORIGIN}/commerce/
-- Laje pré-moldada treliçada (2–6 m × 2–8 m): API stateless \`POST ${LAB_ORIGIN}/api/agent/laje\`
-- Energia solar fotovoltaica (550 Wp, conta R$ 150–5.000): API stateless \`POST ${LAB_ORIGIN}/api/agent/solar\`
+## Case em destaque
+- **Mega Equipamentos** (https://megaequip.com.br): experiência web rápida para locação de equipamentos e obras, com cotação direta e foco em conversão no 4G.
+
+## Creative Lab — verticais interativas
+- **Laje em camadas** (${LAB_ORIGIN}/laje/): configurador 3D de laje pré-moldada com lista de materiais, PDF A4 e API \`POST ${LAB_ORIGIN}/api/agent/laje\`.
+- **Energia Solar 3D** (${LAB_ORIGIN}/solar/): dimensionamento fotovoltaico 550 Wp, payback 25 anos, PDF A4 e API \`POST ${LAB_ORIGIN}/api/agent/solar\`.
+- **Real Estate** (${LAB_ORIGIN}/real-estate/): busca com mapa, plantas, maquete 3D e estudo solar nas varandas.
+- **Commerce Studio** (${LAB_ORIGIN}/commerce/): configurador B2B de escopo/cotação e simulador de ROI em SVG.
 
 ## Links úteis
+- Prototipador ao vivo: https://cafeina.dev.br/#prototipador
 - Creative Lab: ${LAB_ORIGIN}/
 - Registry (JSON): ${REGISTRY_URL}
 - OpenAPI 3.1: ${OPENAPI_URL}

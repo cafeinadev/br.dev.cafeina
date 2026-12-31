@@ -70,7 +70,7 @@ function resetMocks() {
 }
 
 test('isLeadAlertEvent valida fontes permitidas e campos obrigatórios', () => {
-  for (const source of ['laje', 'solar', 'commerce', 'real-estate', 'simulado']) {
+  for (const source of ['laje', 'solar', 'commerce', 'real-estate', 'landing', 'simulado']) {
     assert.equal(isLeadAlertEvent(sampleEvent({ source })), true);
   }
   assert.equal(isLeadAlertEvent(null), false);
@@ -129,6 +129,9 @@ test('formatAlertForWhatsApp inclui código, origem, cliente, total e URL', () =
   assert.ok(text.includes('maria@acme.com.br'));
   assert.ok(text.includes('R$ 7.200'));
   assert.ok(text.includes('https://design-system.cafeina.dev.br/lab/commerce/'));
+
+  const landingText = formatAlertForWhatsApp(sampleEvent({ source: 'landing' }));
+  assert.ok(landingText.includes('(Landing)'));
 });
 
 test('fallback seguro quando BroadcastChannel e Notification estão ausentes', async () => {
@@ -204,7 +207,7 @@ test('o download publica um único alerta síncrono por proposta e preserva o en
   const received = [];
   const unsubscribe = subscribeLeadAlerts((event) => received.push(event));
   try {
-    for (const source of ['laje', 'solar', 'commerce', 'real-estate']) {
+    for (const source of ['laje', 'solar', 'commerce', 'real-estate', 'landing']) {
       const url = `https://lab.cafeina.dev.br/${source}/?largura=4#config`;
       const sample = sampleEvent({ source, url });
       downloadProposalPdf({
@@ -226,7 +229,7 @@ test('o download publica um único alerta síncrono por proposta e preserva o en
       assert.equal(events, downloads);
       assert.deepEqual(received.at(-1), { ...sample, id: received.at(-1).id });
     }
-    assert.equal(received.length, 4);
+    assert.equal(received.length, 5);
   } finally {
     unsubscribe();
     globalThis.BroadcastChannel = previous;
