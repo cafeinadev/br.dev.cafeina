@@ -129,11 +129,11 @@ test('sinal de rolagem com movimento reduzido: vai direto à seção', async ({ 
 test('todos os botões levam o nome da empresa e voltam ao texto padrão', async ({ page }) => {
   await page.goto(LANDING);
   const botoes = page.locator('[data-whatsapp]');
-  await expect(botoes).toHaveCount(2);
+  await expect(botoes).toHaveCount(4);
   const enderecos = () =>
     botoes.evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
   const original = await enderecos();
-  expect(new Set(original).size).toBe(1);
+  expect(new Set(original).size).toBe(3);
   await rolar(page, '#tela');
   const campo = page.locator('#nome');
   await expect(async () => {

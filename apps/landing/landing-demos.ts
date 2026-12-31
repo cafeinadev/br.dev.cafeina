@@ -139,12 +139,14 @@ function aoChegar(alvo: HTMLElement, montar: () => void) {
 
 function montarNome() {
   const nome = pegar<HTMLInputElement>('nome');
-  const botoes = document.querySelectorAll<HTMLAnchorElement>('[data-whatsapp]');
-  const padrao = pegar<HTMLAnchorElement>('whatsapp').href;
+  const botoes = [...document.querySelectorAll<HTMLAnchorElement>('[data-whatsapp]')];
+  const padrao = botoes.map((botao) => botao.href);
   const mostrar = () => {
     const empresa = nome.value.trim();
     pegar('marca').textContent = empresa || 'Sua empresa';
-    for (const botao of botoes) botao.href = empresa ? mensagem({ empresa }) : padrao;
+    botoes.forEach((botao, i) => {
+      botao.href = empresa ? mensagem({ empresa, opcao: botao.dataset.opcao }) : padrao[i]!;
+    });
   };
   nome.addEventListener('input', mostrar);
   mostrar();
@@ -221,53 +223,23 @@ function montarSol() {
   });
 }
 
-function montarCafe() {
-  const secao = pegar('contato');
-  const video = document.createElement('video');
-  const botao = document.createElement('button');
-  video.muted = true;
-  video.loop = true;
-  video.playsInline = true;
-  video.setAttribute('aria-hidden', 'true');
-  botao.type = 'button';
-  botao.className = 'pausa';
-  botao.hidden = true;
-
-  let pausado = false;
-  let visivel = false;
-  // Só toca com a seção na tela e a aba aberta. O navegador pode recusar, e aí fica a foto.
-  const decidir = () => {
-    if (visivel && !pausado && !document.hidden) void video.play().catch(() => {});
-    else video.pause();
-    botao.textContent = pausado ? 'Tocar vídeo' : 'Pausar vídeo';
-  };
-  botao.addEventListener('click', () => {
-    pausado = !pausado;
-    decidir();
-  });
-  video.addEventListener('playing', () => {
-    video.classList.add('on');
-    botao.hidden = false;
-  });
-  video.addEventListener('error', () => {
-    video.classList.remove('on');
-    botao.hidden = true;
-  });
-  document.addEventListener('visibilitychange', decidir);
-  new IntersectionObserver((entradas) => {
-    visivel = entradas.at(-1)!.isIntersecting;
-    decidir();
-  }).observe(secao);
-
-  video.src = CAFE;
-  secao.querySelector('picture')!.append(video);
-  secao.append(botao);
-}
-
 export function montarDemos() {
   montarNome();
   montarComputador(parado);
   aoChegar(pegar('laje'), montarLaje);
   aoChegar(pegar('sol'), montarSol);
-  if (!parado()) aoChegar(pegar('contato'), montarCafe);
+  if (parado()) return;
+  // Sites em uso e café passando: os vídeos cobrem as fotos, e cada seção tem o próprio botão.
+  const filmar = (id: string, videos: [Element, string][]) =>
+    aoChegar(pegar(id), () => {
+      void import('./landing-video.ts').then((modulo) => modulo.montarVideos(pegar(id), videos));
+    });
+  filmar(
+    'portfolio',
+    [...document.querySelectorAll<HTMLElement>('[data-video]')].map((foto) => [
+      foto.parentElement!,
+      foto.dataset.video!,
+    ]),
+  );
+  filmar('contato', [[document.querySelector('#contato picture')!, CAFE]]);
 }

@@ -7,19 +7,19 @@ const LANDING = 'http://127.0.0.1:4201/';
 const RAMOS = [
   {
     ramo: 'Obra',
-    passos: ['Pôr vigotas', 'Pôr lajotas', 'Pôr a malha', 'Pôr concreto'],
-    aviso: 'Concreto no lugar. Etapa 5 de 5.',
-    concluir: 'Calcular material',
-    fim: 'Sua laje está montada.',
-    resultado: 'montei a laje com vigotas, lajotas, malha e concreto',
+    passos: ['Aumentar a parede', 'Aumentar a parede', 'Diminuir a parede'],
+    aviso: 'Parede de 6 m × 2,60 m: 195 blocos.',
+    concluir: 'Pedir orçamento',
+    fim: '195 blocos.',
+    resultado: 'calculei uma parede de 6 m × 2,60 m, com 195 blocos',
   },
   {
     ramo: 'Imóvel',
-    passos: ['12:00', '17:48'],
-    aviso: '17:48. O sol está se pondo.',
-    concluir: 'Agendar visita',
-    fim: 'Visita às 17:48.',
-    resultado: 'escolhi visitar o imóvel às 17:48',
+    passos: ['3 quartos', 'Abrir cozinha'],
+    aviso: '3 quartos, cozinha aberta.',
+    concluir: 'Quero esta',
+    fim: 'Sua planta está pronta.',
+    resultado: 'montei uma planta de 3 quartos e cozinha aberta',
   },
   {
     ramo: 'Produto',
@@ -60,6 +60,8 @@ async function abrir(page: Page) {
     await rolar(page, parado);
     await expect(page.locator('.site.vivo')).toBeAttached({ timeout: 300 });
   }).toPass();
+  // A seção ganha altura ao ligar: volta ao mesmo ponto, com os controles sem esmaecer.
+  await rolar(page, parado);
 }
 
 const escolher = (page: Page, ramo: string) =>
@@ -82,7 +84,17 @@ for (const { nome, viewport, hasTouch } of [
     const page = await context.newPage();
     await abrir(page);
     await page.locator('#nome').fill('Lajes Boa Vista');
-    const acionar = (alvo: Locator) => (hasTouch ? alvo.tap() : alvo.click());
+    const acionar = async (alvo: Locator) => {
+      // Alvo em movimento faz o Playwright rolar a página: espera a planta assentar.
+      await expect
+        .poll(() =>
+          page
+            .locator('.planta')
+            .evaluateAll((l) => l.flatMap((e) => e.getAnimations({ subtree: true })).length),
+        )
+        .toBe(0);
+      await (hasTouch ? alvo.tap() : alvo.click());
+    };
     const conferirAlvos = async (minimo: number, alvos: Locator) => {
       for (const alvo of await alvos.all()) {
         const caixa = (await alvo.boundingBox())!;
@@ -147,7 +159,8 @@ test('tela do computador: arrastar gira sem acionar, e de costas ou no túnel sa
   await page.setViewportSize({ width: 1440, height: 900 });
   await abrir(page);
   const giro = page.locator('#giro');
-  const avancar = naTela(page, 'Pôr vigotas');
+  const avancar = naTela(page, 'Aumentar a parede');
+  const conta = page.locator('.legenda');
   const caixa = (await avancar.boundingBox())!;
   const [x, y] = [caixa.x + caixa.width / 2, caixa.y + caixa.height / 2];
 
@@ -158,7 +171,7 @@ test('tela do computador: arrastar gira sem acionar, e de costas ou no túnel sa
   await page.mouse.move(x + 4, y);
   await page.mouse.up();
   await expect(giro).toHaveValue('0');
-  await expect(naTela(page, 'Pôr lajotas')).toBeVisible();
+  await expect(conta).toContainText('6 m');
 
   // Arrastar a partir do botão gira o computador e não põe a peça seguinte.
   await page.mouse.move(x, y);
@@ -167,7 +180,7 @@ test('tela do computador: arrastar gira sem acionar, e de costas ou no túnel sa
   await page.waitForTimeout(120);
   await page.mouse.up();
   await expect(giro).not.toHaveValue('0');
-  await expect(naTela(page, 'Pôr lajotas')).toBeAttached();
+  await expect(conta).toContainText('6 m');
 
   await giro.press('Home');
   await expect(giro).toHaveAttribute('aria-valuetext', /^costas/);
@@ -191,10 +204,9 @@ test('tela do computador: movimento reduzido usa tudo sem onda, e sem JavaScript
   });
   const page = await reduzido.newPage();
   await abrir(page);
-  await naTela(page, 'Pôr vigotas').click();
+  await naTela(page, 'Aumentar a parede').click();
   await expect(page.locator('.onda')).toHaveCount(0);
-  await expect(page.locator('.foto img')).toHaveCount(1);
-  await expect(lente(page).getByRole('status')).toHaveText('Vigotas no lugar. Etapa 2 de 5.');
+  await expect(lente(page).getByRole('status')).toHaveText('Parede de 6 m × 2,60 m: 195 blocos.');
   await reduzido.close();
 
   const semJs = await browser.newContext({ javaScriptEnabled: false });
@@ -202,7 +214,7 @@ test('tela do computador: movimento reduzido usa tudo sem onda, e sem JavaScript
   await parada.goto(LANDING);
   await expect(lente(parada)).toHaveAttribute('aria-hidden', 'true');
   await expect(lente(parada).locator('button, a, input')).toHaveCount(0);
-  await expect(lente(parada).locator('i')).toHaveText(/Calcular material/);
+  await expect(lente(parada).locator('i')).toHaveText(/Pedir orçamento/);
   await semJs.close();
 });
 
@@ -219,5 +231,5 @@ test('tela do computador: em celular baixo, o Tab sai do giro e chega aos contro
   await expect(page.locator('#giro')).toBeFocused();
   await expect(page.locator('#tela')).not.toHaveClass(/entrando/);
   await page.keyboard.press('Tab');
-  await expect(naTela(page, 'Pôr vigotas')).toBeFocused();
+  await expect(naTela(page, 'Diminuir a parede')).toBeFocused();
 });

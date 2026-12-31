@@ -95,6 +95,7 @@ crossorigin
 "itemListElement": [
 { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Criação de sites" } },
 { "@type": "Offer", "description": "A partir de R$ 3.200, em 5 dias úteis.", "itemOffered": { "@type": "Service", "name": "Criação de landing pages" } },
+{ "@type": "Offer", "description": "Preço sob orçamento, em 8 a 12 dias úteis, conforme o escopo.", "itemOffered": { "@type": "Service", "name": "Landing page com simulador e proposta em PDF" } },
 { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Fotografia com IA" } }
 ]
 }
@@ -125,7 +126,7 @@ crossorigin
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <header class="top">
 <a href="#inicio" aria-label="Cafeína Dev, início"><img src="/brand/logo-horizontal-branco-168.webp" srcset="/brand/logo-horizontal-branco-168.webp 1x, /brand/logo-horizontal-branco-336.webp 2x, /brand/logo-horizontal-branco-504.webp 3x" alt="Cafeína Dev" width="168" height="26" /></a>
-<nav aria-label="Seções da página"><a href="#portfolio">Sites no ar</a><a href="#sobre">Quem faz</a><a href="#contato">Contato</a></nav>
+<nav aria-label="Seções da página"><a href="#portfolio">Sites<span> no ar</span></a><a href="#preco">Preço</a><a href="#sobre">Quem faz</a><a href="#contato">Contato</a></nav>
 <a class="zap" data-whatsapp href="https://wa.me/5581997070825?text=Oi%2C%20Thiago!%20Quero%20conversar%20sobre%20um%20site." aria-label="Conversar no WhatsApp"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg></a>
 </header>
 <main id="conteudo" tabindex="-1">
@@ -168,9 +169,10 @@ crossorigin
 </div>
 <div class="pc"><div class="maquina"><div class="lente" aria-hidden="true"><div class="site"><div class="foto"></div>
 <div class="barra"><b id="marca">Sua empresa</b><span data-r="obra">Orçamento</span></div>
-<strong><span data-r="obra">Monte a sua laje.</span><span data-r="imovel">Veja o sol chegar.</span><span data-r="loja">Acenda antes de levar.</span><span data-r="servico">Escolha o seu horário.</span></strong>
+<strong><span data-r="obra">Calcule a parede.</span><span data-r="imovel">Monte a sua planta.</span><span data-r="loja">Acenda antes de levar.</span><span data-r="servico">Escolha o seu horário.</span></strong>
+<div class="planta" data-r="imovel"><em>Sala</em><em>Cozinha</em><em>Quarto</em><em>Banho</em><em>Quarto</em><em>Quarto</em></div>
 <div class="agenda" data-r="servico"><em>Qui</em><em>Sex</em><em>Sáb</em><u>9:00</u><u class="x">9:00</u><u>8:00</u><u class="x">10:30</u><u class="ok">10:30</u><u>9:30</u><u>14:00</u><u>15:00</u><u class="x">11:00</u></div>
-<i><span data-r="obra">Calcular material</span><span data-r="imovel">Agendar visita</span><span data-r="loja">Comprar</span><span data-r="servico">Confirmar sexta, 10:30</span></i></div></div>
+<i><span data-r="obra">Pedir orçamento</span><span data-r="imovel">Quero esta</span><span data-r="loja">Comprar</span><span data-r="servico">Confirmar sexta, 10:30</span></i></div></div>
 <img src="./media/pc.webp" width="1700" height="1090" draggable="false" loading="lazy" decoding="async" alt="Computador creme com o site da sua empresa aberto na tela, ao lado de uma caneca da Cafeína Dev." /></div></div>
 </div>
 </section>
@@ -178,16 +180,28 @@ crossorigin
 <section class="ar" id="portfolio" aria-labelledby="portfolio-titulo">
 <h2 id="portfolio-titulo">Já estão no ar.</h2>
 <ul class="fotos" role="list">
-<li><a href="https://www.recifeoutlet.com.br/"><span><img src="./media/recife-outlet.webp" width="1800" height="925" loading="lazy" decoding="async" alt="" /></span><h3>Recife Outlet</h3><p>Site do shopping outlet em Moreno, com lojas, vitrine virtual e contato.</p></a></li>
-<li><a href="https://cleydsonsobral.com.br/"><span><img src="./media/cleydson.webp" width="1440" height="900" loading="lazy" decoding="async" alt="" /></span><h3>Cleydson Sobral</h3><p>Site de nutricionista, com agendamento de consulta.</p></a></li>
-<li><a href="https://luizamoneta.com.br/"><span><img src="./media/luiza.webp" width="1440" height="900" loading="lazy" decoding="async" alt="" /></span><h3>Dra. Luiza Moneta</h3><p>Site de fisioterapia em casa, no Recife e região.</p></a></li>
+<li><a href="https://www.recifeoutlet.com.br/"><span><img src="./media/uso-recife-outlet.webp" width="1280" height="658" data-video="https://media.cafeina.dev.br/videos/uso-recife-outlet.179fb89ee205.mp4" loading="lazy" decoding="async" alt="" /></span><h3>Recife Outlet</h3><p>O cliente filtra os produtos por loja e vê o preço antes de ir ao shopping, em Moreno.</p></a></li>
+<li><a href="https://cleydsonsobral.com.br/"><span><img src="./media/uso-cleydson.webp" width="1280" height="800" data-video="https://media.cafeina.dev.br/videos/uso-cleydson.870b41404340.mp4" loading="lazy" decoding="async" alt="" /></span><h3>Cleydson Sobral</h3><p>O paciente entende o método do nutricionista, tira as dúvidas e marca a consulta pelo WhatsApp.</p></a></li>
+<li><a href="https://luizamoneta.com.br/"><span><img src="./media/uso-luiza.webp" width="1280" height="800" data-video="https://media.cafeina.dev.br/videos/uso-luiza.13c3ee5b1f9f.mp4" loading="lazy" decoding="async" alt="" /></span><h3>Dra. Luiza Moneta</h3><p>O paciente conta o que sente à assistente virtual da fisioterapeuta e continua a conversa no WhatsApp.</p></a></li>
 </ul>
-<ul class="fotos mais" role="list">
-<li><a href="https://megaequip.com.br/"><span><img src="./media/mega.webp" width="1440" height="757" loading="lazy" decoding="async" alt="" /></span><h3>Mega Equipamentos</h3><p>Catálogo e orçamento para locação de máquinas em Caruaru.</p></a></li>
-<li><a href="https://bravoequipamentos.com/"><span><img src="./media/bravo.webp" width="1440" height="757" loading="lazy" decoding="async" alt="" /></span><h3>Bravo Equipamentos</h3><p>Landing page de locação de contêineres.</p></a></li>
-<li><a href="https://jairorocha.com.br/"><span><img src="./media/jairo.webp" width="1440" height="757" loading="lazy" decoding="async" alt="" /></span><h3>Jairo Rocha</h3><p>Catálogo de imóveis em Pernambuco.</p></a></li>
-<li><a href="https://ru.ufpe.br/"><span><img src="./media/ru.webp" width="1440" height="757" loading="lazy" decoding="async" alt="" /></span><h3>RU da UFPE</h3><p>Cardápios e avisos por campus.</p></a></li>
+<ul class="lista" role="list">
+<li><a href="https://megaequip.com.br/"><h3>Mega Equipamentos</h3><p>Catálogo e orçamento para locação de máquinas em Caruaru.</p></a></li>
+<li><a href="https://bravoequipamentos.com/"><h3>Bravo Equipamentos</h3><p>Landing page de locação de contêineres.</p></a></li>
+<li><a href="https://jairorocha.com.br/"><h3>Jairo Rocha</h3><p>Catálogo de imóveis em Pernambuco.</p></a></li>
+<li><a href="https://ru.ufpe.br/"><h3>RU da UFPE</h3><p>Cardápios e avisos por campus.</p></a></li>
 </ul>
+</section>
+
+<section class="preco" id="preco" aria-labelledby="preco-titulo">
+<h2 id="preco-titulo">Quanto custa.</h2>
+<div class="opcoes">
+<article><h3>Landing page</h3>
+<dl><div><dt>Preço</dt><dd><small>a partir de</small> <b>R$ 3.200</b></dd></div><div><dt>Prazo</dt><dd>5 dias úteis</dd></div><div><dt>Inclui</dt><dd>Desenho, imagens e código.</dd></div></dl>
+<a class="pedir" data-whatsapp data-opcao="a landing page" href="https://wa.me/5581997070825?text=Oi%2C%20Thiago!%20Quero%20conversar%20sobre%20a%20landing%20page.">Quero a landing page</a></article>
+<article><h3>Landing page com simulador</h3>
+<dl><div><dt>Preço</dt><dd><small>conforme o escopo</small> <b>Sob orçamento</b></dd></div><div><dt>Prazo</dt><dd>8 a 12 dias úteis</dd></div><div><dt>Inclui</dt><dd>Tudo da landing page, mais o simulador e a proposta em PDF para o seu cliente. A laje e o prédio logo abaixo são dois exemplos.</dd></div></dl>
+<a class="pedir" data-whatsapp data-opcao="a landing page com simulador" href="https://wa.me/5581997070825?text=Oi%2C%20Thiago!%20Quero%20conversar%20sobre%20a%20landing%20page%20com%20simulador.">Quero com simulador</a></article>
+</div>
 </section>
 
 <section class="laje" id="laje" aria-labelledby="laje-titulo">
@@ -220,7 +234,8 @@ crossorigin
 <img src="./media/thiago.webp" width="800" height="1000" loading="lazy" decoding="async" alt="Retrato de Thiago Prazeres" />
 <div class="txt"><h2 id="sobre-titulo">Você fala com quem faz.</h2>
 <p class="feito"><span>Trabalho do Recife. Cuido do desenho, das imagens, do 3D e do código. A mesma pessoa que ouve o seu problema coloca a página no ar.</span></p>
-<dl><div><dt>Landing page a partir de</dt><dd><b>R$ 3.200</b>em 5 dias úteis</dd></div><div><dt>Com simulador e proposta em PDF</dt><dd><b>8 a 12 dias</b>úteis, conforme o escopo</dd></div></dl></div>
+<h3 id="passos-titulo">Depois do WhatsApp</h3>
+<ol class="depois" aria-labelledby="passos-titulo"><li>Você conta o que vende e para quem.</li><li>Eu respondo com uma proposta: preço, prazo e o que entra.</li><li>Com o seu sim, o prazo começa, e você fala direto comigo até a página ir ao ar.</li></ol></div>
 </section>
 
 <section class="fim" id="contato" aria-labelledby="contato-titulo">
