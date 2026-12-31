@@ -734,6 +734,11 @@ input[type='range'] {
   cursor: grab;
 }
 
+/* O contorno do foco não encosta no rótulo logo acima. */
+input[type='range']:focus-visible {
+  outline-offset: -2px;
+}
+
 input[type='range']::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 4px;
