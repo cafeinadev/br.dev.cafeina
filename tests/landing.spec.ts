@@ -134,46 +134,44 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     await context.close();
   });
 
-  test('sem movimento reduzido, o hero anima (controle do teste anterior)', async ({ browser }) => {
-    const context = await browser.newContext({
-      reducedMotion: 'no-preference',
-      viewport: { width: 1440, height: 900 },
-    });
-    const page = await context.newPage();
-    await page.goto(LANDING);
-    const infinite = await page.evaluate(
-      () =>
-        document
-          .getAnimations()
-          .filter((animation) => animation.effect?.getComputedTiming().iterations === Infinity)
-          .length,
-    );
-    expect(infinite).toBeGreaterThan(0);
-    await context.close();
-  });
-
-  test('transições (#262): nomes únicos nos destaques e desativação ao reduzir movimento', async ({
+  test('o ritual segue a ordem dos seis gestos, com Koar de cerâmica, navegação e imagens reais do build', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto(LANDING);
-    const highlights = page.locator(
-      '.header__brand, .hero__title, #luz-de-estudio, #case-commerce, #case-ai-studio, #case-real-estate',
+    await expect(page.locator('.exposure img')).toHaveCSS('animation-name', 'ignite');
+    await expect(page.locator('script[type=module]')).toHaveCount(0);
+    const chapters = ['faisca', 'raio', 'grao', 'moagem', 'filtro', 'cafe'];
+    const links = page.locator('.index a');
+    expect(await links.evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual(
+      chapters.map((id) => '#' + id),
     );
-    const names = () =>
-      highlights.evaluateAll((items) =>
-        items.map((item) => getComputedStyle(item).viewTransitionName),
-      );
-    expect(await names()).toEqual([
-      'hero-brand',
-      'experience-title',
-      'vt-cinema-studio',
-      'vt-commerce',
-      'vt-ai-studio',
-      'vt-real-estate',
-    ]);
+    for (const id of chapters) {
+      const img = page.locator('#' + id + ' img');
+      await img.scrollIntoViewIfNeeded();
+      await img.evaluate((el: HTMLImageElement) => el.decode());
+    }
+    await expect(page.locator('#filtro figcaption')).toContainText('Koar de cerâmica');
+    await expect(page.locator('#filtro img')).toHaveAttribute('alt', /Koar de cerâmica/);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    expect(await names()).toEqual(Array(6).fill('none'));
+    await expect(page.locator('.exposure img')).toHaveCSS('animation-name', 'none');
+    await links.nth(4).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#filtro')).toBeInViewport();
+    await page.locator('#filtro .next').click();
+    await expect(page.locator('#cafe')).toBeInViewport();
+  });
+
+  test('transições e movimento reduzido nas peças do estúdio', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(LANDING);
+    await expect(page.locator('h1')).toHaveCSS('view-transition-name', 'experience-title');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('h1')).toHaveCSS('view-transition-name', 'none');
+    for (const el of await page.locator('.words, .scene figure').all()) {
+      await expect(el).toHaveCSS('animation-name', 'none');
+      await expect(el).toHaveCSS('opacity', '1');
+    }
   });
 
   test('campanhas (#263): vitrine só na versão personalizada e destaque no início', async ({
@@ -195,59 +193,6 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
       await expect(featured).toHaveCSS('order', '-1');
       await assertNoHorizontalOverflow(page);
     }
-  });
-
-  test('velocidade (#262): comparador 0-JS acessível, sem overflow em 320 px e estado final em movimento reduzido', async ({
-    browser,
-  }, testInfo) => {
-    const noJsCtx = await browser.newContext({
-      javaScriptEnabled: false,
-      viewport: { width: 1440, height: 900 },
-    });
-    const noJsPage = await noJsCtx.newPage();
-    await noJsPage.goto(LANDING);
-    const section = noJsPage.locator('#velocidade');
-    await section.scrollIntoViewIfNeeded();
-    await expect(section).toBeVisible();
-    await expect(section.locator('h2')).toHaveCount(1);
-    await expect(section.locator('table caption')).toContainText(
-      'Valores ilustrativos de referência',
-    );
-    await expect(section).toContainText('LCP ~4,5 s');
-    await expect(section).toContainText('LCP < 0,3 s');
-    await expect(section).toContainText('0 B JS');
-    await noJsCtx.close();
-
-    const reducedCtx = await browser.newContext({
-      reducedMotion: 'reduce',
-      viewport: { width: 320, height: 720 },
-    });
-    const page = await reducedCtx.newPage();
-    await page.goto(LANDING);
-    await revealAllSections(page);
-    await page.locator('#velocidade').scrollIntoViewIfNeeded();
-    await expect(page.locator('#velocidade')).toBeVisible();
-    await assertTitleFits(page, '320 px #velocidade (marca)');
-
-    const barState = await page.locator('.speed-bar__fill').evaluateAll((els) =>
-      els.map((el) => {
-        const cs = getComputedStyle(el);
-        return { animationName: cs.animationName, scale: cs.scale };
-      }),
-    );
-    expect(barState).toEqual([
-      { animationName: 'none', scale: 'none' },
-      { animationName: 'none', scale: 'none' },
-    ]);
-
-    const fonts = await applyWideFallback(page);
-    testInfo.annotations.push({ type: 'fonte #velocidade 320 px', description: fonts.join(', ') });
-    await revealAllSections(page);
-    await assertTitleFits(page, `320 px #velocidade (${fonts.join(', ')})`);
-    expect((await new AxeBuilder({ page }).include('#velocidade').analyze()).violations).toEqual(
-      [],
-    );
-    await reducedCtx.close();
   });
 
   test('contato (#239): foco óptico em CSS puro assenta nítido na rolagem, no foco e em movimento reduzido', async ({
@@ -297,64 +242,23 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     await reducedCtx.close();
   });
 
-  test('portfólio vivo: cases do Commerce e do AI Studio com mídia, legenda de IA e CTAs (#51)', async ({
-    page,
-  }) => {
+  test('projetos publicados e contato direto', async ({ page }) => {
     await page.goto(LANDING);
-    const cases = [
-      {
-        id: '#case-commerce',
-        lab: 'https://lab.cafeina.dev.br/commerce/#scope-configurator',
-      },
-      {
-        id: '#case-ai-studio',
-        lab: 'https://lab.cafeina.dev.br/ai-studio/#model-inspector',
-      },
-    ];
-    for (const { id, lab } of cases) {
-      const article = page.locator(id);
-      await article.scrollIntoViewIfNeeded();
-      await expect(article.locator('h4')).toBeVisible();
-      await expect(article.locator(`a[href="${lab}"]`)).toBeVisible();
-      await expect(article.locator('a[href="#contato"]')).toBeVisible();
-      const image = article.locator('img');
-      await expect(image).toHaveAttribute('srcset', /528w.*960w.*1344w/);
-      await expect(image).not.toHaveAttribute('alt', '');
-      await expect
-        .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
-        .toBeGreaterThan(0);
-    }
-    await expect(page.locator('#case-ai-studio figcaption')).toContainText('gerado com IA');
-  });
-
-  test('case imobiliário: render, legenda, link para a busca e JSON-LD (#173)', async ({
-    page,
-  }) => {
-    await page.goto(LANDING);
-    const article = page.locator('#case-real-estate');
-    await article.scrollIntoViewIfNeeded();
-    await expect(article.locator('h4')).toHaveText('Vertical imobiliária');
-    await expect(
-      article.locator('a[href="https://lab.cafeina.dev.br/real-estate/#real-estate-search"]'),
-    ).toBeVisible();
-    await expect(article.locator('a[href="#contato"]')).toBeVisible();
-    const image = article.locator('img');
-    await expect(image).toHaveAttribute('srcset', /528w.*960w/);
-    await expect(image).not.toHaveAttribute('alt', '');
-    await expect
-      .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
-      .toBeGreaterThan(0);
-    await expect(article.locator('figcaption')).toContainText('fictício');
-    const ids = await page.evaluate(() =>
-      [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((el) => {
-        const data = JSON.parse(el.textContent || '{}');
-        return (data['@graph'] ?? [data]).map((item: { '@id'?: string }) => item['@id']);
-      }),
+    await expect(page.locator('#portfolio li strong')).toHaveText([
+      'RU da UFPE',
+      'Jairo Rocha',
+      'Bravo Equipamentos', 'Luz de estúdio',
+    ]);
+    await expect(page.locator('#portfolio li a')).toHaveCount(4);
+    await page.locator('.talk').click();
+    await expect(page).toHaveURL(/#contato$/);
+    await expect(page.locator('#contato .button')).toHaveAttribute(
+      'href',
+      /^https:\/\/wa.me\/5581997070825/,
     );
-    expect(ids).toContain('https://cafeina.dev.br/#case-real-estate');
   });
 
-  test('SEO: JSON-LD com pessoa, serviço e cases, e imagem OG 1200 × 630 (#52)', async ({
+  test('SEO: JSON-LD com pessoa, serviço e FAQ, e imagem OG 1200 × 630 (#52)', async ({
     request,
   }) => {
     const html = await (await request.get(LANDING)).text();
@@ -362,9 +266,8 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     const graph = JSON.parse(json!)['@graph'] as { '@type': string; name?: string }[];
     const types = graph.map((node) => node['@type']);
     expect(types).toEqual(expect.arrayContaining(['WebSite', 'Person', 'ProfessionalService']));
-    expect(
-      graph.filter((node) => node['@type'] === 'CreativeWork').map((node) => node.name),
-    ).toEqual(['Commerce Studio', 'AI Studio', 'Vertical imobiliária', 'Luz de estúdio']);
+    expect(types).toContain('FAQPage');
+    expect(html).toContain('Fotografia com IA');
     // A capa tem o hash do conteúdo no nome (#123), registrado em public/brand/og/manifest.json.
     const cover = html.match(
       /<meta property="og:image" content="https:\/\/cafeina\.dev\.br\/brand\/og\/(landing\.[0-9a-f]{10}\.jpg)" \/>/,
