@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 // Nome na tela do computador, laje em camadas, hora do sol e café em loop.
+import { montarComputador } from './landing-computador.ts';
 import { limitar, perseguir, Sequencia } from './landing-quadros.ts';
 import sol1 from './media/sol-1.webp?url&no-inline';
 import sol2 from './media/sol-2.webp?url&no-inline';
@@ -233,6 +234,7 @@ function montarCafe() {
 
 export function montarDemos() {
   montarNome();
+  montarComputador(parado);
   aoChegar(pegar('laje'), montarLaje);
   aoChegar(pegar('sol'), montarSol);
   if (!parado()) aoChegar(pegar('contato'), montarCafe);

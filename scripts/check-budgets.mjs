@@ -23,6 +23,7 @@ const {
   modelBytes,
   optInVendorPrefixes,
   scrollScene,
+  turntable,
 } = manifest.bundles;
 const FORBIDDEN_INITIAL_MODULES = manifest.bundles.forbiddenInitialModules;
 const labHub = manifest.integration.find(
@@ -362,22 +363,23 @@ if (existsSync(landingAssetsDir)) {
 // Cenas por rolagem: a abertura tem duas sequências (o visitante baixa só a do formato da tela) e a
 // laje tem uma, baixada quando a seção se aproxima.
 const sceneLines = [];
-for (const folder of scrollScene.folders) {
-  const frames = readdirSync(resolve(folder)).filter((name) => name.endsWith('.webp'));
+const sequences = [
+  ...scrollScene.folders.map((folder) => ({ ...scrollScene, folder })),
+  // Giro do computador: uma volta completa.
+  turntable,
+];
+for (const { folder, frames: count, totalBytes } of sequences) {
+  const frames = readdirSync(resolve(folder)).filter((name) => /\.(webp|avif)$/.test(name));
   const sizes = frames.map((name) => statSync(resolve(folder, name)).size);
   const bytes = sizes.reduce((sum, size) => sum + size, 0);
-  if (
-    frames.length !== scrollScene.frames ||
-    bytes > scrollScene.totalBytes ||
-    Math.max(...sizes) > MAX_PHOTO_BYTES
-  ) {
+  if (frames.length !== count || bytes > totalBytes || Math.max(...sizes) > MAX_PHOTO_BYTES) {
     console.error(
-      `Cena por rolagem fora do limite em ${folder}: ${frames.length} quadros, ${bytes} B, maior com ${Math.max(...sizes)} B (limite ${scrollScene.frames} quadros, ${scrollScene.totalBytes} B e ${MAX_PHOTO_BYTES} B por quadro).`,
+      `Cena por rolagem fora do limite em ${folder}: ${frames.length} quadros, ${bytes} B, maior com ${Math.max(...sizes)} B (limite ${count} quadros, ${totalBytes} B e ${MAX_PHOTO_BYTES} B por quadro).`,
     );
     process.exit(1);
   }
   sceneLines.push(
-    `  - ${folder}: ${frames.length} quadros, ${formatKb(bytes)} (${Math.round((bytes / scrollScene.totalBytes) * 100)}% do limite)`,
+    `  - ${folder}: ${frames.length} quadros, ${formatKb(bytes)} (${Math.round((bytes / totalBytes) * 100)}% do limite)`,
   );
 }
 

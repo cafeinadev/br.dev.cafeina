@@ -188,6 +188,66 @@ test.describe('Landing · matriz de qualidade', () => {
     await expect(page.locator('h1')).toHaveText(texto);
   });
 
+  test('computador: gira ao arrastar e pelo teclado, pulsa e a rolagem atravessa a tela até a laje', async ({
+    page,
+  }) => {
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 664 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto(LANDING);
+      const ir = (fracao: number) =>
+        page.evaluate((f) => {
+          const secao = document.getElementById('tela')!;
+          const cena = secao.querySelector<HTMLElement>('.cena')!;
+          const topo = secao.getBoundingClientRect().top + scrollY;
+          const folga = Math.min(0, innerHeight - cena.offsetHeight);
+          const curso = secao.offsetHeight - cena.offsetHeight;
+          window.scrollTo({ top: topo - folga + curso * f, behavior: 'instant' });
+        }, fracao);
+      const parado = viewport.width > 860 ? 0.4 : 0.05;
+      const girado = page.locator('.maquina canvas');
+      await expect(async () => {
+        await ir(parado);
+        await expect(girado).toBeAttached({ timeout: 300 });
+      }).toPass();
+      await expect(girado).toBeHidden();
+
+      const caixa = (await page.locator('.pc').boundingBox())!;
+      const [x, y] = [caixa.x + caixa.width * 0.45, caixa.y + caixa.height * 0.3];
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await expect(page.locator('.onda').first()).toBeAttached();
+      await page.mouse.move(x - caixa.width * 0.3, y, { steps: 5 });
+      await page.waitForTimeout(120);
+      await page.mouse.up();
+      await expect(girado).toBeVisible();
+      await expect(page.locator('#giro')).not.toHaveValue('0');
+
+      // De costas a página some; de volta à frente, a foto parada reassume.
+      const giro = page.locator('#giro');
+      await giro.press('Home');
+      await expect(page.locator('.site')).toBeHidden();
+      await expect(giro).toHaveAttribute('aria-valuetext', /^costas/);
+      await giro.fill('0');
+      await expect(page.locator('.site')).toBeVisible();
+      await expect(girado).toBeHidden();
+      await expect(page.locator('.onda')).toHaveCount(0);
+
+      await ir(0.7);
+      await expect(page.locator('.tunel')).toBeAttached();
+      await ir(1);
+      await expect(page.locator('#tela')).toHaveClass(/passou/);
+      const alvo = await page.locator('#laje-titulo').boundingBox();
+      expect(alvo!.y).toBeLessThan(viewport.height);
+      // O foco de volta num controle atravessado traz a cena de volta.
+      await page.locator('#nome').focus();
+      await expect(page.locator('#tela')).not.toHaveClass(/entrando/);
+      await expect(page.locator('#nome')).toBeInViewport();
+    }
+  });
+
   test('laje e sol presos: a rolagem monta as peças, muda a hora e move os controles', async ({
     page,
   }) => {

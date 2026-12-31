@@ -13,13 +13,21 @@ export class Sequencia {
 
   constructor(private aoChegar: () => void) {}
 
-  /** Quadro pedido ou, se ele ainda não chegou, o vizinho mais próximo. */
-  perto(alvo: number) {
+  /** Índice do quadro pedido ou, se ele ainda não chegou, do vizinho mais próximo. */
+  indice(alvo: number) {
     for (let d = 0; d < this.quadros.length; d++) {
-      const quadro = this.quadros[alvo - d] ?? this.quadros[alvo + d];
-      if (quadro) return quadro;
+      if (this.quadros[alvo - d]) return alvo - d;
+      if (this.quadros[alvo + d]) return alvo + d;
     }
-    return undefined;
+    return -1;
+  }
+
+  quadro(indice: number) {
+    return this.quadros[indice];
+  }
+
+  perto(alvo: number) {
+    return this.quadro(this.indice(alvo));
   }
 
   /** Baixa seis por vez. Devolve false se outra lista entrou no lugar antes do fim. */

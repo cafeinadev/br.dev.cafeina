@@ -364,6 +364,11 @@
       "frames": 64,
       "totalBytes": 2200000
     },
+    "turntable": {
+      "folder": "apps/landing/media/computador",
+      "frames": 96,
+      "totalBytes": 1800000
+    },
     "lazyModule": {
       "rawBytes": 25000,
       "gzipBytes": 9000
