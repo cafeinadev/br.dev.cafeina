@@ -55,17 +55,27 @@ function normalizePath(pathname: string): string {
 }
 
 const MARKDOWN_PAGES: Record<string, string> = {
-  '/': `# Cafeína Dev — Landing 4.0 ("Vaca Roxa")
+  '/': `# Cafeína Dev
 
-> Engenharia frontend, design systems nativos e simuladores comerciais 3D de alta performance.
+> Sites e landing pages em que a pessoa monta, compara e vê o produto funcionando. Desenho, imagens, 3D e código feitos no Recife por Thiago Prazeres.
 
-## Proposta de valor
-- Landing 4.0 ("Vaca Roxa") em HTML semântico e CSS puro (paridade 0-JS na primeira dobra, com aprimoramento progressivo).
-- Prototipador ao vivo em \`#prototipador\` com alternância CSS \`:has()\`, captura de fachada em Canvas 2D (paleta WCAG AA), entrada/recado de voz em \`pt-BR\` e proposta em PDF A4 assinável no navegador.
-- Arquitetura pronta para agentes: OpenAPI 3.1, manifest de tokens/rotas e negociação \`Accept: text/markdown\`.
+## O que a página mostra
+- A tela de um computador com o site da sua empresa, por ramo: obra, imóvel, produto ou serviço (https://cafeina.dev.br/#tela).
+- Uma laje que se monta em cinco etapas (https://cafeina.dev.br/#laje).
+- O sol num prédio, por hora do dia, na posição real em Pernambuco (https://cafeina.dev.br/#sol).
 
-## Case em destaque
-- **Mega Equipamentos** (https://megaequip.com.br): experiência web rápida para locação de equipamentos e obras, com cotação direta e foco em conversão no 4G.
+## Preço e prazo
+- Landing page a partir de R$ 3.200, em 5 dias úteis.
+- Com simulador e proposta em PDF, de 8 a 12 dias úteis, conforme o escopo.
+
+## Sites no ar
+- **Recife Outlet** (https://www.recifeoutlet.com.br/): shopping outlet em Moreno, com lojas, vitrine virtual e contato.
+- **Cleydson Sobral** (https://cleydsonsobral.com.br/): nutricionista, com agendamento de consulta.
+- **Dra. Luiza Moneta** (https://luizamoneta.com.br/): fisioterapia em casa, no Recife e região.
+- **Mega Equipamentos** (https://megaequip.com.br): catálogo e orçamento para locação de máquinas em Caruaru.
+- **Bravo Equipamentos** (https://bravoequipamentos.com/): locação de contêineres.
+- **Jairo Rocha** (https://jairorocha.com.br/): imóveis em Pernambuco.
+- **RU da UFPE** (https://ru.ufpe.br/): cardápios e avisos por campus.
 
 ## Creative Lab — verticais interativas
 - **Laje em camadas** (${LAB_ORIGIN}/laje/): configurador 3D de laje pré-moldada com lista de materiais, PDF A4 e API \`POST ${LAB_ORIGIN}/api/agent/laje\`.
@@ -74,7 +84,7 @@ const MARKDOWN_PAGES: Record<string, string> = {
 - **Commerce Studio** (${LAB_ORIGIN}/commerce/): configurador B2B de escopo/cotação e simulador de ROI em SVG.
 
 ## Links úteis
-- Prototipador ao vivo: https://cafeina.dev.br/#prototipador
+- Página inicial: https://cafeina.dev.br/
 - Creative Lab: ${LAB_ORIGIN}/
 - Registry (JSON): ${REGISTRY_URL}
 - OpenAPI 3.1: ${OPENAPI_URL}

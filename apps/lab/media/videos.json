@@ -135,6 +135,19 @@
       "durationSeconds": 296,
       "contentType": "video/mp4",
       "hosted": "r2"
+    },
+    {
+      "id": "koar-loop",
+      "localPath": "inputs/videos/koar-loop.mp4",
+      "key": "videos/koar-loop.48ef59c9b7e7.mp4",
+      "url": "https://media.cafeina.dev.br/videos/koar-loop.48ef59c9b7e7.mp4",
+      "bytes": 426521,
+      "sha256": "48ef59c9b7e70c7b1f533c11c0570a21e5cca439730029bea773b369cf0655d3",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 7.5,
+      "contentType": "video/mp4",
+      "hosted": "r2"
     }
   ]
 }

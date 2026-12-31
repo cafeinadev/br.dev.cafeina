@@ -1,13 +1,6 @@
 {
   "note": "Configuração do npm run site:audit (#123). Toda entrada precisa de um motivo. O relatório por rota sai em dist/site-audit.json.",
-  "requiredLinks": [
-    {
-      "site": "landing",
-      "page": "/",
-      "href": "https://lab.cafeina.dev.br/laje/",
-      "reason": "A vitrine comercial da landing leva direto ao configurador 3D com proposta em PDF do Creative Lab."
-    }
-  ],
+  "requiredLinks": [],
   "dynamic": [],
   "exceptions": [],
   "orphans": [
