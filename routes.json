@@ -356,7 +356,11 @@
   },
   "bundles": {
     "scrollScene": {
-      "folders": ["apps/landing/media/cena-deitada", "apps/landing/media/cena-em-pe"],
+      "folders": [
+        "apps/landing/media/cena-deitada",
+        "apps/landing/media/cena-em-pe",
+        "apps/landing/media/laje-cena"
+      ],
       "frames": 64,
       "totalBytes": 2200000
     },

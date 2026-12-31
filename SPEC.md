@@ -7,7 +7,7 @@ Documentos vizinhos: [DESIGN.md](DESIGN.md) (identidade visual e tokens), [READM
 ## Princípios
 
 1. **Conteúdo primeiro.** Toda página funciona sem JavaScript, com HTML semântico. O JavaScript melhora a experiência, mas nunca é a única forma de chegar ao conteúdo.
-2. **A landing é leve na chegada.** HTML e CSS com paridade 0-JS obrigatória (100% do conteúdo legível e utilizável sem JavaScript) e um micro-bootstrapper `<= 3,5 kB` raw, que baixa sob demanda a abertura por rolagem e as demonstrações. Os quadros da abertura só começam depois da primeira tela pronta, têm limite próprio (`bundles.scrollScene`) e não são baixados com movimento reduzido nem com economia de dados. Three.js, GSAP, Rive e WASM são estritamente proibidos na landing: as cenas 3D entram como imagens prontas. Experimentos moram no Lab, e a landing não tem links para ele.
+2. **A landing é leve na chegada.** HTML e CSS com paridade 0-JS obrigatória (100% do conteúdo legível e utilizável sem JavaScript) e um micro-bootstrapper `<= 3,5 kB` raw, que baixa sob demanda a abertura por rolagem e as demonstrações. A introdução (vídeo curto no R2, uma vez por visita e pulável) e os quadros da abertura só começam depois da primeira tela pronta, têm limite próprio (`bundles.scrollScene`) e não são baixados com movimento reduzido nem com economia de dados. Three.js, GSAP, Rive e WASM são estritamente proibidos na landing: as cenas 3D entram como imagens prontas. Experimentos moram no Lab, e a landing não tem links para ele.
 3. **Plataforma antes de biblioteca.** Use CSS (incluindo scroll-driven animations e view transitions), WAAPI, Web Audio, WebGL2 e WebGPU antes de qualquer dependência.
 4. **Tudo sob demanda.** Código pesado só chega com um gesto do usuário (clique) ou quando a seção entra na viewport, num chunk com orçamento próprio. A navegação antecipada do Lab baixa só o HTML do destino (`prefetch`, nunca `prerender`), com as regras de `scripts/speculation.mjs`.
 5. **Movimento é opcional.** `prefers-reduced-motion: reduce` sempre leva a um estado final imediato ou a um quadro estático.
@@ -160,7 +160,7 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 - **Tetos próprios:** cenas 3D, workers, métrica de campo, Three.js, Rive e Basis Universal têm o limite de cada arquivo em `bundles`, no [`routes.json`](routes.json).
 - **Proibidos no JS inicial de qualquer rota:** os módulos de `bundles.forbiddenInitialModules`, no [`routes.json`](routes.json).
 - **Foto:** até 90 KiB, também na landing.
-- **Abertura da landing por rolagem:** 64 quadros e até 2.200 kB por formato de tela, e só um formato é baixado.
+- **Cenas da landing por rolagem (abertura e laje):** 64 quadros e até 2.200 kB por sequência. Da abertura, só o formato da tela é baixado, e a laje só vem quando a seção se aproxima.
 - **Vídeo:** até 2.048 KiB.
 - **SVG:** até 32 KiB.
 - **Modelo `.glb`:** até 3.072 KiB.

@@ -1,6 +1,8 @@
 /// <reference types="vite/client" />
 // Abertura conduzida pela rolagem: a foto do estúdio dá lugar aos quadros do vídeo, que entram no
 // grão e terminam na luz amarela. Há uma sequência deitada e outra em pé, e só uma é baixada.
+import { limitar, Sequencia } from './landing-quadros.ts';
+
 const DEITADA = Object.values(
   import.meta.glob<string>('./media/cena-deitada/*.webp', {
     eager: true,
@@ -16,15 +18,7 @@ const EM_PE = Object.values(
   }),
 );
 
-const limitar = (valor: number) => Math.min(1, Math.max(0, valor));
 const suavizar = (valor: number) => valor * valor * (3 - 2 * valor);
-
-/** Um quadro a cada oito e depois os do meio: a cena responde cedo e ganha fluidez. */
-export function ordemDosQuadros(total: number): number[] {
-  const ordem = new Set<number>();
-  for (const passo of [8, 4, 2, 1]) for (let i = 0; i < total; i += passo) ordem.add(i);
-  return [...ordem];
-}
 
 export function montarCena(fita: HTMLElement) {
   const canvas = fita.querySelector('canvas')!;
@@ -35,16 +29,7 @@ export function montarCena(fita: HTMLElement) {
   const falas = [...fita.querySelectorAll<HTMLElement>('.fala')];
   const emPe = matchMedia('(max-aspect-ratio: 1/1)');
   const reduzido = matchMedia('(prefers-reduced-motion: reduce)');
-  let quadros: (HTMLImageElement | undefined)[] = [];
   let pedido = 0;
-
-  const maisProximo = (alvo: number) => {
-    for (let d = 0; d < quadros.length; d++) {
-      const quadro = quadros[alvo - d] ?? quadros[alvo + d];
-      if (quadro) return quadro;
-    }
-    return undefined;
-  };
 
   const pintar = () => {
     pedido = 0;
@@ -72,7 +57,7 @@ export function montarCena(fita: HTMLElement) {
       fala.style.translate = `0 ${(1 - limitar((p - de) / 0.06)) * 28}px`;
     }
 
-    const quadro = maisProximo(Math.round(limitar((p - 0.03) / 0.89) * (quadros.length - 1)));
+    const quadro = sequencia.perto(Math.round(limitar((p - 0.03) / 0.89) * (DEITADA.length - 1)));
     if (!quadro) return;
     const densidade = devicePixelRatio > 1 ? 1.5 : 1;
     const w = Math.round(largura * densidade);
@@ -102,26 +87,13 @@ export function montarCena(fita: HTMLElement) {
     pedido ||= requestAnimationFrame(pintar);
   };
 
+  const sequencia = new Sequencia(pedir);
+
   const carregar = async () => {
     if (reduzido.matches) return;
-    const lista = emPe.matches ? EM_PE : DEITADA;
-    const destino: (HTMLImageElement | undefined)[] = Array.from({ length: lista.length });
-    quadros = destino;
-    const trazer = async (i: number) => {
-      const quadro = new Image();
-      quadro.src = lista[i]!;
-      try {
-        await quadro.decode();
-        destino[i] = quadro;
-        pedir();
-      } catch {
-        // Sem este quadro, a cena usa o vizinho mais próximo.
-      }
-    };
-    const ordem = ordemDosQuadros(lista.length);
-    for (let i = 0; i < ordem.length && quadros === destino; i += 6)
-      await Promise.all(ordem.slice(i, i + 6).map(trazer));
-    if (quadros === destino) fita.dataset.cena = emPe.matches ? 'em-pe' : 'deitada';
+    const formato = emPe.matches ? 'em-pe' : 'deitada';
+    if (await sequencia.carregar(formato === 'em-pe' ? EM_PE : DEITADA))
+      fita.dataset.cena = formato;
   };
 
   emPe.addEventListener('change', () => void carregar());

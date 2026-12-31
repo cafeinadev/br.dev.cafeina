@@ -216,7 +216,9 @@ A landing (`apps/landing/`) começa no estúdio, entra num grão de café e sai 
 - **Abertura por rolagem:** `landing-cena.ts` desenha num canvas os 64 quadros de `media/cena-deitada/` ou de `media/cena-em-pe/`, conforme o formato da tela. Sem JavaScript, com movimento reduzido ou com economia de dados, ficam a foto e as duas frases.
 - **Origem das cenas:** foto e vídeo gerados com IA (Muse Image 2.0 e Muse Video 2.0), a partir de fotos do Thiago e do coador Koar, com aviso na página. Os quadros saem do vídeo com `ffmpeg -vf "select='not(mod(n,3))',unsharp=5:5:0.4" -fps_mode vfr` e viram WebP.
 - **Tela do computador:** a troca de ramo é só CSS (`:has()`), e a matriz que encaixa a página na foto está em `landing.css`.
-- **Laje e sol:** imagens das cenas 3D do Lab, renderizadas antes. Three.js não entra na landing.
+- **Introdução:** `landing-faisca.ts` toca uma vez por visita um vídeo de 4,6 s (R2, um para cada formato de tela) em que uma faísca acende o estúdio e termina na foto da abertura, enquanto o título se decifra (Text Scramble). Rolar, tocar ou usar o teclado pula. Se o vídeo não chega em 1,6 s, a luz abre em CSS a partir da faísca. Não existe sem JavaScript, com movimento reduzido nem com economia de dados.
+- **Laje e sol:** imagens das cenas 3D do Lab, renderizadas antes. Three.js não entra na landing. As duas seções ficam presas enquanto a rolagem monta a laje (64 quadros em `media/laje-cena/`) e passa as horas do dia, e os controles deslizantes levam a rolagem ao ponto certo.
+- **Movimento das seções:** CSS com `animation-timeline: view()`, só com movimento liberado. Onde o navegador não tem suporte, vale o estado final.
 - **Fecho:** o café passando é um vídeo em loop no R2 (`koar-loop`, em `apps/lab/media/videos.json`), com botão de pausa. Se ele não carregar, a foto continua.
 
 ### Regressão visual

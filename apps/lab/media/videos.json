@@ -148,6 +148,32 @@
       "durationSeconds": 7.5,
       "contentType": "video/mp4",
       "hosted": "r2"
+    },
+    {
+      "id": "faisca",
+      "localPath": "inputs/videos/faisca.mp4",
+      "key": "videos/faisca.a96483cc763a.mp4",
+      "url": "https://media.cafeina.dev.br/videos/faisca.a96483cc763a.mp4",
+      "bytes": 694654,
+      "sha256": "a96483cc763a28e2da16a21b37933cb65c625aa42122865bf9e78e67149b9bf3",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 4.625,
+      "contentType": "video/mp4",
+      "hosted": "r2"
+    },
+    {
+      "id": "faisca-em-pe",
+      "localPath": "inputs/videos/faisca-em-pe.mp4",
+      "key": "videos/faisca-em-pe.0b9c152ceadd.mp4",
+      "url": "https://media.cafeina.dev.br/videos/faisca-em-pe.0b9c152ceadd.mp4",
+      "bytes": 499488,
+      "sha256": "0b9c152ceadd4f9c522cdf153a0729d48f324e04ee56b456555d5743b385e13c",
+      "width": 720,
+      "height": 1280,
+      "durationSeconds": 4.444,
+      "contentType": "video/mp4",
+      "hosted": "r2"
     }
   ]
 }
