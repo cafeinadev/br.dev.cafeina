@@ -33,6 +33,7 @@ for (const viewport of TELAS) {
   const nome = `${viewport.width}x${viewport.height}`;
 
   test(`primeira tela (${nome}): sinal de rolagem e nenhum WhatsApp`, async ({ page }) => {
+    test.setTimeout(60_000);
     await page.setViewportSize(viewport);
     await page.goto(LANDING);
     await expect(page.locator('#inicio')).toHaveClass(/acesa/, { timeout: 10_000 });
@@ -51,7 +52,10 @@ for (const viewport of TELAS) {
     await expect(zap(page)).toBeHidden();
     await sinal.click();
     await expect
-      .poll(() => page.evaluate(() => document.getElementById('tela')!.getBoundingClientRect().top))
+      .poll(
+        () => page.evaluate(() => document.getElementById('tela')!.getBoundingClientRect().top),
+        { timeout: 30_000 },
+      )
       .toBeLessThanOrEqual(1);
   });
 
@@ -88,6 +92,39 @@ for (const viewport of TELAS) {
     await expect(page.locator('#whatsapp')).toBeVisible();
   });
 }
+
+test('sinal de rolagem: desce no ritmo da cena e para no gesto da pessoa', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto(LANDING);
+  await expect(page.locator('#inicio')).toHaveAttribute('data-cena', /./, { timeout: 30_000 });
+  const sinal = page.getByRole('link', { name: 'Role para ver' });
+  const posicao = () => page.evaluate(() => scrollY);
+  const fim = await page.evaluate(
+    () => document.getElementById('tela')!.getBoundingClientRect().top + scrollY,
+  );
+  await sinal.click();
+  await page.waitForTimeout(2000);
+  const meio = await posicao();
+  expect(meio).toBeGreaterThan(fim * 0.02);
+  expect(meio).toBeLessThan(fim * 0.4);
+  await page.mouse.wheel(0, 1);
+  await page.waitForTimeout(200);
+  const parada = await posicao();
+  await page.waitForTimeout(400);
+  expect(await posicao()).toBe(parada);
+  // Pelo teclado o percurso continua de onde parou e termina na seção.
+  await sinal.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#tela$/, { timeout: 30_000 });
+  expect(Math.abs((await posicao()) - fim)).toBeLessThanOrEqual(1);
+});
+
+test('sinal de rolagem com movimento reduzido: vai direto à seção', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(LANDING);
+  await page.getByRole('link', { name: 'Role para ver' }).click();
+  await expect(page).toHaveURL(/#tela$/);
+});
 
 test('todos os botões levam o nome da empresa e voltam ao texto padrão', async ({ page }) => {
   await page.goto(LANDING);
