@@ -214,7 +214,7 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     await expect.poll(() => title.evaluate((el) => getComputedStyle(el).filter)).toBe('none');
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 
-    // Ao centralizar a seção de contato na tela, a timeline passa de 100% (filter: none e opacity: 1).
+    // Ao centralizar a seção de contato na tela, a timeline passa de 100% (nítido: none ou blur(0px), e opacity: 1).
     await page
       .locator('#contato')
       .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -222,10 +222,10 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
       .poll(() =>
         title.evaluate((el) => {
           const cs = getComputedStyle(el);
-          return { filter: cs.filter, opacity: cs.opacity };
+          return { crisp: cs.filter === 'none' || cs.filter === 'blur(0px)', opacity: cs.opacity };
         }),
       )
-      .toEqual({ filter: 'none', opacity: '1' });
+      .toEqual({ crisp: true, opacity: '1' });
     await motionCtx.close();
 
     const reducedCtx = await browser.newContext({
