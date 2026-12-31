@@ -46,12 +46,21 @@ else {
       .finally(depois);
 }
 
+let ligadas = false;
+const ligar = () => {
+  if (ligadas) return;
+  ligadas = true;
+  demos.disconnect();
+  void import('./landing-demos.ts').then((modulo) => modulo.montarDemos());
+};
 const demos = new IntersectionObserver(
   (entradas) => {
-    if (!entradas.some((entrada) => entrada.isIntersecting)) return;
-    demos.disconnect();
-    void import('./landing-demos.ts').then((modulo) => modulo.montarDemos());
+    if (entradas.some((entrada) => entrada.isIntersecting)) ligar();
   },
   { rootMargin: '600px 0px' },
 );
+// Nome devolvido pelo histórico: os botões do WhatsApp precisam dele antes da rolagem.
+addEventListener('pageshow', () => {
+  if (document.querySelector<HTMLInputElement>('#nome')!.value) ligar();
+});
 for (const id of ['tela', 'laje', 'sol', 'contato']) demos.observe(document.getElementById(id)!);
