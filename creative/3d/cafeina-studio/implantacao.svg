@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" width="1200" height="840" role="img" aria-labelledby="title desc">
+  <title id="title">Cafeína Studio · Planta de composição do piloto</title>
+  <desc id="desc">Da frente para o fundo, a câmera A vê a bancada, B abre para o braço central e as seis telas sob o mezanino, C mira a peça da oficina. Janela para o rio à esquerda e jardim com cobogó à direita. Sem escala.</desc>
+  <style>
+    svg {
+      --cd-color-background-deep: #111209;
+      --cd-color-surface-elevated-dark: #1f211d;
+      --cd-color-neutral-white: #ffffff;
+      --cd-color-brand-energy: #fdda0d;
+      --cd-color-text-muted-on-dark: rgba(255,255,255,.72);
+      --cd-font-family-brand: 'Friends', Arial, sans-serif;
+      background: var(--cd-color-background-deep);
+    }
+    text {font: 18px var(--cd-font-family-brand);fill:var(--cd-color-neutral-white)}
+    .heading {font-size:36px;font-weight:800}
+    .label {font-size:15px;letter-spacing:2px;fill:var(--cd-color-brand-energy);font-weight:600}
+    .caption {fill:var(--cd-color-text-muted-on-dark);font-size:16px}
+    .wall,.line,.axis {fill:none;stroke:var(--cd-color-neutral-white);stroke-width:2}
+    .line {stroke-width:1;stroke-opacity:.55}
+    .unit {fill:var(--cd-color-surface-elevated-dark);stroke:var(--cd-color-neutral-white);stroke-width:1.5}
+    .accent {fill:var(--cd-color-brand-energy)}
+    .axis {stroke:var(--cd-color-brand-energy);stroke-dasharray:7 5;marker-end:url(#tip)}
+    .id {fill:var(--cd-color-background-deep);font-weight:800;text-anchor:middle}
+  </style>
+  <defs>
+    <marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path class="accent" d="M0 0L7 3.5 0 7Z"/></marker>
+    <pattern id="screen" width="60" height="34" patternUnits="userSpaceOnUse"><rect class="accent" width="57" height="31" rx="2"/></pattern>
+    <pattern id="lattice" width="22" height="22" patternUnits="userSpaceOnUse"><rect class="wall" x="2" y="2" width="18" height="18" rx="6"/></pattern>
+    <g id="plant" class="line">
+      <circle r="32"/><path d="M0 0Q-36 -6 -16 -23Q5 -18 0 0Q8 -34 25 -11Q23 8 0 0Q35 14 9 26Q-6 18 0 0Q-9 35 -27 12Q-23 -6 0 0Z"/>
+    </g>
+  </defs>
+  <rect width="1200" height="840" fill="var(--cd-color-background-deep)"/>
+  <text class="label" x="52" y="52">CAFEÍNA STUDIO   /   CS01</text>
+  <text class="heading" x="50" y="102">Implantação do piloto</text>
+  <text class="caption" x="1148" y="98" text-anchor="end">Direção de arte   ·   0.1   /   Sem escala</text>
+  <path class="line" d="M50 128H1150M814 165V788"/>
+  <path class="wall" d="M130 750V166H762V750M130 750H226M680 750H762"/>
+  <path class="line" d="M139 166V750M130 280h10m-10 116h10m-10 116h10m-10 116h10"/>
+  <text class="label" transform="translate(100 590) rotate(-90)">JANELA   /   RIO</text>
+  <path class="line" stroke-dasharray="6 6" d="M140 320H605V166"/>
+  <text class="caption" x="160" y="202">Mezanino</text>
+  <text class="caption" x="160" y="226">em projeção</text>
+  <rect fill="url(#screen)" x="300" y="170" width="180" height="68"/>
+  <rect class="unit" x="278" y="248" width="220" height="48"/>
+  <text x="388" y="279" text-anchor="middle">Desenvolvimento</text>
+  <rect class="unit" x="525" y="168" width="44" height="42"/>
+  <text class="caption" x="516" y="235">Pilar</text>
+  <rect fill="url(#lattice)" x="616" y="176" width="132" height="66"/>
+  <use href="#plant" x="657" y="292"/><use href="#plant" x="716" y="335"/><use href="#plant" x="641" y="364"/>
+  <text x="621" y="429">Jardim</text><text class="caption" x="621" y="454">e cobogó</text>
+  <rect class="unit" x="298" y="364" width="238" height="112" rx="4"/>
+  <circle class="wall" cx="335" cy="404" r="21"/>
+  <path class="wall" d="M335 404L391 383L453 408" stroke-width="9"/>
+  <circle class="unit" cx="391" cy="383" r="10"/>
+  <rect class="wall" x="462" y="393" width="30" height="30" transform="rotate(15 477 408)"/>
+  <text x="317" y="459">Braço</text><text class="caption" x="460" y="450">Peça</text>
+  <circle class="line" cx="299" cy="580" r="22"/>
+  <text x="335" y="587" class="caption">Apresentador</text>
+  <rect class="unit" x="165" y="620" width="300" height="66" rx="4"/>
+  <circle class="wall" cx="196" cy="653" r="14"/><circle class="wall" cx="425" cy="653" r="11"/>
+  <text x="315" y="659" text-anchor="middle">Bancada de café</text>
+  <path class="axis" d="M299 740V693"/>
+  <path class="axis" d="M583 705L482 483"/>
+  <path class="axis" d="M263 536L457 425"/>
+  <g class="accent">
+    <circle cx="299" cy="760" r="19"/><circle cx="591" cy="723" r="19"/><circle cx="246" cy="546" r="19"/>
+  </g>
+  <text class="id" x="299" y="766">A</text><text class="id" x="591" y="729">B</text><text class="id" x="246" y="552">C</text>
+  <g transform="translate(850 0)">
+    <text class="label" y="194">EIXOS DE CÂMERA</text>
+    <text y="254">A   /   Bancada    ·    9:16</text>
+    <text class="caption" y="285">Café à frente, rosto livre.</text>
+    <text class="caption" y="309">Barista e Xicrinha à direita.</text>
+    <text y="379">B   /   Geral    ·    16:9</text>
+    <text class="caption" y="410">Braço no centro, seis telas</text>
+    <text class="caption" y="434">sob o mezanino ao fundo.</text>
+    <text y="504">C   /   Oficina    ·    16:9</text>
+    <text class="caption" y="535">Garra sobre a peça vazada.</text>
+    <text class="caption" y="559">Jardim à direita do pilar.</text>
+    <path class="line" d="M0 620H296"/>
+    <text class="label" y="668">LEITURA DA PLANTA</text>
+    <text class="caption" y="706">Frente na borda inferior.</text>
+    <text class="caption" y="732">Setas indicam direção de olhar.</text>
+    <text class="caption" y="758">Painel rebatido para leitura.</text>
+  </g>
+</svg>
