@@ -37,7 +37,7 @@ concurrency:
 
 jobs:
   # O Verify obrigatório agrega dois blocos que rodam em paralelo: o doctor (com Web Vitals e o
-  # pacote de deploy) e o E2E dividido em quatro shards. Antes, tudo rodava em fila numa máquina.
+  # pacote de deploy) e o E2E dividido em seis shards. Antes, tudo rodava em fila numa máquina.
   doctor:
     name: Doctor, budgets & Web Vitals
     runs-on: ubuntu-latest
@@ -149,13 +149,13 @@ jobs:
           retention-days: 7
 
   e2e:
-    name: E2E & axe-core (shard ${{ matrix.shard }}/4)
+    name: E2E & axe-core (shard ${{ matrix.shard }}/6)
     runs-on: ubuntu-latest
     strategy:
       # Todos os shards terminam: uma falha não esconde as dos outros.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -180,10 +180,11 @@ jobs:
       - run: npm run build:site
       - run: npm run build:integration
       - name: Run Design System E2E & axe-core checks
-        run: npm run test:e2e -- --shard=${{ matrix.shard }}/4
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/6
         env:
-          # Runner público com 4 vCPUs: um worker por núcleo.
-          PW_WORKERS: '4'
+          # Dois workers por máquina: com quatro, as cenas 3D em SwiftShader disputam os 4 vCPUs e
+          # estouram o timeout. O ganho vem de mais máquinas, não de mais workers em cada uma.
+          PW_WORKERS: '2'
       - name: Upload Visual References of this shard
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -223,7 +224,7 @@ jobs:
           DOCTOR: ${{ needs.doctor.result }}
           E2E: ${{ needs.e2e.result }}
         run: |
-          echo "Doctor: $DOCTOR · E2E (4 shards): $E2E" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Doctor: $DOCTOR · E2E (6 shards): $E2E" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$DOCTOR" = success
           test "$E2E" = success
 
