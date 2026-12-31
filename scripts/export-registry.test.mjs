@@ -54,6 +54,7 @@ test('captures tokens, treatments, shaders, art directions and skills', () => {
       'cafeina-quality-gate',
       'cafeina-studio-scaffold',
       'cafeina-video',
+      'design-taste-frontend',
     ],
   );
   assert.ok(registry.agentSkills.every((s) => s.description.length > 40));
