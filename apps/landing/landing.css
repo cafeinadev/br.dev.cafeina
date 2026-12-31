@@ -1,4 +1,5 @@
 @import '../../src/shared/tokens.css';
+@import './landing-topo.css';
 
 :root {
   --amarelo: var(--cd-color-brand-energy);
@@ -72,40 +73,6 @@ main:focus {
 .lead {
   max-width: 29em;
   font-size: clamp(1.125rem, 1.5vw, 1.45rem);
-}
-
-.top {
-  position: absolute;
-  z-index: 5;
-  inset: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 28px;
-  padding: 18px var(--margem);
-  color: var(--branco);
-}
-
-.top > a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-}
-
-.top nav {
-  display: flex;
-  gap: 28px;
-}
-
-.top nav a {
-  padding: 10px 0;
-  font-size: 1rem;
-  font-weight: var(--cd-font-weight-semibold);
-  text-decoration: none;
-}
-
-.top nav a:hover {
-  text-decoration: underline;
 }
 
 /* Abertura: estúdio, grão e luz. Sem movimento, é a foto seguida das duas frases. */
@@ -239,20 +206,20 @@ main:focus {
     animation: abrir 2.6s cubic-bezier(0.6, 0, 0.3, 1) forwards;
   }
 
-  .fita .abre p,
+  .fita .abre > :not(h1),
   .fita h1,
   .fita .ia,
   .fita .quadro::before {
     transition: opacity 0.9s;
   }
 
-  .fita:not(.acesa, .decifrando) :is(h1, .abre p, .ia),
+  .fita:not(.acesa, .decifrando) :is(.abre > *, .ia),
   .fita:not(.acesa, .decifrando) .quadro::before,
-  .fita.decifrando:not(.acesa) :is(.abre p, .ia) {
+  .fita.decifrando:not(.acesa) :is(.abre > :not(h1), .ia) {
     animation: surgir 0.7s 6s backwards;
   }
 
-  .fita.acendendo:not(.acesa) :is(.escuro:not(.abrindo), h1, .abre p, .ia),
+  .fita.acendendo:not(.acesa) :is(.escuro:not(.abrindo), .abre > *, .ia),
   .fita.acendendo:not(.acesa) .quadro::before {
     animation-play-state: paused;
   }
@@ -1157,23 +1124,6 @@ footer a {
 }
 
 @media (max-width: 860px) {
-  .top {
-    gap: 20px;
-    padding-block: 10px;
-  }
-
-  .top nav {
-    gap: 20px;
-  }
-
-  .top nav a:first-child {
-    display: none;
-  }
-
-  .top img {
-    width: 142px;
-  }
-
   .quadro::before {
     background: linear-gradient(
       #0b0a0ce0,

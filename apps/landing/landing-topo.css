@@ -1,0 +1,233 @@
+/* Topo fixo e botões de WhatsApp. As regras base são o estado depois da primeira tela: sem
+   animação ligada à rolagem, o topo fica assim desde o começo. */
+:root {
+  --barra: 64px;
+  scroll-padding-top: var(--barra);
+}
+
+/* Estas seções têm respiro próprio no alto, e as cenas presas medem a rolagem pela borda da
+   janela: o link precisa parar exatamente no começo delas. */
+:is(.fita, .tela, .ar, .laje, .sol) {
+  scroll-margin-top: calc(var(--barra) * -1);
+}
+
+.top {
+  --botao: 216px;
+  position: fixed;
+  z-index: 5;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: var(--barra);
+  padding: 0 var(--margem);
+  background: var(--tinta);
+  color: var(--branco);
+}
+
+.top > a:first-child {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: auto;
+}
+
+.top nav {
+  display: flex;
+  gap: 28px;
+}
+
+.top nav a {
+  padding: 10px 0;
+  font-size: 1rem;
+  font-weight: var(--cd-font-weight-semibold);
+  text-decoration: none;
+}
+
+.top nav a:hover {
+  text-decoration: underline;
+}
+
+.top .botao {
+  justify-content: center;
+  width: var(--botao);
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 1rem;
+  font-weight: var(--cd-font-weight-semibold);
+  white-space: nowrap;
+}
+
+:is(.top, .abre) .botao:focus-visible {
+  outline-color: var(--branco);
+  outline-offset: 3px;
+}
+
+/* Quem entra na tela do computador vê só o túnel. Com o foco do teclado no topo, ele fica. */
+body:has(#tela.entrando:not(.passou)) .top:not(:has(:focus-visible)) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .top {
+    transition:
+      opacity 0.25s,
+      visibility 0.25s;
+  }
+}
+
+.abre .botao {
+  align-self: flex-start;
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+/* A cena apaga o texto da abertura enquanto a página rola: o botão apagado não recebe toque, e o
+   foco do teclado traz o texto de volta. */
+.abre:not(:has(:focus-visible)) .botao {
+  scale: min(1, var(--veu, 1) * 20);
+}
+
+.abre:has(:focus-visible) {
+  opacity: 1;
+}
+
+@media (max-width: 860px) {
+  :root {
+    --barra: 56px;
+  }
+
+  .top nav {
+    position: absolute;
+    right: var(--margem);
+    gap: 20px;
+    visibility: hidden;
+  }
+
+  .top nav a:first-child {
+    display: none;
+  }
+
+  .top img {
+    width: 142px;
+  }
+
+  /* Texto e botão ficam baixos e compactos, para não cobrir o rosto nem as mãos na foto. */
+  .fita .abre {
+    gap: 16px;
+    padding-bottom: 44px;
+  }
+
+  .fita .abre p {
+    max-width: none;
+    margin-top: auto;
+    font-size: 1rem;
+    line-height: 1.4;
+    text-shadow: 0 1px 12px var(--noite);
+  }
+
+  .abre .botao {
+    min-height: 52px;
+  }
+}
+
+@media (max-width: 480px) {
+  .top {
+    --botao: auto;
+    gap: 12px;
+  }
+
+  .top .botao {
+    padding: 0 18px;
+  }
+
+  /* No celular a barra mostra só "WhatsApp"; o leitor de tela continua lendo o texto inteiro. */
+  .top .botao span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 360px) {
+  .top img {
+    width: 110px;
+    height: auto;
+  }
+
+  .top nav {
+    gap: 14px;
+  }
+
+  .top nav a {
+    font-size: 0.9375rem;
+  }
+
+  .abre .botao {
+    padding: 0 24px;
+    font-size: 1rem;
+  }
+}
+
+/* Primeira tela: topo transparente e sem botão, porque o botão está junto do texto. */
+@supports (animation-timeline: scroll()) {
+  .top,
+  .top nav,
+  .top .botao {
+    animation: topo-abre steps(1) both;
+    animation-timeline: scroll(root);
+    animation-range: 72svh 80svh;
+  }
+
+  .top nav {
+    animation-name: topo-secoes;
+  }
+
+  .top .botao {
+    animation-name: topo-botao;
+  }
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    /* Na abertura conduzida pela rolagem o texto apaga com 31svh. */
+    :root:not(.economia) :is(.top, .top nav, .top .botao) {
+      animation-timing-function: linear;
+      animation-range: 24svh 32svh;
+    }
+  }
+}
+
+@keyframes topo-abre {
+  from {
+    background: transparent;
+  }
+}
+
+@keyframes topo-secoes {
+  from {
+    visibility: visible;
+    translate: calc(var(--botao) + 28px);
+  }
+}
+
+@keyframes topo-botao {
+  from {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  @keyframes topo-secoes {
+    from {
+      visibility: visible;
+    }
+
+    30%,
+    to {
+      visibility: hidden;
+      opacity: 0;
+    }
+  }
+}

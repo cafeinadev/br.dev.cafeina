@@ -106,12 +106,12 @@ function aoChegar(alvo: HTMLElement, montar: () => void) {
 
 function montarNome() {
   const nome = pegar<HTMLInputElement>('nome');
-  const whatsapp = pegar<HTMLAnchorElement>('whatsapp');
-  const padrao = whatsapp.href;
+  const botoes = document.querySelectorAll<HTMLAnchorElement>('[data-whatsapp]');
+  const padrao = pegar<HTMLAnchorElement>('whatsapp').href;
   const mostrar = () => {
     const empresa = nome.value.trim();
     pegar('marca').textContent = empresa || 'Sua empresa';
-    whatsapp.href = empresa ? mensagem({ empresa }) : padrao;
+    for (const botao of botoes) botao.href = empresa ? mensagem({ empresa }) : padrao;
   };
   nome.addEventListener('input', mostrar);
   mostrar();
