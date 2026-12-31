@@ -891,6 +891,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 .hora b {
+  font-variant-numeric: tabular-nums;
   font-size: 2.75rem;
   font-weight: var(--cd-font-weight-ultrabold);
   letter-spacing: -0.03em;
@@ -1317,18 +1318,8 @@ footer a {
   }
 }
 
-/* Cenas presas: a seção é mais alta que a tela e a rolagem conduz o que está dentro dela. */
+/* Computador preso: a seção é mais alta que a tela e a rolagem conduz o que está dentro dela. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  :root:not(.economia) :is(.laje, .sol) {
-    height: 180svh;
-
-    & .cena {
-      position: sticky;
-      top: var(--topo, 0px);
-      min-height: 100svh;
-    }
-  }
-
   /* No fim da seção a rolagem entra na tela e sai nos sites reais, que já sobem por baixo. */
   :root:not(.economia) {
     & .tela::after {
@@ -1378,8 +1369,7 @@ footer a {
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    :is(.laje, .sol, .ar, .eu, .fim) h2,
-    :is(.laje, .sol) .lead,
+    :is(.ar, .eu, .fim) h2,
     .fotos li:not(:first-child),
     .mais li {
       animation: subir linear both;
