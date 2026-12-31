@@ -359,7 +359,8 @@ if (existsSync(landingAssetsDir)) {
   }
 }
 
-// Abertura por rolagem: duas sequências de quadros, e o visitante baixa só a do formato da tela.
+// Cenas por rolagem: a abertura tem duas sequências (o visitante baixa só a do formato da tela) e a
+// laje tem uma, baixada quando a seção se aproxima.
 const sceneLines = [];
 for (const folder of scrollScene.folders) {
   const frames = readdirSync(resolve(folder)).filter((name) => name.endsWith('.webp'));

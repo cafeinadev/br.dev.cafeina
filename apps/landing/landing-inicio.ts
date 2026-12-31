@@ -4,20 +4,46 @@ const fita = document.querySelector<HTMLElement>('.fita')!;
 const economia = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
   ?.saveData;
 
-if (economia) fita.classList.add('parada');
-else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  // Os quadros da cena só começam depois da primeira tela pronta, ou no primeiro sinal de rolagem.
+/** A introdução passa uma vez por visita. Sem armazenamento, passa sempre. */
+const primeiraVez = () => {
+  try {
+    if (sessionStorage.getItem('faisca')) return false;
+    sessionStorage.setItem('faisca', '1');
+  } catch {
+    // Navegação privada com armazenamento bloqueado.
+  }
+  return true;
+};
+
+if (economia) {
+  document.documentElement.classList.add('economia');
+  fita.classList.add('parada', 'acesa');
+} else if (matchMedia('(prefers-reduced-motion: reduce)').matches) fita.classList.add('acesa');
+else {
+  // Os quadros da cena só começam depois da introdução, ou no primeiro sinal de rolagem.
   let pedido = false;
   const abrir = () => {
     if (pedido) return;
     pedido = true;
     void import('./landing-cena.ts').then((modulo) => modulo.montarCena(fita));
   };
-  if (scrollY > 0) abrir();
   addEventListener('scroll', abrir, { once: true, passive: true });
-  const depois = () => setTimeout(abrir, 600);
-  if (document.readyState === 'complete') depois();
-  else addEventListener('load', depois, { once: true });
+  const depois = () => setTimeout(abrir, 300);
+  if (scrollY > 0 || location.hash || !primeiraVez()) {
+    fita.classList.add('acesa');
+    if (scrollY > 0) abrir();
+    else {
+      void import('./landing-faisca.ts').then((modulo) =>
+        modulo.decifrar(document.getElementById('titulo')!, 1300),
+      );
+      if (document.readyState === 'complete') depois();
+      else addEventListener('load', depois, { once: true });
+    }
+  } else
+    import('./landing-faisca.ts')
+      .then((modulo) => modulo.acender(fita))
+      .catch(() => fita.classList.add('acesa'))
+      .finally(depois);
 }
 
 const demos = new IntersectionObserver(

@@ -124,7 +124,10 @@ test.describe('Landing · matriz de qualidade', () => {
     for (const line of await page.locator('.fala').all())
       await expect(line).toHaveCSS('opacity', '1');
     await expect(page.locator('#contato video')).toHaveCount(0);
-    expect(heavy).toEqual([]);
+    // A laje parada usa só um quadro por etapa.
+    expect(new Set(heavy.filter((url) => /\/63-|\/43-|\/34-|\/16-|\/00-/.test(url))).size).toBe(5);
+    expect(heavy.filter((url) => !/\/63-|\/43-|\/34-|\/16-|\/00-/.test(url))).toEqual([]);
+    await expect(page.locator('.escuro')).toBeHidden();
     await context.close();
   });
 
@@ -157,6 +160,71 @@ test.describe('Landing · matriz de qualidade', () => {
     });
   }
 
+  test('introdução: a faísca acende a foto, o título se decifra e a rolagem pula tudo', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const texto = 'Sites que seu cliente usa antes de comprar.';
+    // Sem o vídeo do R2, a luz abre em CSS a partir da faísca.
+    await page.goto(LANDING);
+    await expect(page.locator('#inicio')).toHaveClass(/decifrando/);
+    // Durante o efeito, o nome acessível do título continua inteiro.
+    await expect(page.getByRole('heading', { level: 1, name: texto })).toBeAttached();
+    await expect(page.locator('#inicio')).toHaveClass(/acesa/, { timeout: 10_000 });
+    await expect(page.locator('.escuro')).toHaveCount(0);
+    await expect(page.locator('h1')).toHaveText(texto);
+    await expect(page.locator('h1 span')).toHaveCount(0);
+
+    // Na mesma visita ela não se repete.
+    await page.reload();
+    await expect(page.locator('#inicio')).toHaveClass(/acesa/);
+    await expect(page.locator('#inicio')).not.toHaveClass(/acendendo/);
+
+    await page.evaluate(() => sessionStorage.clear());
+    await page.reload();
+    await expect(page.locator('#inicio')).toHaveClass(/acendendo/);
+    await page.mouse.wheel(0, 200);
+    await expect(page.locator('#inicio')).toHaveClass(/acesa/, { timeout: 1500 });
+    await expect(page.locator('h1')).toHaveText(texto);
+  });
+
+  test('laje e sol presos: a rolagem monta as peças, muda a hora e move os controles', async ({
+    page,
+  }) => {
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 664 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto(LANDING);
+      for (const [id, controle, fim] of [
+        ['laje', '#etapa', '5'],
+        ['sol', '#hora', '7'],
+      ] as const) {
+        const ir = (fracao: number) =>
+          page.evaluate(
+            ([alvo, f]) => {
+              const secao = document.getElementById(alvo)!;
+              const topo = secao.getBoundingClientRect().top + scrollY;
+              const curso = secao.offsetHeight - innerHeight;
+              window.scrollTo({ top: topo + curso * f, behavior: 'instant' });
+            },
+            [id, fracao] as const,
+          );
+        await ir(0);
+        const faixa = page.locator(controle);
+        await expect(async () => {
+          await ir(0.02);
+          await expect(faixa).toHaveValue(id === 'laje' ? '1' : '0', { timeout: 300 });
+        }).toPass();
+        await ir(0.97);
+        await expect(faixa).toHaveValue(fim);
+        await expect(faixa).toBeInViewport();
+      }
+      await expect(page.locator('.pilha canvas')).toBeAttached();
+    }
+  });
+
   test('demonstrações: nome na tela e no WhatsApp, laje em etapas e hora do sol pelo teclado', async ({
     page,
   }) => {
@@ -183,7 +251,8 @@ test.describe('Landing · matriz de qualidade', () => {
     await step.press('Home');
     await expect(page.locator('.pecas li:visible h3')).toHaveText('Paredes e escoras');
     await expect(step).toHaveAttribute('aria-valuetext', /^Paredes e escoras/);
-    await expect(page.locator('.pilha img.on')).toHaveCount(1);
+    await step.press('End');
+    await expect(page.locator('.pecas li:visible h3')).toHaveText('Concreto');
 
     const hour = page.getByLabel('Hora do dia');
     await hour.scrollIntoViewIfNeeded();
