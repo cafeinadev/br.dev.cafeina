@@ -91,6 +91,7 @@ function conduzir(
   const usar = () => seguir(controle.valueAsNumber - min, parado());
   controle.addEventListener('input', () => {
     naMao = true;
+    controle.removeAttribute('autocomplete');
     usar();
   });
   // O dedo que rola a página por cima do controle muda o valor ao encostar: desfaz quando rola.
@@ -100,6 +101,7 @@ function conduzir(
   controle.addEventListener('pointercancel', () => {
     controle.value = antes.valor;
     naMao = antes.naMao;
+    if (!naMao && chegou < 1) controle.autocomplete = 'off';
     usar();
   });
   aplicar(controle.valueAsNumber - min);
@@ -111,6 +113,8 @@ function conduzir(
       if (naMao || lido() > 0) return;
       addEventListener('scroll', entrar, { passive: true, signal: fim.signal });
       addEventListener('resize', entrar, { signal: fim.signal });
+      // Só a escolha da pessoa volta com o histórico: o meio da entrada não é escolha.
+      controle.autocomplete = 'off';
       controle.value = controle.min;
       seguir(0, true);
     },

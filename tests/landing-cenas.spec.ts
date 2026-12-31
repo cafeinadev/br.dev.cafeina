@@ -162,3 +162,25 @@ for (const viewport of TELAS) {
     });
   });
 }
+
+test('voltar no histórico no meio da entrada não prende a cena, e a escolha da pessoa volta', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(LANDING);
+  const etapa = page.locator('#etapa');
+  await rolarAte(page, 'laje', 1100);
+  await expect(etapa).toHaveValue('1');
+  await page.goto('about:blank');
+  await page.goBack();
+  await expect(async () => {
+    await rolarAte(page, 'laje', 0);
+    await expect(etapa).toHaveValue('5', { timeout: 300 });
+  }).toPass();
+  await etapa.fill('3');
+  // O navegador guarda o formulário pouco depois da mudança.
+  await page.waitForTimeout(700);
+  await page.goto('about:blank');
+  await page.goBack();
+  await expect(etapa).toHaveValue('3');
+});

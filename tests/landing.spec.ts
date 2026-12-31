@@ -248,43 +248,6 @@ test.describe('Landing · matriz de qualidade', () => {
     }
   });
 
-  test('laje e sol presos: a rolagem monta as peças, muda a hora e move os controles', async ({
-    page,
-  }) => {
-    for (const viewport of [
-      { width: 1440, height: 900 },
-      { width: 390, height: 664 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await page.goto(LANDING);
-      for (const [id, controle, fim] of [
-        ['laje', '#etapa', '5'],
-        ['sol', '#hora', '7'],
-      ] as const) {
-        const ir = (fracao: number) =>
-          page.evaluate(
-            ([alvo, f]) => {
-              const secao = document.getElementById(alvo)!;
-              const topo = secao.getBoundingClientRect().top + scrollY;
-              const curso = secao.offsetHeight - innerHeight;
-              window.scrollTo({ top: topo + curso * f, behavior: 'instant' });
-            },
-            [id, fracao] as const,
-          );
-        await ir(0);
-        const faixa = page.locator(controle);
-        await expect(async () => {
-          await ir(0.02);
-          await expect(faixa).toHaveValue(id === 'laje' ? '1' : '0', { timeout: 300 });
-        }).toPass();
-        await ir(0.97);
-        await expect(faixa).toHaveValue(fim);
-        await expect(faixa).toBeInViewport();
-      }
-      await expect(page.locator('.pilha canvas')).toBeAttached();
-    }
-  });
-
   test('demonstrações: nome na tela e no WhatsApp, laje em etapas e hora do sol pelo teclado', async ({
     page,
   }) => {
