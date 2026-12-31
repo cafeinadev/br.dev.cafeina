@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" width="1200" height="1200" role="img" aria-labelledby="title desc">
+<title id="title">Cafeína Studio · Térreo e circulação</title>
+<desc id="desc">Estudo cenográfico em metros. Trajeto tracejado para figura de 60 cm. Cotas e coordenadas no guia CS02.</desc>
+<style>text{font-family:Friends,Arial,sans-serif} path,rect,circle{vector-effect:non-scaling-stroke}</style>
+<rect width="100%" height="100%" fill="#111209"/>
+<text x="48" y="44" font-size="16" font-weight="600" text-anchor="start" fill="#fdda0d">CAFEÍNA STUDIO     /     CS02     /     0.2</text>
+<text x="48" y="90" font-size="34" font-weight="800" text-anchor="start" fill="#ffffff">Térreo   ±0,00 m</text>
+<text x="1150" y="86" font-size="17" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">Cenografia virtual    /    Cotas em metros</text>
+<path d="M96 1108L96 136" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="96" y="119" font-size="14" font-weight="400" text-anchor="middle" fill="rgba(255, 255, 255, 0.72)">0</text>
+<path d="M150 1108L150 136" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="150" y="119" font-size="14" font-weight="400" text-anchor="middle" fill="rgba(255, 255, 255, 0.72)">1</text>
+<path d="M204 1108L204 136" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="204" y="119" font-size="14" font-weight="400" text-anchor="middle" fill="rgba(255, 255, 255, 0.72)">2</text>
+<path d="M258 1108L258 136" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="258" y="119" font-size="14" font-weight="400" text-anchor="middle" fill="rgba(255, 255, 255, 0.72)">3</text>
+<path d="M312 1108L312 136" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="312" y="119" font-size="14" font-weight="400" text-anchor="middle" fill="rgba(255, 255, 255, 0.72)">4</text>
+<path d="M366 1108L366 136" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="366" y="119" font-size="14" font-weight="400" text-anchor="middle" fill="rgba(255, 255, 255, 0.72)">5</text>
+<path d="M420 1108L420 136" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="420" y="119" font-size="14" font-weight="400" text-anchor="middle" fill="rgba(255, 255, 255, 0.72)">6</text>
+<path d="M474 1108L474 136" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="474" y="119" font-size="14" font-weight="400" text-anchor="middle" fill="rgba(255, 255, 255, 0.72)">7</text>
+<path d="M528 1108L528 136" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="528" y="119" font-size="14" font-weight="400" text-anchor="middle" fill="rgba(255, 255, 255, 0.72)">8</text>
+<path d="M582 1108L582 136" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="582" y="119" font-size="14" font-weight="400" text-anchor="middle" fill="rgba(255, 255, 255, 0.72)">9</text>
+<path d="M636 1108L636 136" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="636" y="119" font-size="14" font-weight="400" text-anchor="middle" fill="rgba(255, 255, 255, 0.72)">10</text>
+<path d="M690 1108L690 136" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="690" y="119" font-size="14" font-weight="400" text-anchor="middle" fill="rgba(255, 255, 255, 0.72)">11</text>
+<path d="M744 1108L744 136" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="744" y="119" font-size="14" font-weight="400" text-anchor="middle" fill="rgba(255, 255, 255, 0.72)">12</text>
+<path d="M96 1108L744 1108" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="1113" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">0</text>
+<path d="M96 1054L744 1054" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="1059" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">1</text>
+<path d="M96 1000L744 1000" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="1005" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">2</text>
+<path d="M96 946L744 946" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="951" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">3</text>
+<path d="M96 892L744 892" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="897" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">4</text>
+<path d="M96 838L744 838" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="843" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">5</text>
+<path d="M96 784L744 784" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="789" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">6</text>
+<path d="M96 730L744 730" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="735" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">7</text>
+<path d="M96 676L744 676" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="681" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">8</text>
+<path d="M96 622L744 622" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="627" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">9</text>
+<path d="M96 568L744 568" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="573" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">10</text>
+<path d="M96 514L744 514" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="519" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">11</text>
+<path d="M96 460L744 460" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="465" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">12</text>
+<path d="M96 406L744 406" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="411" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">13</text>
+<path d="M96 352L744 352" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="357" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">14</text>
+<path d="M96 298L744 298" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="303" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">15</text>
+<path d="M96 244L744 244" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="249" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">16</text>
+<path d="M96 190L744 190" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="195" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">17</text>
+<path d="M96 136L744 136" fill="none" stroke="#1f211d" stroke-width="1" stroke-dasharray="none"/>
+<text x="72" y="141" font-size="14" font-weight="400" text-anchor="end" fill="rgba(255, 255, 255, 0.72)">18</text>
+<path d="M96 1108V136H744V1108" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="none"/>
+<path d="M96 1108L312 1108" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="none"/>
+<path d="M528 1108L744 1108" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="none"/>
+<rect x="204" y="838" width="194.4" height="54" fill="#1f211d" stroke="#ffffff"/>
+<rect x="339" y="595" width="162" height="81" fill="#1f211d" stroke="#ffffff"/>
+<rect x="258" y="211.6" width="270" height="54" fill="#1f211d" stroke="#ffffff"/>
+<rect x="582" y="136" width="162" height="108" fill="#1f211d" stroke="#ffffff"/>
+<rect x="538.8" y="470.8" width="97.2" height="97.2" fill="#1f211d" stroke="#ffffff"/>
+<rect x="668.4" y="460" width="64.8" height="307.8" fill="#1f211d" stroke="#ffffff"/>
+<path d="M96 1054L96 244" fill="none" stroke="#fdda0d" stroke-width="4" stroke-dasharray="none"/>
+<path d="M96 460L668.4 460" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="322.8" y="486.6" font-size="15" font-weight="600" text-anchor="middle" fill="rgba(255, 255, 255, 0.72)">Projeção do mezanino</text>
+<text x="301.2" y="870" font-size="15" font-weight="600" text-anchor="middle" fill="#ffffff">Café</text>
+<text x="393" y="243.6" font-size="15" font-weight="600" text-anchor="middle" fill="#ffffff">Desenvolvimento</text>
+<text x="663" y="195" font-size="15" font-weight="600" text-anchor="middle" fill="#ffffff">Jardim</text>
+<text x="587.4" y="524.4" font-size="15" font-weight="600" text-anchor="middle" fill="#ffffff">Lounge</text>
+<path d="M668.4 767.8L733.2 767.8" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 751.6L733.2 751.6" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 735.4L733.2 735.4" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 719.2L733.2 719.2" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 703L733.2 703" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 686.8L733.2 686.8" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 670.6L733.2 670.6" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 654.4L733.2 654.4" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 638.2L733.2 638.2" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 622L733.2 622" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 605.8L733.2 605.8" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 589.6L733.2 589.6" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 573.4L733.2 573.4" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 557.2L733.2 557.2" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 541L733.2 541" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 524.8L733.2 524.8" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 508.6L733.2 508.6" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 492.4L733.2 492.4" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 476.2L733.2 476.2" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<path d="M668.4 460L733.2 460" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1" stroke-dasharray="none"/>
+<rect x="262.32" y="168.4" width="86.4" height="21.6" fill="#fdda0d" stroke="#111209"/>
+<rect x="262.32" y="143.56" width="86.4" height="21.6" fill="#fdda0d" stroke="#111209"/>
+<rect x="349.8" y="168.4" width="86.4" height="21.6" fill="#fdda0d" stroke="#111209"/>
+<rect x="349.8" y="143.56" width="86.4" height="21.6" fill="#fdda0d" stroke="#111209"/>
+<rect x="437.28" y="168.4" width="86.4" height="21.6" fill="#fdda0d" stroke="#111209"/>
+<rect x="437.28" y="143.56" width="86.4" height="21.6" fill="#fdda0d" stroke="#111209"/>
+<circle cx="387.6" cy="635.5" r="72.9" fill="none" stroke="#fdda0d" stroke-width="2"/>
+<circle cx="387.6" cy="635.5" r="8.64" fill="#fdda0d" stroke="#fdda0d" stroke-width="2"/>
+<circle cx="444.3" cy="635.5" r="6.48" fill="none" stroke="#ffffff" stroke-width="2"/>
+<text x="420" y="537.9" font-size="15" font-weight="600" text-anchor="middle" fill="#ffffff">Robótica   ·   R 1,35</text>
+<circle cx="293.1" cy="811" r="16.2" fill="none" stroke="#ffffff" stroke-width="2"/>
+<text x="374.1" y="810.6" font-size="15" font-weight="600" text-anchor="middle" fill="rgba(255, 255, 255, 0.72)">Figura</text>
+<rect x="274.2" y="973" width="54" height="54" fill="#1f211d" stroke="#fdda0d"/>
+<text x="301.2" y="1005" font-size="15" font-weight="600" text-anchor="middle" fill="#fdda0d">A</text>
+<rect x="501" y="973" width="54" height="54" fill="#1f211d" stroke="#fdda0d"/>
+<text x="528" y="1005" font-size="15" font-weight="600" text-anchor="middle" fill="#fdda0d">B</text>
+<rect x="263.4" y="730" width="54" height="54" fill="#1f211d" stroke="#fdda0d"/>
+<text x="290.4" y="762" font-size="15" font-weight="600" text-anchor="middle" fill="#fdda0d">C</text>
+<text x="420" y="1140" font-size="15" font-weight="600" text-anchor="middle" fill="#ffffff">Entrada   ·   4,00</text>
+<text x="794" y="158" font-size="17" font-weight="600" text-anchor="start" fill="#fdda0d">01    /    Envoltória de 12 × 18</text>
+<text x="794" y="188" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Piso de 216 m². Pé-direito 7,00.</text>
+<text x="794" y="212" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Entrada 4,00 × 3,00.</text>
+<text x="794" y="236" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Janela para o rio 15,00 × 6,20.</text>
+<text x="794" y="260" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Peitoril a 0,40 do piso.</text>
+<text x="794" y="327" font-size="17" font-weight="600" text-anchor="start" fill="#fdda0d">02    /    Fundo</text>
+<text x="794" y="357" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Jardim e cobogó 3,00 × 2,00.</text>
+<text x="794" y="381" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Mesa de trabalho 5,00 × 1,00.</text>
+<text x="794" y="405" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Painel 4,84 × 1,82 em elevação.</text>
+<text x="794" y="429" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Símbolo das telas fora de escala.</text>
+<text x="794" y="496" font-size="17" font-weight="600" text-anchor="start" fill="#fdda0d">03    /    Oficina</text>
+<text x="794" y="526" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Mesa 3,00 × 1,50. Altura 0,90.</text>
+<text x="794" y="550" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Círculo de operação do braço.</text>
+<text x="794" y="574" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Base cheia e peça vazada.</text>
+<text x="794" y="598" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Lounge 1,80 × 1,80 à direita.</text>
+<text x="794" y="665" font-size="17" font-weight="600" text-anchor="start" fill="#fdda0d">04    /    Frente</text>
+<text x="794" y="695" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Bancada 3,60 × 1,00. Altura 0,92.</text>
+<text x="794" y="719" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Figura de 1,75 com Ø 0,60.</text>
+<text x="794" y="743" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Reservas de câmera de 1,00 × 1,00.</text>
+<text x="794" y="767" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">A  Bancada     B  Geral     C  Oficina</text>
+<text x="794" y="834" font-size="17" font-weight="600" text-anchor="start" fill="#fdda0d">05    /    Escada</text>
+<text x="794" y="864" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Largura 1,20. Avanço 5,70.</text>
+<text x="794" y="888" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Subida em direção ao fundo.</text>
+<text x="794" y="912" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Patamares de 1,20 × 1,20.</text>
+<text x="794" y="936" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Ver corte na planta do mezanino.</text>
+<text x="794" y="1003" font-size="17" font-weight="600" text-anchor="start" fill="#fdda0d">06    /    Circulação</text>
+<text x="794" y="1033" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Tracejado amarelo indica o percurso.</text>
+<text x="794" y="1057" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">Evitar o intervalo de 0,60 entre</text>
+<text x="794" y="1081" font-size="16" font-weight="400" text-anchor="start" fill="rgba(255, 255, 255, 0.72)">a escada e o lounge.</text>
+<path d="M420 1081 L420 1054 L150 1054 L150 784 L204 784 L204 379 L560.4 379 L560.4 217" fill="none" stroke="#fdda0d" stroke-width="2.5" stroke-dasharray="8 5"/>
+<path d="M393 379 L393 298" fill="none" stroke="#fdda0d" stroke-width="2.5" stroke-dasharray="8 5"/>
+<path d="M420 1054 L614.4 1054 L614.4 800.2 L700.8 800.2 L700.8 460" fill="none" stroke="#fdda0d" stroke-width="2.5" stroke-dasharray="8 5"/>
+<circle cx="204" cy="676" r="16.2" fill="#1f211d" stroke="#fdda0d" stroke-width="2"/>
+</svg>
