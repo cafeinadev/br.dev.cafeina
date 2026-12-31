@@ -1,11 +1,11 @@
 ---
 name: cafeina-landing-section
-description: Cria ou altera uma seção da landing da Cafeína Dev (cafeina.dev.br) em HTML semântico e CSS puro, sem JavaScript, dentro dos orçamentos, com axe zero, 320 px e movimento reduzido. Use ao adicionar ou mudar seções, cases ou CTAs em apps/landing/.
+description: Cria ou altera uma seção da landing da Cafeína Dev (cafeina.dev.br) em HTML semântico e CSS puro, com paridade 0-JS e micro-bootstrapper <= 3,5 kB, dentro dos orçamentos, com axe zero, 320 px e movimento reduzido. Use ao adicionar ou mudar seções, cases ou CTAs em apps/landing/.
 ---
 
 # Nova seção da landing
 
-A landing (`apps/landing/index.html` + `apps/landing/landing.css`) é HTML semântico e CSS com os tokens de `src/shared/tokens.css`. Ela não tem JavaScript de módulo, e isso é um contrato. Leia o `DESIGN.md` antes de mexer na comunicação visual.
+A landing (`apps/landing/index.html` + `apps/landing/landing.css`) é HTML semântico e CSS com os tokens de `src/shared/tokens.css`. Na arquitetura **Landing 4.0**, a paridade **0-JS é obrigatória**: todo conteúdo e interação essencial funcionam sem JavaScript, com apenas um micro-bootstrapper `<= 3,5 kB` raw para carregar ilhas sob demanda (`#prototipador`). Three.js, GSAP, Rive e WASM são estritamente proibidos na landing. Leia o `DESIGN.md` antes de mexer na comunicação visual.
 
 ## 1. Estrutura
 
@@ -40,7 +40,7 @@ A landing (`apps/landing/index.html` + `apps/landing/landing.css`) é HTML semâ
 
 ## 4. Orçamentos e SEO
 
-- O `routes.json` (rota `landing /`, conferida pelo `budgets:check`) limita a landing a `65 kB` de HTML + CSS (`13 kB` gzip), JS de módulo zero e imagens de até `90 KiB`. Mire em no máximo 80% do limite (#54).
+- O `routes.json` (rota `landing /`, conferida pelo `budgets:check`) limita a landing a `78 kB` de HTML + CSS (`16 kB` gzip), micro-bootstrapper de JS inicial até `3,5 kB` raw (`1,6 kB` gzip) com paridade 0-JS e módulos sob demanda até `25 kB` raw (`9 kB` gzip), sem Three.js, GSAP, Rive ou WASM, e imagens de até `90 KiB`. Mire em no máximo 80% do limite (#54).
 - Web Vitals da landing: LCP ≤ 2,5 s, CLS ≤ 0,1 e INP ≤ 200 ms (`tests/web-vitals.spec.ts`).
 - Se a seção for um case, inclua-o no JSON-LD da página. Se o título ou a descrição da página mudarem, rode `npm run og:export`.
 

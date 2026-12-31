@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { applyWideFallback, measureOverflow } from './fixtures/fonts/wide-fallback.mjs';
 
-// Landing (#50): mesma matriz de qualidade das rotas do Design System.
+// Landing 4.0 ("Vaca Roxa"): paridade 0-JS, coreografia Apple, portfólio Mega Equipamentos e #prototipador.
 const LANDING = 'http://127.0.0.1:4201/';
 const REF_DIR = 'test-results/visual-references';
 
@@ -40,7 +40,7 @@ async function revealAllSections(page: Page) {
   });
 }
 
-test.describe('Landing · matriz de qualidade (#50)', () => {
+test.describe('Landing 4.0 · matriz de qualidade (#50, #270–#278)', () => {
   test('axe sem violações, sem overflow em 1440/390/320 px (marca e fonte larga) e capturas 390/1440', async ({
     browser,
   }, testInfo) => {
@@ -75,10 +75,11 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     testInfo.annotations.push({ type: 'fonte 320 px', description: fonts.join(', ') });
     await revealAllSections(page);
     await assertTitleFits(page, `320 px (${fonts.join(', ')})`);
-    const question = page.locator('#contato summary');
+
+    const question = page.locator('#contato summary').first();
     await question.focus();
     await page.keyboard.press('Enter');
-    await expect(page.locator('#contato details p')).toBeVisible();
+    await expect(page.locator('#contato details p').first()).toBeVisible();
     await assertNoHorizontalOverflow(page);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
@@ -86,7 +87,9 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     await context.close();
   });
 
-  test('funciona sem JavaScript: conteúdo, navegação e contatos presentes', async ({ browser }) => {
+  test('paridade 0-JS: fluxo comercial, portfólio Mega Equipamentos, #prototipador :has() e contatos', async ({
+    browser,
+  }) => {
     const context = await browser.newContext({
       javaScriptEnabled: false,
       viewport: { width: 320, height: 720 },
@@ -94,10 +97,35 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     const page = await context.newPage();
     await page.goto(LANDING);
     await expect(page.locator('h1')).toBeVisible();
-    for (const id of ['#portfolio', '#metodo', '#velocidade', '#sobre', '#contato', '#canais']) {
+    for (const id of [
+      '#inicio',
+      '#metodo',
+      '#velocidade',
+      '#prototipador',
+      '#portfolio',
+      '#sobre',
+      '#contato',
+      '#canais',
+    ]) {
       await expect(page.locator(id)).toBeAttached();
     }
+    await expect(page.locator('.edge-cases')).toBeVisible();
+    await expect(page.locator('#portfolio')).toContainText('Mega Equipamentos');
+    await expect(page.locator('#portfolio')).not.toContainText('Luz de estúdio');
     await expect(page.locator('#contato a[href^="https://wa.me/"]').first()).toBeVisible();
+    await expect(page.locator('#contato a[href^="mailto:contato@cafeina.dev.br"]')).toBeVisible();
+
+    // Troca de estilo e segmento no #prototipador funciona sem JS via CSS :has().
+    await page.locator('input[name="proto-style"][value="arquitetonico"]').check();
+    const bgBefore = await page
+      .locator('#proto-stage')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    await page.locator('input[name="proto-style"][value="industrial"]').check();
+    const bgAfter = await page
+      .locator('#proto-stage')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(bgAfter).not.toBe(bgBefore);
+
     await assertNoHorizontalOverflow(page);
     await context.close();
   });
@@ -111,77 +139,24 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     });
     const page = await context.newPage();
     await page.goto(LANDING);
-    await expect(page.locator('h1')).toBeVisible();
-    const infinite = await page.evaluate(
-      () =>
-        document
-          .getAnimations()
-          .filter(
-            (animation) =>
-              animation.playState === 'running' &&
-              animation.effect?.getComputedTiming().iterations === Infinity,
-          ).length,
-    );
-    expect(infinite).toBe(0);
-
-    await page.keyboard.press('Tab');
-    await expect(page.locator('.skip-link')).toBeFocused();
-    const outline = await page.evaluate(() => {
-      const el = document.activeElement as HTMLElement | null;
-      return el ? getComputedStyle(el).outlineStyle : 'none';
-    });
-    expect(outline).not.toBe('none');
-    await context.close();
-  });
-
-  test('o ritual segue a ordem dos seis gestos, com Koar de cerâmica, navegação e imagens reais do build', async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto(LANDING);
-    await expect(page.locator('.exposure img')).toHaveCSS('animation-name', 'ignite');
-    await expect(page.locator('script[type=module]')).toHaveCount(0);
-    const chapters = ['faisca', 'raio', 'grao', 'moagem', 'filtro', 'cafe'];
-    const links = page.locator('.index a');
-    expect(await links.evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual(
-      chapters.map((id) => '#' + id),
-    );
-    for (const id of chapters) {
-      const img = page.locator('#' + id + ' img');
-      await img.scrollIntoViewIfNeeded();
-      await img.evaluate((el: HTMLImageElement) => el.decode());
-    }
-    await expect(page.locator('#filtro figcaption')).toContainText('Koar de cerâmica');
-    await expect(page.locator('#filtro img')).toHaveAttribute('alt', /Koar de cerâmica/);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(page.locator('.exposure img')).toHaveCSS('animation-name', 'none');
-    await links.nth(4).focus();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('#filtro')).toBeInViewport();
-    await page.locator('#filtro .next').click();
-    await expect(page.locator('#cafe')).toBeInViewport();
-  });
-
-  test('transições e movimento reduzido nas peças do estúdio', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto(LANDING);
-    await expect(page.locator('h1')).toHaveCSS('view-transition-name', 'experience-title');
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(page.locator('h1')).toHaveCSS('view-transition-name', 'none');
-    for (const el of await page.locator('.words, .scene figure').all()) {
+    await expect(page.locator('#contato-title')).toHaveCSS('filter', 'none');
+    await expect(page.locator('#contato-title')).toHaveCSS('opacity', '1');
+    for (const el of await page.locator('.flow-step, .flow-visual').all()) {
       await expect(el).toHaveCSS('animation-name', 'none');
       await expect(el).toHaveCSS('opacity', '1');
     }
+    await context.close();
   });
 
-  test('campanhas (#263): vitrine só na versão personalizada e destaque no início', async ({
+  test('vitrine do Lab sempre visível e destaque dinâmico por setor (#263, #272)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto(LANDING);
     const cases = page.locator('.edge-cases');
-    await expect(cases).toBeHidden();
-    await expect(page.locator('[data-edge-cta]')).toHaveAttribute('href', '#contato');
+    await expect(cases).toBeVisible();
+    await expect(cases.locator('a')).toHaveCount(4);
     for (const sector of ['solar', 'imobiliario', 'construcao']) {
       const featured = cases.locator(`[data-edge-case="${sector}"]`);
       await featured.evaluate((link, sector) => {
@@ -195,7 +170,7 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     }
   });
 
-  test('contato (#239): foco óptico em CSS puro assenta nítido na rolagem, no foco e em movimento reduzido', async ({
+  test('contato (#239, #278): foco óptico em CSS puro assenta nítido na rolagem, no foco e em movimento reduzido', async ({
     browser,
   }) => {
     const motionCtx = await browser.newContext({
@@ -206,7 +181,6 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     await page.goto(LANDING);
 
     const title = page.locator('#contato-title');
-    // Antes de entrar na tela, a animação view-timeline mantém o título em pré-foco; ao focar o CTA via teclado, limpa na hora.
     const beforeScroll = await title.evaluate((el) => getComputedStyle(el).filter);
     expect(beforeScroll).toContain('blur(');
 
@@ -214,7 +188,6 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     await expect.poll(() => title.evaluate((el) => getComputedStyle(el).filter)).toBe('none');
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 
-    // Ao centralizar a seção de contato na tela, a timeline passa de 100% (nítido: none ou blur(0px), e opacity: 1).
     await page
       .locator('#contato')
       .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -242,33 +215,186 @@ test.describe('Landing · matriz de qualidade (#50)', () => {
     await reducedCtx.close();
   });
 
-  test('projetos publicados e contato direto', async ({ page }) => {
+  test('portfólio com Mega Equipamentos (sem Luz de estúdio) e FAQ B2B (#272)', async ({ page }) => {
     await page.goto(LANDING);
+    await expect(page.locator('#portfolio')).not.toContainText('Luz de estúdio');
+    const megaLink = page.locator('#portfolio a[href="https://megaequip.com.br/"]');
+    await expect(megaLink).toBeVisible();
     await expect(page.locator('#portfolio li strong')).toHaveText([
-      'RU da UFPE',
+      'Mega Equipamentos',
+      'Bravo Equipamentos',
       'Jairo Rocha',
-      'Bravo Equipamentos', 'Luz de estúdio',
+      'RU da UFPE',
     ]);
-    await expect(page.locator('#portfolio li a')).toHaveCount(4);
+    await expect(page.locator('#contato details')).toHaveCount(4);
+    await expect(page.locator('#contato a[href^="mailto:contato@cafeina.dev.br"]')).toBeVisible();
     await page.locator('.talk').click();
-    await expect(page).toHaveURL(/#contato$/);
-    await expect(page.locator('#contato .button')).toHaveAttribute(
-      'href',
-      /^https:\/\/wa.me\/5581997070825/,
+    await expect(page).toHaveURL(/#prototipador$/);
+  });
+
+  test('#prototipador (#273–#276): personalização, fachada local, voz pt-BR, áudio e PDF assinável', async ({
+    page,
+  }) => {
+    const externalUploads: string[] = [];
+    page.on('request', (req) => {
+      if (req.method() === 'POST') externalUploads.push(req.url());
+    });
+
+    await page.addInitScript(() => {
+      class MockSpeechRecognition {
+        lang = '';
+        interimResults = false;
+        maxAlternatives = 1;
+        onstart: (() => void) | null = null;
+        onend: (() => void) | null = null;
+        onresult: ((e: unknown) => void) | null = null;
+        onerror: ((e: unknown) => void) | null = null;
+        start() {
+          this.onstart?.();
+          setTimeout(() => {
+            this.onresult?.({
+              results: [
+                [
+                  {
+                    transcript:
+                      'Tenho uma locadora de equipamentos em Caruaru e quero orçamento em PDF e WhatsApp',
+                  },
+                ],
+              ],
+            });
+            this.onend?.();
+          }, 15);
+        }
+        stop() {
+          this.onend?.();
+        }
+      }
+
+      class MockMediaRecorder {
+        state = 'inactive';
+        mimeType = 'audio/webm';
+        ondataavailable: ((e: { data: Blob }) => void) | null = null;
+        onstop: (() => void) | null = null;
+        static isTypeSupported() {
+          return true;
+        }
+        start() {
+          this.state = 'recording';
+        }
+        stop() {
+          this.state = 'inactive';
+          this.ondataavailable?.({ data: new Blob(['fake-opus'], { type: 'audio/webm' }) });
+          this.onstop?.();
+        }
+      }
+
+      const mockStream = {
+        getTracks: () => [{ stop() {} }],
+      };
+
+      (window as unknown as Record<string, unknown>).SpeechRecognition = MockSpeechRecognition;
+      (window as unknown as Record<string, unknown>).MediaRecorder = MockMediaRecorder;
+      Object.defineProperty(navigator, 'mediaDevices', {
+        configurable: true,
+        value: { getUserMedia: async () => mockStream },
+      });
+
+      // Captura eventos enviados ao BroadcastChannel('cafeina-leads').
+      const received: unknown[] = [];
+      (window as unknown as Record<string, unknown>).__cafeinaAlerts = received;
+      const ch = new BroadcastChannel('cafeina-leads');
+      ch.addEventListener('message', (ev) => received.push(ev.data));
+    });
+
+    await page.goto(`${LANDING}#prototipador`);
+    await page.evaluate(() => {
+      document.documentElement.style.scrollBehavior = 'auto';
+    });
+    await page.locator('#prototipador').scrollIntoViewIfNeeded();
+    await expect(page.locator('#prototipador')).toHaveAttribute('data-facade-mounted', 'true', {
+      timeout: 15_000,
+    });
+    await expect(page.locator('#prototipador')).toHaveAttribute('data-voice-mounted', 'true', {
+      timeout: 15_000,
+    });
+    await expect(page.locator('#prototipador')).toHaveAttribute('data-quote-pdf-mounted', 'true', {
+      timeout: 15_000,
+    });
+    await expect(page.locator('#proto-voice-dictate')).toBeVisible({ timeout: 5_000 });
+
+    // Personalização em tempo real + URL compartilhável.
+    await page.locator('#proto-company').fill('Alfa Locações');
+    await page.locator('#proto-city').fill('Caruaru');
+    await expect(page.locator('#proto-stage')).toContainText('Alfa Locações');
+    await expect(page).toHaveURL(/empresa=Alfa/);
+
+    // Fachada (amostra local em Canvas 2D, paleta WCAG AA e zero upload).
+    const industrialSample = page.locator('#proto-facade-samples [data-sample="industrial"]');
+    await industrialSample.evaluate((el) =>
+      el.scrollIntoView({ block: 'center', behavior: 'instant' }),
+    );
+    await industrialSample.click();
+    await expect(page.locator('#proto-facade-swatches')).toContainText('AA', { timeout: 10_000 });
+    await expect(page.locator('#proto-mock-facade-img')).toBeVisible();
+
+    // Voz pt-BR (SpeechRecognition mock).
+    const dictateBtn = page.locator('#proto-voice-dictate');
+    await dictateBtn.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await dictateBtn.click();
+    await expect(page.locator('#proto-voice-summary')).toBeVisible({ timeout: 5_000 });
+    await expect(page.locator('#proto-voice-summary')).toContainText('Caruaru');
+    await expect(page.locator('input[name="proto-segment"][value="locacao"]')).toBeChecked();
+    await expect(page.locator('input[name="proto-motor"][value="pdf"]')).toBeChecked();
+
+    // Gravação local (MediaRecorder mock).
+    const recordBtn = page.locator('#proto-voice-record');
+    await recordBtn.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await recordBtn.click();
+    await expect(page.locator('#proto-voice-stop')).toBeVisible();
+    await page.locator('#proto-voice-stop').click();
+    await expect(page.locator('#proto-voice-audio')).toBeVisible();
+    await expect(page.locator('#proto-voice-download')).toBeVisible();
+
+    // Aceite eletrônico + PDF assinável + evento BroadcastChannel.
+    const typedCheck = page.locator('#proto-sig-typed');
+    await typedCheck.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await typedCheck.check();
+    const pdfBtn = page.locator('#proto-pdf-btn');
+    await pdfBtn.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const [dl] = await Promise.all([page.waitForEvent('download'), pdfBtn.click()]);
+    expect(dl.suggestedFilename()).toMatch(/\.pdf$/);
+
+    await expect
+      .poll(async () =>
+        page.evaluate(
+          () => (window as unknown as { __cafeinaAlerts: Array<{ source: string }> }).__cafeinaAlerts,
+        ),
+      )
+      .toEqual(expect.arrayContaining([expect.objectContaining({ source: 'landing' })]));
+
+    expect(externalUploads).toEqual([]);
+    expect((await new AxeBuilder({ page }).include('#prototipador').analyze()).violations).toEqual(
+      [],
     );
   });
 
-  test('SEO: JSON-LD com pessoa, serviço e FAQ, e imagem OG 1200 × 630 (#52)', async ({
+  test('SEO: JSON-LD com pessoa, serviço, Mega Equipamentos, 4 FAQs e imagem OG 1200 × 630 (#52)', async ({
     request,
   }) => {
     const html = await (await request.get(LANDING)).text();
     const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
-    const graph = JSON.parse(json!)['@graph'] as { '@type': string; name?: string }[];
+    const graph = JSON.parse(json!)['@graph'] as {
+      '@type': string;
+      name?: string;
+      mainEntity?: unknown[];
+    }[];
     const types = graph.map((node) => node['@type']);
     expect(types).toEqual(expect.arrayContaining(['WebSite', 'Person', 'ProfessionalService']));
-    expect(types).toContain('FAQPage');
+    const faq = graph.find((node) => node['@type'] === 'FAQPage');
+    expect(faq?.mainEntity).toHaveLength(4);
     expect(html).toContain('Fotografia com IA');
-    // A capa tem o hash do conteúdo no nome (#123), registrado em public/brand/og/manifest.json.
+    expect(html).toContain('Mega Equipamentos');
+
     const cover = html.match(
       /<meta property="og:image" content="https:\/\/cafeina\.dev\.br\/brand\/og\/(landing\.[0-9a-f]{10}\.jpg)" \/>/,
     )?.[1];

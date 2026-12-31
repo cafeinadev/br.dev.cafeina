@@ -36,6 +36,11 @@ export function buildSpecBlock(root = ROOT) {
       route.initialJs &&
       route.initialJs.rawBytes < budgets.js.initialSubrouteRawBytes,
   );
+  const landingJs = landingRoute.initialJs ?? { rawBytes: 0, gzipBytes: 0 };
+  const landingJsLine =
+    landingJs.rawBytes === 0
+      ? 'a landing tem **zero** JS de módulo.'
+      : `na landing, apenas micro-bootstrapper até ${kb(landingJs.rawBytes)} raw (${kb(landingJs.gzipBytes)} gzip) com paridade 0-JS e módulos sob demanda.`;
   const js = budgets.js;
   const vitals = budgets.webVitals.default;
 
@@ -51,7 +56,7 @@ export function buildSpecBlock(root = ROOT) {
     ),
     `| Landing \`/\` | ${kb(landing.raw)} | ${kb(landing.gzip)} |`,
     '',
-    `- **JS inicial:** Hub \`/lab/\` até ${kb(js.initialHubRawBytes)} raw (${kb(js.initialHubGzipBytes)} gzip); sub-rotas do Lab até ${kb(js.initialSubrouteRawBytes)} raw (${tighter.map((route) => `\`${route.integrationPath}\` até ${kb(route.initialJs.rawBytes)}`).join(', ')}); a landing tem **zero** JS de módulo.`,
+    `- **JS inicial:** Hub \`/lab/\` até ${kb(js.initialHubRawBytes)} raw (${kb(js.initialHubGzipBytes)} gzip); sub-rotas do Lab até ${kb(js.initialSubrouteRawBytes)} raw (${tighter.map((route) => `\`${route.integrationPath}\` até ${kb(route.initialJs.rawBytes)}`).join(', ')}); ${landingJsLine}`,
     // Uma linha por limite e nenhuma lista que cresce a cada entrega: as listas (cenas 3D, workers,
     // módulos proibidos) ficam só no routes.json. Repetidas aqui, elas faziam todo par de PRs
     // paralelos conflitar neste bloco.

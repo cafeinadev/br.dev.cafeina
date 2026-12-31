@@ -4,8 +4,8 @@
     {
       "site": "landing",
       "page": "/",
-      "href": "https://lab.cafeina.dev.br/film/#cinematography-studio",
-      "reason": "O case Luz de estúdio leva direto ao filme, sem parar no Hub do Lab."
+      "href": "https://lab.cafeina.dev.br/laje/",
+      "reason": "A vitrine comercial da landing leva direto ao configurador 3D com proposta em PDF do Creative Lab."
     }
   ],
   "dynamic": [],

@@ -129,9 +129,9 @@
     },
     "landing": {
       "route": "/",
-      "file": "landing.d8d3199325.jpg",
-      "sha256": "d8d31993257d4ea4e0c07a2db461d93c2228ddbebfcbc2abb1d53439885a1661",
-      "input": "ad8933c218b5e4fc88ba5bc473c3152b13eb379f99d55b1272d4d0f4063665ba"
+      "file": "landing.7ccc96d34f.jpg",
+      "sha256": "7ccc96d34feb3a5a8daa3a2c6f4b3aaec52537aa8faa48861ebb9eb88bf861e4",
+      "input": "9659328bf65a1399ec0b2c8b1af9629a982cfc4dfc2ee885641ad5e96e37d3cc"
     }
   }
 }

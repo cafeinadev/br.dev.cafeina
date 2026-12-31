@@ -48,7 +48,11 @@ test('toda rota sai do manifesto com limites completos de página e de Web Vital
     for (const name of ['lcpMs', 'cls', 'inpMs'])
       assert.ok(route.webVitals[name] <= manifest.webVitalsCeiling[name], `${route.key} ${name}`);
   }
-  assert.equal(manifest.apps.landing.routes[0].initialJs.rawBytes, 0, 'landing sem JS');
+  const landingJs = manifest.apps.landing.routes[0].initialJs;
+  assert.ok(
+    landingJs.rawBytes > 0 && landingJs.rawBytes <= 3500,
+    'landing micro-bootstrapper <= 3,5 kB',
+  );
 });
 
 test('recusa rota duplicada, rota sem raiz, limite ausente e Web Vitals acima do padrão', () => {

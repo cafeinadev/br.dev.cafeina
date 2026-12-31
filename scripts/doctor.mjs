@@ -107,6 +107,7 @@ allOk =
   runStep('TypeScript strict check (design-system)', () => {
     execNode('./node_modules/.bin/tsc', ['-p', 'tsconfig.design-system.json']);
     execNode('./node_modules/.bin/tsc', ['-p', 'apps/lab/tsconfig.json']);
+    execNode('./node_modules/.bin/tsc', ['-p', 'apps/landing/tsconfig.json']);
     return '0 erros';
   }) && allOk;
 
