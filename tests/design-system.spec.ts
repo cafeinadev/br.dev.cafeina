@@ -5,7 +5,7 @@ import { htmlRoutes, loadRoutes } from '../scripts/routes.mjs';
 import { applyWideFallback, measureOverflow } from './fixtures/fonts/wide-fallback.mjs';
 
 // As seções do /lab/spatial/ montam por IntersectionObserver, na mesma thread que o Spatial
-// Design usa para abrir o Three.js no topo da página. Na CI (SwiftShader, dois workers) essa
+// Design usa para abrir o Three.js no topo da página. Na CI (SwiftShader, vários workers) essa
 // abertura segura a thread por vários segundos, então a montagem do Estúdio 3D pode passar dos
 // 5 s padrão do expect sem nada errado no código.
 const SPATIAL_MOUNT_TIMEOUT = 20_000;
@@ -3015,14 +3015,14 @@ test.describe('Release 2.9 · matriz multi-rota (#38, #59)', () => {
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
       await page.screenshot({ path: `${refDir}/release-2.9-${slug}-1440.png` });
 
+      // Mesma página redimensionada, sem recarregar: a carga direta em 320 px, com a fonte da
+      // marca e a fonte larga, já é conferida rota a rota pelo `npm run doctor`.
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto(route);
       await revealAllSections(page);
       await assertTitleFits(page, `${route} 390 px`);
       await page.screenshot({ path: `${refDir}/release-2.9-${slug}-390.png` });
 
       await page.setViewportSize({ width: 320, height: 720 });
-      await page.goto(route);
       await revealAllSections(page);
       await assertTitleFits(page, `${route} 320 px (marca)`);
 

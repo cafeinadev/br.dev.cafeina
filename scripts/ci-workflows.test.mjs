@@ -73,11 +73,54 @@ test('cada check obrigatório é um job único que roda em todo PR, sem filtro d
       !pr.some((l) => /^\s+paths(-ignore)?:/.test(l)),
       `${found[0].file}: filtro de caminhos deixaria "${context}" pendente`,
     );
-    assert.ok(
-      !found[0].job.lines.some((l) => /^ {4}if:/.test(l)),
+    const guard = found[0].job.lines.find((l) => /^ {4}if:/.test(l));
+    if (!guard) continue;
+    // Única exceção: um agregador que sempre roda e reprova se algum job de que depende não passou.
+    assert.match(
+      guard,
+      /^ {4}if: \$\{\{ always\(\) \}\}\s*$/,
       `"${context}" não pode ser pulado por if`,
     );
+    const text = found[0].job.lines.join('\n');
+    const needs = (text.match(/^ {4}needs: \[([^\]]+)\]/m)?.[1] ?? '')
+      .split(',')
+      .map((need) => need.trim())
+      .filter(Boolean);
+    assert.ok(needs.length > 0, `"${context}" com always() precisa agregar jobs em needs`);
+    for (const need of needs) {
+      assert.match(
+        text,
+        new RegExp(`needs\\.${need}\\.result`),
+        `"${context}" precisa reprovar quando ${need} não passa`,
+      );
+    }
   }
+});
+
+test('o E2E roda em shards paralelos que o Verify agrega', () => {
+  const site = jobs(workflows['site-production.yml']);
+  const e2e = site.e2e?.lines.join('\n') ?? '';
+  const shards = e2e
+    .match(/^ {8}shard: \[([^\]]+)\]/m)?.[1]
+    .split(',')
+    .map((s) => Number(s));
+  assert.ok(shards?.length, 'site-production.yml: job e2e sem matriz de shards');
+  assert.deepEqual(
+    shards,
+    shards.map((_, i) => i + 1),
+    'shards numerados de 1 a N',
+  );
+  assert.match(e2e, new RegExp(`--shard=\\$\\{\\{ matrix\\.shard \\}\\}/${shards.length}`));
+  assert.match(e2e, /fail-fast: false/, 'uma falha não pode cancelar os outros shards');
+  const verify = site.verify.lines.join('\n');
+  assert.match(verify, /^ {4}needs: \[[^\]]*\be2e\b[^\]]*\]/m, 'o Verify precisa esperar o e2e');
+  assert.match(
+    verify,
+    /^ {4}needs: \[[^\]]*\bdoctor\b[^\]]*\]/m,
+    'o Verify precisa esperar o doctor',
+  );
+  const deploy = site.deploy.lines.join('\n');
+  assert.match(deploy, /^ {4}needs: \[[^\]]*\bverify\b[^\]]*\]/m, 'o deploy precisa do Verify');
 });
 
 test('PRs não publicam e verificações não recebem credenciais', () => {

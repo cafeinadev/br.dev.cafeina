@@ -13,6 +13,9 @@ export default defineConfig({
   snapshotPathTemplate: 'tests/visual/{arg}{ext}',
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, threshold: 0.2 } },
   fullyParallel: true,
+  // A CI divide o E2E em shards e escolhe os workers por máquina (PW_WORKERS). Sem a variável,
+  // vale o padrão do Playwright: metade dos núcleos.
+  workers: process.env.PW_WORKERS ? Number(process.env.PW_WORKERS) : undefined,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
