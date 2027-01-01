@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cafeína Studio · Revisão do piloto</title>
+<style>
+/* TOKENS */
+main { width:min(94%, 1640px); margin:auto; padding:var(--cd-space-24) 0 }
+header, nav, .tools, .row, .control { display:flex; align-items:center; flex-wrap:wrap; gap:var(--cd-space-8) }
+header, .row { justify-content:space-between; gap:var(--cd-space-16) }
+h1, p, figure { margin:0 }
+h1 { font-size:clamp(1.5rem, 3vw, 2.5rem); letter-spacing:-.04em; line-height:var(--cd-line-height-tight) }
+.meta, figcaption, .row, .control, footer { color:var(--cd-color-text-muted-on-dark); font-size:.875rem }
+.meta { color:var(--cd-color-brand-energy); font-weight:var(--cd-font-weight-semibold); letter-spacing:.1em; text-transform:uppercase }
+button, select { cursor:pointer; padding:var(--cd-space-8) var(--cd-space-12); border-radius:var(--cd-radius-md); border:1px solid var(--cd-color-border-on-dark-strong); background:var(--cd-color-surface-elevated-dark); color:var(--cd-color-text-primary); min-height:44px }
+button:hover, select:hover { background:var(--cd-color-brand-graphite) }
+button[aria-pressed=true] { color:var(--cd-color-neutral-black); background:var(--cd-color-brand-energy); font-weight:var(--cd-font-weight-semibold) }
+.row { border-top:1px solid var(--cd-color-border-on-dark); margin:var(--cd-space-16) 0; padding-top:var(--cd-space-16) }
+.stage { display:grid; gap:var(--cd-space-12); margin:auto; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.vertical { max-width:min(100%, 78vh) }
+figure { display:grid; grid-template-rows:auto 1fr; gap:var(--cd-space-8) }
+.frame { position:relative; aspect-ratio:16/9; background:var(--cd-color-background-deep) }
+.vertical .frame { aspect-ratio:9/16 }
+.frame img { position:absolute; width:100%; height:100%; object-fit:contain }
+figcaption { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--cd-space-4) }
+figcaption button { padding:var(--cd-space-4) var(--cd-space-8); min-height:32px; font-size:.8125rem }
+.mix { grid-template-columns:1fr; max-width:min(100%, 36vh) }
+.control { justify-content:center; padding-top:var(--cd-space-12) }
+input { accent-color:var(--cd-color-brand-energy); width:min(300px, 55vw); cursor:pointer; height:32px }
+footer { max-width:82ch; margin:var(--cd-space-16) auto; line-height:var(--cd-line-height-relaxed) }
+strong { color:var(--cd-color-text-primary) }
+dialog { max-width:96vw; max-height:95vh; padding:var(--cd-space-12); border:1px solid var(--cd-color-border-on-dark-strong); background:var(--cd-color-background-page) }
+dialog::backdrop { background:var(--cd-color-background-deep) }
+dialog .row { margin:0 0 var(--cd-space-8); padding:0; border:0 }
+#viewport { overflow:auto; max-height:calc(95vh - 92px) }
+#full { max-width:none }
+[hidden] { display:none }
+@media(max-width:740px) {
+  .stage { grid-template-columns:1fr }
+  .vertical { max-width:min(100%, 43vh) }
+  nav { font-size:.8125rem }
+  nav button { padding-inline:var(--cd-space-8) }
+  .tools { width:100% }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><p class="meta">Cafeína Studio · 0.6</p><h1>Revisão do piloto</h1></div>
+  <nav aria-label="Câmera">
+    <button data-key="A" aria-pressed="true">A · Bancada</button>
+    <button data-key="B" aria-pressed="false">B · Geral</button>
+    <button data-key="C" aria-pressed="false">C · Oficina</button>
+  </nav>
+</header>
+<div class="row">
+  <div class="tools" id="options">
+    <label for="source">Referência</label>
+    <select id="source"><option value="filme">Refil de Natal · 5 s</option><option value="2">Estudo 2 · Café</option></select>
+    <button id="mix" aria-pressed="false">Sobrepor</button>
+  </div>
+  <p role="status" id="status"></p>
+</div>
+<div id="stage" class="stage vertical">
+  <figure id="ref"><figcaption><span id="reference"></span><button aria-label="Ampliar referência a 100%">100%</button></figcaption>
+    <div class="frame"><img id="before" alt=""></div>
+  </figure>
+  <figure><figcaption><span id="pilot"></span><button aria-label="Ampliar render a 100%">100%</button></figcaption>
+    <div class="frame"><img id="under" alt="" hidden><img id="after" alt=""></div>
+  </figure>
+</div>
+<div class="control" hidden>
+  <label for="opacity">Opacidade do piloto</label>
+  <input id="opacity" type="range" min="0" max="100" value="50">
+  <output for="opacity"></output>
+</div>
+<footer><strong id="topic"></strong> <span id="note"></span></footer>
+</main>
+<dialog aria-labelledby="title">
+  <div class="row"><strong id="title"></strong><button autofocus>Fechar</button></div>
+  <div id="viewport" tabindex="0" role="region" aria-label="Imagem em tamanho original"><img id="full" alt=""></div>
+</dialog>
+<script>
+const images = /* IMAGENS */ null;
+const $ = (selector) => document.querySelector(selector);
+const views = {
+  filme: ['Refil de Natal · quadro 120', 'O apresentador se apoia na pedra. O barista e a caneca ficam à direita.', 'Perspectiva e escala.', 'Sobreponha os quadros para conferir a posição da cabeça, a borda do tampo e a linha do mezanino. O manequim e o barista marcam o espaço dos personagens.'],
+  2: ['Estudo 2 · Café', 'Koar à esquerda e caneca à direita, separados pela pedra escura.', 'Leitura da bancada.', 'O estudo é mais largo que o filme. Confira a luz na pedra e o contorno da caneca. O Koar aparece na vista geral, fora do corte vertical.'],
+  1: ['Estudo 1 · Geral', 'Bancada em primeiro plano, janela para o rio, ilha de robótica e jardim.', 'Profundidade.', 'Siga a luz fria da janela até a faixa quente sob o mezanino. Confira a passagem entre as mesas, a escala do braço e a posição do cobogó.'],
+  3: ['Estudo 3 · Oficina', 'Garra aberta sobre uma peça vazada, com telas e jardim ao fundo.', 'Silhueta e contraste.', 'Observe a fresta entre a garra e a peça, os cabos escuros sobre o braço e a separação das linhas âmbar do painel.']
+};
+const details = {
+  A: 'Manequim sobre o tampo, barista provisório e caneca amarela diante da oficina.',
+  B: 'Café à esquerda, oficina central sob o mezanino e poltrona junto ao cobogó.',
+  C: 'Braço industrial sobre o gabarito, com a garra acima da peça e monitores atrás.'
+};
+let camera = 'A', mixing = false;
+function opacity() {
+  const value = $('#opacity').value;
+  $('output').textContent = value + '%';
+  $('#after').style.opacity = mixing ? value / 100 : 1;
+}
+function show() {
+  const key = camera === 'A' ? $('#source').value : camera === 'B' ? '1' : '3';
+  const [name, alt, topic, note] = views[key];
+  $('#options').hidden = camera !== 'A';
+  $('#mix').hidden = key !== 'filme';
+  $('#mix').setAttribute('aria-pressed', String(mixing));
+  $('#ref').hidden = mixing;
+  $('.control').hidden = !mixing;
+  $('#under').hidden = !mixing;
+  $('#stage').className = 'stage' + (camera === 'A' ? ' vertical' : '') + (mixing ? ' mix' : '');
+  $('#status').textContent = camera + ' · ' + (camera === 'A' ? '1080 × 1920' : '1920 × 1080') + ' · Cycles';
+  $('#reference').textContent = name;
+  $('#pilot').textContent = mixing ? 'Filme + piloto' : 'Piloto · ' + camera;
+  $('#before').src = images[key];
+  $('#before').alt = alt;
+  $('#under').src = images.filme;
+  $('#after').src = images[camera];
+  $('#after').alt = details[camera];
+  $('#topic').textContent = topic;
+  $('#note').textContent = note;
+  for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed', String(b.dataset.key === camera));
+  opacity();
+}
+for (const b of document.querySelectorAll('nav button')) {
+  b.onclick = () => { camera = b.dataset.key; mixing = false; show(); };
+}
+$('#source').onchange = () => { mixing = false; show(); };
+$('#mix').onclick = () => { mixing = !mixing; show(); if (mixing) $('#opacity').focus(); };
+$('#opacity').oninput = opacity;
+for (const b of document.querySelectorAll('figure button')) {
+  b.onclick = () => {
+    const img = b.closest('figure').querySelector('img:last-child');
+    $('#full').src = img.src;
+    $('#full').alt = img.alt;
+    $('#title').textContent = (img.id === 'after' ? 'Piloto · ' + camera : $('#reference').textContent) + ' · 100%';
+    $('dialog').showModal();
+    $('#viewport').scrollTo(0,0);
+  };
+}
+$('dialog button').onclick = () => $('dialog').close();
+show();
+</script>
+</body>
+</html>
