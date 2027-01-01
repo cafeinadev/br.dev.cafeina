@@ -21,6 +21,7 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lab3d
 import studio_architecture as architecture
+import studio_backdrop as backdrop
 import studio_blockout as blockout
 import studio_coffee as coffee
 import studio_volume as neutral
@@ -146,7 +147,7 @@ def standins(spec):
 def assemble(spec, profile, report):
     owners = {}
     for label, build in (
-        ('CS05', architecture.build),
+        ('CS05', lambda s: architecture.build(s, interior=backdrop.build)),
         ('CS06', coffee.build),
         ('CS07', workshop.build),
         ('CS04', standins),
@@ -286,6 +287,7 @@ def main():
                 'studio_volume',
                 'studio_blockout',
                 'studio_architecture',
+                'studio_backdrop',
                 'studio_coffee',
                 'studio_workshop',
                 'studio_workshop_rig',

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const root = realpathSync(join(here, '../../..'));
-const [out, movie, concepts] = process.argv.slice(2);
+const [out, movie, concepts, previous] = process.argv.slice(2);
 assert(out && movie && concepts, 'Informe a pasta de renders, o reel v02 e a pasta de estudos.');
 assert(relative(root, realpathSync(out)).startsWith('..' + sep), 'Guarde a prova fora do Git.');
 
@@ -30,7 +30,10 @@ function png(buffer, resolution) {
   return 'data:image/png;base64,' + buffer.toString('base64');
 }
 
-const { renders } = JSON.parse(readFileSync(join(out, 'checagem.json'), 'utf8'));
+const proof = (dir) => JSON.parse(readFileSync(join(dir, 'checagem.json'), 'utf8'));
+const current = proof(out);
+const prior = previous && proof(previous);
+if (prior) assert.deepEqual(prior.cameras, current.cameras, 'As câmeras devem coincidir.');
 source(0);
 const vertical = [1080, 1920];
 const images = {
@@ -60,10 +63,14 @@ const images = {
   2: png(source(2)),
   3: png(source(3)),
 };
+function view(dir, report, key) {
+  const image = readFileSync(join(dir, key + '.png'));
+  assert.equal(createHash('sha256').update(image).digest('hex'), report.renders[key].sha256, key);
+  return png(image, key === 'A' ? vertical : [1920, 1080]);
+}
 for (const key of 'ABC') {
-  const image = readFileSync(join(out, key + '.png'));
-  assert.equal(createHash('sha256').update(image).digest('hex'), renders[key].sha256, key);
-  images[key] = png(image, key === 'A' ? vertical : [1920, 1080]);
+  images[key] = view(out, current, key);
+  if (prior) images['antes' + key] = view(previous, prior, key);
 }
 const styles = readFileSync(join(root, 'src/shared/tokens.css'), 'utf8').replaceAll(
   /url\('\/brand\/fonts\/(Friends-[\w-]+\.woff2)'\)/g,

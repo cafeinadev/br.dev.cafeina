@@ -14,7 +14,7 @@
     "$comment": "Piloto CS08 em metros, Z para cima. As chaves L1 a L4 usam as posições de cafeinaStudio.luzes no blueprint. Potência das áreas em W, dimensões em m.",
     "exposure": -0.3,
     "sky": ["#8bc4ff", "#2058b8"],
-    "emission": { "sky": 0.95, "strip": 7, "screens": 1.12, "bridge": 16 },
+    "emission": { "sky": 0.95, "strip": 7, "screens": 0.88, "bridge": 16 },
     "areas": [
       {
         "name": "Janela",
@@ -45,7 +45,7 @@
         "at": "L4",
         "target": [5.5, 16, 1.2],
         "size": [8, 0.42],
-        "power": 225,
+        "power": 182,
         "color": "#ffb275"
       },
       {
@@ -93,7 +93,7 @@
         "at": [1.9, 9.7, 5.5],
         "target": [2.6, 12, 2],
         "size": [3, 0.5],
-        "power": 70,
+        "power": 15,
         "color": "#ffc78c"
       },
       {
@@ -111,6 +111,54 @@
         "size": [0.4, 0.85],
         "power": 55,
         "color": "#ffe4bb"
+      },
+      {
+        "name": "Estante",
+        "at": [3.45, 10.92, 3.16],
+        "target": [3.33, 12, 1.65],
+        "size": [1.36, 0.18],
+        "power": 38,
+        "color": "#ffc07e"
+      },
+      {
+        "name": "Marcenaria",
+        "at": [1.32, 13.72, 3.21],
+        "target": [1.37, 14.6, 0.9],
+        "size": [2, 0.12],
+        "power": 18,
+        "color": "#ffb467"
+      },
+      {
+        "name": "Parede",
+        "at": [5.48, 17.57, 3.21],
+        "target": [5.5, 18, 2.81],
+        "size": [4.9, 0.16],
+        "power": 45,
+        "color": "#ffb870"
+      },
+      {
+        "name": "Luminaria",
+        "at": [4.54, 16.13, 1.258],
+        "target": [4.7, 16.6, 0.74],
+        "size": [0.2, 0.2],
+        "power": 13,
+        "color": "#ffb461"
+      },
+      {
+        "name": "Copa",
+        "at": [-0.32, 10, 4.3],
+        "target": [-2.35, 12.8, 2.3],
+        "size": [3.8, 2.5],
+        "power": 215,
+        "color": "#94c9ff"
+      },
+      {
+        "name": "Edicao",
+        "at": [4.36, 13.5, 5.98],
+        "target": [4.25, 14.72, 4.28],
+        "size": [2.8, 0.42],
+        "power": 80,
+        "color": "#ffcf9d"
       }
     ]
   }

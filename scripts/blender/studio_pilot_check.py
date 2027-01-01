@@ -9,6 +9,35 @@ import bpy
 from mathutils import Vector
 
 
+def check_backdrop(scene, spec):
+    """Verifica o encontro das paredes e os corredores junto à marcenaria."""
+
+    def limits(name, axis):
+        obj = scene.objects['CS05.' + name]
+        values = [(obj.matrix_world @ Vector(corner))[axis] for corner in obj.bound_box]
+        return min(values), max(values)
+
+    height = spec['mezanino']['nivel'] - spec['mezanino']['espessura'] - 0.05
+    for wall in ['Parede.Janela', 'Parede.Retorno', 'Parede.Estante']:
+        low, high = limits(wall, 2)
+        assert abs(low) < 1e-5 and abs(high - height) < 1e-5, wall
+    assert abs(limits('Parede.Janela', 1)[1] - limits('Parede.Retorno', 1)[0]) < 1e-5
+    assert abs(limits('Parede.Retorno', 1)[1] - limits('Fundo', 1)[0]) < 1e-5
+    assert abs(limits('Parede.Estante', 0)[0] - limits('Pilar.1', 0)[1]) < 1e-5
+    assert abs(limits('Balcao.Pedra', 0)[1] - limits('Balcao.Pedra.Retorno', 0)[0]) < 1e-5
+    # Folga além do corpo de 60 cm em cada trecho reto do percurso de CS02.
+    x, y = spec['percursos']['jardim'][5]
+    radius = spec['apresentador']['diametro'] / 2
+    clearances = [
+        x - limits('Balcao.Pedra', 0)[1],
+        limits('Balcao.Pedra.Retorno', 1)[0] - y,
+        y - limits('Parede.Estante', 1)[1],
+        limits('Estante.Guarnicao', 0)[0] - x,
+    ]
+    assert min(clearances) > radius + 0.1
+    return [round(1000 * (gap - radius)) for gap in clearances]
+
+
 def main():
     assert bpy.app.background and bpy.data.filepath
     root = Path(__file__).resolve().parents[2]
@@ -80,6 +109,7 @@ def main():
     alternative = 50 + ratio * (a['caneca'][2] - 50)
     result = {
         'limitesPct': {'A': a, 'B': b, 'C': c},
+        'folgasMarcenariaMm': check_backdrop(master, spec),
         'bordaDireitaCanecaA34Pct': round(alternative, 3),
         'folgaGarraMm': round(1000 * gap, 3),
     }
