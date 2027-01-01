@@ -1,0 +1,112 @@
+{
+  "versao": "0.5.0",
+  "unidade": "m",
+  "procedencia": "Cafeína Dev · scripts/blender/studio_coffee.py · geração procedural",
+  "encaixe": "CS05.Encaixe.Bancada",
+  "objetos": {
+    "CS06.bancada": {
+      "dimensoesM": [3.6, 1.0, 0.92],
+      "origemXYZ": [2.0, 4.0, 0.0],
+      "pivo": "canto frontal esquerdo",
+      "pai": null,
+      "rotacaoZGraus": 0.0,
+      "materiais": ["CS06.Aço fosco", "CS06.Basalto", "CS06.Latão", "CS06.Nogueira"],
+      "triangulos": {
+        "mestre": 4800,
+        "close": 4800,
+        "web": 4800
+      }
+    },
+    "CS06.jarra": {
+      "dimensoesM": [0.17926, 0.142, 0.146],
+      "origemXYZ": [3.8, 4.7, 0.92],
+      "pivo": "centro da base",
+      "pai": "CS06.bancada",
+      "rotacaoZGraus": 0.0,
+      "materiais": ["CS06.Vidro"],
+      "triangulos": {
+        "mestre": 21412,
+        "close": 12544,
+        "web": 3628
+      }
+    },
+    "CS06.cafe.jarra": {
+      "dimensoesM": [0.1368, 0.1368, 0.06105],
+      "origemXYZ": [3.8, 4.7, 0.92],
+      "pivo": "eixo e base do recipiente",
+      "pai": "CS06.jarra",
+      "rotacaoZGraus": 0.0,
+      "materiais": ["CS06.Café"],
+      "triangulos": {
+        "mestre": 4608,
+        "close": 2880,
+        "web": 864
+      }
+    },
+    "CS06.koar": {
+      "dimensoesM": [0.152, 0.152, 0.1354],
+      "origemXYZ": [3.8, 4.7, 1.066],
+      "pivo": "centro do encaixe da jarra",
+      "pai": "CS06.jarra",
+      "rotacaoZGraus": 0.0,
+      "materiais": ["CS06.Barro vidrado"],
+      "triangulos": {
+        "mestre": 41472,
+        "close": 25920,
+        "web": 7776
+      }
+    },
+    "CS06.caneca": {
+      "dimensoesM": [0.15912, 0.115, 0.13],
+      "origemXYZ": [5.24, 4.42, 0.92],
+      "pivo": "centro da base",
+      "pai": "CS06.bancada",
+      "rotacaoZGraus": 0.0,
+      "materiais": ["CS06.Amarelo Energia"],
+      "triangulos": {
+        "mestre": 15268,
+        "close": 8704,
+        "web": 2476
+      }
+    },
+    "CS06.cafe.caneca": {
+      "dimensoesM": [0.1065, 0.1065, 0.1099],
+      "origemXYZ": [5.24, 4.42, 0.92],
+      "pivo": "eixo e base do recipiente",
+      "pai": "CS06.caneca",
+      "rotacaoZGraus": 0.0,
+      "materiais": ["CS06.Café"],
+      "triangulos": {
+        "mestre": 5120,
+        "close": 3200,
+        "web": 960
+      }
+    },
+    "CS06.chaleira": {
+      "dimensoesM": [0.35559, 0.178, 0.19234],
+      "origemXYZ": [4.1, 4.68, 0.92],
+      "pivo": "centro da base",
+      "pai": "CS06.bancada",
+      "rotacaoZGraus": -32.0,
+      "materiais": ["CS06.Aço fosco", "CS06.Borracha", "CS06.Inox", "CS06.Latão", "CS06.Nogueira"],
+      "triangulos": {
+        "mestre": 22900,
+        "close": 13348,
+        "web": 4452
+      }
+    },
+    "CS06.moedor": {
+      "dimensoesM": [0.1595, 0.071, 0.261],
+      "origemXYZ": [3.56, 4.7, 0.92],
+      "pivo": "centro da base",
+      "pai": "CS06.bancada",
+      "rotacaoZGraus": 0.0,
+      "materiais": ["CS06.Aço fosco", "CS06.Borracha", "CS06.Inox", "CS06.Latão", "CS06.Nogueira"],
+      "triangulos": {
+        "mestre": 22164,
+        "close": 13968,
+        "web": 5020
+      }
+    }
+  }
+}
