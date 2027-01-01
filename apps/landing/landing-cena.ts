@@ -21,7 +21,7 @@ const EM_PE = Object.values(
 const suavizar = (valor: number) => valor * valor * (3 - 2 * valor);
 
 /** Segundos que o botão "Role para ver" leva para passar os quadros e dar tempo de ler as falas. */
-const PASSEIO = 12;
+const PASSEIO = 6;
 
 /** Desce até o alvo do link no ritmo da cena. Qualquer gesto da pessoa devolve a rolagem a ela. */
 function passear(fita: HTMLElement, link: HTMLAnchorElement, parado: () => boolean) {
