@@ -441,7 +441,5 @@ export function montarComputador(parado: () => boolean) {
   girar();
   medir();
   // Se o módulo não chegar, a tela continua como ilustração.
-  void import('./landing-tela.ts')
-    .then((modulo) => modulo.montarTela(secao, parado))
-    .catch(() => {});
+  void import('./landing-tela.ts').then((modulo) => modulo.montarTela(secao)).catch(() => {});
 }

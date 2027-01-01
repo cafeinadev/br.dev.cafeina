@@ -2,29 +2,10 @@
 // O site dentro do computador: cada ramo tem uma ação de verdade, e o resultado pode ir pelo
 // WhatsApp. Sem este módulo, a tela continua como ilustração.
 import { mensagem } from './landing-topo.ts';
-import escoras from './media/laje-cena/00.webp?url&no-inline';
-import vigotas from './media/laje-cena/16.webp?url&no-inline';
-import lajotas from './media/laje-cena/34.webp?url&no-inline';
-import malha from './media/laje-cena/43.webp?url&no-inline';
-import concreto from './media/laje-cena/63.webp?url&no-inline';
-import manha from './media/sol-3.webp?url&no-inline';
-import meioDia from './media/sol-5.webp?url&no-inline';
-import tarde from './media/sol-8.webp?url&no-inline';
 
-/** Quadro, botão que leva à próxima etapa e aviso de cada etapa da laje. */
-const LAJE = [
-  [escoras, 'Pôr vigotas', 'Paredes e escoras no lugar'],
-  [vigotas, 'Pôr lajotas', 'Vigotas no lugar'],
-  [lajotas, 'Pôr a malha', 'Lajotas no lugar'],
-  [malha, 'Pôr concreto', 'Malha de aço no lugar'],
-  [concreto, 'Calcular material', 'Concreto no lugar'],
-] as const;
-
-const SOL = [
-  ['8:00', manha, 'Sol direto na varanda'],
-  ['12:00', meioDia, 'Varanda na sombra'],
-  ['17:48', tarde, 'O sol está se pondo'],
-] as const;
+/** Blocos de 40 × 20 cm com a junta: 12,5 por m². A 2,60 m de altura, são 32,5 por metro. */
+const BLOCOS = 32.5;
+const METROS = [2, 8] as const;
 
 const LUZES = ['âmbar', 'rosa', 'verde'] as const;
 
@@ -65,13 +46,13 @@ function grupo(nome: string, classe: string, itens: HTMLElement[]) {
 const marcar = (itens: HTMLElement[], atual: number) =>
   itens.forEach((item, i) => item.setAttribute('aria-pressed', String(i === atual)));
 
-export function montarTela(secao: HTMLElement, parado: () => boolean) {
+export function montarTela(secao: HTMLElement) {
   const lente = secao.querySelector<HTMLElement>('.lente')!;
   const site = lente.querySelector<HTMLElement>('.site')!;
   const foto = site.querySelector<HTMLElement>('.foto')!;
+  const planta = site.querySelector<HTMLElement>('.planta')!;
   const empresa = secao.querySelector<HTMLInputElement>('#nome')!;
 
-  const estado = criar('span', 'estado');
   const aviso = criar('p', 'aviso');
   aviso.setAttribute('role', 'status');
   const uso = criar('div', 'uso');
@@ -96,6 +77,7 @@ export function montarTela(secao: HTMLElement, parado: () => boolean) {
     site.classList.toggle('pronto', pronto);
     fim.hidden = !pronto;
     uso.hidden = pronto;
+    foto.inert = pronto;
   };
   const enderecar = () => {
     const ramo = secao.querySelector('[name="ramo"]:checked + span')!.textContent!;
@@ -118,93 +100,77 @@ export function montarTela(secao: HTMLElement, parado: () => boolean) {
   });
   empresa.addEventListener('input', enderecar);
 
-  // --- Foto: a nova entra por cima da atual, só depois de pronta ---
-  let pedida = '';
-  const trocar = async (endereco: string) => {
-    pedida = endereco;
-    const nova = new Image();
-    nova.alt = '';
-    nova.draggable = false;
-    nova.src = endereco;
-    await nova.decode().catch(() => {});
-    if (pedida !== endereco) return;
-    const antigas = [...foto.children];
-    foto.append(nova);
-    const limpar = () => antigas.forEach((antiga) => antiga.remove());
-    if (parado() || !antigas.length) limpar();
-    else
-      nova.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 380,
-        easing: 'ease-out',
-      }).onfinish = limpar;
-  };
-  const adiantar = (enderecos: string[]) => {
-    if (!document.documentElement.classList.contains('economia'))
-      for (const endereco of enderecos) new Image().src = endereco;
-  };
-
   // --- Ações de cada ramo ---
   const ramos: Record<string, () => Node[]> = {
     obra() {
-      let etapa = 0;
-      const passos = criar('span', 'passos', ...LAJE.map(() => criar('span')));
-      const ir = (nova: number) => {
-        etapa = nova;
-        const [quadro, proxima, dito] = LAJE[etapa]!;
-        void trocar(quadro);
-        avancar.textContent = proxima;
-        voltar.disabled = !etapa;
-        estado.textContent = `${etapa + 1} de ${LAJE.length}`;
-        [...passos.children].forEach((passo, i) => passo.classList.toggle('on', i <= etapa));
-        return dito;
+      let metros = 5;
+      const conta = criar('p', 'legenda');
+      const blocos = () => Math.ceil(metros * BLOCOS);
+      const medida = () => `${metros} m × 2,60 m`;
+      const mostrar = () => {
+        site.style.setProperty('--m', String(metros));
+        conta.textContent = `${medida()}: ${blocos()} blocos`;
+        menos.disabled = metros === METROS[0];
+        mais.disabled = metros === METROS[1];
       };
-      const mover = (nova: number) => {
-        aviso.textContent = `${ir(nova)}. Etapa ${nova + 1} de ${LAJE.length}.`;
+      const mudarPara = (novo: number) => {
+        metros = novo;
+        mostrar();
+        aviso.textContent = `Parede de ${medida()}: ${blocos()} blocos.`;
         // O botão que se desliga perderia o foco.
-        if (!nova) avancar.focus({ preventScroll: true });
+        if (menos.disabled) mais.focus({ preventScroll: true });
+        if (mais.disabled) menos.focus({ preventScroll: true });
       };
-      const voltar = botao('←', 'outro', () => mover(etapa - 1));
-      voltar.setAttribute('aria-label', 'Tirar a última peça');
-      const avancar = botao('', 'principal', () => {
-        if (etapa < LAJE.length - 1) mover(etapa + 1);
-        else
-          concluir({
-            titulo: 'Sua laje está montada.',
-            frase: 'Vigotas, lajotas, malha e concreto.',
-            resultado: 'montei a laje com vigotas, lajotas, malha e concreto',
-          });
-      });
-      ir(0);
-      adiantar(LAJE.map(([quadro]) => quadro));
-      return [criar('div', 'doca', voltar, passos, avancar)];
+      const menos = botao('−', 'outro', () => mudarPara(metros - 1));
+      const mais = botao('+', 'outro', () => mudarPara(metros + 1));
+      menos.setAttribute('aria-label', 'Diminuir a parede');
+      mais.setAttribute('aria-label', 'Aumentar a parede');
+      mostrar();
+      const pedir = botao('Pedir orçamento', 'principal', () =>
+        concluir({
+          titulo: `${blocos()} blocos.`,
+          frase: `Parede de ${medida()}, sem contar perdas.`,
+          resultado: `calculei uma parede de ${medida()}, com ${blocos()} blocos`,
+        }),
+      );
+      return [conta, criar('div', 'doca', menos, mais, pedir)];
     },
 
     imovel() {
-      let atual = 0;
-      const legenda = criar('p', 'legenda');
-      const horas = SOL.map(([hora], i) =>
-        botao(hora, '', () => {
-          ir(i);
-          aviso.textContent = `${hora}. ${SOL[i]![2]}.`;
+      let tres = false;
+      let aberta = false;
+      const dito = () => `${tres ? 3 : 2} quartos, cozinha ${aberta ? 'aberta' : 'fechada'}`;
+      const quartos = [2, 3].map((n) =>
+        botao(`${n} quartos`, '', () => {
+          tres = n === 3;
+          mudar();
         }),
       );
-      const ir = (nova: number) => {
-        atual = nova;
-        marcar(horas, atual);
-        legenda.textContent = SOL[atual]![2];
-        void trocar(SOL[atual]![1]);
-      };
-      ir(0);
-      adiantar(SOL.map(([, imagem]) => imagem));
-      const agendar = botao('Agendar visita', 'principal', () => {
-        const [hora, , luz] = SOL[atual]!;
-        concluir({
-          titulo: `Visita às ${hora}.`,
-          frase: `${luz}.`,
-          resultado: `escolhi visitar o imóvel às ${hora} (${luz.toLowerCase()})`,
-        });
+      const cozinha = botao('', 'cozinha', () => {
+        aberta = !aberta;
+        mudar();
       });
-      return [legenda, criar('div', 'doca', grupo('Hora do dia', 'trilho', horas), agendar)];
+      const mostrar = () => {
+        marcar(quartos, Number(tres));
+        cozinha.textContent = aberta ? 'Fechar cozinha' : 'Abrir cozinha';
+        planta.classList.toggle('tres', tres);
+        planta.classList.toggle('aberta', aberta);
+      };
+      const mudar = () => {
+        mostrar();
+        aviso.textContent = `${dito()}.`;
+      };
+      planta.children[1]!.replaceWith(cozinha);
+      foto.append(planta);
+      mostrar();
+      const querer = botao('Quero esta', 'principal', () =>
+        concluir({
+          titulo: 'Sua planta está pronta.',
+          frase: `${dito()}.`,
+          resultado: `montei uma planta de ${dito().replace(',', ' e')}`,
+        }),
+      );
+      return [criar('div', 'doca', grupo('Quartos', 'trilho', quartos), querer)];
     },
 
     loja() {
@@ -296,10 +262,9 @@ export function montarTela(secao: HTMLElement, parado: () => boolean) {
 
   const mostrarRamo = () => {
     const ramo = secao.querySelector<HTMLInputElement>('[name="ramo"]:checked')!.value;
-    pedida = '';
     foto.replaceChildren();
     site.classList.remove('apagada');
-    estado.textContent = aviso.textContent = '';
+    aviso.textContent = '';
     abrir(false);
     uso.replaceChildren(...ramos[ramo]!());
   };
@@ -308,8 +273,7 @@ export function montarTela(secao: HTMLElement, parado: () => boolean) {
   });
 
   // A ilustração dá lugar aos controles, e a tela passa a existir para leitores de tela.
-  site.querySelectorAll('.agenda, i, .barra span').forEach((parte) => parte.remove());
-  site.querySelector('.barra')!.append(estado);
+  site.querySelectorAll('.agenda, .planta, i, .barra span').forEach((parte) => parte.remove());
   site.append(uso, fim, aviso);
   site.classList.add('vivo');
   mostrarRamo();

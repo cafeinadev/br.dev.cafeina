@@ -128,7 +128,7 @@ body:has(#tela.entrando:not(.passou)) .zap:not(:focus-visible) {
     gap: 20px;
   }
 
-  .top nav a:first-child {
+  .top nav :is(span, a:nth-child(3)) {
     display: none;
   }
 
@@ -176,11 +176,27 @@ body:has(#tela.entrando:not(.passou)) .zap:not(:focus-visible) {
   }
 
   .top nav {
-    gap: 14px;
+    gap: 12px;
   }
 
   .top nav a {
     font-size: 0.9375rem;
+  }
+}
+
+/* Letra do navegador no dobro do tamanho em tela estreita: o cabeçalho quebra em linhas. */
+@media (max-width: 14rem) {
+  .top {
+    position: static;
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 12px;
+    background: var(--noite);
+
+    & nav {
+      flex-wrap: wrap;
+      gap: 0 24px;
+    }
   }
 }
 

@@ -10,30 +10,12 @@
   --cor: var(--tinta);
   --papel: var(--branco);
 
-  & .foto {
-    background: none;
-  }
-
-  & .foto img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 86% 100%;
-  }
-
   & strong {
     padding-top: 12px;
     font-size: 68px;
   }
 
   & .barra b {
-    font-size: 38px;
-  }
-
-  & .estado {
-    flex: none;
     font-size: 38px;
   }
 
@@ -180,22 +162,26 @@
   }
 }
 
-/* Obra: a laje no meio e uma peça por toque. */
+/* Obra: a parede cresce com os metros. Cada bloco tem 40 × 20 cm, e um metro vale 75 unidades. */
+.tela:has([value='obra']:checked) .foto {
+  --junta: #f3e6d8;
+
+  inset: 186px auto auto 50%;
+  width: calc(var(--m, 5) * 75px);
+  height: 195px;
+  background:
+    conic-gradient(from 270deg at 3px 15px, var(--junta) 90deg, #0000 0) 0 0 / 30px 30px,
+    conic-gradient(from 270deg at 3px 15px, var(--junta) 90deg, #0000 0) 15px 15px / 30px 30px,
+    linear-gradient(var(--junta) 3px, #0000 0) 0 0 / 100% 15px,
+    #b4532c;
+  box-shadow: 0 12px 0 #d9d5c8;
+  translate: -50%;
+  transition: width 0.35s var(--cd-motion-easing-entrance);
+}
+
 .tela:has([value='obra']:checked) .vivo {
-  & .foto {
-    inset: 156px 84px auto;
-    height: 296px;
-    background: none;
-  }
-
   &.pronto .foto {
-    inset: 12px 200px auto;
-    height: 250px;
-  }
-
-  & .foto img {
-    object-fit: contain;
-    object-position: 50%;
+    top: 108px;
   }
 
   & .doca .outro {
@@ -203,41 +189,105 @@
   }
 
   & .outro:disabled {
-    visibility: hidden;
-  }
-}
-
-.passos {
-  display: flex;
-  flex: 1;
-  gap: 8px;
-
-  & span {
-    flex: 1;
-    height: 14px;
-    border-radius: 7px;
-    background: #d9d5c8;
+    opacity: 0.45;
+    cursor: default;
   }
 
-  & .on {
-    background: #b4532c;
+  & .legenda {
+    left: 0;
+    width: 100%;
+    background: none;
+    font-size: 42px;
+    text-align: center;
   }
-}
-
-/* Imóvel: a hora troca a luz da foto inteira. */
-.tela:has([value='imovel']:checked) .vivo .foto {
-  background: none;
 }
 
 .legenda {
   position: absolute;
-  bottom: 158px;
-  left: 28px;
-  padding: 10px 24px;
-  border-radius: 30px;
-  background: var(--branco);
-  font-size: 36px;
+  bottom: 152px;
+  padding: 0 28px;
   line-height: 1.2;
+}
+
+/* Imóvel: as paredes são o fundo escuro que aparece entre os cômodos. */
+.planta {
+  position: absolute;
+  inset: 186px 34px 158px;
+  display: grid;
+  grid-template: 'sala cozinha q1 q3' 1fr 'sala banho q2 q3' 1fr / 1.5fr 1fr 1.1fr 0fr;
+  gap: 9px;
+  padding: 9px 0 9px 9px;
+  background: var(--tinta);
+  font-size: 32px;
+  line-height: 1.1;
+  transition: grid-template-columns 0.4s var(--cd-motion-easing-entrance);
+
+  & > * {
+    display: grid;
+    place-content: center;
+    overflow: hidden;
+    background: var(--branco);
+    font-style: normal;
+  }
+
+  & :nth-child(1) {
+    grid-area: sala;
+  }
+
+  & :nth-child(2) {
+    grid-area: cozinha;
+  }
+
+  & :nth-child(3) {
+    grid-area: q1;
+  }
+
+  & :nth-child(4) {
+    grid-area: banho;
+  }
+
+  & :nth-child(5) {
+    grid-area: q2;
+  }
+
+  & :nth-child(6) {
+    grid-area: q3;
+  }
+
+  &.tres {
+    grid-template-columns: 1.2fr 1fr 1fr 0.9fr;
+    padding-right: 9px;
+  }
+
+  & .cozinha {
+    z-index: 1;
+    border-radius: 0;
+    background: var(--amarelo);
+    font-size: 36px;
+    white-space: normal;
+  }
+
+  /* Sem a parede, a cozinha encosta na sala. */
+  &.aberta .cozinha {
+    margin-left: -9px;
+    background: var(--branco);
+    text-decoration: underline;
+    text-decoration-thickness: 4px;
+  }
+}
+
+.vivo .planta .cozinha {
+  height: auto;
+  padding: 0 6px;
+}
+
+.vivo.pronto .planta {
+  inset: 88px 100px 350px;
+  font-size: 26px;
+
+  & .cozinha {
+    font-size: 26px;
+  }
 }
 
 /* Produto: a chave acende a luminária, e a cor muda a luz. */
@@ -375,7 +425,17 @@
   }
 
   .tela:has([value='obra']:checked) .vivo.pronto .foto {
-    height: 176px;
+    top: 28px;
+    height: 150px;
+  }
+
+  .vivo.pronto .planta {
+    inset-block: 24px 404px;
+  }
+
+  /* O cartão do fim é mais alto: o desenho ocupa o lugar do nome. */
+  .tela:has(:is([value='obra'], [value='imovel']):checked) .vivo.pronto .barra {
+    display: none;
   }
 }
 
