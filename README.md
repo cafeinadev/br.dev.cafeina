@@ -413,8 +413,8 @@ A seção `#agentes` de `/lab/html-vivo/` deixa um agente de IA mexer na caneca 
 - **Diário:** cada chamada aparece na página com quem pediu, o que pediu e o resultado, sempre como texto.
 - **Demonstração:** o botão roda as mesmas funções num roteiro fixo, sem IA, em qualquer navegador.
 - **Quando a proposta mudar:** o rascunho de 29/12/2026 troca `document.modelContext` por `window.toolManager`, que o Chromium 159 ainda não tem. O registro fica em `registerAll`; os eventos `toolactivated` e `toolcancel` do formulário também usam o nome atual.
-- **Ligar para visitantes:** hoje cada pessoa precisa da opção `chrome://flags/#enable-webmcp-testing`. Um token do [origin trial](https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241) para `lab.cafeina.dev.br` dispensa isso.
-- **Testes:** `tests/agents.spec.ts` liga o WebMCP no Chromium e chama as ações pela API do navegador.
+- **Ligado para visitantes:** a página traz um token do [origin trial](https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241), válido em `cafeina.dev.br` e nos subdomínios até 24/05/2027. Para renovar, troque o `content` da metatag `origin-trial`. Em `localhost`, use `chrome://flags/#enable-webmcp-testing`.
+- **Testes:** `tests/agents.spec.ts` liga o WebMCP no Chromium e chama as ações pela API do navegador. `tests/agents-token.spec.ts` confere que o token liga tudo sem essa opção.
 
 ### Som espacial (Web Audio)
 
