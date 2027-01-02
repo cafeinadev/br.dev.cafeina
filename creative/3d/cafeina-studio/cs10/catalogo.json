@@ -1,0 +1,37 @@
+{
+  "versao": "0.7.0",
+  "unidade": "m",
+  "personagens": {
+    "barista": {
+      "apoio": "barista",
+      "altura": 0.3,
+      "controles": ["cabeca", "olhos", "boca", "reservatorio", "ombro", "cotovelo", "bico", "pulso"]
+    },
+    "xicrinha": {
+      "apoio": "caneca",
+      "altura": 0.13,
+      "controles": ["olhos", "boca", "alca"]
+    }
+  },
+  "sazonais": {
+    "barista": "laco",
+    "xicrinha": "gorro"
+  },
+  "poses": {
+    "repouso": {
+      "ombro": -106,
+      "cabeca": 0,
+      "expressao": "neutra"
+    },
+    "aproximacao": {
+      "ombro": -40,
+      "cabeca": 8,
+      "expressao": "curiosa"
+    },
+    "servir": {
+      "ombro": 0,
+      "cabeca": 14,
+      "expressao": "feliz"
+    }
+  }
+}
