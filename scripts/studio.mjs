@@ -84,11 +84,17 @@ export function validate(recipe) {
     natal,
     clima,
     chuva = 'nenhuma',
+    acabamento = 'nenhum',
+    passes,
   } = recipe;
   assert(
     recipe.versao !== '0.6' ||
       (Object.hasOwn(blueprint, camera) && clima === presets.referencia && chuva === 'nenhuma'),
     'Câmeras, horários e chuva de CS11 exigem a versão 0.7 da receita',
+  );
+  assert(
+    recipe.versao === '0.8' || (acabamento === 'nenhum' && !passes.includes('Objeto')),
+    'Acabamento e máscara de objeto de CS12 exigem a versão 0.8 da receita',
   );
   const [x, y] = formato.split(':').map(Number);
   assert(
@@ -156,6 +162,11 @@ function main() {
   const recipe = read(file);
   const selection = validate(recipe);
   assert(['CPU', 'METAL'].includes(values.dispositivo), 'Dispositivo inválido');
+  // Antes de --validar: a receita precisa valer para a ação pedida, não só para o esquema.
+  assert(
+    action !== 'export' || (recipe.acabamento ?? 'nenhum') === 'nenhum',
+    'O acabamento usa materiais procedurais, que não vão para o GLB. Exporte com acabamento nenhum',
+  );
   if (values.validar) {
     console.log('Receita válida.');
     return;

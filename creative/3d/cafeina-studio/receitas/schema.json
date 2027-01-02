@@ -20,7 +20,7 @@
   ],
   "properties": {
     "versao": {
-      "enum": ["0.6", "0.7"]
+      "enum": ["0.6", "0.7", "0.8"]
     },
     "ambientes": {
       "type": "array",
@@ -77,6 +77,9 @@
     "chuva": {
       "enum": ["nenhuma", "estatica", "animada"]
     },
+    "acabamento": {
+      "enum": ["nenhum", "arquitetonico"]
+    },
     "personagens": {
       "type": "array",
       "uniqueItems": true,
@@ -97,7 +100,7 @@
       "type": "array",
       "uniqueItems": true,
       "items": {
-        "enum": ["Combined", "Z", "Normal"]
+        "enum": ["Combined", "Z", "Normal", "Objeto"]
       },
       "contains": {
         "const": "Combined"
