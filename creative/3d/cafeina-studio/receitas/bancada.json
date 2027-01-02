@@ -1,0 +1,22 @@
+{
+  "versao": "0.6",
+  "ambientes": ["cafe", "robotica"],
+  "objetos": [
+    "CS06.bancada",
+    "CS06.jarra",
+    "CS06.koar",
+    "CS06.moedor",
+    "CS06.caneca",
+    "CS06.chaleira"
+  ],
+  "camera": "A",
+  "iluminacao": "cafeinaStudio",
+  "clima": "hora-azul",
+  "personagens": ["apresentador", "cafe.barista"],
+  "pose": "repouso",
+  "natal": false,
+  "formato": "9:16",
+  "passes": ["Combined"],
+  "resolucao": [1080, 1920],
+  "perfil": "Master"
+}
