@@ -87,6 +87,7 @@ export function montarTela(secao: HTMLElement) {
     titulo.textContent = dados.titulo;
     frase.textContent = dados.frase;
     resultado = dados.resultado;
+    secao.dispatchEvent(new CustomEvent('escolha', { detail: resultado }));
     concluido = performance.now();
     enderecar();
     abrir(true);

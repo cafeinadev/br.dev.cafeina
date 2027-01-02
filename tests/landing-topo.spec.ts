@@ -59,7 +59,7 @@ for (const viewport of TELAS) {
       .toBeLessThanOrEqual(1);
   });
 
-  test(`WhatsApp flutuante (${nome}): nas seções, fora do túnel e do fecho`, async ({ page }) => {
+  test(`WhatsApp flutuante (${nome}): nas seções, fora do fecho`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto(LANDING);
     for (const id of ['tela', 'portfolio', 'laje', 'sol', 'sobre']) {
@@ -82,11 +82,6 @@ for (const viewport of TELAS) {
         c.x + c.width <= icone.x || c.y + c.height <= icone.y || c.y >= icone.y + icone.height;
       expect(livre, controle).toBe(true);
     }
-    await expect(async () => {
-      await rolar(page, '#tela', 0.7);
-      await expect(page.locator('#tela')).toHaveClass(/entrando/, { timeout: 300 });
-    }).toPass();
-    await expect(zap(page)).toBeHidden();
     await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
     await expect(zap(page)).toBeHidden();
     await expect(page.locator('#whatsapp')).toBeVisible();
@@ -129,7 +124,7 @@ test('sinal de rolagem com movimento reduzido: vai direto à seção', async ({ 
 test('todos os botões levam o nome da empresa e voltam ao texto padrão', async ({ page }) => {
   await page.goto(LANDING);
   const botoes = page.locator('[data-whatsapp]');
-  await expect(botoes).toHaveCount(4);
+  await expect(botoes).toHaveCount(6);
   const enderecos = () =>
     botoes.evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
   const original = await enderecos();
@@ -201,7 +196,7 @@ test('celular deitado: sinal de rolagem inteiro, sem rolar', async ({ page }) =>
 
 test('nome devolvido pelo histórico chega aos botões antes da rolagem', async ({ page }) => {
   await page.goto(LANDING);
-  await page.locator('#tela').scrollIntoViewIfNeeded();
+  await page.locator('#tela').evaluate((e) => e.scrollIntoView());
   await page.locator('#nome').fill('Lajes X');
   // O navegador guarda o formulário pouco depois da mudança.
   await page.waitForTimeout(700);

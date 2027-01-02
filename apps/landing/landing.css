@@ -295,9 +295,8 @@ h1 .ruido {
 
     & .palco {
       position: sticky;
-      top: 0;
-      height: 100svh;
-      min-height: 560px;
+      top: var(--topo, 0px);
+      min-height: 100svh;
       padding: 0;
       overflow: hidden;
     }
@@ -331,10 +330,11 @@ h1 .ruido {
 }
 
 /* Computador: a tela mostra o site do ramo escolhido, só com CSS. */
+/* Sobe sobre o fim amarelo da abertura, para o computador chegar junto com a cor. */
 .tela {
   position: relative;
   z-index: 4;
-  background: var(--amarelo);
+  background: linear-gradient(#fdda0d00, var(--amarelo) 12svh);
 }
 
 .tela .cena {
@@ -405,7 +405,12 @@ h1 .ruido {
   border: 0;
 }
 
-.teste legend,
+.teste legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-weight: var(--cd-font-weight-semibold);
+}
+
 .hora label {
   position: absolute;
   width: 1px;
@@ -505,14 +510,22 @@ h1 .ruido {
   );
 }
 
-/* Túnel de monitores entre a tela do computador e a laje. */
-.tunel {
-  position: fixed;
-  z-index: 3;
+/* Cena ao vivo: ocupa a janela presa, atrás do texto, e a página da tela fica por cima. */
+.palco3d {
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
+  opacity: 0;
+}
+
+.ao-vivo .palco3d {
+  opacity: 1;
+}
+
+.tela .cena > :not(.palco3d) {
+  position: relative;
 }
 
 /* A foto do computador tem 1700 × 1090 e um furo na tela. A matriz encaixa a página de 800 × 600 nos quatro cantos
@@ -1391,51 +1404,26 @@ footer a {
   }
 }
 
-/* Computador preso: a seção é mais alta que a tela e a rolagem conduz o que está dentro dela. */
+/* A seção sobe sobre o fim amarelo da abertura e é mais alta que a tela: a rolagem faz o
+   computador crescer, trava e segue. Só com o 3D, que precisa de movimento. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  /* No fim da seção a rolagem entra na tela e sai nos sites reais, que já sobem por baixo. */
-  :root:not(.economia) {
-    & .tela::after {
+  :root:not(.economia) .tela:not(.sem3d) {
+    margin-top: -30svh;
+
+    &::after {
       content: '';
       display: block;
-      height: 170svh;
+      height: 160svh;
     }
 
-    & .tela .cena {
+    & .cena {
       position: sticky;
       top: var(--topo, 0px);
       min-height: 100svh;
     }
 
-    & .ar {
-      margin-top: -100svh;
-      box-shadow: 0 -100svh 0 var(--tinta);
-    }
-
-    & .entrando .pc {
-      z-index: 1;
+    &.perto .pc {
       cursor: auto;
-    }
-
-    & .entrando .maquina {
-      will-change: transform;
-    }
-
-    & .dentro {
-      background: none;
-
-      & .cena > * {
-        opacity: 0;
-        animation: none;
-      }
-    }
-
-    & .passou {
-      pointer-events: none;
-
-      & :is(.cena, .tunel) {
-        opacity: 0;
-      }
     }
   }
 }
@@ -1481,46 +1469,6 @@ footer a {
       animation-timeline: view();
       animation-range: entry 5% entry 95%;
     }
-
-    @media (max-width: 860px) {
-      .pc {
-        animation: chegar linear both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 45%;
-      }
-    }
-
-    /* O computador enche a janela e recua até abrir espaço para o texto. */
-    @media (min-width: 861px) and (min-height: 640px) {
-      .tela {
-        view-timeline: --tela;
-      }
-
-      .tela .cena {
-        height: 100svh;
-      }
-
-      :root:not(.economia) .tela::after {
-        height: 330svh;
-      }
-
-      .pc {
-        z-index: 1;
-        animation: recuar cubic-bezier(0.4, 0, 0.3, 1) both;
-        animation-timeline: --tela;
-        animation-range: contain 0% contain 23%;
-      }
-
-      .tela .cena > :not(.pc) {
-        animation: subir linear both;
-        animation-timeline: --tela;
-        animation-range: contain 11% contain 27%;
-      }
-
-      .tela .cena:has(:focus-visible) > * {
-        animation: none;
-      }
-    }
   }
 }
 
@@ -1560,19 +1508,6 @@ footer a {
 @keyframes ler {
   to {
     background-size: 100% 100%;
-  }
-}
-
-@keyframes chegar {
-  from {
-    scale: 1.45;
-  }
-}
-
-@keyframes recuar {
-  from {
-    translate: -24vw 6svh;
-    scale: 1.9;
   }
 }
 

@@ -6,17 +6,7 @@ import { applyWideFallback, measureOverflow } from './fixtures/fonts/wide-fallba
 // Landing: abertura por rolagem, tela do computador, laje, sol, portfólio e contato.
 const LANDING = 'http://127.0.0.1:4201/';
 const REF_DIR = 'test-results/visual-references';
-const SECTIONS = [
-  'inicio',
-  'tela',
-  'portfolio',
-  'preco',
-  'laje',
-  'sol',
-  'sobre',
-  'contato',
-  'canais',
-];
+const SECTIONS = ['inicio', 'tela', 'portfolio', 'laje', 'sol', 'preco', 'sobre', 'contato'];
 
 /** Sem overflow e com o h1 inteiro, sem palavra quebrada fora de um `&shy;` (#114). */
 async function assertTitleFits(page: Page, label: string) {
@@ -106,7 +96,7 @@ test.describe('Landing · matriz de qualidade', () => {
 
     const headline = page.locator('.site strong span:visible');
     await expect(headline).toHaveText('Calcule a parede.');
-    await page.getByRole('radio', { name: 'Serviço' }).check();
+    await page.getByRole('radio', { name: 'Agendar' }).check();
     await expect(headline).toHaveText('Escolha o seu horário.');
     await expect(page.locator('.agenda')).toBeVisible();
 
@@ -126,7 +116,7 @@ test.describe('Landing · matriz de qualidade', () => {
     const page = await context.newPage();
     const heavy: string[] = [];
     page.on('request', (request) => {
-      if (/\/assets\/\d\d-|\.mp4/.test(request.url())) heavy.push(request.url());
+      if (/\/assets\/(\d\d-|three-|.*\.glb)|\.mp4/.test(request.url())) heavy.push(request.url());
     });
     await page.goto(LANDING);
     await revealAllSections(page);
@@ -198,7 +188,7 @@ test.describe('Landing · matriz de qualidade', () => {
     await expect(page.locator('h1')).toHaveText(texto);
   });
 
-  test('computador: gira ao arrastar e pelo teclado, pulsa e a rolagem atravessa a tela até os sites reais', async ({
+  test('computador: gira ao arrastar e pelo teclado, pulsa e a rolagem faz o computador crescer', async ({
     page,
   }) => {
     for (const viewport of [
@@ -216,13 +206,13 @@ test.describe('Landing · matriz de qualidade', () => {
           const curso = secao.offsetHeight - cena.offsetHeight;
           window.scrollTo({ top: topo - folga + curso * f, behavior: 'instant' });
         }, fracao);
-      const parado = viewport.width > 860 ? 0.4 : 0.05;
-      const girado = page.locator('.maquina canvas');
+      const parado = viewport.width > 860 ? 0.1 : 0.05;
       await expect(async () => {
         await ir(parado);
-        await expect(girado).toBeAttached({ timeout: 300 });
-      }).toPass();
-      await expect(girado).toBeHidden();
+        await expect(page.locator('#tela')).toHaveClass(/ao-vivo/, { timeout: 300 });
+      }).toPass({ timeout: 30_000 });
+      await ir(parado);
+      await expect(page.locator('.maquina > img')).toBeHidden();
 
       const caixa = (await page.locator('.pc').boundingBox())!;
       const [x, y] = [caixa.x + caixa.width * 0.45, caixa.y + caixa.height * 0.3];
@@ -232,28 +222,21 @@ test.describe('Landing · matriz de qualidade', () => {
       await page.mouse.move(x - caixa.width * 0.3, y, { steps: 5 });
       await page.waitForTimeout(120);
       await page.mouse.up();
-      await expect(girado).toBeVisible();
       await expect(page.locator('#giro')).not.toHaveValue('0');
 
-      // De costas a página some; de volta à frente, a foto parada reassume.
+      // De costas a página some; de frente ela volta.
       const giro = page.locator('#giro');
       await giro.press('Home');
       await expect(page.locator('.site')).toBeHidden();
       await expect(giro).toHaveAttribute('aria-valuetext', /^costas/);
       await giro.fill('0');
       await expect(page.locator('.site')).toBeVisible();
-      await expect(girado).toBeHidden();
       await expect(page.locator('.onda')).toHaveCount(0);
 
-      await ir(0.7);
-      await expect(page.locator('.tunel')).toBeAttached();
-      await ir(1);
-      await expect(page.locator('#tela')).toHaveClass(/passou/);
-      const alvo = await page.locator('#portfolio-titulo').boundingBox();
-      expect(alvo!.y).toBeLessThan(viewport.height);
-      // O foco de volta num controle atravessado traz a cena de volta.
-      await page.locator('#nome').focus();
-      await expect(page.locator('#tela')).not.toHaveClass(/entrando/);
+      await ir(0.9);
+      await expect(page.locator('#tela')).toHaveClass(/perto/);
+      // O texto apagado volta junto com o foco do teclado.
+      await ir(0);
       await expect(page.locator('#nome')).toBeInViewport();
     }
   });
@@ -265,7 +248,7 @@ test.describe('Landing · matriz de qualidade', () => {
     await page.goto(LANDING);
     const whatsapp = page.locator('#whatsapp');
     const original = await whatsapp.getAttribute('href');
-    await page.locator('#tela').scrollIntoViewIfNeeded();
+    await page.locator('#tela').evaluate((e) => e.scrollIntoView());
     const name = page.getByLabel('Nome da sua empresa');
     await expect(async () => {
       await name.fill('');
@@ -387,7 +370,7 @@ test.describe('Landing · matriz de qualidade', () => {
       );
     expect(await texto(0)).toBe('Oi, Thiago! Quero conversar sobre a landing page.');
     expect(await texto(1)).toBe('Oi, Thiago! Quero conversar sobre a landing page com simulador.');
-    await page.locator('#tela').scrollIntoViewIfNeeded();
+    await page.locator('#tela').evaluate((e) => e.scrollIntoView());
     await expect(async () => {
       await page.locator('#nome').fill('');
       await page.locator('#nome').fill('Lajes Boa Vista');

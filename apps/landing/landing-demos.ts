@@ -137,18 +137,41 @@ function aoChegar(alvo: HTMLElement, montar: () => void) {
   io.observe(alvo);
 }
 
+/** O que a pessoa escolheu na página vai junto em todos os botões do WhatsApp. */
 function montarNome() {
   const nome = pegar<HTMLInputElement>('nome');
   const botoes = [...document.querySelectorAll<HTMLAnchorElement>('[data-whatsapp]')];
   const padrao = botoes.map((botao) => botao.href);
+  const guardado = JSON.parse(sessionStorage.getItem('escolhas') ?? '{}') as Record<string, string>;
+  const radio = document.querySelector<HTMLInputElement>(
+    `[name="ramo"][value="${guardado.valor}"]`,
+  );
+  if (radio) radio.checked = true;
+  nome.value ||= guardado.empresa ?? '';
   const mostrar = () => {
-    const empresa = nome.value.trim();
+    const empresa = (guardado.empresa = nome.value.trim());
+    const { ramo, resultado } = guardado;
+    sessionStorage.setItem('escolhas', JSON.stringify(guardado));
     pegar('marca').textContent = empresa || 'Sua empresa';
     botoes.forEach((botao, i) => {
-      botao.href = empresa ? mensagem({ empresa, opcao: botao.dataset.opcao }) : padrao[i]!;
+      const { opcao } = botao.dataset;
+      botao.href = empresa || ramo ? mensagem({ empresa, ramo, resultado, opcao }) : padrao[i]!;
     });
   };
   nome.addEventListener('input', mostrar);
+  pegar('tela').addEventListener('change', (evento) => {
+    const alvo = evento.target as HTMLInputElement;
+    if (alvo.name !== 'ramo') return;
+    guardado.valor = alvo.value;
+    guardado.ramo = alvo.nextElementSibling!.textContent!;
+    delete guardado.resultado;
+    mostrar();
+  });
+  pegar('tela').addEventListener('escolha', (evento) => {
+    guardado.resultado = (evento as CustomEvent<string>).detail;
+    guardado.ramo = document.querySelector('[name="ramo"]:checked + span')!.textContent!;
+    mostrar();
+  });
   mostrar();
 }
 

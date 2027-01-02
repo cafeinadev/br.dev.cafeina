@@ -1,18 +1,10 @@
 /// <reference types="vite/client" />
-// Computador da seção "tela": gira ao arrastar, pulsa a cada interação e, na saída, a rolagem entra
-// na tela e atravessa um túnel de monitores até a seção seguinte. O modelo é o mesmo do Lab, já
-// renderizado em 96 ângulos. A página da tela continua HTML: ela aparece por um furo na imagem, e a
-// matriz de cada ângulo sai da mesma câmera da renderização.
-import { limitar, perseguir, Sequencia } from './landing-quadros.ts';
+// Computador da seção "tela": ao vivo em 3D (landing-3d-scene.ts), com a luz de estúdio que liga
+// quando a seção chega. Gira ao arrastar, pulsa a cada interação e, pela rolagem, cresce até ficar
+// inteiro na janela. A página da tela continua HTML, encaixada nos quatro cantos por uma matriz.
+// Sem 3D (movimento reduzido, economia de dados ou falha) fica a foto parada.
+import { limitar, perseguir } from './landing-quadros.ts';
 
-const QUADROS = Object.values(
-  import.meta.glob<string>('./media/computador/*.avif', {
-    eager: true,
-    query: '?url&no-inline',
-    import: 'default',
-  }),
-);
-const PASSO = 360 / QUADROS.length;
 /** Ângulo da foto parada (pc.webp), em graus. */
 const CASA = -15;
 const RAD = Math.PI / 180;
@@ -88,13 +80,7 @@ const css = (m: Matriz) => {
   return `matrix3d(${[a, d, 0, g, b, e, 0, h, 0, 0, 1, 0, c, f, 0, i].join()})`;
 };
 
-const suave = (v: number) => v * v * (3 - 2 * v);
 const misturar = (a: number, b: number, t: number) => a + (b - a) * t;
-
-// Túnel: cada monitor aparece dentro da tela do anterior. A última tela é um furo para a laje.
-const FATOR = 0.42;
-const VAO = 0.8;
-const TELAS = ['#fdda0d', '#f1ece0', '#fdda0d', '#f1ece0', ''];
 
 export function montarComputador(parado: () => boolean) {
   const secao = document.getElementById('tela')!;
@@ -106,54 +92,60 @@ export function montarComputador(parado: () => boolean) {
   const lente = secao.querySelector<HTMLElement>('.lente')!;
   const controle = secao.querySelector<HTMLInputElement>('#giro')!;
 
-  // --- Giro ---
-  const canvas = document.createElement('canvas');
-  const tinta = canvas.getContext('2d')!;
-  canvas.width = 1020;
-  canvas.height = 654;
-  canvas.setAttribute('aria-hidden', 'true');
-  const pulo = innerWidth <= 860 ? 2 : 1;
-  const lista = QUADROS.filter((_, i) => i % pulo === 0);
-  const passo = PASSO * pulo;
+  let cena3d: Awaited<ReturnType<typeof import('./landing-3d-scene.ts').criarCena>> | undefined;
   let giro = CASA;
-  let mostrado = CASA;
-  let pintado = -1;
+  /** 0 na mesa, 1 com o computador inteiro na janela. */
+  let perto = 0;
+  let luz = 0;
+  let tela: Quadro | null = cantos(CASA);
+  let pedido = 0;
+  let antes = 0;
 
-  const girar = (alvo = giro) => {
-    const volta = ((alvo % 360) + 360) % 360;
-    const indice = sequencia.indice(Math.round(volta / passo) % lista.length);
-    const quadro = indice < 0 ? undefined : sequencia.quadro(indice);
-    // A foto parada é mais nítida que o quadro do mesmo ângulo.
-    const emCasa = !quadro || Math.abs(((volta - CASA + 180) % 360) - 180) < passo / 2;
-    canvas.hidden = emCasa;
-    foto.style.visibility = emCasa ? '' : 'hidden';
-    mostrado = emCasa ? CASA : indice * passo;
-    if (!emCasa && indice !== pintado) {
-      pintado = indice;
-      tinta.clearRect(0, 0, 1020, 654);
-      tinta.drawImage(quadro, 0, 0);
+  /** Onde a foto está na janela presa, sem contar transformações. */
+  const caixaDoPc = () => {
+    let [x, y] = [0, 0];
+    for (let no: HTMLElement | null = pc; no && no !== cena; no = no.offsetParent as HTMLElement) {
+      x += no.offsetLeft;
+      y += no.offsetTop;
     }
-    const tela = cantos(mostrado);
-    site.style.visibility = tela ? '' : 'hidden';
-    // De costas ou dentro do túnel, os controles da tela saem do foco.
-    const fora = !tela || entrada > 0;
-    if (lente.inert !== fora) lente.inert = fora;
-    if (tela) {
-      const [w, h] = PAGINA;
-      site.style.transform = css(vezes(doQuadrado(tela), [1 / w, 0, 0, 0, 1 / h, 0, 0, 0, 1]));
+    return { x, y, largura: pc.offsetWidth };
+  };
+
+  const encaixar = () => {
+    const visivel = tela;
+    site.style.visibility = visivel ? '' : 'hidden';
+    if (lente.inert !== !visivel) lente.inert = !visivel;
+    if (!visivel) return;
+    const [w, h] = PAGINA;
+    site.style.transform = css(vezes(doQuadrado(visivel), [1 / w, 0, 0, 0, 1 / h, 0, 0, 0, 1]));
+  };
+
+  const desenhar = (agora: number) => {
+    pedido = 0;
+    const dt = antes ? Math.min((agora - antes) / 1000, 0.05) : 0.016;
+    antes = agora;
+    // A luz acende quando a seção toma a janela, e apaga se a pessoa voltar para cima.
+    const acesa = secao.getBoundingClientRect().top < innerHeight * 0.4 ? 1 : 0;
+    luz = acesa + (luz - acesa) * Math.exp(-dt * 3.5);
+    if (Math.abs(luz - acesa) < 0.01) luz = acesa;
+    if (cena3d) {
+      const caixa = caixaDoPc();
+      const cantos3d = cena3d.desenhar(giro, perto, luz, caixa, -topo, innerHeight);
+      // Os cantos voltam da janela para a medida da foto, onde a página é encaixada.
+      const k = FOTO / caixa.largura;
+      const frente = Math.cos(giro * RAD) >= 0.12 || perto > 0.5;
+      tela = frente
+        ? (cantos3d.map(([x, y]) => [(x - caixa.x) * k, (y - caixa.y) * k]) as unknown as Quadro)
+        : null;
+      encaixar();
     }
+    if (luz !== acesa) pedir();
+    else antes = 0;
   };
-  const sequencia = new Sequencia(() => {
-    if (!canvas.isConnected) maquina.append(canvas);
-    girar();
-  });
-  let pediu = false;
-  const baixar = () => {
-    if (pediu) return;
-    pediu = true;
-    void sequencia.carregar(lista);
+  const pedir = () => {
+    pedido ||= requestAnimationFrame(desenhar);
   };
-  if (!parado()) baixar();
+  const girar = pedir;
 
   const anunciar = () => {
     const desvio = Math.round(((((giro - CASA + 180) % 360) + 360) % 360) - 180);
@@ -214,7 +206,6 @@ export function montarComputador(parado: () => boolean) {
     anunciar();
   };
   const noSite = (evento: PointerEvent): Ponto | null => {
-    const tela = cantos(mostrado);
     if (!tela) return null;
     const caixa = pc.getBoundingClientRect();
     const k = FOTO / caixa.width;
@@ -225,8 +216,7 @@ export function montarComputador(parado: () => boolean) {
     return u >= 0 && u <= 1 && v >= 0 && v <= 1 ? [u * PAGINA[0], v * PAGINA[1]] : null;
   };
   pc.addEventListener('pointerdown', (evento) => {
-    if (evento.button || ponteiro >= 0 || entrada > 0) return;
-    baixar();
+    if (evento.button || ponteiro >= 0) return;
     cancelAnimationFrame(inercia);
     ponteiro = evento.pointerId;
     arrastou = false;
@@ -254,7 +244,8 @@ export function montarComputador(parado: () => boolean) {
     velocidade = misturar(velocidade, graus / tempo, 0.4);
     antesX = evento.clientX;
     antesT = evento.timeStamp;
-    if (graus) rodar(graus);
+    // Sem o 3D, ou com o computador já grande, não há o que girar.
+    if (graus && cena3d && perto === 0) rodar(graus);
   });
   const soltar = (evento: PointerEvent) => {
     if (evento.pointerId !== ponteiro) return;
@@ -271,7 +262,7 @@ export function montarComputador(parado: () => boolean) {
       const ms = antes ? Math.min(agora - antes, 50) : 16;
       antes = agora;
       velocidade *= Math.exp(-ms / 320);
-      if (Math.abs(velocidade) < 0.004 || entrada > 0) return;
+      if (Math.abs(velocidade) < 0.004 || perto > 0) return;
       rodar(velocidade * ms);
       inercia = requestAnimationFrame(seguir);
     };
@@ -290,7 +281,6 @@ export function montarComputador(parado: () => boolean) {
   );
 
   controle.addEventListener('input', () => {
-    baixar();
     cancelAnimationFrame(inercia);
     rodar(CASA - controle.valueAsNumber - giro);
     pulsar();
@@ -300,145 +290,90 @@ export function montarComputador(parado: () => boolean) {
   });
   secao.querySelector('#nome')!.addEventListener('input', () => pulsar(150, 50));
 
-  // --- Entrada na tela ---
-  const tunel = document.createElement('canvas');
-  tunel.className = 'tunel';
-  tunel.setAttribute('aria-hidden', 'true');
-  const traco = tunel.getContext('2d')!;
-  let entrada = 0;
-  let topo = 0;
+  // --- Rolagem: o computador cresce, trava e a página segue ---
   let curso = 0;
-  /** Trecho da rolagem presa em que a entrada acontece. */
-  let inicio = 0;
-
-  const entrar = (t: number) => {
-    entrada = t;
-    secao.classList.toggle('entrando', t > 0);
-    secao.classList.toggle('passou', t >= 1);
-    if (t <= 0) {
-      maquina.style.transform = '';
-      tunel.remove();
-      girar();
-      return;
+  /** Negativo quando o conteúdo não cabe na janela: a cena prende pela base. */
+  let topo = 0;
+  const textos = [...cena.children].filter(
+    (no) => no !== pc && no.tagName !== 'CANVAS',
+  ) as HTMLElement[];
+  const crescer = (valor: number) => {
+    perto = valor * valor * (3 - 2 * valor);
+    const some = limitar(1 - perto * 3);
+    for (const texto of textos) {
+      texto.style.opacity = some === 1 ? '' : String(some);
+      // Apagado, o texto sai do foco e do clique.
+      texto.inert = some === 0;
     }
-    // Se estava de costas, o computador volta para a frente antes de a tela crescer.
-    const frente = CASA + Math.round((giro - CASA) / 360) * 360;
-    girar(misturar(giro, frente, suave(limitar(t / 0.14))));
-
-    const caixa = pc.getBoundingClientRect();
-    const [vw, vh] = [document.documentElement.clientWidth, innerHeight];
-    const tela = (cantos(mostrado) ?? cantos(CASA)!).map(([x, y]) => [
-      caixa.left + (x * caixa.width) / FOTO,
-      caixa.top + (y * caixa.width) / FOTO,
-    ]) as unknown as Quadro;
-    const centro = [0, 1].map((e) => tela.reduce((soma, p) => soma + p[e as 0 | 1], 0) / 4);
-    const largura = (tela[1][0] - tela[0][0] + tela[2][0] - tela[3][0]) / 2;
-    const cobre = Math.max(vw, (vh * 4) / 3) * 1.06;
-    const total = Math.log(cobre / (largura * FATOR ** TELAS.length * VAO));
-    const e = suave(limitar((t * total) / Math.log(cobre / largura)));
-    const escala = Math.exp(t * total);
-    const [cx, cy] = [misturar(centro[0]!, vw / 2, e), misturar(centro[1]!, vh / 2, e)];
-    const l = largura * escala;
-    // Os cantos da foto endireitam até virar um retângulo de frente.
-    const local = caixa.width / pc.offsetWidth;
-    const ir = ([x, y]: Ponto): Ponto => [(x - caixa.left) / local, (y - caixa.top) / local];
-    const reto = [
-      [-0.5, -0.375],
-      [0.5, -0.375],
-      [0.5, 0.375],
-      [-0.5, 0.375],
-    ] as const;
-    const destino = tela.map(([x, y], i) =>
-      ir([
-        cx + misturar((x - centro[0]!) * escala, reto[i]![0] * l, e),
-        cy + misturar((y - centro[1]!) * escala, reto[i]![1] * l, e),
-      ]),
-    ) as unknown as Quadro;
-    const origem = tela.map(ir) as unknown as Quadro;
-    maquina.style.transform = css(vezes(doQuadrado(destino), inversa(doQuadrado(origem))));
-
-    // Monitores dentro da tela.
-    if (!tunel.isConnected) secao.append(tunel);
-    const densidade = devicePixelRatio > 1 ? 1.5 : 1;
-    const [w, h] = [Math.round(vw * densidade), Math.round(vh * densidade)];
-    if (tunel.width !== w) tunel.width = w;
-    if (tunel.height !== h) tunel.height = h;
-    traco.setTransform(1, 0, 0, 1, 0, 0);
-    traco.clearRect(0, 0, w, h);
-    traco.setTransform(densidade, 0, 0, densidade, cx * densidade, cy * densidade);
-    const nasce = suave(limitar((t - 0.04) / 0.3));
-    TELAS.forEach((cor, k) => {
-      const lado = l * FATOR ** (k + 1) * nasce;
-      if (lado < 3) return;
-      traco.save();
-      // Cada monitor chega levemente torto e se alinha antes de passar por nós.
-      traco.rotate((k % 2 ? 0.16 : -0.16) * limitar(1 - lado / (cobre * 0.7)));
-      const moldura = (escalaDoLado: number, preencher: string | CanvasGradient, raio: number) => {
-        const a = lado * escalaDoLado;
-        traco.beginPath();
-        traco.roundRect(-a / 2, -a * 0.375, a, a * 0.75, a * raio);
-        traco.fillStyle = preencher;
-        traco.fill();
-      };
-      const luz = traco.createLinearGradient(0, -lado * 0.375, 0, lado * 0.375);
-      luz.addColorStop(0, '#fff8e6');
-      luz.addColorStop(1, '#cfc5ae');
-      moldura(1, luz, 0.09);
-      moldura(0.9, '#24251f', 0.07);
-      if (cor) {
-        moldura(VAO, cor, 0.045);
-        // As bordas escurecem e dão fundo ao túnel.
-        const fundo = traco.createRadialGradient(0, 0, lado * 0.16, 0, 0, lado * 0.5);
-        fundo.addColorStop(0, '#fff6');
-        fundo.addColorStop(0.35, '#fff0');
-        fundo.addColorStop(1, '#2a1a0066');
-        moldura(VAO, fundo, 0.045);
-      } else {
-        traco.globalCompositeOperation = 'destination-out';
-        moldura(VAO, '#000', 0.045);
-      }
-      traco.restore();
-    });
-    // Quando o primeiro monitor enche a janela, o que está atrás dele pode sumir: resta o furo.
-    secao.classList.toggle('dentro', l * FATOR * nasce * 0.9 > cobre * 1.1);
+    secao.classList.toggle('perto', perto > 0.5);
+    pedir();
   };
-
-  const seguir = perseguir(0, entrar);
-  // A rolagem para em pixel inteiro: a folga de 0,3% garante que o fim da cena seja alcançado.
+  const seguir = perseguir(0, crescer);
   const lido = () =>
-    limitar(((topo - secao.getBoundingClientRect().top) / curso - inicio) / (0.997 - inicio));
+    limitar(((topo - secao.getBoundingClientRect().top) / Math.max(1, curso) - 0.15) / 0.5);
   let antesY = scrollY;
   const rolar = () => {
-    // Um link do topo pula a cena inteira: sem isso, o túnel passaria por cima do destino.
+    // Um link do topo pula a cena inteira: sem isso, o computador cresceria por cima do destino.
     const pulou = Math.abs(scrollY - antesY) > innerHeight * 1.5;
     antesY = scrollY;
-    if (curso > 40 && !parado()) seguir(lido(), pulou);
+    if (curso > 40) seguir(lido(), pulou);
+    pedir();
   };
   const medir = () => {
-    topo = Math.min(0, innerHeight - cena.offsetHeight);
+    topo = secao.classList.contains('sem3d') ? 0 : Math.min(0, innerHeight - cena.offsetHeight);
     cena.style.setProperty('--topo', `${topo}px`);
     curso = secao.offsetHeight - cena.offsetHeight;
-    inicio = innerWidth > 860 ? 0.5 : 0.12;
     if (curso > 40) seguir(lido(), true);
-    else entrar(0);
+    pedir();
   };
-  addEventListener('scroll', rolar, { passive: true });
-  addEventListener('resize', medir);
-  // Quem volta pelo teclado para um controle já atravessado volta também para a cena.
-  const trazer = () => {
-    if (curso < 40 || lido() <= 0) return;
-    const base = secao.getBoundingClientRect().top + scrollY - topo;
-    scrollTo({ top: base + curso * inicio * 0.96, behavior: 'instant' });
+
+  const ligar = async () => {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'palco3d';
+    canvas.setAttribute('aria-hidden', 'true');
+    try {
+      const { criarCena } = await import('./landing-3d-scene.ts');
+      cena.prepend(canvas);
+      const nova = await criarCena(canvas, !('gpu' in navigator)).catch(async () => {
+        // O adaptador falhou: um canvas novo, porque o primeiro já tem contexto.
+        const outro = canvas.cloneNode() as HTMLCanvasElement;
+        canvas.replaceWith(outro);
+        return criarCena(outro, true);
+      });
+      nova.desenhar(giro, perto, luz, caixaDoPc(), -topo, innerHeight);
+      await nova.pronta();
+      cena3d = nova;
+      foto.style.visibility = 'hidden';
+      secao.classList.add('ao-vivo');
+      medir();
+    } catch {
+      // Sem 3D, a foto continua e a seção volta à altura normal.
+      canvas.remove();
+      secao.classList.add('sem3d');
+      medir();
+    }
   };
-  let espera: AbortController | undefined;
-  secao.addEventListener('focusin', () => {
-    trazer();
-    // A rolagem suave do próprio foco vem depois e pode passar do ponto: confere quando ela para.
-    espera = new AbortController();
-    addEventListener('scrollend', trazer, { once: true, signal: espera.signal });
+
+  if (!parado()) {
+    // O 3D só é baixado quando a seção se aproxima.
+    const io = new IntersectionObserver(
+      ([entrada]) => {
+        if (!entrada!.isIntersecting) return;
+        io.disconnect();
+        void ligar();
+      },
+      { rootMargin: '900px 0px' },
+    );
+    io.observe(secao);
+    addEventListener('scroll', rolar, { passive: true });
+    addEventListener('resize', medir);
+  }
+  // Quem volta pelo teclado para um texto já apagado volta também para a mesa.
+  secao.addEventListener('focusin', (evento) => {
+    if (lido() <= 0 || lente.contains(evento.target as Node)) return;
+    scrollTo({ top: secao.getBoundingClientRect().top + scrollY - topo, behavior: 'instant' });
   });
-  secao.addEventListener('focusout', () => espera?.abort());
-  girar();
+  encaixar();
   medir();
   // Se o módulo não chegar, a tela continua como ilustração.
   void import('./landing-tela.ts').then((modulo) => modulo.montarTela(secao)).catch(() => {});
