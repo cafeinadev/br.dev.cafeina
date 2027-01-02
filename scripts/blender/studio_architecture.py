@@ -695,7 +695,7 @@ def _mark(k, socket, width):
     logo.rotation_euler.x = math.pi / 2
 
 
-def _sockets(k, s):
+def _sockets(k, s, width):
     k.group('Encaixes')
     p = s['painel']
     x, y = s['pilares'][1]
@@ -705,7 +705,7 @@ def _sockets(k, s):
         'Simbolo': (x, y - s['secaoPilar'] / 2, p['z']),
     }
     result = {name: k.put('Encaixe.' + name, loc=pos) for name, pos in positions.items()}
-    _mark(k, result['Simbolo'], s['secaoPilar'] * 0.70)
+    _mark(k, result['Simbolo'], width)
     return result
 
 
@@ -744,18 +744,20 @@ def _horizon(k, s):
     )
 
 
-def build(spec):
-    """Monta em coordenadas globais. Devolve os três encaixes como objetos Empty."""
+def build(spec, *, interior=None):
+    """Monta a estrutura e, no piloto, a marcenaria. Devolve os três encaixes globais."""
     if spec['unidade'] != 'm':
         raise ValueError('A estrutura espera a planta em metros.')
     kit = _Structure()
-    sockets = _sockets(kit, spec)
+    sockets = _sockets(kit, spec, 0.40 if interior else spec['secaoPilar'] * 0.70)
     _structure(kit, spec)
     _ceiling(kit, spec)
     _stairs(kit, spec)
     _cobogo(kit, spec)
     _lounge(kit, spec)
     _horizon(kit, spec)
+    if interior:
+        interior(kit, spec)
     bpy.context.view_layer.update()
     return sockets
 

@@ -4,7 +4,7 @@
 
 O café ocupa o primeiro plano. Atrás do apresentador, a garra branca se recorta contra as telas escuras. O reflexo da ponte no rio ainda aparece pela janela quando as luzes internas já estão acesas. Essa passagem do café à oficina deve funcionar com uma única disposição do mobiliário.
 
-[Estudo dimensional · CS02](CS02.md) · [Pranchas e memorial · CS03](CS03.md) · [Volume e câmeras · CS04](CS04.md)
+[Estudo dimensional · CS02](CS02.md) · [Pranchas e memorial · CS03](CS03.md) · [Volume e câmeras · CS04](CS04.md) · [Piloto e revisão · CS08](CS08.md)
 
 ## Implantação
 
@@ -44,7 +44,7 @@ A [prancha](implantacao.svg) fixa relações de posição. CS02 testará as medi
 
 ## Registro da revisão visual
 
-A comparação do quadro A com os estudos 1 a 3 confirma a sequência janela, café, oficina e mezanino. B estabelece a ligação com o jardim que o corte vertical omite. C conserva a ordem da base, peça e pilar. A composição é coerente em nível conceitual. A validação de escala, visibilidade da garra e espaço para o apresentador depende das três vistas do volume neutro em CS04. A comparação final com o filme cabe a CS08.
+A comparação do quadro A com os estudos 1 a 3 confirma a sequência janela, café, oficina e mezanino. B estabelece a ligação com o jardim que o corte vertical omite. C conserva a ordem da base, peça e pilar. A composição é coerente em nível conceitual. A [CS04](CS04.md) registra a escala, a visibilidade da garra e o espaço para o apresentador no volume neutro. A [CS08](CS08.md) compara as três tomadas do piloto com o filme e os estudos.
 
 Antes de iniciar [CS02](https://github.com/cafeinadev/br.dev.cafeina/issues/282), registre na revisão de CS01 a decisão sobre o recorte de A, a posição do café e as oclusões aceitas acima.
 
