@@ -105,6 +105,31 @@ def manifest(texts):
     return {name: _number(code) for name, code in json.loads(source).items()}
 
 
+def masked(names, ranks, name):
+    """Diz se o objeto cobre o pixel. `ranks` traz pares de identificador e cobertura.
+
+    Um canal vazio guarda identificador zero e cobertura zero, então ausência no manifesto
+    nunca conta como acerto.
+    """
+    if name not in names:
+        return False
+    code = np.float32(names[name])
+    return any(ranks[i] == code and ranks[i + 1] > 0 for i in range(0, len(ranks), 2))
+
+
+def check_mask():
+    """Controle negativo da máscara, com pixels montados à mão."""
+    names = {'caneca': _number('3f800001'), 'mesa': _number('40000001')}
+    cup, table = np.float32(names['caneca']), np.float32(names['mesa'])
+    assert masked(names, [cup, 1, 0, 0], 'caneca')
+    assert masked(names, [table, 0.7, cup, 0.3], 'caneca')
+    assert not masked({}, [0, 0, 0, 0], 'caneca'), 'Manifesto vazio aceito'
+    assert not masked(names, [0, 0, 0, 0], 'ausente'), 'Objeto fora do manifesto aceito'
+    assert not masked(names, [0, 0, 0, 0], 'caneca'), 'Canal vazio aceito'
+    assert not masked(names, [cup, 0, 0, 0], 'caneca'), 'Cobertura zero aceita'
+    assert not masked(names, [table, 1, 0, 0], 'caneca'), 'Outro objeto aceito'
+
+
 def preview(file, out):
     """PNG com os três passes lado a lado. Serve para olhar. Os valores ficam no EXR."""
     channels, _ = read(file)

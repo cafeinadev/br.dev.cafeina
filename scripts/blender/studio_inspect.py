@@ -249,13 +249,15 @@ def passes(scene, file, count=4000):
     normal = np.stack([channels[layer + 'Normal.' + axis] for axis in 'XYZ'], axis=-1)
     ranks = [channels[layer + 'CryptoObject00.' + c] for c in 'rgba']
     names = exr.manifest(texts)
+    exr.check_mask()
+    assert names, 'Cryptomatte sem manifesto'
     height, width = depth.shape
     camera, graph = scene.camera, bpy.context.evaluated_depsgraph_get()
     frame = [camera.matrix_world @ v for v in camera.data.view_frame(scene=scene)]
     eye = camera.matrix_world.translation
     ahead = (camera.matrix_world.to_quaternion() @ Vector((0, 0, -1))).normalized()
     rng, good, seen, misses = Random(12), [0, 0, 0], 0, {}
-    empty = 0
+    empty, absent = 0, set()
     while seen < count:
         x, y = rng.randrange(2, width - 2), rng.randrange(2, height - 2)
         u, v = (x + 0.5) / width, (y + 0.5) / height
@@ -270,10 +272,12 @@ def passes(scene, file, count=4000):
         ok = [
             abs(float(depth[y, x]) - far) <= max(0.02, far * 0.01),
             abs(float(normal[y, x] @ np.array(face))) > 0.9,
-            any(ranks[i][y, x] == np.float32(names.get(obj.name, 0)) for i in (0, 2)),
+            exr.masked(names, [rank[y, x] for rank in ranks], obj.name),
         ]
         for i, right in enumerate(ok):
             good[i] += right
+        if obj.name not in names:
+            absent.add(obj.name)
         if not ok[2]:
             misses[obj.name] = misses.get(obj.name, 0) + 1
     hits = seen - empty
@@ -284,6 +288,7 @@ def passes(scene, file, count=4000):
         'objeto': round(good[2] / hits, 4),
         'objetosNoManifesto': len(names),
         'canais': len(channels),
+        'atingidosSemManifesto': sorted(absent),
         'foraDaMascara': dict(sorted(misses.items(), key=lambda kv: -kv[1])[:5]),
         'bytes': file.stat().st_size,
     }

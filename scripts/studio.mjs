@@ -162,14 +162,15 @@ function main() {
   const recipe = read(file);
   const selection = validate(recipe);
   assert(['CPU', 'METAL'].includes(values.dispositivo), 'Dispositivo inválido');
-  if (values.validar) {
-    console.log('Receita válida.');
-    return;
-  }
+  // Antes de --validar: a receita precisa valer para a ação pedida, não só para o esquema.
   assert(
     action !== 'export' || (recipe.acabamento ?? 'nenhum') === 'nenhum',
     'O acabamento usa materiais procedurais, que não vão para o GLB. Exporte com acabamento nenhum',
   );
+  if (values.validar) {
+    console.log('Receita válida.');
+    return;
+  }
   assert(values.out, 'Informe --out pasta');
   const tools = { node: process.version };
   if (action === 'export') {

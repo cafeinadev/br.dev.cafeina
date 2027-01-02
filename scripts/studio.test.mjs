@@ -147,13 +147,19 @@ test('CS12 · acabamento e máscara de objeto só valem na receita 0.8', () => {
   ])
     assert.throws(() => validate({ ...receita, ...change }), JSON.stringify(change));
   assert.throws(() => validate({ ...bancada, acabamento: 'arquitetonico' }), /0\.8/);
-  const p = spawnSync(
-    process.execPath,
-    ['scripts/studio.mjs', 'export', recipes + 'acabamento.json', '--out', tmpdir()],
-    { encoding: 'utf8', env: { ...process.env, BLENDER: 'ausente' } },
-  );
-  assert.equal(p.status, 1);
-  assert.match(p.stderr, /não vão para o GLB/);
+  const run = (action, ...options) =>
+    spawnSync(
+      process.execPath,
+      ['scripts/studio.mjs', action, recipes + 'acabamento.json', ...options],
+      { encoding: 'utf8', env: { ...process.env, BLENDER: 'ausente' } },
+    );
+  // --validar e a execução recusam a mesma receita pelo mesmo motivo.
+  for (const options of [['--validar'], ['--out', tmpdir()]]) {
+    const p = run('export', ...options);
+    assert.equal(p.status, 1);
+    assert.match(p.stderr, /não vão para o GLB/);
+  }
+  for (const action of ['build', 'render']) assert.equal(run(action, '--validar').status, 0);
 });
 test('CS12 · o catálogo de acabamento é completo e não toca na composição', () => {
   const acabamento = JSON.parse(readFileSync('creative/3d/cafeina-studio/acabamento.json', 'utf8'));
