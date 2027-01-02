@@ -1,0 +1,42 @@
+{
+  "versao": "0.7.0",
+  "unidade": "m",
+  "escala": 1,
+  "origem": "Canto frontal esquerdo do térreo. X direita, Y fundo, Z acima. Posições globais.",
+  "perfis": {
+    "Master": "Acabamento e paisagismo completos",
+    "Web": "Reduz livros, módulos da fachada urbana, folhas e ferragens. Sem exportar a vitrine."
+  },
+  "sazonais": [],
+  "ambientes": {
+    "lounge": { "base": "lounge", "pecas": ["Costura", "Travessa", "Aro", "Livro", "Capa"] },
+    "jardim": { "base": "jardim", "pecas": ["Maranta", "Ceramica"] },
+    "escada": { "base": "escada", "pecas": ["Nariz", "Balizador", "Perfil"] },
+    "fachada": {
+      "base": "entrada",
+      "pecas": ["Porta", "Puxador", "Caixilho", "Brise", "Marquise", "Luz", "Painel", "Soleira"]
+    },
+    "edicao": { "base": "edicao", "pecas": ["Teclado", "Teclas", "Banco", "Friso"] },
+    "audio": {
+      "base": "audio",
+      "pecas": [
+        "Nuvem",
+        "Absorvedor",
+        "Tampo",
+        "Base",
+        "Pedestal",
+        "Microfone",
+        "Grade",
+        "Canal",
+        "Fader",
+        "Banco",
+        "Luz"
+      ]
+    },
+    "biblioteca": { "base": "biblioteca", "pecas": ["Volume", "Dourado", "Luz", "Banco"] },
+    "recife": {
+      "base": "janela",
+      "pecas": ["Cais", "Torre", "Varanda", "Janela", "Guarda", "Poste", "Lampada", "Margem"]
+    }
+  }
+}
