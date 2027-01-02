@@ -3,9 +3,9 @@
   "pipeline": {
     "name": "model-build",
     "script": "scripts/model-build.mjs",
-    "sha256": "c6b6a810bbc6e11cca72bf90dbcce2f80cf6961edcf374dde6bcff35fcc32639"
+    "sha256": "e4183aeb9bb31a46e33720eceb039d0148b216cc5ea3de07629e5cc8816d0869"
   },
-  "generatedAt": "2027-01-01T17:01:48Z",
+  "generatedAt": "2027-01-02T16:08:04Z",
   "tools": {
     "blender": "5.3.1",
     "gltfpack": "1.3.0",
@@ -141,6 +141,123 @@
       "revision": "a0974c888925297b6237ad8349b4ce393b132dc87332592a9db774f0c3d34df1",
       "sha256": "a0974c888925297b6237ad8349b4ce393b132dc87332592a9db774f0c3d34df1",
       "bytes": 3405
+    },
+    {
+      "id": "studio-web",
+      "role": "derivados web do Cafeína Studio: malha, bake e exportação",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/studio_web.py",
+      "revision": "85d12e498e4931d3bd8ba077c00032d27736feb20a8b3cbbd60e7963e6f2bdbc",
+      "sha256": "85d12e498e4931d3bd8ba077c00032d27736feb20a8b3cbbd60e7963e6f2bdbc",
+      "bytes": 28730
+    },
+    {
+      "id": "studio-pilot",
+      "role": "montagem e luz do Cafeína Studio",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/studio_pilot.py",
+      "revision": "7c6e235e48666e596e1754a06c40aad8206b6684d76a21a11337e119d555648b",
+      "sha256": "7c6e235e48666e596e1754a06c40aad8206b6684d76a21a11337e119d555648b",
+      "bytes": 14499
+    },
+    {
+      "id": "studio-architecture",
+      "role": "arquitetura do Cafeína Studio",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/studio_architecture.py",
+      "revision": "e85181752dd72782514d7791813e4b25dfc7ab8c94627b15781d4a718142be77",
+      "sha256": "e85181752dd72782514d7791813e4b25dfc7ab8c94627b15781d4a718142be77",
+      "bytes": 29806
+    },
+    {
+      "id": "studio-backdrop",
+      "role": "cidade e fundo do Cafeína Studio",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/studio_backdrop.py",
+      "revision": "52491e02d6f253c5129218baa3ab768a7657a6aea241a5ece179666938edb9bc",
+      "sha256": "52491e02d6f253c5129218baa3ab768a7657a6aea241a5ece179666938edb9bc",
+      "bytes": 18534
+    },
+    {
+      "id": "studio-volume",
+      "role": "volumes do Cafeína Studio",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/studio_volume.py",
+      "revision": "be3f707d09711f2b4c76e2cfa18225027b65416dc0f4d90ee5a5590391a59710",
+      "sha256": "be3f707d09711f2b4c76e2cfa18225027b65416dc0f4d90ee5a5590391a59710",
+      "bytes": 19026
+    },
+    {
+      "id": "studio-blockout",
+      "role": "implantação do Cafeína Studio",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/studio_blockout.py",
+      "revision": "f0f22b44f915a88df7e832e79118906aa481b20ef8fbe70c43eb4fa476e5827a",
+      "sha256": "f0f22b44f915a88df7e832e79118906aa481b20ef8fbe70c43eb4fa476e5827a",
+      "bytes": 9678
+    },
+    {
+      "id": "studio-coffee",
+      "role": "bancada de café do Cafeína Studio",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/studio_coffee.py",
+      "revision": "c06ff9b4dd37921f16e21e11bede91f52e936da6492ae5ec703749dbd1d6fed0",
+      "sha256": "c06ff9b4dd37921f16e21e11bede91f52e936da6492ae5ec703749dbd1d6fed0",
+      "bytes": 16566
+    },
+    {
+      "id": "studio-workshop",
+      "role": "oficina do Cafeína Studio",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/studio_workshop.py",
+      "revision": "df91c5c82a8ca487c2b90b3c22a75a21305acc749ccbf355f881ee180ca6b9b2",
+      "sha256": "df91c5c82a8ca487c2b90b3c22a75a21305acc749ccbf355f881ee180ca6b9b2",
+      "bytes": 24679
+    },
+    {
+      "id": "studio-workshop-rig",
+      "role": "braço robótico do Cafeína Studio",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/studio_workshop_rig.py",
+      "revision": "ed2d9a2b1d204874ecd8b815fee3dafa9406f38458059ab2a730e176aed36661",
+      "sha256": "ed2d9a2b1d204874ecd8b815fee3dafa9406f38458059ab2a730e176aed36661",
+      "bytes": 4896
+    },
+    {
+      "id": "studio-rooms",
+      "role": "desenvolvimento, lounge e mezanino do Cafeína Studio",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/studio_rooms.py",
+      "revision": "e43ebf888c9f1b59b5d106f7e268f4ed5a01dc0658fb61c1319d8b9f6831fb84",
+      "sha256": "e43ebf888c9f1b59b5d106f7e268f4ed5a01dc0658fb61c1319d8b9f6831fb84",
+      "bytes": 13609
+    },
+    {
+      "id": "studio-characters",
+      "role": "personagens do Cafeína Studio",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/studio_characters.py",
+      "revision": "74bcbf33593433bbf83ff73065b81da11bb1cc3caaf60c7bd8821b8727fb5f3a",
+      "sha256": "74bcbf33593433bbf83ff73065b81da11bb1cc3caaf60c7bd8821b8727fb5f3a",
+      "bytes": 10270
+    },
+    {
+      "id": "studio-presets",
+      "role": "câmeras e presets do Cafeína Studio",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/studio_presets.py",
+      "revision": "c35d6c8799c83c78fa4a9a60067e48f68be1bfc61ae8c4ca6cfb82996d6c4e43",
+      "sha256": "c35d6c8799c83c78fa4a9a60067e48f68be1bfc61ae8c4ca6cfb82996d6c4e43",
+      "bytes": 14387
+    },
+    {
+      "id": "studio-finish",
+      "role": "acabamento do Cafeína Studio",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "source": "scripts/blender/studio_finish.py",
+      "revision": "9d5a4d90c3495838b18aa319056197f14576b51adb0f29eccc638cbf28689b11",
+      "sha256": "9d5a4d90c3495838b18aa319056197f14576b51adb0f29eccc638cbf28689b11",
+      "bytes": 26522
     }
   ],
   "inputs": [
@@ -148,8 +265,43 @@
       "path": "scripts/model-atlas.mjs",
       "license": "projeto Cafeína Dev (código do repositório)",
       "note": "compressão KTX2 dos atlas após meshopt",
-      "bytes": 3710,
-      "sha256": "1f0c0520af299dd019c33332f4e46f4d09079ac994ef92826ed1ffa9bc2fe09f"
+      "bytes": 4099,
+      "sha256": "ea3b4bf94eda8d443e1bbf1d97e2ef350143cd8839dd9c8a3bd8085054b68e17"
+    },
+    {
+      "path": "scripts/model-lods.mjs",
+      "license": "projeto Cafeína Dev (código do repositório)",
+      "note": "níveis de detalhe do Cafeína Studio",
+      "bytes": 4488,
+      "sha256": "5916bfcdd9939647477f8d9fe80beea3350cf4761b4c7b700f63b9f74ad91850"
+    },
+    {
+      "path": "creative/3d/cafeina-studio/web.json",
+      "license": "projeto Cafeína Dev (roteiro da prévia)",
+      "note": "ambientes, câmeras da casa, peças e panorâmica do Cafeína Studio",
+      "bytes": 8261,
+      "sha256": "46cc55e62d4b4065ffd0a16adbf521e6146ff0b428ceab2f3d938a89d7221f9f"
+    },
+    {
+      "path": "creative/3d/cafeina-studio/presets.json",
+      "license": "projeto Cafeína Dev (luz e câmeras)",
+      "note": "câmeras e presets de luz do Cafeína Studio",
+      "bytes": 5493,
+      "sha256": "ccc4a2496f213bbbcb0231833fb927053cf2c3fcb4d80c3929c6e41e8d2f3a1a"
+    },
+    {
+      "path": "creative/3d/cafeina-studio/acabamento.json",
+      "license": "projeto Cafeína Dev (catálogo de acabamento)",
+      "note": "acabamento CS12 do Cafeína Studio",
+      "bytes": 7687,
+      "sha256": "516edeaad4b15b50405af7f0dc338da9bacff44a82dc4d0a0b277691b94301eb"
+    },
+    {
+      "path": "creative/3d/cafeina-studio/cs10/catalogo.json",
+      "license": "projeto Cafeína Dev (catálogo de personagens)",
+      "note": "personagens do Cafeína Studio",
+      "bytes": 715,
+      "sha256": "3927c14dc11d3e1a6a596401f228d1a2895f2a8e0f727d659e760399d8263b7e"
     },
     {
       "path": "public/brand/logos/simbolo-amarelo.svg",
@@ -214,7 +366,8 @@
         "insolacao": 160,
         "redoma": 128,
         "html-vivo": 96,
-        "laje": 128
+        "laje": 128,
+        "cafeina-studio": 64
       },
       "storyboardSamples": 48,
       "bakeSamples": {
@@ -225,7 +378,8 @@
         "predio-oclusao": 160,
         "redoma-oclusao": 256,
         "computador-oclusao": 256,
-        "laje-oclusao": 256
+        "laje-oclusao": 256,
+        "cafeina-studio-luz": 64
       },
       "posterResolution": [
         1280,
@@ -235,7 +389,8 @@
         960,
         540
       ],
-      "viewTransform": "Khronos PBR Neutral"
+      "viewTransform": "Khronos PBR Neutral",
+      "studioViewTransform": "AgX"
     },
     "gltf": {
       "exportFormat": "GLB",
@@ -243,6 +398,13 @@
       "exportApply": true,
       "exportTexcoords": true,
       "exportAnimations": false,
+      "lods": {
+        "cafeina-studio": {
+          "ratio": 0.35,
+          "error": 0.02,
+          "minimum": 400
+        }
+      },
       "gltfpackOptions": {
         "caneca.glb": [
           "-cc"
@@ -280,6 +442,69 @@
           "-kn",
           "-km",
           "-noq"
+        ],
+        "cafeina-studio-casca.glb": [
+          "-cc",
+          "-kn",
+          "-km",
+          "-vt",
+          "14",
+          "-vp",
+          "16"
+        ],
+        "cafeina-studio-cidade.glb": [
+          "-cc",
+          "-kn",
+          "-km",
+          "-vt",
+          "14",
+          "-vp",
+          "16"
+        ],
+        "cafeina-studio-cafe.glb": [
+          "-cc",
+          "-kn",
+          "-km",
+          "-vt",
+          "14",
+          "-vp",
+          "16"
+        ],
+        "cafeina-studio-oficina.glb": [
+          "-cc",
+          "-kn",
+          "-km",
+          "-vt",
+          "14",
+          "-vp",
+          "16"
+        ],
+        "cafeina-studio-desenvolvimento.glb": [
+          "-cc",
+          "-kn",
+          "-km",
+          "-vt",
+          "14",
+          "-vp",
+          "16"
+        ],
+        "cafeina-studio-lounge.glb": [
+          "-cc",
+          "-kn",
+          "-km",
+          "-vt",
+          "14",
+          "-vp",
+          "16"
+        ],
+        "cafeina-studio-mezanino.glb": [
+          "-cc",
+          "-kn",
+          "-km",
+          "-vt",
+          "14",
+          "-vp",
+          "16"
         ]
       }
     },
@@ -320,6 +545,855 @@
         "channels": 4,
         "step": 0.00048828125,
         "rawBytes": 4096012
+      }
+    },
+    {
+      "file": "cafeina-studio-bancada.webp",
+      "kind": "webp",
+      "role": "quadro da câmera bancada do Cafeína Studio",
+      "width": 720,
+      "height": 1280,
+      "bytes": 85080,
+      "sha256": "bb8a067f6bcb5f3cae6db5178c390c6770f7096c2b14f70a8fe27a73fe022e0f",
+      "builtOn": {
+        "node": "v22.24.0",
+        "platform": "linux-x64",
+        "ffmpeg": "6.1.1-3ubuntu5"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "codec": "libwebp",
+        "quality": 82,
+        "alpha": false,
+        "alphaStep": 1
+      }
+    },
+    {
+      "file": "cafeina-studio-braco.webp",
+      "kind": "webp",
+      "role": "quadro da câmera braco do Cafeína Studio",
+      "width": 1280,
+      "height": 720,
+      "bytes": 66490,
+      "sha256": "4f95b8cb01c90a630fe1dd6c235f658f11ac614440a70eaa1649065979437a04",
+      "builtOn": {
+        "node": "v22.24.0",
+        "platform": "linux-x64",
+        "ffmpeg": "6.1.1-3ubuntu5"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "codec": "libwebp",
+        "quality": 82,
+        "alpha": false,
+        "alphaStep": 1
+      }
+    },
+    {
+      "file": "cafeina-studio-cafe.glb",
+      "kind": "glb",
+      "role": "Cafeína Studio: cafe",
+      "bytes": 1111392,
+      "sha256": "44e170fefc842d871299f040b22091c7a8f8373c89983d3608f1249e662dc9e5",
+      "builtOn": {
+        "node": "v22.24.0",
+        "platform": "linux-x64",
+        "ffmpeg": "6.1.1-3ubuntu5"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "gltfpack": [
+          "-cc",
+          "-kn",
+          "-km",
+          "-vt",
+          "14",
+          "-vp",
+          "16"
+        ],
+        "basisu": {
+          "version": "2.50.0",
+          "common": [
+            "-ktx2",
+            "-no_multithreading",
+            "-mipmap"
+          ],
+          "uastc": [
+            "-uastc",
+            "-uastc_rdo_l",
+            "1.5",
+            "-uastc_rdo_m"
+          ],
+          "etc1s": [
+            "-etc1s",
+            "-q",
+            "170"
+          ],
+          "facade": [
+            "-etc1s",
+            "-q",
+            "220",
+            "-comp_level",
+            "3",
+            "-mip_filter",
+            "box",
+            "-mip_fast"
+          ]
+        }
+      },
+      "geometry": {
+        "nodeCount": 35,
+        "nodeNames": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "cafe-bancada",
+          "cafe-bancada-LOD0",
+          "cafe-bancada-LOD1",
+          "cafe-base",
+          "cafe-base-LOD0",
+          "cafe-base-LOD1",
+          "cafe-br01",
+          "cafe-br01-LOD0",
+          "cafe-br01-LOD1",
+          "cafe-caneca",
+          "cafe-caneca-LOD0",
+          "cafe-caneca-LOD1",
+          "cafe-chaleira",
+          "cafe-chaleira-LOD0",
+          "cafe-chaleira-LOD1",
+          "cafe-koar",
+          "cafe-koar-LOD0",
+          "cafe-koar-LOD1",
+          "cafe-vidro",
+          "cafe-vidro-LOD0",
+          "cafe-vidro-LOD1"
+        ],
+        "materials": [
+          "cafe",
+          "reflexo"
+        ],
+        "meshCount": 14,
+        "primitiveCount": 14,
+        "vertices": 61920,
+        "triangles": 70160,
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
+        ],
+        "bounds": {
+          "min": [
+            0.08,
+            0,
+            -14.79
+          ],
+          "max": [
+            5.600048,
+            3.299977,
+            -4
+          ]
+        }
+      }
+    },
+    {
+      "file": "cafeina-studio-casca.glb",
+      "kind": "glb",
+      "role": "Cafeína Studio: casca",
+      "bytes": 1252996,
+      "sha256": "2df245950f48977bc39204bcab98ec17e850e227155cc958672514d6f385d38c",
+      "builtOn": {
+        "node": "v22.24.0",
+        "platform": "linux-x64",
+        "ffmpeg": "6.1.1-3ubuntu5"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "gltfpack": [
+          "-cc",
+          "-kn",
+          "-km",
+          "-vt",
+          "14",
+          "-vp",
+          "16"
+        ],
+        "basisu": {
+          "version": "2.50.0",
+          "common": [
+            "-ktx2",
+            "-no_multithreading",
+            "-mipmap"
+          ],
+          "uastc": [
+            "-uastc",
+            "-uastc_rdo_l",
+            "1.5",
+            "-uastc_rdo_m"
+          ],
+          "etc1s": [
+            "-etc1s",
+            "-q",
+            "170"
+          ],
+          "facade": [
+            "-etc1s",
+            "-q",
+            "220",
+            "-comp_level",
+            "3",
+            "-mip_filter",
+            "box",
+            "-mip_fast"
+          ]
+        }
+      },
+      "geometry": {
+        "nodeCount": 10,
+        "nodeNames": [
+          "",
+          "",
+          "",
+          "",
+          "casca-base",
+          "casca-base-LOD0",
+          "casca-base-LOD1",
+          "casca-vidro",
+          "casca-vidro-LOD0",
+          "casca-vidro-LOD1"
+        ],
+        "materials": [
+          "casca",
+          "reflexo"
+        ],
+        "meshCount": 4,
+        "primitiveCount": 4,
+        "vertices": 27030,
+        "triangles": 17530,
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
+        ],
+        "bounds": {
+          "min": [
+            -0.18,
+            -0.029,
+            -18.003
+          ],
+          "max": [
+            12.119992,
+            6.999916,
+            1.997
+          ]
+        }
+      }
+    },
+    {
+      "file": "cafeina-studio-cidade.glb",
+      "kind": "glb",
+      "role": "Cafeína Studio: cidade",
+      "bytes": 479488,
+      "sha256": "15fed15e8a6d58b366e76a1513ee5a73bc755ba279e9f828ec96b6f24b267d1d",
+      "builtOn": {
+        "node": "v22.24.0",
+        "platform": "linux-x64",
+        "ffmpeg": "6.1.1-3ubuntu5"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "gltfpack": [
+          "-cc",
+          "-kn",
+          "-km",
+          "-vt",
+          "14",
+          "-vp",
+          "16"
+        ],
+        "basisu": {
+          "version": "2.50.0",
+          "common": [
+            "-ktx2",
+            "-no_multithreading",
+            "-mipmap"
+          ],
+          "uastc": [
+            "-uastc",
+            "-uastc_rdo_l",
+            "1.5",
+            "-uastc_rdo_m"
+          ],
+          "etc1s": [
+            "-etc1s",
+            "-q",
+            "170"
+          ],
+          "facade": [
+            "-etc1s",
+            "-q",
+            "220",
+            "-comp_level",
+            "3",
+            "-mip_filter",
+            "box",
+            "-mip_fast"
+          ]
+        }
+      },
+      "geometry": {
+        "nodeCount": 4,
+        "nodeNames": [
+          "",
+          "",
+          "cidade-copas",
+          "cidade-horizonte"
+        ],
+        "materials": [
+          "copas",
+          "horizonte"
+        ],
+        "meshCount": 2,
+        "primitiveCount": 2,
+        "vertices": 102,
+        "triangles": 98,
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
+        ],
+        "bounds": {
+          "min": [
+            -25.996616,
+            -12,
+            -38.169884
+          ],
+          "max": [
+            -1.999988,
+            26.000307,
+            18.029202
+          ]
+        }
+      }
+    },
+    {
+      "file": "cafeina-studio-contracampo.webp",
+      "kind": "webp",
+      "role": "quadro da câmera contracampo do Cafeína Studio",
+      "width": 1280,
+      "height": 720,
+      "bytes": 46746,
+      "sha256": "92b40bfb9f7c37df4c970d21b56a598e7129be2f0fbf0c17424575472c8853e9",
+      "builtOn": {
+        "node": "v22.24.0",
+        "platform": "linux-x64",
+        "ffmpeg": "6.1.1-3ubuntu5"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "codec": "libwebp",
+        "quality": 82,
+        "alpha": false,
+        "alphaStep": 1
+      }
+    },
+    {
+      "file": "cafeina-studio-desenvolvimento.glb",
+      "kind": "glb",
+      "role": "Cafeína Studio: desenvolvimento",
+      "bytes": 856124,
+      "sha256": "9be9ad97ff3d63d74a13d04af910e70783d343f7cff9e37bd8049bf62e447f99",
+      "builtOn": {
+        "node": "v22.24.0",
+        "platform": "linux-x64",
+        "ffmpeg": "6.1.1-3ubuntu5"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "gltfpack": [
+          "-cc",
+          "-kn",
+          "-km",
+          "-vt",
+          "14",
+          "-vp",
+          "16"
+        ],
+        "basisu": {
+          "version": "2.50.0",
+          "common": [
+            "-ktx2",
+            "-no_multithreading",
+            "-mipmap"
+          ],
+          "uastc": [
+            "-uastc",
+            "-uastc_rdo_l",
+            "1.5",
+            "-uastc_rdo_m"
+          ],
+          "etc1s": [
+            "-etc1s",
+            "-q",
+            "170"
+          ],
+          "facade": [
+            "-etc1s",
+            "-q",
+            "220",
+            "-comp_level",
+            "3",
+            "-mip_filter",
+            "box",
+            "-mip_fast"
+          ]
+        }
+      },
+      "geometry": {
+        "nodeCount": 12,
+        "nodeNames": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "desenvolvimento-base",
+          "desenvolvimento-base-LOD0",
+          "desenvolvimento-base-LOD1",
+          "desenvolvimento-mesa",
+          "desenvolvimento-mesa-LOD0",
+          "desenvolvimento-mesa-LOD1",
+          "desenvolvimento-painel"
+        ],
+        "materials": [
+          "desenvolvimento"
+        ],
+        "meshCount": 5,
+        "primitiveCount": 5,
+        "vertices": 60801,
+        "triangles": 50470,
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
+        ],
+        "bounds": {
+          "min": [
+            2.684,
+            0,
+            -17.997
+          ],
+          "max": [
+            12.014314,
+            3.300028,
+            -11.698059
+          ]
+        }
+      }
+    },
+    {
+      "file": "cafeina-studio-geral.webp",
+      "kind": "webp",
+      "role": "quadro da câmera geral do Cafeína Studio",
+      "width": 1280,
+      "height": 720,
+      "bytes": 80454,
+      "sha256": "55fbe8529982a97edff932ef886981dcf4ada374d1e6fa5654c828085812490a",
+      "builtOn": {
+        "node": "v22.24.0",
+        "platform": "linux-x64",
+        "ffmpeg": "6.1.1-3ubuntu5"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "codec": "libwebp",
+        "quality": 82,
+        "alpha": false,
+        "alphaStep": 1
+      }
+    },
+    {
+      "file": "cafeina-studio-lounge.glb",
+      "kind": "glb",
+      "role": "Cafeína Studio: lounge",
+      "bytes": 1623704,
+      "sha256": "b4f8b0084d1a042e14b257a57b9b42bfa4919dc69c928d4ed4f0cce65a25ac06",
+      "builtOn": {
+        "node": "v22.24.0",
+        "platform": "linux-x64",
+        "ffmpeg": "6.1.1-3ubuntu5"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "gltfpack": [
+          "-cc",
+          "-kn",
+          "-km",
+          "-vt",
+          "14",
+          "-vp",
+          "16"
+        ],
+        "basisu": {
+          "version": "2.50.0",
+          "common": [
+            "-ktx2",
+            "-no_multithreading",
+            "-mipmap"
+          ],
+          "uastc": [
+            "-uastc",
+            "-uastc_rdo_l",
+            "1.5",
+            "-uastc_rdo_m"
+          ],
+          "etc1s": [
+            "-etc1s",
+            "-q",
+            "170"
+          ],
+          "facade": [
+            "-etc1s",
+            "-q",
+            "220",
+            "-comp_level",
+            "3",
+            "-mip_filter",
+            "box",
+            "-mip_fast"
+          ]
+        }
+      },
+      "geometry": {
+        "nodeCount": 15,
+        "nodeNames": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "lounge-base",
+          "lounge-base-LOD0",
+          "lounge-base-LOD1",
+          "lounge-cobogo",
+          "lounge-cobogo-LOD0",
+          "lounge-cobogo-LOD1",
+          "lounge-poltrona",
+          "lounge-poltrona-LOD0",
+          "lounge-poltrona-LOD1"
+        ],
+        "materials": [
+          "lounge"
+        ],
+        "meshCount": 6,
+        "primitiveCount": 6,
+        "vertices": 139962,
+        "triangles": 117563,
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
+        ],
+        "bounds": {
+          "min": [
+            8.151858,
+            0,
+            -18.04932
+          ],
+          "max": [
+            12.015188,
+            3.344027,
+            -10
+          ]
+        }
+      }
+    },
+    {
+      "file": "cafeina-studio-lounge.webp",
+      "kind": "webp",
+      "role": "quadro da câmera lounge do Cafeína Studio",
+      "width": 1280,
+      "height": 720,
+      "bytes": 47994,
+      "sha256": "0f7e59fadb6afac784f43adabfb9a4c2efb42ebc6b745f777f62a173b48ba2a6",
+      "builtOn": {
+        "node": "v22.24.0",
+        "platform": "linux-x64",
+        "ffmpeg": "6.1.1-3ubuntu5"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "codec": "libwebp",
+        "quality": 82,
+        "alpha": false,
+        "alphaStep": 1
+      }
+    },
+    {
+      "file": "cafeina-studio-mesa.webp",
+      "kind": "webp",
+      "role": "quadro da câmera mesa do Cafeína Studio",
+      "width": 1280,
+      "height": 720,
+      "bytes": 43002,
+      "sha256": "b73125c9f2f15f8c52930174313cd5d273a6376d1681c06aab4867bb64fff1c8",
+      "builtOn": {
+        "node": "v22.24.0",
+        "platform": "linux-x64",
+        "ffmpeg": "6.1.1-3ubuntu5"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "codec": "libwebp",
+        "quality": 82,
+        "alpha": false,
+        "alphaStep": 1
+      }
+    },
+    {
+      "file": "cafeina-studio-mezanino.glb",
+      "kind": "glb",
+      "role": "Cafeína Studio: mezanino",
+      "bytes": 804988,
+      "sha256": "6cac203db619393dd9cc710c7cd085c0a31df2cf85c9686ac8834d92ee1b2d4d",
+      "builtOn": {
+        "node": "v22.24.0",
+        "platform": "linux-x64",
+        "ffmpeg": "6.1.1-3ubuntu5"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "gltfpack": [
+          "-cc",
+          "-kn",
+          "-km",
+          "-vt",
+          "14",
+          "-vp",
+          "16"
+        ],
+        "basisu": {
+          "version": "2.50.0",
+          "common": [
+            "-ktx2",
+            "-no_multithreading",
+            "-mipmap"
+          ],
+          "uastc": [
+            "-uastc",
+            "-uastc_rdo_l",
+            "1.5",
+            "-uastc_rdo_m"
+          ],
+          "etc1s": [
+            "-etc1s",
+            "-q",
+            "170"
+          ],
+          "facade": [
+            "-etc1s",
+            "-q",
+            "220",
+            "-comp_level",
+            "3",
+            "-mip_filter",
+            "box",
+            "-mip_fast"
+          ]
+        }
+      },
+      "geometry": {
+        "nodeCount": 20,
+        "nodeNames": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "mezanino-audio",
+          "mezanino-audio-LOD0",
+          "mezanino-audio-LOD1",
+          "mezanino-base",
+          "mezanino-base-LOD0",
+          "mezanino-base-LOD1",
+          "mezanino-biblioteca",
+          "mezanino-biblioteca-LOD0",
+          "mezanino-biblioteca-LOD1",
+          "mezanino-edicao",
+          "mezanino-edicao-LOD0",
+          "mezanino-edicao-LOD1"
+        ],
+        "materials": [
+          "mezanino"
+        ],
+        "meshCount": 8,
+        "primitiveCount": 8,
+        "vertices": 38342,
+        "triangles": 29816,
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
+        ],
+        "bounds": {
+          "min": [
+            0.165,
+            3.395,
+            -18
+          ],
+          "max": [
+            11.975,
+            7.000082,
+            -11.831084
+          ]
+        }
+      }
+    },
+    {
+      "file": "cafeina-studio-mezanino.webp",
+      "kind": "webp",
+      "role": "quadro da câmera mezanino do Cafeína Studio",
+      "width": 1280,
+      "height": 720,
+      "bytes": 47666,
+      "sha256": "92aadcf555c0ab6988ab9e46bb4c6f47975886785051304cc702c8285f1b8ef3",
+      "builtOn": {
+        "node": "v22.24.0",
+        "platform": "linux-x64",
+        "ffmpeg": "6.1.1-3ubuntu5"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "codec": "libwebp",
+        "quality": 82,
+        "alpha": false,
+        "alphaStep": 1
+      }
+    },
+    {
+      "file": "cafeina-studio-oficina.glb",
+      "kind": "glb",
+      "role": "Cafeína Studio: oficina",
+      "bytes": 748320,
+      "sha256": "7d652fe3ad0cad4d19d7c5b8e75ed8096ccb095723642841b0fd25fb0755e16b",
+      "builtOn": {
+        "node": "v22.24.0",
+        "platform": "linux-x64",
+        "ffmpeg": "6.1.1-3ubuntu5"
+      },
+      "determinism": "tolerance",
+      "parameters": {
+        "gltfpack": [
+          "-cc",
+          "-kn",
+          "-km",
+          "-vt",
+          "14",
+          "-vp",
+          "16"
+        ],
+        "basisu": {
+          "version": "2.50.0",
+          "common": [
+            "-ktx2",
+            "-no_multithreading",
+            "-mipmap"
+          ],
+          "uastc": [
+            "-uastc",
+            "-uastc_rdo_l",
+            "1.5",
+            "-uastc_rdo_m"
+          ],
+          "etc1s": [
+            "-etc1s",
+            "-q",
+            "170"
+          ],
+          "facade": [
+            "-etc1s",
+            "-q",
+            "220",
+            "-comp_level",
+            "3",
+            "-mip_filter",
+            "box",
+            "-mip_fast"
+          ]
+        }
+      },
+      "geometry": {
+        "nodeCount": 15,
+        "nodeNames": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "oficina-base",
+          "oficina-base-LOD0",
+          "oficina-base-LOD1",
+          "oficina-braco",
+          "oficina-braco-LOD0",
+          "oficina-braco-LOD1",
+          "oficina-maquete",
+          "oficina-maquete-LOD0",
+          "oficina-maquete-LOD1"
+        ],
+        "materials": [
+          "oficina"
+        ],
+        "meshCount": 6,
+        "primitiveCount": 6,
+        "vertices": 42270,
+        "triangles": 40631,
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
+        ],
+        "bounds": {
+          "min": [
+            4.5,
+            0,
+            -9.5
+          ],
+          "max": [
+            7.5,
+            2.11165,
+            -7.999977
+          ]
+        }
       }
     },
     {

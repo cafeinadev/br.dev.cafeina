@@ -4,9 +4,9 @@ Cada seção é a ficha de um agente dedicado. Os critérios vêm das issues no 
 
 ## Progresso da [milestone 16](https://github.com/cafeinadev/br.dev.cafeina/milestone/16)
 
-**8 de 11 ondas concluídas** na [revisão cae8fda](https://github.com/cafeinadev/br.dev.cafeina/commit/cae8fdad910aa290fae98b5c0a3a86b6c4b37f20). A próxima é a **onda 9**, com [CS12 · #293](https://github.com/cafeinadev/br.dev.cafeina/issues/293) liberada para validar o fotorrealismo dos ambientes em Cycles.
+**9 de 11 ondas concluídas** na [revisão 1ecd6f4](https://github.com/cafeinadev/br.dev.cafeina/commit/1ecd6f4). A **onda 10** está em andamento, começando por [CS14 · #295](https://github.com/cafeinadev/br.dev.cafeina/issues/295), a inspeção interativa com Three.js.
 
-O GitHub registra 11 das 16 issues encerradas. A direção de arte da CS01 foi aprovada e integrada. A [#281](https://github.com/cafeinadev/br.dev.cafeina/issues/281) permanece aberta para acompanhar o conjunto até a revisão da CS16.
+O GitHub registra 12 das 16 issues encerradas. A direção de arte da CS01 foi aprovada e integrada. A [#281](https://github.com/cafeinadev/br.dev.cafeina/issues/281) permanece aberta para acompanhar o conjunto até a revisão da CS16.
 
 | Onda | Agentes | Estado | PRs integrados ou dependências pendentes |
 | --- | --- | --- | --- |
@@ -18,9 +18,9 @@ O GitHub registra 11 das 16 issues encerradas. A direção de arte da CS01 foi a
 | [6](#onda-6) | CS08 | Concluída | [#320](https://github.com/cafeinadev/br.dev.cafeina/pull/320) |
 | [7](#onda-7) | CS09, CS10, CS15 | Concluída | [#322](https://github.com/cafeinadev/br.dev.cafeina/pull/322), [#323](https://github.com/cafeinadev/br.dev.cafeina/pull/323), [#321](https://github.com/cafeinadev/br.dev.cafeina/pull/321) |
 | [8](#onda-8) | CS11 | Concluída | [#325](https://github.com/cafeinadev/br.dev.cafeina/pull/325), [#326](https://github.com/cafeinadev/br.dev.cafeina/pull/326) |
-| [9](#onda-9) | CS12 | Liberada | Dependências concluídas |
-| [10](#onda-10) | CS13 (opcional), CS14 | Aguarda CS12 | [#293](https://github.com/cafeinadev/br.dev.cafeina/issues/293) |
-| [11](#onda-11) | CS16 | Aguarda CS12 e CS14 | [#293](https://github.com/cafeinadev/br.dev.cafeina/issues/293), [#295](https://github.com/cafeinadev/br.dev.cafeina/issues/295) |
+| [9](#onda-9) | CS12 | Concluída | [#328](https://github.com/cafeinadev/br.dev.cafeina/pull/328) |
+| [10](#onda-10) | CS13 (opcional), CS14 | Em andamento, pela CS14 | Dependências concluídas |
+| [11](#onda-11) | CS16 | Aguarda CS14 | [#295](https://github.com/cafeinadev/br.dev.cafeina/issues/295) |
 
 Na onda 6, Thiago aprovou o primeiro plano e o fundo revisado do piloto. Na onda 8, o PR #326 corrigiu a alteração da timeline e o acúmulo de animações da chuva. A CS13 permanece opcional para a entrega 1.0.
 
@@ -283,7 +283,7 @@ Permitir a troca de horário e lente mantendo a geometria fixa. Manter a hora az
 
 ## Onda 9
 
-**Estado** · Liberada
+**Estado** · Concluída
 
 ### Agente CS12 · [#293](https://github.com/cafeinadev/br.dev.cafeina/issues/293) · Validar fotorrealismo arquitetônico em Cycles nos ambientes completos
 
@@ -296,16 +296,16 @@ Avaliar L4 em vistas abertas e detalhes. Registrar o custo de um render útil an
 
 #### Critérios de aceite
 
-- [ ] Refinar mapas PBR, veios da madeira, poros de concreto, costuras, espessuras, exposição e microvariação cerâmica. Conferir o emblema com a arte oficial.
-- [ ] Inspecionar a 100% geral, bancada, oficina, lounge e mezanino. Revisar escala, sombras, reflexos, texturas repetidas, ruído, vazamentos de luz e peças flutuantes.
-- [ ] Gerar passes de profundidade, normais e máscaras de objeto. Se houver refinamento no ComfyUI, preservar o render bruto, registrar o grafo e comparar contornos, marca e continuidade.
-- [ ] Guardar localmente imagens de referência, configuração do Cycles, versões, memória e tempos por quadro. Registrar parecer por câmera e pendências visuais.
+- [x] Refinar mapas PBR, veios da madeira, poros de concreto, costuras, espessuras, exposição e microvariação cerâmica. Conferir o emblema com a arte oficial.
+- [x] Inspecionar a 100% geral, bancada, oficina, lounge e mezanino. Revisar escala, sombras, reflexos, texturas repetidas, ruído, vazamentos de luz e peças flutuantes.
+- [x] Gerar passes de profundidade, normais e máscaras de objeto. Se houver refinamento no ComfyUI, preservar o render bruto, registrar o grafo e comparar contornos, marca e continuidade.
+- [x] Guardar localmente imagens de referência, configuração do Cycles, versões, memória e tempos por quadro. Registrar parecer por câmera e pendências visuais.
 
 **Libera** CS13, CS14, CS16
 
 ## Onda 10
 
-**Estado** · Aguarda CS12
+**Estado** · Em andamento, pela CS14
 
 ### Agente CS13 · [#294](https://github.com/cafeinadev/br.dev.cafeina/issues/294) · Testar um plano cinematográfico com ação e câmera em movimento
 
@@ -345,7 +345,7 @@ Preparar a experiência interna a partir de derivados do Blender. Preservar a vi
 
 ## Onda 11
 
-**Estado** · Aguarda CS12 e CS14
+**Estado** · Aguarda CS14
 
 ### Agente CS16 · [#296](https://github.com/cafeinadev/br.dev.cafeina/issues/296) · Comprovar o reuso em uma segunda produção e fechar o plano do Studio
 

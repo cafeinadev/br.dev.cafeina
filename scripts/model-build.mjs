@@ -3,6 +3,8 @@
 //      BLENDER_PYTHON=python3 npm run model:build   (módulo bpy do PyPI, sem interface)
 //      node scripts/model-build.mjs --out <pasta>   (reprodução em ambiente limpo)
 //      node scripts/model-build.mjs --only redoma.glb (só um gerador; as outras saídas ficam como estão)
+//      node scripts/model-build.mjs --only cafeina-studio [--bruto <pasta>] (os sete GLBs e quadros
+//                                   da CS14; --bruto reaproveita uma pasta já gerada pelo studio_web.py)
 //      node scripts/model-build.mjs --manifest-only (só reescreve o manifesto, sem Blender)
 // Gera os .glb da lista JOBS (comprimidos com gltfpack -cc, EXT_meshopt_compression), os pôsteres
 // caneca-poster.webp, estudio-poster.webp, insolacao-poster.webp, redoma-poster.webp,
@@ -24,7 +26,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { atlasModels, packAtlas } from './model-atlas.mjs';
+import { atlasModels, packAtlas, studioModels } from './model-atlas.mjs';
+import { addLods } from './model-lods.mjs';
 import { loadRoutes } from './routes.mjs';
 import {
   describeGlb,
@@ -52,6 +55,7 @@ function argName(name) {
 }
 
 const ONLY = argName('--only');
+const STUDIO_RAW = argValue('--bruto');
 const OUT_DIR = argValue('--out') ?? resolve('apps/lab/media');
 const ROOT = resolve('.');
 const GLTFPACK = resolve('node_modules/.bin/gltfpack');
@@ -76,6 +80,35 @@ const MODELS = [
   ['laje', 'peças da laje pré-moldada', 'scripts/blender/laje.py'],
   ['lab3d', 'materiais, primitivas, bake e luz comuns', 'scripts/blender/lab3d.py'],
   ['web-prep', 'recorte de faces ocultas', 'scripts/blender/web_prep.py'],
+  [
+    'studio-web',
+    'derivados web do Cafeína Studio: malha, bake e exportação',
+    'scripts/blender/studio_web.py',
+  ],
+  ['studio-pilot', 'montagem e luz do Cafeína Studio', 'scripts/blender/studio_pilot.py'],
+  [
+    'studio-architecture',
+    'arquitetura do Cafeína Studio',
+    'scripts/blender/studio_architecture.py',
+  ],
+  ['studio-backdrop', 'cidade e fundo do Cafeína Studio', 'scripts/blender/studio_backdrop.py'],
+  ['studio-volume', 'volumes do Cafeína Studio', 'scripts/blender/studio_volume.py'],
+  ['studio-blockout', 'implantação do Cafeína Studio', 'scripts/blender/studio_blockout.py'],
+  ['studio-coffee', 'bancada de café do Cafeína Studio', 'scripts/blender/studio_coffee.py'],
+  ['studio-workshop', 'oficina do Cafeína Studio', 'scripts/blender/studio_workshop.py'],
+  [
+    'studio-workshop-rig',
+    'braço robótico do Cafeína Studio',
+    'scripts/blender/studio_workshop_rig.py',
+  ],
+  [
+    'studio-rooms',
+    'desenvolvimento, lounge e mezanino do Cafeína Studio',
+    'scripts/blender/studio_rooms.py',
+  ],
+  ['studio-characters', 'personagens do Cafeína Studio', 'scripts/blender/studio_characters.py'],
+  ['studio-presets', 'câmeras e presets do Cafeína Studio', 'scripts/blender/studio_presets.py'],
+  ['studio-finish', 'acabamento do Cafeína Studio', 'scripts/blender/studio_finish.py'],
 ].map(([id, role, source]) => {
   const buffer = readFileSync(join(ROOT, source));
   const sha256 = sha256Buffer(buffer);
@@ -96,6 +129,31 @@ const INPUTS = [
     path: 'scripts/model-atlas.mjs',
     license: 'projeto Cafeína Dev (código do repositório)',
     note: 'compressão KTX2 dos atlas após meshopt',
+  },
+  {
+    path: 'scripts/model-lods.mjs',
+    license: 'projeto Cafeína Dev (código do repositório)',
+    note: 'níveis de detalhe do Cafeína Studio',
+  },
+  {
+    path: 'creative/3d/cafeina-studio/web.json',
+    license: 'projeto Cafeína Dev (roteiro da prévia)',
+    note: 'ambientes, câmeras da casa, peças e panorâmica do Cafeína Studio',
+  },
+  {
+    path: 'creative/3d/cafeina-studio/presets.json',
+    license: 'projeto Cafeína Dev (luz e câmeras)',
+    note: 'câmeras e presets de luz do Cafeína Studio',
+  },
+  {
+    path: 'creative/3d/cafeina-studio/acabamento.json',
+    license: 'projeto Cafeína Dev (catálogo de acabamento)',
+    note: 'acabamento CS12 do Cafeína Studio',
+  },
+  {
+    path: 'creative/3d/cafeina-studio/cs10/catalogo.json',
+    license: 'projeto Cafeína Dev (catálogo de personagens)',
+    note: 'personagens do Cafeína Studio',
   },
   {
     path: 'public/brand/logos/simbolo-amarelo.svg',
@@ -141,6 +199,13 @@ const INPUTS = [
   };
 });
 
+const STUDIO = 'cafeina-studio';
+const STUDIO_LODS = { ratio: 0.35, error: 0.02, minimum: 400 };
+const STUDIO_SAMPLES = 64;
+const STUDIO_CAMERAS = Object.keys(
+  JSON.parse(readFileSync(join(ROOT, 'creative/3d/cafeina-studio/web.json'), 'utf8')).cameras,
+);
+
 // O hash exato é conferido onde a saída se repete byte a byte. As cenas com cor, luz ou oclusão
 // assadas em atlas passam por mais etapas (bake, web_prep, WebP dentro do GLB, gltfpack -kn): os
 // bytes podem mudar entre execuções, mas a geometria não. Por isso elas usam a tolerância
@@ -157,6 +222,8 @@ const TOLERANCE_OUTPUTS = new Set([
   'html-vivo-poster.webp',
   'laje.glb',
   'laje-poster.webp',
+  ...studioModels,
+  ...STUDIO_CAMERAS.map((camera) => `cafeina-studio-${camera}.webp`),
 ]);
 
 const work = MANIFEST_ONLY ? '' : mkdtempSync(join(tmpdir(), 'cafeina-model-'));
@@ -231,16 +298,36 @@ const JOBS = [
     options: ['-cc', '-kn', '-km', '-noq'],
     role: 'peças da laje pré-moldada',
   },
+  // Cafeína Studio (CS14): um script gera os sete. O primeiro da lista carrega o script.
+  // -vt 14 guarda a UV em 14 bits: o atlas da casca tem 3072 px. -vp 16 guarda a posição em 16: com
+  // os 14 do padrão, as telas do painel caíam no mesmo plano da moldura e piscavam.
+  ...studioModels.map((file, index) => ({
+    file,
+    group: STUDIO,
+    script: index === 0 && !STUDIO_RAW ? 'scripts/blender/studio_web.py' : null,
+    args: [raw(STUDIO), '--amostras', String(STUDIO_SAMPLES)],
+    input: join(STUDIO_RAW ?? raw(STUDIO), file.slice(STUDIO.length + 1)),
+    lods: STUDIO_LODS,
+    options: ['-cc', '-kn', '-km', '-vt', '14', '-vp', '16'],
+    role: `Cafeína Studio: ${file.slice(STUDIO.length + 1, -4)}`,
+  })),
 ];
 const FIELDS = [
   { file: 'cafe-formas.sdf', job: 'redoma.glb', role: 'campos de distância do café' },
 ];
 // O estúdio importa a caneca bruta, então os dois só saem do pipeline inteiro.
-const SOLO = JOBS.map(({ file }) => file).filter((file) => !/^(caneca|estudio)\.glb$/.test(file));
+const SOLO = [
+  ...new Set(
+    JOBS.map(({ file, group }) => group ?? file).filter(
+      (name) => !/^(caneca|estudio)\.glb$/.test(name),
+    ),
+  ),
+];
+if (STUDIO_RAW && ONLY !== STUDIO) throw new Error(`--bruto só vale com --only ${STUDIO}.`);
 if (process.argv.includes('--only') && !SOLO.includes(ONLY)) {
   throw new Error(`--only aceita: ${SOLO.join(', ')}.`);
 }
-const ACTIVE = JOBS.filter(({ file }) => !ONLY || file === ONLY);
+const ACTIVE = JOBS.filter(({ file, group }) => !ONLY || (group ?? file) === ONLY);
 const run = (cmd, args, options = {}) =>
   execFileSync(cmd, args, { stdio: ['ignore', 'inherit', 'inherit'], ...options });
 const capture = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8' });
@@ -282,22 +369,31 @@ if (MANIFEST_ONLY) {
 } else
   try {
     for (const { script, args } of ACTIVE) {
+      if (!script) continue;
       if (process.env.BLENDER_PYTHON) run(process.env.BLENDER_PYTHON, [resolve(script), ...args]);
       else run(process.env.BLENDER || 'blender', ['-b', '-P', resolve(script), '--', ...args]);
     }
 
     mkdirSync(OUT_DIR, { recursive: true });
-    const gltfOutputs = ACTIVE.map(({ file, role, options }) => {
+    const gltfOutputs = [];
+    for (const { file, role, options, lods, input = raw(file) } of ACTIVE) {
       const path = join(OUT_DIR, file);
       const atlas = atlasModels.includes(file);
       const packed = atlas ? raw('meshopt.glb') : path;
-      run(GLTFPACK, ['-i', raw(file), '-o', packed, ...options]);
+      let source = input;
+      if (lods) {
+        source = raw('lods.glb');
+        writeFileSync(source, (await addLods(readFileSync(input), lods)).glb);
+      }
+      run(GLTFPACK, ['-i', source, '-o', packed, ...options]);
       if (atlas) {
-        const glb = packAtlas(readFileSync(packed), work, LOCK.tools.basisu);
+        const glb = packAtlas(readFileSync(packed), work, LOCK.tools.basisu, {
+          fine: studioModels.includes(file),
+        });
         writeFileSync(path, glb);
       }
-      return { file, role, options, path };
-    });
+      gltfOutputs.push({ file, role, options, path });
+    }
 
     const webpOutputs = [];
     const toWebp = (
@@ -353,6 +449,13 @@ if (MANIFEST_ONLY) {
       if (existsSync(raw(`${id}.png`))) toWebp(raw(`${id}.png`), `${id}.webp`, settings);
       else if (!ONLY) throw new Error(`Pôster ausente: ${id}.png`);
     }
+    if (!ONLY || ONLY === STUDIO)
+      for (const camera of STUDIO_CAMERAS)
+        toWebp(
+          join(STUDIO_RAW ?? raw(STUDIO), `quadro-${camera}.png`),
+          `cafeina-studio-${camera}.webp`,
+          { role: `quadro da câmera ${camera} do Cafeína Studio` },
+        );
     const frames = (ONLY ? [] : readdirSync(storyboard))
       .filter((file) => file.endsWith('.png'))
       .sort();
@@ -513,6 +616,7 @@ function buildManifest(tools, gltfOutputs, webpOutputs, fieldOutputs) {
           redoma: 128,
           'html-vivo': 96,
           laje: 128,
+          'cafeina-studio': STUDIO_SAMPLES,
         },
         storyboardSamples: 48,
         // Texturas assadas: amostras por passada.
@@ -525,10 +629,13 @@ function buildManifest(tools, gltfOutputs, webpOutputs, fieldOutputs) {
           'redoma-oclusao': 256,
           'computador-oclusao': 256,
           'laje-oclusao': 256,
+          'cafeina-studio-luz': STUDIO_SAMPLES,
         },
         posterResolution: [1280, 720],
         storyboardResolution: [960, 540],
         viewTransform: 'Khronos PBR Neutral',
+        // O atlas do Cafeína Studio já traz a imagem revelada pelo preset (presets.json).
+        studioViewTransform: 'AgX',
       },
       gltf: {
         exportFormat: 'GLB',
@@ -536,6 +643,7 @@ function buildManifest(tools, gltfOutputs, webpOutputs, fieldOutputs) {
         exportApply: true,
         exportTexcoords: true,
         exportAnimations: false,
+        lods: { [STUDIO]: STUDIO_LODS },
         gltfpackOptions: Object.fromEntries(JOBS.map(({ file, options }) => [file, options])),
       },
       webp: {

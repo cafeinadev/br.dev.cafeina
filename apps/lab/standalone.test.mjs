@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
@@ -59,4 +59,30 @@ test('Lab independente serve todos os estúdios e links na raiz', async (t) => {
     }
   }
   assert.deepEqual(errors, []);
+});
+
+test('a prévia interna não chega ao pacote publicado do Lab', () => {
+  const root = resolve(import.meta.dirname, '../..');
+  const dist = resolve(root, 'dist/creative-lab');
+  const { internal } = loadRoutes(root);
+  const files = readdirSync(dist, { recursive: true }).filter((file) =>
+    statSync(resolve(dist, file)).isFile(),
+  );
+  assert.ok(files.includes('index.html') && files.some((file) => file.endsWith('.glb')));
+  for (const { path } of internal) {
+    const slug = path.replaceAll('/', '');
+    assert.deepEqual(
+      files.filter((file) => file.includes(slug)),
+      [],
+    );
+    // Nem link, menu, paleta, prefetch, sitemap ou registry citam a rota. O nome da skill
+    // cafeina-studio-scaffold, que o registry lista, não conta.
+    const mention = new RegExp(`${slug}(?!-scaffold)`);
+    const cited = files.filter(
+      (file) =>
+        /\.(html|js|css|json|xml|txt)$/.test(file) &&
+        mention.test(readFileSync(resolve(dist, file), 'utf8')),
+    );
+    assert.deepEqual(cited, []);
+  }
 });

@@ -197,6 +197,51 @@ test('as URLs servidas precisam responder 200 com HTML, sem redirecionar', async
   );
 });
 
+test('rota interna exige true, motivo, app montado em prefixo e nunca é a raiz', () => {
+  const change = (edit, app = 'creative-lab', index = 1) => {
+    const data = clone();
+    Object.assign(data.apps[app].routes[index], edit);
+    return validateManifest(data).join('\n');
+  };
+  assert.equal(change({ internal: true, note: 'prévia' }), '');
+  assert.match(change({ internal: false, note: 'prévia' }), /internal só aceita true/);
+  assert.match(change({ internal: true }), /precisa de note/);
+  assert.match(change({ internal: true, note: 'x' }, 'creative-lab', 0), /raiz não pode ser/);
+  assert.match(change({ internal: true, note: 'x' }, 'landing', 0), /app com integrationPath/);
+});
+
+test('rota interna só entra na montagem de integração', () => {
+  const data = clone();
+  Object.assign(data.apps['creative-lab'].routes[1], { internal: true, note: 'prévia' });
+  const { path } = data.apps['creative-lab'].routes[1];
+  const manifest = normalizeManifest(data);
+  for (const list of [manifest.routes, manifest.integration, manifest.apps['creative-lab'].routes])
+    assert.ok(!list.some((route) => route.app === 'creative-lab' && route.path === path));
+  assert.ok(manifest.internal.some((route) => route.path === path));
+  assert.ok(manifest.assembly.some((route) => route.integrationPath === `/lab${path}`));
+});
+
+test('a auditoria recusa página e arquivos de prévia interna num build publicado', () => {
+  const base = fixture('previa');
+  const data = JSON.parse(readFileSync(join(base, 'routes.json'), 'utf8'));
+  Object.assign(data.apps['design-system'].routes[1], { internal: true, note: 'prévia' });
+  const { path } = data.apps['design-system'].routes[1];
+  const slug = path.replaceAll('/', '');
+  write(base, 'routes.json', JSON.stringify(data));
+  const origin = data.apps['design-system'].origin;
+  write(base, 'dist/design-system/sitemap.xml', sitemapXml([`${origin}/`]));
+  write(base, `dist/design-system/assets/${slug}-scene-Ab12.js`, '');
+  assert.deepEqual(auditRoutes(base).errors, [
+    `dist/design-system/: sobram ${path}`,
+    `dist/design-system: assets/${slug}-scene-Ab12.js é da prévia interna ${path}`,
+    `dist/design-system: ${slug} é da prévia interna ${path}`,
+    `dist/design-system: ${slug}/index.html é da prévia interna ${path}`,
+  ]);
+  rmSync(join(base, `dist/design-system/${slug}`), { recursive: true });
+  rmSync(join(base, `dist/design-system/assets`), { recursive: true });
+  assert.deepEqual(auditRoutes(base).errors, []);
+});
+
 // Em ordem alfabética, dois PRs paralelos raramente inserem na mesma linha. No fim da lista, sempre.
 test('as listas de bundles que crescem a cada entrega ficam em ordem alfabética e sem repetição', () => {
   const { forbiddenInitialModules, scene3d, workers } = real.bundles;

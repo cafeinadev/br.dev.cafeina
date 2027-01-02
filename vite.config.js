@@ -24,7 +24,7 @@ const appRoot = resolve(root, isLanding || isLab ? site.source : 'apps');
 const pages = new Map(
   isLanding || isLab
     ? site.routes.map((route) => [route.entry, route.entry])
-    : (isDesign ? site.routes : manifest.integration).map((route) => [
+    : (isDesign ? site.routes : manifest.assembly).map((route) => [
         route.integrationEntry,
         route.file.slice('apps/'.length),
       ]),

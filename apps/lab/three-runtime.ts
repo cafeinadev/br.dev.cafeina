@@ -82,6 +82,7 @@ export async function loadGltf(
   url: string,
   /** Só para modelos com atlas KTX2: o formato da textura depende da GPU deste renderer. */
   renderer?: Promise<WebGPURenderer>,
+  shared?: KTX2Loader,
 ): Promise<GLTF> {
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
@@ -92,12 +93,17 @@ export async function loadGltf(
     new FileLoader().setResponseType('arraybuffer').loadAsync(url),
     renderer,
   ]);
-  const ktx = new KTX2Loader().setWorkerLimit(2).detectSupport(ready);
+  const ktx = shared ?? textureLoader(ready);
   try {
     return await loader.setKTX2Loader(ktx).parseAsync(model as ArrayBuffer, '');
   } finally {
-    ktx.dispose();
+    if (!shared) ktx.dispose();
   }
+}
+
+/** Transcoder de KTX2. Quem carrega vários modelos cria um só, passa ao loadGltf e descarta no fim. */
+export function textureLoader(renderer: WebGPURenderer): KTX2Loader {
+  return new KTX2Loader().setWorkerLimit(2).detectSupport(renderer);
 }
 
 /** Ilumina a cena com o estúdio de softboxes pré-filtrado (PMREM); devolve o gerador para descarte. */

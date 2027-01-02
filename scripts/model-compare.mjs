@@ -1,11 +1,12 @@
 // model:compare — coloca o render do Blender e a cena ao vivo lado a lado, com a mesma câmera e a
 // mesma luz, para conferir se o navegador entrega o que foi modelado.
-// Uso: npm run build:creative-lab && npm run model:compare [-- --out <pasta>]
+// Uso: npm run build:creative-lab && npm run model:compare [-- --out <pasta>] [--so <cena>,<cena>]
+// As câmeras do Cafeína Studio são prévia interna e vêm de dist/integration (npm run build:integration).
 // Para cada cena grava <cena>.png (Blender, navegador e diferença ampliada 4×) em
 // dist/model-compare/ e imprime a diferença média por canal. Com --baseline <pasta> também valida a mudança entre quadros.
 import { execFileSync } from 'node:child_process';
 import { compareRgba, loadLock } from './provenance.mjs';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
@@ -15,7 +16,10 @@ const OUT = resolve(outIndex > 0 ? process.argv[outIndex + 1] : 'dist/model-comp
 const baselineIndex = process.argv.indexOf('--baseline');
 const baseline = baselineIndex > 0 && resolve(process.argv[baselineIndex + 1]);
 if (baseline === OUT) throw new Error('Escolha pastas diferentes para --baseline e --out.');
+const onlyIndex = process.argv.indexOf('--so');
+const chosen = onlyIndex > 0 && process.argv[onlyIndex + 1].split(',');
 const SIZE = { width: 1280, height: 720 };
+const { cameras } = JSON.parse(readFileSync('creative/3d/cafeina-studio/web.json', 'utf8'));
 
 const SCENES = [
   {
@@ -31,11 +35,21 @@ const SCENES = [
     open: true,
   },
   { id: 'predio', path: '/real-estate/#estudo-de-luz', stage: '[data-sun-stage]' },
+  ...Object.keys(cameras).map((camera) => ({
+    id: `cafeina-studio-${camera}`,
+    app: 'integration',
+    path: '/lab/cafeina-studio/',
+    stage: '#cst-stage',
+    open: '#cst-open',
+    before: `[name="cst-camera"][value="${camera}"]`,
+    size: camera === 'bancada' ? { width: 720, height: 1280 } : SIZE,
+  })),
 ];
 
 async function compare(browser, origin, scene) {
+  const size = scene.size ?? SIZE;
   const page = await browser.newPage({
-    viewport: { width: 1440, height: 900 },
+    viewport: { width: 1440, height: Math.max(900, size.height) },
     reducedMotion: 'reduce',
   });
   // Sem placa de vídeo as cenas baixam a resolução; a comparação quer sempre a qualidade cheia.
@@ -58,8 +72,12 @@ async function compare(browser, origin, scene) {
       borderRadius: '0',
       zIndex: '9999',
     });
-  }, SIZE);
-  const clip = { x: 0, y: 0, ...SIZE };
+  }, size);
+  const clip = { x: 0, y: 0, ...size };
+  if (scene.before) {
+    await page.locator(scene.before).waitFor({ state: 'visible' });
+    await page.locator(scene.before).evaluate((input) => input.click());
+  }
   await page.waitForFunction((selector) => {
     const image = document.querySelector(`${selector} img`);
     image.loading = 'eager';
@@ -76,7 +94,9 @@ async function compare(browser, origin, scene) {
   await only('IMG');
   const poster = await page.screenshot({ clip });
   if (scene.open)
-    await page.locator(scene.stage.replace(/stage$/, 'load')).evaluate((b) => b.click());
+    await page
+      .locator(scene.open === true ? scene.stage.replace(/stage$/, 'load') : scene.open)
+      .evaluate((b) => b.click());
   await page.waitForFunction(
     (selector) => /WebG/.test(document.querySelector(selector).dataset.backend ?? ''),
     scene.stage,
@@ -112,7 +132,7 @@ async function compare(browser, origin, scene) {
       ctx.putImageData(diff, width * 2, 0);
       return { png: canvas.toDataURL('image/png').split(',')[1], mean: sum / (width * height * 3) };
     },
-    [poster.toString('base64'), live.toString('base64'), SIZE],
+    [poster.toString('base64'), live.toString('base64'), size],
   );
   const file = join(OUT, `${scene.id}.png`);
   writeFileSync(file, Buffer.from(result.png, 'base64'));
@@ -130,14 +150,14 @@ async function compare(browser, origin, scene) {
           '-i',
           path,
           '-vf',
-          `crop=${SIZE.width}:${SIZE.height}:${SIZE.width}:0`,
+          `crop=${size.width}:${size.height}:${size.width}:0`,
           '-f',
           'rawvideo',
           '-pix_fmt',
           'rgba',
           '-',
         ],
-        { maxBuffer: SIZE.width * SIZE.height * 4 },
+        { maxBuffer: size.width * size.height * 4 },
       );
     const delta = compareRgba(
       frame(join(baseline, `${scene.id}.png`)),
@@ -151,18 +171,26 @@ async function compare(browser, origin, scene) {
 }
 
 mkdirSync(OUT, { recursive: true });
-process.env.APP = 'creative-lab';
-const server = await preview({
-  configFile: resolve('vite.config.js'),
-  root: resolve('apps/lab'),
-  preview: { port: 4599, host: '127.0.0.1' },
-});
+const scenes = SCENES.filter(({ id }) => !chosen || chosen.includes(id));
+if (!scenes.length) throw new Error(`--so aceita: ${SCENES.map(({ id }) => id).join(', ')}.`);
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 try {
-  for (const scene of SCENES) {
-    console.log(await compare(browser, server.resolvedUrls.local[0].replace(/\/$/, ''), scene));
+  for (const app of ['creative-lab', 'integration']) {
+    const batch = scenes.filter((scene) => (scene.app ?? 'creative-lab') === app);
+    if (!batch.length) continue;
+    process.env.APP = app;
+    const server = await preview({
+      configFile: resolve('vite.config.js'),
+      root: resolve(app === 'integration' ? 'apps' : 'apps/lab'),
+      preview: { port: 4599, host: '127.0.0.1' },
+    });
+    const origin = server.resolvedUrls.local[0].replace(/\/$/, '');
+    try {
+      for (const scene of batch) console.log(await compare(browser, origin, scene));
+    } finally {
+      await server.close();
+    }
   }
 } finally {
   await browser.close();
-  await server.close();
 }

@@ -61,7 +61,12 @@ const MISSING = -1;
 const SITE_ORIGIN = manifest.apps['creative-lab'].origin;
 const OPENAPI_URL = `${SITE_ORIGIN}/openapi.json`;
 
-const ROUTES = new Set(manifest.apps['creative-lab'].routes.map((route) => route.path));
+// Rotas internas (prévias) não são publicadas, então o site não conta visitas delas.
+const ROUTES = new Set(
+  manifest.apps['creative-lab'].routes
+    .filter((route) => !('internal' in route))
+    .map((route) => route.path),
+);
 const VIEWPORTS = ['mobile', 'desktop'];
 const INP_STATUS = ['measured', 'below-threshold', 'no-input', 'unsupported'];
 const BACKENDS = ['none', 'WebGPU', 'WebGL2', 'software', 'poster'];
