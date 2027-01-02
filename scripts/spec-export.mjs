@@ -28,7 +28,7 @@ export function buildSpecBlock(root = ROOT) {
     raw: landingRoute.htmlCss.rawBytes,
     gzip: landingRoute.htmlCss.gzipBytes,
   };
-  const { scene3d, modelBytes, scrollScene, turntable } = manifest.bundles;
+  const { scene3d, modelBytes, scrollScene } = manifest.bundles;
   // Sub-rotas do Lab com teto de JS inicial abaixo do comum (hoje só /lab/showcase/).
   const tighter = manifest.apps['creative-lab'].routes.filter(
     (route) =>
@@ -66,7 +66,7 @@ export function buildSpecBlock(root = ROOT) {
     '- **Proibidos no JS inicial de qualquer rota:** os módulos de `bundles.forbiddenInitialModules`, no [`routes.json`](routes.json).',
     `- **Foto:** até ${kib(MAX_PHOTO_BYTES)}, também na landing.`,
     `- **Cenas da landing por rolagem (abertura e laje):** ${scrollScene.frames} quadros e até ${kb(scrollScene.totalBytes)} por sequência. Da abertura, só o formato da tela é baixado, e a laje só vem quando a seção se aproxima.`,
-    `- **Computador da landing em 360°:** ${turntable.frames} quadros e até ${kb(turntable.totalBytes)}, baixados quando a seção se aproxima.`,
+    '- **Computador 3D da landing:** os modelos `computador.glb` e `caneca.glb` do Lab e o Three.js, baixados só quando a seção se aproxima.',
     `- **Vídeo:** até ${kib(MAX_VIDEO_BYTES)}.`,
     `- **SVG:** até ${kib(MAX_SVG_BYTES)}.`,
     `- **Modelo \`.glb\`:** até ${kib(modelBytes)}.`,

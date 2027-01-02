@@ -25,7 +25,6 @@ const {
   sceneSets,
   optInVendorPrefixes,
   scrollScene,
-  turntable,
 } = manifest.bundles;
 const FORBIDDEN_INITIAL_MODULES = manifest.bundles.forbiddenInitialModules;
 const labHub = manifest.integration.find(
@@ -345,13 +344,20 @@ if (landingRaw > LANDING_BUDGET.maxRaw || landingGzip > LANDING_BUDGET.maxGzip) 
 const landingAssetsDir = resolve(LANDING_ROOT, 'assets');
 if (existsSync(landingAssetsDir)) {
   const initialLandingJs = new Set(landingJs.map((href) => href.replace(/^\//, '')));
-  const landingForbiddenVendors = ['three-runtime', 'rive-runtime', 'gsap'];
+  const landingForbiddenVendors = ['rive-runtime', 'gsap'];
   for (const file of readdirSync(landingAssetsDir)) {
     const fullPath = join(landingAssetsDir, file);
     if (!statSync(fullPath).isFile()) continue;
-    if (/\.(wasm|glb|sdf)$/i.test(file)) {
-      console.error(`Asset proibido na landing (WASM/GLB/SDF): ${file}.`);
+    if (/\.(wasm|sdf)$/i.test(file)) {
+      console.error(`Asset proibido na landing (WASM/SDF): ${file}.`);
       process.exit(1);
+    }
+    // Decisão do Thiago em 02/01/2027: o computador da landing é 3D ao vivo, sob demanda.
+    if (/\.glb$/i.test(file)) {
+      if (!/^(computador|caneca)-/.test(file) || statSync(fullPath).size > modelBytes) {
+        console.error(`Modelo não previsto na landing, ou acima do teto: ${file}.`);
+        process.exit(1);
+      }
     }
     if (file.endsWith('.js')) {
       const forbiddenVendor = landingForbiddenVendors.find((name) =>
@@ -361,7 +367,19 @@ if (existsSync(landingAssetsDir)) {
         console.error(`Runtime proibido na landing (${forbiddenVendor}): ${file}.`);
         process.exit(1);
       }
-      if (!initialLandingJs.has(`assets/${file}`)) {
+      const isThree = file.startsWith(threeRuntime.chunkPrefix);
+      if (isThree) {
+        const buf = readFileSync(fullPath);
+        if (
+          initialLandingJs.has(`assets/${file}`) ||
+          buf.length > threeRuntime.rawBytes ||
+          gzipSync(buf).length > threeRuntime.gzipBytes
+        ) {
+          console.error(`Three.js da landing fora do limite ou no JS inicial: ${file}.`);
+          process.exit(1);
+        }
+      }
+      if (!isThree && !initialLandingJs.has(`assets/${file}`)) {
         const buf = readFileSync(fullPath);
         const rawBytes = buf.length;
         const gzipBytes = gzipSync(buf).length;
@@ -379,11 +397,7 @@ if (existsSync(landingAssetsDir)) {
 // Cenas por rolagem: a abertura tem duas sequências (o visitante baixa só a do formato da tela) e a
 // laje tem uma, baixada quando a seção se aproxima.
 const sceneLines = [];
-const sequences = [
-  ...scrollScene.folders.map((folder) => ({ ...scrollScene, folder })),
-  // Giro do computador: uma volta completa.
-  turntable,
-];
+const sequences = [...scrollScene.folders.map((folder) => ({ ...scrollScene, folder }))];
 for (const { folder, frames: count, totalBytes } of sequences) {
   const frames = readdirSync(resolve(folder)).filter((name) => /\.(webp|avif)$/.test(name));
   const sizes = frames.map((name) => statSync(resolve(folder, name)).size);

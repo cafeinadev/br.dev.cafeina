@@ -442,3 +442,23 @@
 .economia .vivo * {
   transition: none !important;
 }
+
+/* Tela de tubo: linhas, cantos e um leve desvio de cor por cima da página. */
+.tela .site {
+  border-radius: 26px;
+  text-shadow:
+    1.5px 0 #ff2a2a40,
+    -1.5px 0 #2ad4ff40;
+
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    border-radius: inherit;
+    background:
+      repeating-linear-gradient(#0000 0 3px, #17181417 3px 6px),
+      radial-gradient(farthest-side at 50% 50%, #0000 72%, #17181466 118%);
+    pointer-events: none;
+  }
+}

@@ -272,6 +272,14 @@ export default defineConfig({
     },
     rolldownOptions: {
       input: [...pages.values()].map((entry) => resolve(appRoot, entry)),
+      // Na landing, o Three.js fica num chunk próprio, com o teto do Lab, separado da cena.
+      ...(isLanding && {
+        output: {
+          codeSplitting: {
+            groups: [{ name: 'three-runtime', test: /node_modules[\\/]three[\\/]|three-runtime/ }],
+          },
+        },
+      }),
     },
   },
 });

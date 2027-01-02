@@ -155,15 +155,15 @@ crossorigin
 <section class="tela" id="tela" aria-labelledby="tela-titulo">
 <div class="cena">
 <h2 id="tela-titulo">Aí coloco funcionando na tela.</h2>
-<p class="lead">Escolha o que você vende e use o site como o seu cliente usaria.</p>
+<p class="lead">Escolha e use o site como o seu cliente usaria.</p>
 <div class="teste">
 <div class="nome"><label for="nome">Nome da sua empresa</label>
 <input type="text" id="nome" maxlength="22" placeholder="Ex.: Lajes Boa Vista" autocomplete="organization" /></div>
-<fieldset><legend>O que você vende</legend>
-<label><input type="radio" name="ramo" value="obra" checked /><span>Obra</span></label>
-<label><input type="radio" name="ramo" value="imovel" /><span>Imóvel</span></label>
-<label><input type="radio" name="ramo" value="loja" /><span>Produto</span></label>
-<label><input type="radio" name="ramo" value="servico" /><span>Serviço</span></label>
+<fieldset><legend>O que o seu cliente vai fazer no site?</legend>
+<label><input type="radio" name="ramo" value="loja" /><span>Comprar</span></label>
+<label><input type="radio" name="ramo" value="servico" /><span>Agendar</span></label>
+<label><input type="radio" name="ramo" value="obra" checked /><span>Orçar</span></label>
+<label><input type="radio" name="ramo" value="imovel" /><span>Visitar</span></label>
 </fieldset>
 <div class="girar so-js"><label for="giro">Gire o computador</label><input type="range" id="giro" min="-180" max="180" step="5" value="0" /></div>
 </div>
@@ -192,18 +192,6 @@ crossorigin
 </ul>
 </section>
 
-<section class="preco" id="preco" aria-labelledby="preco-titulo">
-<h2 id="preco-titulo">Quanto custa.</h2>
-<div class="opcoes">
-<article><h3>Landing page</h3>
-<dl><div><dt>Preço</dt><dd><small>a partir de</small> <b>R$ 3.200</b></dd></div><div><dt>Prazo</dt><dd>5 dias úteis</dd></div><div><dt>Inclui</dt><dd>Desenho, imagens e código.</dd></div></dl>
-<a class="pedir" data-whatsapp data-opcao="a landing page" href="https://wa.me/5581997070825?text=Oi%2C%20Thiago!%20Quero%20conversar%20sobre%20a%20landing%20page.">Quero a landing page</a></article>
-<article><h3>Landing page com simulador</h3>
-<dl><div><dt>Preço</dt><dd><small>conforme o escopo</small> <b>Sob orçamento</b></dd></div><div><dt>Prazo</dt><dd>8 a 12 dias úteis</dd></div><div><dt>Inclui</dt><dd>Tudo da landing page, mais o simulador e a proposta em PDF para o seu cliente. A laje e o prédio logo abaixo são dois exemplos.</dd></div></dl>
-<a class="pedir" data-whatsapp data-opcao="a landing page com simulador" href="https://wa.me/5581997070825?text=Oi%2C%20Thiago!%20Quero%20conversar%20sobre%20a%20landing%20page%20com%20simulador.">Quero com simulador</a></article>
-</div>
-</section>
-
 <section class="laje" id="laje" aria-labelledby="laje-titulo">
 <div class="cena">
 <h2 id="laje-titulo">A laje se monta na frente do cliente.</h2>
@@ -217,16 +205,30 @@ crossorigin
 <li><h3>Lajotas</h3><p>Encaixam entre as vigotas e deixam a laje leve.</p></li>
 <li><h3>Malha de aço</h3><p>Espalha o esforço e evita fissura.</p></li>
 <li class="on"><h3>Concreto</h3><p>A capa une tudo numa peça só.</p></li>
-</ol></div>
+</ol>
+<a class="pedir" data-whatsapp data-opcao="a landing page com simulador" href="https://wa.me/5581997070825?text=Oi%2C%20Thiago!%20Quero%20conversar%20sobre%20a%20landing%20page%20com%20simulador.">Quero um simulador assim</a></div>
 </div>
 </section>
 
 <section class="sol" id="sol" aria-labelledby="sol-titulo">
 <div class="cena">
 <div class="ceu"><img src="./media/sol-3.webp" width="2000" height="1125" loading="lazy" decoding="async" alt="Prédio de estudo em 3D, com sol direto nas varandas às 8 horas." /></div>
-<div class="txt"><h2 id="sol-titulo">O sol na varanda, antes da visita.</h2><p class="lead">O comprador escolhe a hora e vê a luz bater no prédio, na posição real do sol em Pernambuco.</p></div>
+<div class="txt"><h2 id="sol-titulo">O sol na varanda, antes da visita.</h2><p class="lead">O comprador escolhe a hora e vê a luz bater no prédio, na posição real do sol em Pernambuco.</p>
+<a class="pedir" data-whatsapp data-opcao="a landing page com simulador" href="https://wa.me/5581997070825?text=Oi%2C%20Thiago!%20Quero%20conversar%20sobre%20a%20landing%20page%20com%20simulador.">Quero um simulador assim</a></div>
 <div class="hora"><output for="hora"><b>8:00</b> <span>Sol direto na varanda</span></output><label class="so-js" for="hora">Hora do dia</label><input class="so-js" type="range" id="hora" min="0" max="7" value="2" />
 <p>Prédio de estudo.</p></div>
+</div>
+</section>
+
+<section class="preco" id="preco" aria-labelledby="preco-titulo">
+<h2 id="preco-titulo">Quanto custa.</h2>
+<div class="opcoes">
+<article><h3>Landing page</h3>
+<dl><div><dt>Preço</dt><dd><small>a partir de</small> <b>R$ 3.200</b></dd></div><div><dt>Prazo</dt><dd>5 dias úteis</dd></div><div><dt>Inclui</dt><dd>Desenho, imagens e código.</dd></div></dl>
+<a class="pedir" data-whatsapp data-opcao="a landing page" href="https://wa.me/5581997070825?text=Oi%2C%20Thiago!%20Quero%20conversar%20sobre%20a%20landing%20page.">Quero a landing page</a></article>
+<article><h3>Landing page com simulador</h3>
+<dl><div><dt>Preço</dt><dd><small>conforme o escopo</small> <b>Sob orçamento</b></dd></div><div><dt>Prazo</dt><dd>8 a 12 dias úteis</dd></div><div><dt>Inclui</dt><dd>Tudo da landing page, mais o simulador e a proposta em PDF para o seu cliente. A laje e o prédio logo acima são dois exemplos.</dd></div></dl>
+<a class="pedir" data-whatsapp data-opcao="a landing page com simulador" href="https://wa.me/5581997070825?text=Oi%2C%20Thiago!%20Quero%20conversar%20sobre%20a%20landing%20page%20com%20simulador.">Quero com simulador</a></article>
 </div>
 </section>
 
@@ -244,7 +246,7 @@ crossorigin
 <img src="./media/koar-1344.webp" width="1344" height="755" loading="lazy" decoding="async" alt="Na mesma bancada, a água cai sobre o café no coador Koar, com a jarra pela metade e a caneca amarela da Cafeína Dev ao lado." />
 </picture>
 <h2 id="contato-titulo">O café já está passando.</h2>
-<p class="lead">Me conta o que você vende e a gente pensa em como o seu cliente pode usar isso no site.</p>
+<p class="lead">Me conta o que você vende e eu penso em como o seu cliente pode usar isso no site.</p>
 <div class="acoes"><a class="botao" id="whatsapp" data-whatsapp href="https://wa.me/5581997070825?text=Oi%2C%20Thiago!%20Quero%20conversar%20sobre%20um%20site.">Conversar no WhatsApp</a><a href="mailto:contato@cafeina.dev.br">contato@cafeina.dev.br</a></div>
 </section>
 </main>

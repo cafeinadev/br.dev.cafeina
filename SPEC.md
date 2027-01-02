@@ -7,7 +7,7 @@ Documentos vizinhos: [DESIGN.md](DESIGN.md) (identidade visual e tokens), [READM
 ## Princípios
 
 1. **Conteúdo primeiro.** Toda página funciona sem JavaScript, com HTML semântico. O JavaScript melhora a experiência, mas nunca é a única forma de chegar ao conteúdo.
-2. **A landing é leve na chegada.** HTML e CSS com paridade 0-JS obrigatória (100% do conteúdo legível e utilizável sem JavaScript) e um micro-bootstrapper `<= 3,5 kB` raw, que baixa sob demanda a abertura por rolagem e as demonstrações. A introdução (vídeo curto no R2, uma vez por visita e pulável) e os quadros da abertura só começam depois da primeira tela pronta, têm limite próprio (`bundles.scrollScene`) e não são baixados com movimento reduzido nem com economia de dados. Three.js, GSAP, Rive e WASM são estritamente proibidos na landing: as cenas 3D entram como imagens prontas. Experimentos moram no Lab, e a landing não tem links para ele.
+2. **A landing é leve na chegada.** HTML e CSS com paridade 0-JS obrigatória (100% do conteúdo legível e utilizável sem JavaScript) e um micro-bootstrapper `<= 3,5 kB` raw, que baixa sob demanda a abertura por rolagem e as demonstrações. A introdução (vídeo curto no R2, uma vez por visita e pulável) e os quadros da abertura só começam depois da primeira tela pronta, têm limite próprio (`bundles.scrollScene`) e não são baixados com movimento reduzido nem com economia de dados. GSAP, Rive e arquivos WASM são proibidos na landing. Three.js entra só no computador da seção "tela" (decisão do Thiago em 02/01/2027): chunk próprio e os modelos do Lab, baixados quando a seção se aproxima, nunca com movimento reduzido nem economia de dados, com a foto parada como alternativa. As outras cenas 3D entram como imagens prontas. Experimentos moram no Lab, e a landing não tem links para ele.
 3. **Plataforma antes de biblioteca.** Use CSS (incluindo scroll-driven animations e view transitions), WAAPI, Web Audio, WebGL2 e WebGPU antes de qualquer dependência.
 4. **Tudo sob demanda.** Código pesado só chega com um gesto do usuário (clique) ou quando a seção entra na viewport, num chunk com orçamento próprio. A navegação antecipada do Lab baixa só o HTML do destino (`prefetch`, nunca `prerender`), com as regras de `scripts/speculation.mjs`.
 5. **Movimento é opcional.** `prefers-reduced-motion: reduce` sempre leva a um estado final imediato ou a um quadro estático.
@@ -20,7 +20,7 @@ A regra é **zero dependências novas de produção**. As exceções aprovadas p
 
 Fazem parte do kit, mas cada uso precisa se justificar. Regras comuns a todas:
 
-- nunca na landing;
+- nunca na landing (a exceção é o computador 3D do princípio 2);
 - carregamento sob demanda (clique ou entrada na viewport), fora do JS inicial de qualquer rota;
 - chunk com orçamento próprio em `bundles` do `routes.json` e nome na lista de módulos proibidos no JS inicial (`bundles.forbiddenInitialModules`);
 - `prefers-reduced-motion` respeitado e alternativa estática sem JavaScript (pôster, storyboard ou quadro).
@@ -37,7 +37,7 @@ Fazem parte do kit, mas cada uso precisa se justificar. Regras comuns a todas:
 - **Three.js** quando houver cena 3D com modelos glTF, materiais PBR, iluminação ou controles de câmera.
 - **Shaders próprios** (WGSL no WebGPU, com fallback em GLSL no WebGL2 e quadro estático) para efeitos 2D, campos SDF e fundos. Exemplos: VFX Bench, partículas em compute e fundo SDF reativo.
 - WebGPU é preferido quando há adaptador. O fallback para WebGL2 tem de mostrar o motivo no status e nunca pode deixar a área vazia.
-- Em qualquer caso, Three.js fica fora da landing e é carregado sob demanda.
+- Em qualquer caso, Three.js é carregado sob demanda. Na landing, só no computador do princípio 2.
 
 ### Regras do 3D (Blender + Three.js)
 
@@ -54,7 +54,7 @@ Decisão do Thiago em 24/12/2026: objeto, ambiente ou prédio em 3D é modelado 
 - **Custo por quadro:** a sombra em tempo real só é refeita quando algo que projeta sombra muda (`shadow.autoUpdate = false`), e os shaders são compilados com `compileAsync` antes do primeiro quadro. A cena só troca o pôster quando a GPU termina esse quadro (`gpuIdle`), para o primeiro clique não esperar por ele. Sem placa de vídeo (`isSoftwareGpu`), a caneca, a maquete e o prédio desenham em meia resolução, e a sombra da maquete e do prédio cai para 1024 px; com GPU, a qualidade é sempre a cheia.
 - **Realidade aumentada (#209):** o iPhone abre o `.usdz` pelo próprio link (`<a rel="ar">` com a imagem como única filha), sem JavaScript. O Android usa WebXR (`ar-scene`, baixado no toque) com os mesmos `.glb`. A escala é a de um objeto real e fica em `creative/3d/realidade-aumentada.json`. Onde nada disso existe, a página explica e mostra um QR Code gerado no build. Os `.usdz` vão para o R2, com hash no nome e registro em `apps/lab/media/models.json`, e nunca entram no Git. As dependências `qrcode-generator` e `iwer` são só de desenvolvimento.
 - **Captura real em Gaussian Splatting (#210, #234):** quando o objeto existe e o valor está em mostrá-lo como é, a cena pode vir de um vídeo em vez do Blender. O motor é próprio (`splat-gpu` em WebGPU, com `subgroupBallot` no radix sort e fallback `atomicOr`, e `splat-gl` em WebGL2), sem dependência nova, e lê `CSPL` v1 (cor base) e v2 (Harmônicos Esféricos de grau 1 e 2 dependentes de ângulo). A captura precisa de licença que permita uso comercial, conferida na origem e registrada em `apps/lab/media/splats.json`, com o crédito visível na página. O arquivo `.cspl` fica no R2, nunca no Git, e só é baixado no clique.
-- **O que não muda:** 3D fora da landing e do JS inicial, carregado por clique ou aproximação da seção, com pôster renderizado do mesmo modelo, movimento reduzido, teclado, queda para WebGL2 e procedência em `model-manifest.json`.
+- **O que não muda:** 3D fora do JS inicial (e da landing, salvo o computador do princípio 2), carregado por clique ou aproximação da seção, com pôster renderizado do mesmo modelo, movimento reduzido, teclado, queda para WebGL2 e procedência em `model-manifest.json`.
 
 ### Vídeos (HyperFrames)
 
@@ -161,7 +161,7 @@ Não edite à mão: rode o comando e versione o resultado. O doctor falha se alg
 - **Proibidos no JS inicial de qualquer rota:** os módulos de `bundles.forbiddenInitialModules`, no [`routes.json`](routes.json).
 - **Foto:** até 90 KiB, também na landing.
 - **Cenas da landing por rolagem (abertura e laje):** 64 quadros e até 2.200 kB por sequência. Da abertura, só o formato da tela é baixado, e a laje só vem quando a seção se aproxima.
-- **Computador da landing em 360°:** 96 quadros e até 1.800 kB, baixados quando a seção se aproxima.
+- **Computador 3D da landing:** os modelos `computador.glb` e `caneca.glb` do Lab e o Three.js, baixados só quando a seção se aproxima.
 - **Vídeo:** até 2.048 KiB.
 - **SVG:** até 32 KiB.
 - **Modelo `.glb`:** até 3.072 KiB.

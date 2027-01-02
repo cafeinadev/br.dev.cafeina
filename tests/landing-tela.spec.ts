@@ -6,7 +6,7 @@ const LANDING = 'http://127.0.0.1:4201/';
 
 const RAMOS = [
   {
-    ramo: 'Obra',
+    ramo: 'Orçar',
     passos: ['Aumentar a parede', 'Aumentar a parede', 'Diminuir a parede'],
     aviso: 'Parede de 6 m × 2,60 m: 195 blocos.',
     concluir: 'Pedir orçamento',
@@ -14,7 +14,7 @@ const RAMOS = [
     resultado: 'calculei uma parede de 6 m × 2,60 m, com 195 blocos',
   },
   {
-    ramo: 'Imóvel',
+    ramo: 'Visitar',
     passos: ['3 quartos', 'Abrir cozinha'],
     aviso: '3 quartos, cozinha aberta.',
     concluir: 'Quero esta',
@@ -22,7 +22,7 @@ const RAMOS = [
     resultado: 'montei uma planta de 3 quartos e cozinha aberta',
   },
   {
-    ramo: 'Produto',
+    ramo: 'Comprar',
     passos: ['Luz verde', 'Luz rosa'],
     aviso: 'Luminária acesa, luz rosa.',
     concluir: 'Comprar',
@@ -30,7 +30,7 @@ const RAMOS = [
     resultado: 'escolhi a luminária com luz rosa',
   },
   {
-    ramo: 'Serviço',
+    ramo: 'Agendar',
     passos: ['quinta', 'sexta', '10:30'],
     aviso: 'sexta, 10:30, escolhido. Falta confirmar.',
     concluir: 'Confirmar sexta 10:30',
@@ -55,7 +55,7 @@ const rolar = (page: Page, fracao: number) =>
 
 async function abrir(page: Page) {
   await page.goto(LANDING);
-  const parado = page.viewportSize()!.width > 860 ? 0.4 : 0.05;
+  const parado = page.viewportSize()!.width > 860 ? 0.1 : 0.05;
   await expect(async () => {
     await rolar(page, parado);
     await expect(page.locator('.site.vivo')).toBeAttached({ timeout: 300 });
@@ -64,8 +64,11 @@ async function abrir(page: Page) {
   await rolar(page, parado);
 }
 
-const escolher = (page: Page, ramo: string) =>
-  page.locator('#tela fieldset').getByRole('radio', { name: ramo }).check({ force: true });
+const escolher = async (page: Page, ramo: string) => {
+  // Os toques na tela rolam a página: volta ao ponto em que os controles estão à vista.
+  await rolar(page, page.viewportSize()!.width > 860 ? 0.1 : 0.05);
+  await page.locator('#tela fieldset').getByRole('radio', { name: ramo }).check({ force: true });
+};
 
 const texto = async (link: Locator) =>
   new URL((await link.getAttribute('href'))!).searchParams.get('text');
@@ -133,7 +136,7 @@ for (const { nome, viewport, hasTouch } of [
 test('tela do computador: teclado, foco visível e volta para mudar a escolha', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await abrir(page);
-  await escolher(page, 'Serviço');
+  await escolher(page, 'Agendar');
   await page.locator('#giro').focus();
   await page.keyboard.press('Tab');
   const quinta = naTela(page, 'quinta');
@@ -153,11 +156,10 @@ test('tela do computador: teclado, foco visível e volta para mudar a escolha', 
   await expect(naTela(page, 'Confirmar quinta 14:00')).toBeFocused();
 });
 
-test('tela do computador: arrastar gira sem acionar, e de costas ou no túnel sai do foco', async ({
-  page,
-}) => {
+test('tela do computador: arrastar gira sem acionar, e de costas sai do foco', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await abrir(page);
+  await expect(page.locator('#tela')).toHaveClass(/ao-vivo/, { timeout: 30_000 });
   const giro = page.locator('#giro');
   const avancar = naTela(page, 'Aumentar a parede');
   const conta = page.locator('.legenda');
@@ -188,11 +190,14 @@ test('tela do computador: arrastar gira sem acionar, e de costas ou no túnel sa
   await giro.fill('0');
   await expect(lente(page)).toHaveJSProperty('inert', false);
 
-  await rolar(page, 0.7);
-  await expect(page.locator('#tela')).toHaveClass(/entrando/);
-  await expect(lente(page)).toHaveJSProperty('inert', true);
-  await rolar(page, 0.4);
+  // Rolando, o texto sai e o computador fica inteiro na janela, ainda usável.
+  await rolar(page, 0.8);
+  await expect(page.locator('#tela')).toHaveClass(/perto/);
+  await expect(page.locator('#tela h2')).toHaveJSProperty('inert', true);
   await expect(lente(page)).toHaveJSProperty('inert', false);
+  await expect(avancar).toBeInViewport({ ratio: 1 });
+  await rolar(page, 0.05);
+  await expect(page.locator('#tela h2')).toHaveJSProperty('inert', false);
 });
 
 test('tela do computador: movimento reduzido usa tudo sem onda, e sem JavaScript fica a ilustração', async ({

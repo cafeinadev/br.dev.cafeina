@@ -57,11 +57,6 @@
   box-shadow: 0 0 0 8px var(--tinta);
 }
 
-/* No túnel só existe o túnel. */
-body:has(#tela.entrando:not(.passou)) .zap:not(:focus-visible) {
-  visibility: hidden;
-}
-
 /* Sinal de que a página continua. A seta desce três vezes e para. */
 .desce {
   position: absolute;

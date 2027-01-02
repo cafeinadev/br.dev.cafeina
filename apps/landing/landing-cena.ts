@@ -21,7 +21,14 @@ const EM_PE = Object.values(
 const suavizar = (valor: number) => valor * valor * (3 - 2 * valor);
 
 /** Segundos que o botão "Role para ver" leva para passar os quadros e dar tempo de ler as falas. */
-const PASSEIO = 6;
+const PASSEIO = 2.4;
+
+/** Trechos em que uma frase está na tela: o passeio freia para dar tempo de ler. */
+const LEITURA = [
+  [0.45, 0.58],
+  [0.68, 0.8],
+] as const;
+const FREIO = 0.14;
 
 /** Desce até o alvo do link no ritmo da cena. Qualquer gesto da pessoa devolve a rolagem a ela. */
 function passear(fita: HTMLElement, link: HTMLAnchorElement, parado: () => boolean) {
@@ -46,7 +53,9 @@ function passear(fita: HTMLElement, link: HTMLAnchorElement, parado: () => boole
       const falta = alvo.getBoundingClientRect().top + scrollY - onde;
       // Na luz amarela já não há o que ver, então acelera. Perto da seção, freia.
       const cena = -fita.getBoundingClientRect().top / curso;
-      const ritmo = Math.min((curso / PASSEIO) * (cena > 0.88 ? 2.6 : 1), falta * 3 + 20);
+      const lendo = LEITURA.some(([de, ate]) => cena > de - 0.03 && cena < ate);
+      const pressa = cena > 0.88 ? 2.6 : lendo ? FREIO : 1;
+      const ritmo = Math.min((curso / PASSEIO) * pressa, falta * 3 + 20);
       velocidade += (ritmo - velocidade) * Math.min(1, dt * 4);
       onde += Math.min(falta, velocidade * dt);
       scrollTo({ top: onde, behavior: 'instant' });

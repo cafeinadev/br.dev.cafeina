@@ -381,11 +381,6 @@
       "frames": 64,
       "totalBytes": 2200000
     },
-    "turntable": {
-      "folder": "apps/landing/media/computador",
-      "frames": 96,
-      "totalBytes": 1800000
-    },
     "lazyModule": {
       "rawBytes": 25000,
       "gzipBytes": 9000
@@ -464,6 +459,7 @@
         "estate-sun-scene-",
         "html-canvas-scene-",
         "laje-scene-",
+        "landing-3d-scene-",
         "product-3d-scene-",
         "ray-cafe-scene-",
         "solar-scene-",
