@@ -60,7 +60,22 @@ def select(scene, recipe, task, spec):
 
 
 def inventory(scene):
-    bpy.context.view_layer.update()
+    """Avalia também os substitutos ocultos, sem mudar a visibilidade salva."""
+    hidden = {obj.name: obj for obj in scene.objects if obj.hide_viewport}
+    # O Blender não recompõe matrix_world de objetos desativados ao reabrir.
+    try:
+        for obj in hidden.values():
+            obj.hide_viewport = False
+        bpy.context.view_layer.update()
+        return snapshot(scene, hidden)
+    finally:
+        for obj in hidden.values():
+            obj.hide_viewport = True
+        if hidden:
+            bpy.context.view_layer.update()
+
+
+def snapshot(scene, hidden):
     result = {}
     for obj in sorted(scene.objects, key=lambda o: o.name):
         assert obj.name not in result
@@ -71,6 +86,8 @@ def inventory(scene):
             'tipo': obj.type,
             'matriz': [[round(v, 6) for v in row] for row in obj.matrix_world],
         }
+        if obj.name in hidden or obj.hide_render:
+            result[obj.name].update(hide_viewport=obj.name in hidden, hide_render=obj.hide_render)
     return result
 
 
