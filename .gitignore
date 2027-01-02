@@ -38,6 +38,9 @@ Thumbs.db
 # Local Netlify folder
 .netlify
 
+# Saídas locais da skill design-taste-frontend
+.taste-skill/
+
 # Private reference inputs
 /inputs
 

@@ -1,0 +1,444 @@
+/* Site em uso dentro do computador (landing-tela.ts). A página tem 800 × 600 e, no celular, encolhe
+   para cerca de 22%: 116 unidades de altura dão os 24 px reais de um alvo de toque. */
+.maquina > :is(img, canvas),
+.onda {
+  pointer-events: none;
+}
+
+.vivo {
+  --alvo: 116px;
+  --cor: var(--tinta);
+  --papel: var(--branco);
+
+  & strong {
+    padding-top: 12px;
+    font-size: 68px;
+  }
+
+  & .barra b {
+    font-size: 38px;
+  }
+
+  /* Acima da onda do pulso: a resposta ao toque se lê na hora. */
+  & :is(.uso, .fecho) {
+    z-index: 3;
+  }
+
+  & .uso {
+    position: absolute;
+    inset: 0;
+  }
+
+  & [hidden] {
+    display: none !important;
+  }
+
+  & :is(button, a) {
+    display: grid;
+    place-content: center;
+    min-width: var(--alvo);
+    height: var(--alvo);
+    margin: 0;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 30px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 44px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-align: center;
+    text-decoration: none;
+    text-shadow: none;
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  & :focus-visible {
+    outline: 9px solid var(--cor);
+    outline-offset: 5px;
+    box-shadow: 0 0 0 5px var(--papel);
+  }
+
+  & .principal {
+    margin-left: auto;
+    padding: 0 34px;
+    background: var(--cor);
+    color: var(--papel);
+  }
+
+  & .outro {
+    background: #e9e6dc;
+    color: var(--tinta);
+  }
+
+  & [aria-pressed='true'] {
+    background: var(--tinta);
+    color: var(--branco);
+  }
+
+  & .doca {
+    position: absolute;
+    inset: auto 28px 26px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  & .trilho {
+    display: flex;
+    border-radius: 30px;
+    background: var(--branco);
+
+    & button {
+      flex: 1;
+      padding: 0 14px;
+    }
+  }
+
+  /* Fim: a escolha e o convite. */
+  & .fecho {
+    position: absolute;
+    inset: auto 22px 22px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px 16px;
+    padding: 30px 26px 26px;
+    border-radius: 44px;
+    background: var(--branco);
+    color: var(--tinta);
+    text-shadow: none;
+
+    & p {
+      grid-column: 1 / -1;
+      padding: 0 8px;
+      outline: 0;
+      box-shadow: none;
+    }
+
+    & b,
+    & p span {
+      display: block;
+    }
+
+    & b {
+      font-size: 62px;
+      font-weight: var(--cd-font-weight-ultrabold);
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+    }
+
+    & p span {
+      margin-top: 8px;
+      font-size: 38px;
+      line-height: 1.2;
+    }
+
+    & :is(a, button) {
+      --cor: var(--tinta);
+      --papel: var(--branco);
+
+      height: 130px;
+    }
+
+    & .mandar {
+      background: var(--amarelo);
+    }
+  }
+
+  &.pronto strong {
+    display: none;
+  }
+
+  & .aviso {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Obra: a parede cresce com os metros. Cada bloco tem 40 × 20 cm, e um metro vale 75 unidades. */
+.tela:has([value='obra']:checked) .foto {
+  --junta: #f3e6d8;
+
+  inset: 186px auto auto 50%;
+  width: calc(var(--m, 5) * 75px);
+  height: 195px;
+  background:
+    conic-gradient(from 270deg at 3px 15px, var(--junta) 90deg, #0000 0) 0 0 / 30px 30px,
+    conic-gradient(from 270deg at 3px 15px, var(--junta) 90deg, #0000 0) 15px 15px / 30px 30px,
+    linear-gradient(var(--junta) 3px, #0000 0) 0 0 / 100% 15px,
+    #b4532c;
+  box-shadow: 0 12px 0 #d9d5c8;
+  translate: -50%;
+  transition: width 0.35s var(--cd-motion-easing-entrance);
+}
+
+.tela:has([value='obra']:checked) .vivo {
+  &.pronto .foto {
+    top: 108px;
+  }
+
+  & .doca .outro {
+    font-size: 64px;
+  }
+
+  & .outro:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  & .legenda {
+    left: 0;
+    width: 100%;
+    background: none;
+    font-size: 42px;
+    text-align: center;
+  }
+}
+
+.legenda {
+  position: absolute;
+  bottom: 152px;
+  padding: 0 28px;
+  line-height: 1.2;
+}
+
+/* Imóvel: as paredes são o fundo escuro que aparece entre os cômodos. */
+.planta {
+  position: absolute;
+  inset: 186px 34px 158px;
+  display: grid;
+  grid-template: 'sala cozinha q1 q3' 1fr 'sala banho q2 q3' 1fr / 1.5fr 1fr 1.1fr 0fr;
+  gap: 9px;
+  padding: 9px 0 9px 9px;
+  background: var(--tinta);
+  font-size: 32px;
+  line-height: 1.1;
+  transition: grid-template-columns 0.4s var(--cd-motion-easing-entrance);
+
+  & > * {
+    display: grid;
+    place-content: center;
+    overflow: hidden;
+    background: var(--branco);
+    font-style: normal;
+  }
+
+  & :nth-child(1) {
+    grid-area: sala;
+  }
+
+  & :nth-child(2) {
+    grid-area: cozinha;
+  }
+
+  & :nth-child(3) {
+    grid-area: q1;
+  }
+
+  & :nth-child(4) {
+    grid-area: banho;
+  }
+
+  & :nth-child(5) {
+    grid-area: q2;
+  }
+
+  & :nth-child(6) {
+    grid-area: q3;
+  }
+
+  &.tres {
+    grid-template-columns: 1.2fr 1fr 1fr 0.9fr;
+    padding-right: 9px;
+  }
+
+  & .cozinha {
+    z-index: 1;
+    border-radius: 0;
+    background: var(--amarelo);
+    font-size: 36px;
+    white-space: normal;
+  }
+
+  /* Sem a parede, a cozinha encosta na sala. */
+  &.aberta .cozinha {
+    margin-left: -9px;
+    background: var(--branco);
+    text-decoration: underline;
+    text-decoration-thickness: 4px;
+  }
+}
+
+.vivo .planta .cozinha {
+  height: auto;
+  padding: 0 6px;
+}
+
+.vivo.pronto .planta {
+  inset: 88px 100px 350px;
+  font-size: 26px;
+
+  & .cozinha {
+    font-size: 26px;
+  }
+}
+
+/* Produto: a chave acende a luminária, e a cor muda a luz. */
+.tela:has([value='loja']:checked) .vivo {
+  --cor: var(--branco);
+  --papel: var(--tinta);
+
+  & .foto {
+    transition: filter 0.5s;
+  }
+
+  &[data-luz='rosa'] .foto {
+    filter: hue-rotate(-52deg);
+  }
+
+  &[data-luz='verde'] .foto {
+    filter: hue-rotate(62deg);
+  }
+
+  &.apagada .foto {
+    filter: brightness(0.42) saturate(0.55);
+  }
+
+  /* A luminária sobe para não ficar atrás do cartão do fim. */
+  &.pronto .foto {
+    transform: scale(1.1) translate(4%, -13%);
+  }
+
+  & .chave {
+    position: absolute;
+    top: 318px;
+    left: 28px;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 20px;
+    padding: 0 26px 0 30px;
+    background: #fff;
+    color: var(--tinta);
+
+    &::after {
+      content: '';
+      width: 100px;
+      height: 58px;
+      border-radius: 29px;
+      background: radial-gradient(circle at 29px, #fff 21px, #0000 22px) #6b6a63;
+    }
+
+    &[aria-checked='true']::after {
+      background: radial-gradient(circle at 71px, var(--tinta) 21px, #0000 22px) var(--amarelo);
+    }
+  }
+}
+
+.cores {
+  display: flex;
+  gap: 14px;
+}
+
+.vivo .cor {
+  border: 9px solid #0000;
+  border-radius: 50%;
+  background: var(--luz) padding-box;
+
+  &[aria-pressed='true'] {
+    border-color: var(--branco);
+    background: var(--luz) content-box;
+    padding: 9px;
+  }
+}
+
+.cor--0 {
+  --luz: #f59a23;
+}
+
+.cor--1 {
+  --luz: #f0608f;
+}
+
+.cor--2 {
+  --luz: #58b947;
+}
+
+/* Serviço: dia em cima, hora embaixo. */
+.marcacao {
+  position: absolute;
+  inset: 188px 28px auto;
+  display: grid;
+  gap: 14px;
+}
+
+.vivo .horas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+
+  & button {
+    background: #fbe7d6;
+  }
+
+  & [aria-pressed='true'] {
+    background: var(--tinta);
+  }
+
+  & :disabled {
+    background: none;
+    color: #6d5a4c;
+    text-decoration: line-through;
+    cursor: default;
+  }
+}
+
+.vivo .marcacao + .doca .principal {
+  flex: 1;
+
+  &:disabled {
+    background: #17181414;
+    color: #5b4a3d;
+    cursor: default;
+  }
+}
+
+.tela:has([value='servico']:checked) .fecho b {
+  font-size: 96px;
+}
+
+/* No celular, o link do fim precisa de 44 px reais. */
+@media (max-width: 860px) {
+  .vivo .fecho :is(a, button) {
+    height: 206px;
+  }
+
+  .vivo .fecho .mandar {
+    font-size: 50px;
+    white-space: normal;
+  }
+
+  .tela:has([value='obra']:checked) .vivo.pronto .foto {
+    top: 28px;
+    height: 150px;
+  }
+
+  .vivo.pronto .planta {
+    inset-block: 24px 404px;
+  }
+
+  /* O cartão do fim é mais alto: o desenho ocupa o lugar do nome. */
+  .tela:has(:is([value='obra'], [value='imovel']):checked) .vivo.pronto .barra {
+    display: none;
+  }
+}
+
+.economia .vivo * {
+  transition: none !important;
+}

@@ -1807,6 +1807,11 @@
       "name": "cafeina-video",
       "description": "Cria, confere e renderiza vídeos da Cafeína Dev (reels, aberturas e cartelas) em HTML e CSS com o HyperFrames, com a abertura da marca em Rive e planos gravados do Lab. Use ao montar ou alterar um vídeo em creative/video/.",
       "path": ".agents/skills/cafeina-video/SKILL.md"
+    },
+    {
+      "name": "design-taste-frontend",
+      "description": "Design, build or critique distinctive websites, landing pages, product pages, portfolios and working web dashboards. Use for new frontend work, redesigns or generic AI-looking UI. Includes brief-specific art direction, plain language and a local responsive browser check.",
+      "path": ".agents/skills/design-taste-frontend/SKILL.md"
     }
   ]
 }
