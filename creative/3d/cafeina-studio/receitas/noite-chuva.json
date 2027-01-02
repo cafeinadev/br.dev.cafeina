@@ -1,0 +1,23 @@
+{
+  "versao": "0.7",
+  "ambientes": ["cafe", "robotica"],
+  "objetos": [
+    "CS06.bancada",
+    "CS06.jarra",
+    "CS06.koar",
+    "CS06.moedor",
+    "CS06.caneca",
+    "CS06.chaleira"
+  ],
+  "camera": "geral",
+  "iluminacao": "cafeinaStudio",
+  "clima": "noite",
+  "chuva": "estatica",
+  "personagens": [],
+  "pose": "repouso",
+  "natal": false,
+  "formato": "16:9",
+  "passes": ["Combined"],
+  "resolucao": [1920, 1080],
+  "perfil": "Web"
+}

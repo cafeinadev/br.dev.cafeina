@@ -20,7 +20,7 @@
   ],
   "properties": {
     "versao": {
-      "const": "0.6"
+      "enum": ["0.6", "0.7"]
     },
     "ambientes": {
       "type": "array",
@@ -55,13 +55,27 @@
       }
     },
     "camera": {
-      "enum": ["A", "B", "C"]
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "geral",
+        "contracampo",
+        "bancada",
+        "mesa",
+        "braco",
+        "lounge",
+        "mezanino"
+      ]
     },
     "iluminacao": {
       "const": "cafeinaStudio"
     },
     "clima": {
-      "const": "hora-azul"
+      "enum": ["diurna", "fim-de-tarde", "hora-azul", "noite"]
+    },
+    "chuva": {
+      "enum": ["nenhuma", "estatica", "animada"]
     },
     "personagens": {
       "type": "array",

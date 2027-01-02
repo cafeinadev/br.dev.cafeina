@@ -21,7 +21,12 @@ const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const hash = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const lock = read(join(root, 'scripts/pipelines.lock.json'));
 const schema = read(join(studio, 'receitas/schema.json'));
-const cameras = read(join(root, 'creative/3d/blueprint.json')).cafeinaStudio.cameras;
+const presets = read(join(studio, 'presets.json'));
+const blueprint = read(join(root, 'creative/3d/blueprint.json')).cafeinaStudio.cameras;
+// A, B e C seguem iguais ao piloto. Os presets de CS11 acrescentam foco e abertura da lente.
+const cameras = { ...blueprint };
+for (const [id, preset] of Object.entries(presets.cameras))
+  cameras[id] = preset.blueprint ? blueprint[preset.blueprint] : preset;
 
 // O esquema contém apenas campos planos, listas de IDs e o par de dimensões.
 function field(key, value, rule) {
@@ -66,8 +71,8 @@ export function validate(recipe) {
     assert(Object.hasOwn(schema.properties, key), 'Campo desconhecido: ' + key);
   for (const key of schema.required) {
     assert(Object.hasOwn(recipe, key), 'Campo obrigatório: ' + key);
-    field(key, recipe[key], schema.properties[key]);
   }
+  for (const [key, value] of Object.entries(recipe)) field(key, value, schema.properties[key]);
   const {
     camera,
     formato,
@@ -77,7 +82,14 @@ export function validate(recipe) {
     personagens,
     pose,
     natal,
+    clima,
+    chuva = 'nenhuma',
   } = recipe;
+  assert(
+    recipe.versao !== '0.6' ||
+      (Object.hasOwn(blueprint, camera) && clima === presets.referencia && chuva === 'nenhuma'),
+    'Câmeras, horários e chuva de CS11 exigem a versão 0.7 da receita',
+  );
   const [x, y] = formato.split(':').map(Number);
   assert(
     cameras[camera]?.formato === formato && w * y === h * x,

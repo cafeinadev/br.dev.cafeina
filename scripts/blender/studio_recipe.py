@@ -11,6 +11,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import studio_pilot as pilot
+import studio_presets as presets
 
 ROOT = pilot.ROOT
 STUDIO = 'creative/3d/cafeina-studio/'
@@ -112,7 +113,13 @@ def main(out):
     pilot.assemble(spec, profile, {'modulos': {}})
     select(scene, recipe, task, spec)
     key = recipe['camera']
-    scene.camera = pilot.blockout.camera(key, spec['cameras'][key], spec['sensorHorizontalMm'])
+    if key in spec['cameras']:
+        scene.camera = pilot.blockout.camera(key, spec['cameras'][key], spec['sensorHorizontalMm'])
+    else:
+        scene.camera = presets.camera(key, spec)
+    rain = recipe.get('chuva', 'nenhuma')
+    if recipe['clima'] != 'hora-azul' or rain != 'nenhuma':
+        presets.apply([scene], profile, recipe['clima'], None if rain == 'nenhuma' else rain)
     scene.render.resolution_x, scene.render.resolution_y = recipe['resolucao']
     scene.render.resolution_percentage = 100
     layer = scene.view_layers[0]
@@ -134,6 +141,7 @@ def main(out):
         pilot.LIGHTS,
         'creative/3d/blueprint.json',
         STUDIO + 'receitas/schema.json',
+        STUDIO + 'presets.json',
         'public/brand/logos/simbolo-amarelo.svg',
         'public/brand/tokens.json',
         'apps/lab/media/estudio.glb',
@@ -164,6 +172,8 @@ def main(out):
         'exposicao': scene.view_settings.exposure,
         'objetos': len(objects),
         'lenteMm': scene.camera.data.lens,
+        'focoM': scene.camera.data.dof.focus_distance if scene.camera.data.dof.use_dof else None,
+        'fStop': scene.camera.data.dof.aperture_fstop if scene.camera.data.dof.use_dof else None,
     }
     action = task['action']
     if action == 'build':
