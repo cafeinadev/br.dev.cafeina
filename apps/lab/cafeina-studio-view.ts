@@ -74,15 +74,24 @@ export function mountCafeinaStudio(section: HTMLElement): void {
     stage.setAttribute('aria-busy', 'true');
     try {
       await studio.go(id);
-      if (stage.dataset.goal !== id) return;
+      // A GPU pode ter caído no caminho: as imagens já voltaram com o motivo.
+      if (!studio || stage.dataset.goal !== id) return;
       mark(id);
       const text = section.querySelector(`[data-piece="${id}"]`)?.closest('li')?.querySelector('p');
       say(text ? `${nameOf(id)}: ${text.textContent}.` : `Câmera ${nameOf(id)}.`);
       measure();
     } catch {
+      if (stage.dataset.goal !== id || !studio) return;
+      // Volta a marcar a vista que está na tela: um radio já marcado não avisaria o novo clique.
+      const back = stage.dataset.view as ViewId;
+      stage.dataset.goal = back;
+      mark(back);
       say(`${nameOf(id)} não carregou. Verifique a conexão e tente de novo.`);
+      await studio.go(back);
     } finally {
-      stage.removeAttribute('aria-busy');
+      // Um pedido mais novo ainda pode estar carregando.
+      if (!studio || stage.dataset.goal === id || stage.dataset.goal === stage.dataset.view)
+        stage.removeAttribute('aria-busy');
     }
   };
 

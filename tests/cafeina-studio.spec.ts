@@ -99,6 +99,33 @@ test.describe('Cafeína Studio (/lab/cafeina-studio/) (#295)', () => {
     await expect(page.locator('#cst-stage')).not.toHaveAttribute('aria-busy', 'true');
   });
 
+  test('um ambiente que cai depois do 3D aberto mantém a vista e aceita nova tentativa', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'connection', { value: { saveData: true } }),
+    );
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const models = /cafeina-studio-lounge[^/]*\.glb/;
+    await page.route(models, (route) => route.abort());
+    await page.goto(ROUTE);
+    await page.getByRole('radio', { name: 'Mezanino' }).check({ force: true });
+    await open(page, /WebG/);
+    const stage = page.locator('#cst-stage');
+    const lounge = page.getByRole('radio', { name: 'Lounge' });
+    // click, e não check: a marca volta para o mezanino quando o ambiente falha.
+    await lounge.click({ force: true });
+    await expect(page.locator('#cst-status')).toContainText('Lounge não carregou');
+    await expect(page.getByRole('radio', { name: 'Mezanino' })).toBeChecked();
+    await expect(stage).toHaveAttribute('data-view', 'mezanino');
+    await expect(stage).not.toHaveAttribute('aria-busy', 'true');
+    await page.unroute(models);
+    await lounge.click({ force: true });
+    await expect(stage).toHaveAttribute('data-view', 'lounge', { timeout: 30_000 });
+    await expect(lounge).toBeChecked();
+  });
+
   test('WebGL2 com motivo: câmeras e peças pelo teclado, sem quadros com a cena parada', async ({
     page,
   }) => {
