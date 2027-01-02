@@ -119,6 +119,10 @@ def main(out):
         scene.camera = presets.camera(key, spec)
     rain = recipe.get('chuva', 'nenhuma')
     if recipe['clima'] != 'hora-azul' or rain != 'nenhuma':
+        if rain == 'animada':
+            # A cena da receita é nova: aqui a timeline recebe o ciclo de um segundo.
+            scene.render.fps = presets.catalog()['chuva']['quadrosPorSegundo']
+            scene.frame_start, scene.frame_end = 1, scene.render.fps
         presets.apply([scene], profile, recipe['clima'], None if rain == 'nenhuma' else rain)
     scene.render.resolution_x, scene.render.resolution_y = recipe['resolucao']
     scene.render.resolution_percentage = 100

@@ -65,7 +65,6 @@ def _shader(name):
     return bpy.data.materials[name].node_tree.nodes['Principled BSDF'].inputs
 
 
-
 def clear():
     """Remove sol, chuva e vidro molhado. Devolve o vidro e o cais originais."""
     for name, original in ((WINDOW, GLASS), (QUAY, 'CS05.Concreto aparente')):
@@ -77,7 +76,14 @@ def clear():
     tree.links.new(
         tree.nodes['Principled BSDF'].outputs[0], tree.nodes['Material Output'].inputs['Surface']
     )
-    for pool in (bpy.data.objects, bpy.data.lights, bpy.data.meshes, bpy.data.materials):
+    for pool in (
+        bpy.data.objects,
+        bpy.data.lights,
+        bpy.data.meshes,
+        bpy.data.materials,
+        # As animações sobrevivem aos donos e se acumulariam a cada troca.
+        bpy.data.actions,
+    ):
         for item in [i for i in pool if i.name.startswith(PREFIX)]:
             pool.remove(item, do_unlink=True)
     for world in [w for w in bpy.data.worlds if w.name.startswith(PREFIX)]:
@@ -202,7 +208,6 @@ def _curves(block):
 def _rain(scenes, wet, hour, moving):
     rng = Random(292)
     fall = wet['velocidadeMs']
-    fps = wet['quadrosPorSegundo']
     areas = [(b - a) * (d - c) for a, b, c, d in wet['regioes']]
     vertices, faces = [], []
     for _ in range(wet['riscos']):
@@ -254,9 +259,9 @@ def _rain(scenes, wet, hour, moving):
         bpy.data.objects[QUAY].data.materials[0] = quay
     if not moving:
         return
-    for scene in scenes:
-        scene.render.fps = fps
-        scene.frame_start, scene.frame_end = 1, fps
+    # A timeline pertence à produção. O ciclo de um segundo se ajusta à taxa de quadros dela.
+    main = scenes[0]
+    fps = main.render.fps / main.render.fps_base
     runs = glass.node_tree.nodes[PREFIX + 'Escorre'].inputs['Location']
     for frame, drop, slide in ((1, 0, 0), (1 + fps, -fall, 0.06)):
         obj.location.z = drop
@@ -271,7 +276,7 @@ def _rain(scenes, wet, hour, moving):
                 curve.modifiers.new(kind)
             else:
                 curve.extrapolation = 'LINEAR'
-    scenes[0].frame_set(1)
+    main.frame_set(main.frame_current, subframe=main.frame_subframe)
 
 
 def _wet_glass():
