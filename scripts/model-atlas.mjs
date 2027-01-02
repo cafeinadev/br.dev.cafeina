@@ -5,11 +5,22 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 
-export const atlasModels = ['estudio.glb', 'moveis.glb', 'predio.glb'];
+/** Cafeína Studio (CS14): um GLB por ambiente, sempre gerados juntos. */
+export const studioModels = [
+  'casca',
+  'cidade',
+  'cafe',
+  'oficina',
+  'desenvolvimento',
+  'lounge',
+  'mezanino',
+].map((env) => `cafeina-studio-${env}.glb`);
+export const atlasModels = ['estudio.glb', 'moveis.glb', 'predio.glb', ...studioModels];
 const basisu = process.env.BASISU || 'basisu';
 const align = (n) => Math.ceil(n / 4) * 4;
 
-export function packAtlas(input, work, options) {
+/** `fine` usa o ETC1S da fachada, mais preciso: no Cafeína Studio o atlas é a imagem final. */
+export function packAtlas(input, work, options, { fine = false } = {}) {
   const version = execFileSync(basisu, ['-version'], { encoding: 'utf8' }).match(
     /System v([\d.]+)/,
   )?.[1];
@@ -20,7 +31,7 @@ export function packAtlas(input, work, options) {
   const bin = input.subarray(start + 8);
   // Os detalhes da fachada no atlas do prédio exigem mais precisão nos
   // níveis menores. O terreno cobre boa parte do fundo e usa UASTC.
-  const facade = gltf.images.some((image) => image.name === 'terreno');
+  const facade = fine || gltf.images.some((image) => image.name === 'terreno');
   const etc = facade ? options.facade : options.etc1s;
   const parts = [];
   let oldSize = 0,

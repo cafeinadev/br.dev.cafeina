@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Prévia interna do Cafeína Studio em 3D: sete câmeras, 14 peças para ver de perto e a luz da hora azul do Recife."
+    />
+    <!-- Prévia interna (routes.json, internal): não entra no build publicado do Lab. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#191b16" />
+    <meta name="color-scheme" content="dark" />
+    <title>Cafeína Studio | Cafeína Dev Design System</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-SemiBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/brand/fonts/Friends-UltraBold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style>
+      @import '../../../src/shared/experience.css';
+      @import './cafeina-studio.css';
+    </style>
+    <script type="module" src="./cafeina-studio.ts"></script>
+  </head>
+  <body>
+    <!-- @include partials/experience-header-lab.html -->
+    <main id="conteudo" class="experience-wrap" tabindex="-1">
+      <header class="cst-head">
+        <h1>Cafeína Studio<span aria-hidden="true">.</span></h1>
+        <p>
+          Café, robótica e código no mesmo lugar, no fim da tarde do Recife. Escolha uma câmera ou
+          chegue perto de uma peça.
+        </p>
+      </header>
+
+      <section class="cst" id="estudio" aria-labelledby="cst-title">
+        <h2 class="cst-sr" id="cst-title">O estúdio</h2>
+        <div class="cst-view">
+          <div class="cst-stage" id="cst-stage" data-view="geral">
+            <img
+              id="cst-poster"
+              src="../media/cafeina-studio-geral.webp"
+              width="1280"
+              height="720"
+              fetchpriority="high"
+              alt="Vista geral do estúdio na hora azul: bancada de café à frente, braço robótico no centro, mezanino ao fundo e a cidade pela janela"
+            />
+            <canvas
+              id="cst-canvas"
+              width="1280"
+              height="720"
+              tabindex="0"
+              role="group"
+              aria-label="Estúdio em 3D. As setas viram a câmera e o zero volta ao centro."
+              hidden
+            ></canvas>
+          </div>
+          <div class="cst-bar">
+            <p class="cst-status" id="cst-status" role="status">
+              Prévia interna. As câmeras abaixo são imagens do mesmo modelo.
+            </p>
+            <button type="button" id="cst-center" class="cst-quiet" hidden>Centralizar</button>
+            <button type="button" id="cst-open" class="cst-main" hidden>Abrir em 3D</button>
+          </div>
+          <fieldset class="cst-cameras" id="cst-cameras" hidden>
+            <legend>Câmera</legend>
+            <div>
+              <label
+                ><input type="radio" name="cst-camera" value="geral" data-name="Geral" checked /><span
+                  >Geral</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="cst-camera" value="contracampo" data-name="Contracampo" /><span
+                  >Contracampo</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="cst-camera" value="bancada" data-name="Bancada vertical" /><span
+                  >Bancada vertical</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="cst-camera" value="mesa" data-name="Mesa de desenvolvimento" /><span
+                  >Mesa de desenvolvimento</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="cst-camera" value="braco" data-name="Detalhe do braço" /><span
+                  >Detalhe do braço</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="cst-camera" value="lounge" data-name="Lounge" /><span
+                  >Lounge</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="cst-camera" value="mezanino" data-name="Mezanino" /><span
+                  >Mezanino</span
+                ></label
+              >
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="cst-pieces" id="pecas">
+          <h2>Peças</h2>
+          <div class="cst-groups">
+            <section aria-labelledby="cst-cafe">
+              <h3 id="cst-cafe">Café</h3>
+              <ul>
+                <li>
+                  <div>
+                    <h4>Bancada de café</h4>
+                    <p>3,6 × 1 × 0,92 m, tampo de pedra acetinada</p>
+                  </div>
+                  <button type="button" data-piece="cafe-bancada" aria-label="Ver de perto: Bancada de café" hidden>
+                    Ver
+                  </button>
+                </li>
+                <li>
+                  <div>
+                    <h4>BR-01, o barista</h4>
+                    <p>Robô de bancada em pose de repouso, com reservatório de vidro</p>
+                  </div>
+                  <button type="button" data-piece="cafe-br01" aria-label="Ver de perto: BR-01, o barista" hidden>
+                    Ver
+                  </button>
+                </li>
+                <li>
+                  <div>
+                    <h4>Caneca</h4>
+                    <p>Esmalte Amarelo Energia, com café a 117 mm da base</p>
+                  </div>
+                  <button type="button" data-piece="cafe-caneca" aria-label="Ver de perto: Caneca" hidden>
+                    Ver
+                  </button>
+                </li>
+                <li>
+                  <div>
+                    <h4>Coador e jarra</h4>
+                    <p>Coador de cerâmica sobre jarra de vidro com parede de 2,5 mm</p>
+                  </div>
+                  <button type="button" data-piece="cafe-koar" aria-label="Ver de perto: Coador e jarra" hidden>
+                    Ver
+                  </button>
+                </li>
+                <li>
+                  <div>
+                    <h4>Chaleira</h4>
+                    <p>Bico de ganso, 19 cm de altura</p>
+                  </div>
+                  <button type="button" data-piece="cafe-chaleira" aria-label="Ver de perto: Chaleira" hidden>
+                    Ver
+                  </button>
+                </li>
+              </ul>
+            </section>
+            <section aria-labelledby="cst-oficina">
+              <h3 id="cst-oficina">Oficina</h3>
+              <ul>
+                <li>
+                  <div>
+                    <h4>Braço robótico</h4>
+                    <p>Seis eixos, alcance de trabalho de 1,35 m</p>
+                  </div>
+                  <button type="button" data-piece="oficina-braco" aria-label="Ver de perto: Braço robótico" hidden>
+                    Ver
+                  </button>
+                </li>
+                <li>
+                  <div>
+                    <h4>Peça do gabarito</h4>
+                    <p>Torre de barras de madeira sobre gabarito, no eixo da garra</p>
+                  </div>
+                  <button type="button" data-piece="oficina-maquete" aria-label="Ver de perto: Peça do gabarito" hidden>
+                    Ver
+                  </button>
+                </li>
+              </ul>
+            </section>
+            <section aria-labelledby="cst-desenvolvimento">
+              <h3 id="cst-desenvolvimento">Desenvolvimento</h3>
+              <ul>
+                <li>
+                  <div>
+                    <h4>Mesa de desenvolvimento</h4>
+                    <p>5 × 1 × 0,75 m, madeira natural, dois monitores</p>
+                  </div>
+                  <button type="button" data-piece="desenvolvimento-mesa" aria-label="Ver de perto: Mesa de desenvolvimento" hidden>
+                    Ver
+                  </button>
+                </li>
+                <li>
+                  <div>
+                    <h4>Painel de seis telas</h4>
+                    <p>Três colunas e duas linhas, telas de 1,6 × 0,9 m, junta de 20 mm</p>
+                  </div>
+                  <button type="button" data-piece="desenvolvimento-painel" aria-label="Ver de perto: Painel de seis telas" hidden>
+                    Ver
+                  </button>
+                </li>
+              </ul>
+            </section>
+            <section aria-labelledby="cst-lounge">
+              <h3 id="cst-lounge">Lounge e jardim</h3>
+              <ul>
+                <li>
+                  <div>
+                    <h4>Poltrona</h4>
+                    <p>Couro caramelo com costura aparente, estrutura de nogueira</p>
+                  </div>
+                  <button type="button" data-piece="lounge-poltrona" aria-label="Ver de perto: Poltrona" hidden>
+                    Ver
+                  </button>
+                </li>
+                <li>
+                  <div>
+                    <h4>Cobogó</h4>
+                    <p>110 blocos de terracota, 3,35 m até o mezanino</p>
+                  </div>
+                  <button type="button" data-piece="lounge-cobogo" aria-label="Ver de perto: Cobogó" hidden>
+                    Ver
+                  </button>
+                </li>
+              </ul>
+            </section>
+            <section aria-labelledby="cst-mezanino">
+              <h3 id="cst-mezanino">Mezanino</h3>
+              <ul>
+                <li>
+                  <div>
+                    <h4>Ilha de edição</h4>
+                    <p>Mesa de madeira com duas telas, a 3,6 m do térreo</p>
+                  </div>
+                  <button type="button" data-piece="mezanino-edicao" aria-label="Ver de perto: Ilha de edição" hidden>
+                    Ver
+                  </button>
+                </li>
+                <li>
+                  <div>
+                    <h4>Sala de áudio</h4>
+                    <p>4 × 4 × 3,4 m, mesa de 12 canais e nuvem acústica</p>
+                  </div>
+                  <button type="button" data-piece="mezanino-audio" aria-label="Ver de perto: Sala de áudio" hidden>
+                    Ver
+                  </button>
+                </li>
+                <li>
+                  <div>
+                    <h4>Biblioteca</h4>
+                    <p>126 livros com filete na lombada e seis réguas de luz</p>
+                  </div>
+                  <button type="button" data-piece="mezanino-biblioteca" aria-label="Ver de perto: Biblioteca" hidden>
+                    Ver
+                  </button>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="cst-stills" id="cameras" aria-labelledby="cst-stills-title">
+        <h2 id="cst-stills-title">As sete câmeras em imagem</h2>
+        <noscript>
+          <p>A cena em 3D depende de JavaScript. Estas imagens saem do mesmo modelo.</p>
+        </noscript>
+        <div class="cst-grid">
+          <figure data-still="geral">
+            <img
+              src="../media/cafeina-studio-geral.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="Vista geral do estúdio na hora azul: bancada de café à frente, braço robótico no centro, mezanino ao fundo e a cidade pela janela"
+            />
+            <figcaption>Geral</figcaption>
+          </figure>
+          <figure data-still="contracampo">
+            <img
+              src="../media/cafeina-studio-contracampo.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="O estúdio visto do fundo para a entrada: bancada de café de perfil, porta de vidro e a janela para o rio"
+            />
+            <figcaption>Contracampo</figcaption>
+          </figure>
+          <figure data-still="bancada">
+            <img
+              src="../media/cafeina-studio-bancada.webp"
+              width="720"
+              height="1280"
+              loading="lazy"
+              decoding="async"
+              alt="Bancada de café em enquadramento vertical, com o robô BR-01 e a caneca amarela em primeiro plano"
+            />
+            <figcaption>Bancada vertical</figcaption>
+          </figure>
+          <figure data-still="mesa">
+            <img
+              src="../media/cafeina-studio-mesa.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="Mesa de desenvolvimento em madeira, com dois monitores e o painel de seis telas na parede"
+            />
+            <figcaption>Mesa de desenvolvimento</figcaption>
+          </figure>
+          <figure data-still="braco">
+            <img
+              src="../media/cafeina-studio-braco.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="Braço robótico branco sobre a bancada de aço, com a garra acima de uma peça de madeira"
+            />
+            <figcaption>Detalhe do braço</figcaption>
+          </figure>
+          <figure data-still="lounge">
+            <img
+              src="../media/cafeina-studio-lounge.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="Poltrona de couro caramelo com mesa lateral, cobogó de terracota e parede de concreto"
+            />
+            <figcaption>Lounge</figcaption>
+          </figure>
+          <figure data-still="mezanino">
+            <img
+              src="../media/cafeina-studio-mezanino.webp"
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              alt="Ilha de edição no mezanino, com duas telas, caixas de som e um banco"
+            />
+            <figcaption>Mezanino</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+    <!-- @include partials/studio-footer.html -->
+  </body>
+</html>

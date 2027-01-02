@@ -635,7 +635,7 @@ function verifyOutputs(manifest, manifestPath, root, lock) {
         file.endsWith('.glb') ||
         file.endsWith('.sdf') ||
         file === 'redoma-poster.webp' ||
-        /^narrativa-.*\.webp$/.test(file) ||
+        /^(narrativa|cafeina-studio)-.*\.webp$/.test(file) ||
         file === 'caneca-poster.webp' ||
         file === 'estudio-poster.webp' ||
         file === 'insolacao-poster.webp';

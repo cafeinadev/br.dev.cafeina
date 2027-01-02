@@ -39,6 +39,12 @@ Ao final ele imprime a curadoria que continua com você. Depois de escrever o co
 - **Command Palette** (`apps/lab/command-palette.ts`): crie uma entrada em `ROUTES` e uma por experimento em `EXPERIMENTS`.
 - **Engineering**: as listas de orçamentos e de rotas isoladas saem do `routes.json` (`npm run routes:engineering`). Não edite os blocos `routes:*` à mão.
 
+## Prévia interna
+
+O merge na `main` publica o Lab. Para integrar uma rota sem publicá-la, marque-a em `routes.json` com `"internal": true` e um `note` com o motivo. Ela passa a existir só em `dist/integration` e no servidor local (`APP=integration npx vite`), coberta pela matriz de testes, pelos orçamentos e pelos Web Vitals. Sitemap, menu, paleta, prefetch, registry, `SPEC.md`, capas OG e `dist/creative-lab` ficam sem ela, e a auditoria de rotas recusa o build se um arquivo escapar. Pule a seção 3 e use `<meta name="robots" content="noindex, nofollow">`.
+
+Para publicar: remova `internal`, `note` e a meta `robots`, faça a seção 3, rode `registry:export`, `spec:export`, `routes:engineering`, `og:export -- --route /lab/<slug>/` e `vitals:report -- --add-pending`, e gere as baselines.
+
 ## 4. Testar
 
 Escreva um bloco no `tests/design-system.spec.ts` que cubra:

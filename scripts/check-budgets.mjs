@@ -4,6 +4,7 @@ import { gzipSync } from 'node:zlib';
 
 import { MAX_PHOTO_BYTES, PHOTO_LIMIT } from './media-limits.mjs';
 import { loadRoutes } from './routes.mjs';
+import { measureSceneSets } from './scene-sets.mjs';
 
 const DIST_ROOT = resolve('dist/integration');
 const ASSETS_DIR = resolve(DIST_ROOT, 'assets');
@@ -21,6 +22,7 @@ const {
   basisWasm,
   basisRuntime,
   modelBytes,
+  sceneSets,
   optInVendorPrefixes,
   scrollScene,
   turntable,
@@ -103,7 +105,7 @@ for (const href of initialLabRefs) {
 }
 
 const routeLines = [];
-for (const route of manifest.integration) {
+for (const route of manifest.assembly) {
   const page = route.integrationEntry;
   const metrics = measurePageInitial(page);
   const raw = metrics.htmlRaw + metrics.cssRaw;
@@ -249,6 +251,20 @@ for (const file of readdirSync(ASSETS_DIR).filter((name) => /\.(glb|sdf)$/.test(
 }
 if (modelLines.length)
   reportLines.push('Modelos glTF (meshopt) e campos de distância:', ...modelLines);
+
+// Cena dividida em vários modelos: o conjunto também tem teto.
+const sets = measureSceneSets(
+  sceneSets,
+  readdirSync(ASSETS_DIR).map((name) => ({ name, bytes: statSync(join(ASSETS_DIR, name)).size })),
+);
+if (sets.errors.length) {
+  for (const error of sets.errors) console.error(error);
+  process.exit(1);
+}
+for (const { name, files, bytes, totalBytes } of sets.sets)
+  reportLines.push(
+    `Cena ${name}: ${files} modelos, ${formatKb(bytes)} (${Math.round((bytes / totalBytes) * 100)}% do limite do conjunto)`,
+  );
 
 // Somente Rive e o transcoder local do KTX2Loader podem emitir WASM.
 const wasmFiles = readdirSync(ASSETS_DIR).filter((name) => name.endsWith('.wasm'));

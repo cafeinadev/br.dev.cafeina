@@ -32,7 +32,16 @@ const ORIGINS = {
 } as const;
 const REPORT_DIR = 'test-results/web-vitals';
 const VIEWPORT = { width: 1440, height: 900 } as const;
-const budgets = readBudgets(process.cwd()).webVitals.routes as Budget[];
+const manifest = loadRoutes();
+const budgets: Budget[] = [
+  ...(readBudgets(process.cwd()).webVitals.routes as Budget[]),
+  // Prévias internas: medidas com os limites delas, fora do registry e da tabela do Engineering.
+  ...manifest.internal.map((route) => ({
+    app: 'design-system' as const,
+    route: route.integrationPath as string,
+    ...route.webVitals,
+  })),
+];
 
 /** SHA medido: o da cabeça do PR (VITALS_SHA na CI), senão o do checkout. */
 function measuredSha(): string | null {
@@ -327,7 +336,7 @@ test.describe('Web Vitals de laboratório (#53)', () => {
   test('cada rota do routes.json tem orçamento, uma única vez', () => {
     const keys = budgets.map(({ app, route }) => `${app} ${route}`);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(keys).toHaveLength(loadRoutes().routes.length);
+    expect(keys).toHaveLength(manifest.routes.length + manifest.internal.length);
   });
 
   for (const budget of budgets) {

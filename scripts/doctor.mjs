@@ -177,7 +177,7 @@ allOk =
     const budgetOut = execFileSync('node', ['scripts/check-budgets.mjs'], {
       encoding: 'utf8',
     });
-    discoveredRoutes = manifest.integration.map((route) => route.integrationPath);
+    discoveredRoutes = manifest.assembly.map((route) => route.integrationPath);
     const summaryLine = budgetOut.split('\n')[0] ?? 'budgets OK';
     return `rotas por app: ${summary.join(', ')} · ${summaryLine}`;
   }) && allOk;

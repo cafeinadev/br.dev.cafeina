@@ -861,10 +861,10 @@ test.describe('Product Composition Luz de estúdio (#14) & Specialty Nav (#16)',
 
     // Menu e grade: um link por estúdio do routes.json, na mesma ordem
     const manifest = JSON.parse(readFileSync('routes.json', 'utf8')) as {
-      apps: Record<string, { routes: { path: string }[] }>;
+      apps: Record<string, { routes: { path: string; internal?: boolean }[] }>;
     };
     const studios = manifest.apps['creative-lab'].routes
-      .filter((route) => route.path !== '/')
+      .filter((route) => route.path !== '/' && !route.internal)
       .map((route) => '/lab' + route.path);
     const hrefs = (selector: string) =>
       page.locator(selector).evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
@@ -2939,7 +2939,9 @@ test.describe('AI Studio (/lab/ai-studio/) (#34)', () => {
 test.describe('Release 2.9 · matriz multi-rota (#38, #59)', () => {
   // Rotas da montagem de integração, do routes.json (#116): DS na raiz e Lab em /lab/.
   const manifest = loadRoutes();
-  const routes = manifest.integration.map((route) => route.integrationPath as string);
+  // As prévias internas passam pela mesma matriz, menos o SEO: elas não têm capa nem JSON-LD.
+  const published = manifest.integration.map((route) => route.integrationPath as string);
+  const routes = manifest.assembly.map((route) => route.integrationPath as string);
   const slugOf = (route: string) =>
     route.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'foundations';
 
@@ -2966,7 +2968,7 @@ test.describe('Release 2.9 · matriz multi-rota (#38, #59)', () => {
   test('SEO: JSON-LD válido e imagem OG 1200 × 630 em todas as rotas (#52)', async ({
     request,
   }) => {
-    for (const route of routes) {
+    for (const route of published) {
       const html = await (await request.get(route)).text();
       const blocks = [
         ...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),

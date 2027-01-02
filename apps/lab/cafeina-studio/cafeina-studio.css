@@ -1,0 +1,342 @@
+/* Cafeína Studio (/lab/cafeina-studio/, CS14): palco 3D, câmeras, peças e imagens estáticas. */
+
+.cst-head {
+  display: grid;
+  gap: var(--cd-space-12);
+  padding-block: var(--cd-space-32) var(--cd-space-24);
+}
+
+.cst-head h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  letter-spacing: -0.03em;
+  line-height: var(--cd-line-height-tight);
+}
+
+.cst-head h1 span {
+  color: var(--cd-color-brand-energy);
+}
+
+.cst-head p {
+  max-width: 58ch;
+  margin: 0;
+  color: var(--cd-color-text-muted-on-dark);
+  line-height: var(--cd-line-height-relaxed);
+}
+
+:is(.cst, .cst-stills) [hidden] {
+  display: none !important;
+}
+
+:is(.cst, .cst-stills) :is(h2, h3, h4, p, ul, figure, fieldset) {
+  margin: 0;
+}
+
+:is(.cst, .cst-stills) h2:not(.cst-sr) {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -0.02em;
+  line-height: var(--cd-line-height-tight);
+}
+
+.cst-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.cst {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cd-space-32);
+  padding-bottom: var(--cd-space-64);
+}
+
+.cst-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cd-space-16);
+}
+
+.cst-stage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--cd-radius-md);
+  background: var(--cd-color-background-deep);
+}
+
+.cst-stage > :is(img, canvas) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cst-stage > img {
+  object-fit: cover;
+}
+
+/* A câmera em pé aparece inteira, com o fundo do palco dos lados. */
+.cst-stage[data-view='bancada'] > img {
+  object-fit: contain;
+}
+
+.cst-stage > canvas {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.cst-stage > canvas:active {
+  cursor: grabbing;
+}
+
+.cst-stage > canvas:focus-visible {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+  outline-offset: calc(-1 * var(--cd-stroke-focus));
+}
+
+.cst-stage[aria-busy='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--cd-color-brand-energy);
+  transform-origin: left;
+  animation: cst-wait 4s var(--cd-motion-easing-standard) both;
+}
+
+@keyframes cst-wait {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+.cst-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cd-space-12);
+}
+
+.cst-status {
+  flex: 1 1 16rem;
+  min-width: 0;
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.9375rem;
+  line-height: var(--cd-line-height-normal);
+}
+
+.cst button {
+  min-height: 2.75rem;
+  padding: var(--cd-space-8) var(--cd-space-16);
+  border: 1px solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-pill);
+  background: transparent;
+  color: var(--cd-color-text-primary);
+  font: inherit;
+  font-weight: var(--cd-font-weight-semibold);
+  cursor: pointer;
+}
+
+.cst button:hover {
+  border-color: var(--cd-color-brand-energy);
+  color: var(--cd-color-brand-energy);
+}
+
+.cst button.cst-main,
+.cst button[aria-current='true'] {
+  border-color: var(--cd-color-brand-energy);
+  background: var(--cd-color-brand-energy);
+  color: var(--cd-color-neutral-black);
+}
+
+.cst button.cst-main:hover {
+  background: var(--cd-color-button-primary-hover);
+}
+
+.cst button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.cst-cameras {
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cst-cameras legend {
+  padding: 0 0 var(--cd-space-8);
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.cst-cameras > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-8);
+}
+
+.cst-cameras label {
+  position: relative;
+  display: inline-flex;
+}
+
+.cst-cameras input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.cst-cameras span {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding-inline: var(--cd-space-16);
+  border: 1px solid var(--cd-color-border-on-dark-strong);
+  border-radius: var(--cd-radius-pill);
+}
+
+.cst-cameras input:hover + span {
+  border-color: var(--cd-color-brand-energy);
+}
+
+.cst-cameras input:checked + span {
+  border-color: var(--cd-color-brand-energy);
+  background: var(--cd-color-brand-energy);
+  color: var(--cd-color-neutral-black);
+  font-weight: var(--cd-font-weight-semibold);
+}
+
+.cst-cameras input:focus-visible + span {
+  outline: var(--cd-stroke-focus) solid var(--cd-color-brand-energy);
+  outline-offset: 3px;
+}
+
+.cst-pieces {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--cd-space-16);
+}
+
+.cst-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--cd-space-24) var(--cd-space-32);
+}
+
+.cst-groups section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--cd-space-4);
+}
+
+.cst-groups h3 {
+  color: var(--cd-color-brand-energy);
+  font-size: 1rem;
+}
+
+.cst-groups ul {
+  padding: 0;
+  list-style: none;
+}
+
+.cst-groups li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cd-space-16);
+  padding-block: var(--cd-space-12);
+  border-bottom: var(--cd-stroke-hairline) solid var(--cd-color-border-on-dark);
+}
+
+.cst-groups li > div {
+  min-width: 0;
+}
+
+.cst-groups h4 {
+  font-size: 1.0625rem;
+}
+
+.cst-groups p {
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.9375rem;
+  line-height: var(--cd-line-height-normal);
+}
+
+.cst-stills {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cd-space-24);
+  padding-bottom: var(--cd-space-64);
+}
+
+.cst-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--cd-space-16);
+}
+
+.cst-grid figure {
+  display: grid;
+  align-content: start;
+  gap: var(--cd-space-8);
+}
+
+.cst-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--cd-radius-sm);
+}
+
+.cst-grid figcaption {
+  color: var(--cd-color-text-muted-on-dark);
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 40rem) {
+  .cst-stage {
+    aspect-ratio: 16 / 9;
+  }
+
+  /* A vertical ocupa duas linhas da grade. */
+  .cst-grid [data-still='bancada'] {
+    grid-row: span 2;
+  }
+}
+
+/* O palco acompanha a lista: a peça escolhida aparece ao lado do botão. */
+@media (min-width: 64rem) {
+  .cst {
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem);
+    gap: var(--cd-space-48);
+  }
+
+  .cst-view {
+    position: sticky;
+    top: var(--cd-space-16);
+    align-self: start;
+  }
+
+  .cst-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cst-stage[aria-busy='true']::after {
+    animation: none;
+    transform: none;
+  }
+}

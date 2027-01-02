@@ -350,6 +350,23 @@
             "cls": 0.1,
             "inpMs": 200
           }
+        },
+        {
+          "path": "/cafeina-studio/",
+          "internal": true,
+          "note": "Prévia da CS14 (#295): só na montagem de integração e no servidor local. Remover internal publica a rota no próximo merge.",
+          "htmlCss": {
+            "rawBytes": 85000,
+            "gzipBytes": 18000
+          },
+          "initialJs": {
+            "rawBytes": 5000
+          },
+          "webVitals": {
+            "lcpMs": 2500,
+            "cls": 0.1,
+            "inpMs": 200
+          }
         }
       ]
     }
@@ -442,6 +459,7 @@
     "scene3d": {
       "chunkPrefixes": [
         "ar-scene-",
+        "cafeina-studio-scene-",
         "estate-3d-scene-",
         "estate-sun-scene-",
         "html-canvas-scene-",
@@ -457,6 +475,14 @@
       "note": "Módulos de cena 3D (Blender + Three.js): teto maior que o dos outros módulos sob demanda, a pedido do Thiago em 24/12/2026."
     },
     "modelBytes": 3145728,
+    "sceneSets": [
+      {
+        "name": "Cafeína Studio",
+        "filePrefix": "cafeina-studio-",
+        "files": 7,
+        "totalBytes": 8388608
+      }
+    ],
     "optInVendorPrefixes": ["gsap-", "ScrollTrigger-"],
     "forbiddenInitialModules": [
       "agent-tools",
@@ -469,6 +495,8 @@
       "automation-video",
       "basis_transcoder",
       "before-after",
+      "cafeina-studio-scene",
+      "cafeina-studio-view",
       "canvas-renderer",
       "command-palette",
       "commerce-studio",

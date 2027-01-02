@@ -66,7 +66,10 @@ export function readBudgets(root) {
       initialSubrouteRawBytes: Math.max(...subroutes.map((route) => route.initialJs.rawBytes)),
       lazyModuleRawBytes: lazyModule.rawBytes,
       lazyModuleGzipBytes: lazyModule.gzipBytes,
-      forbiddenInitialModules: [...forbiddenInitialModules],
+      // Os módulos de uma prévia interna levam o nome da rota e ficam fora do manifesto público.
+      forbiddenInitialModules: forbiddenInitialModules.filter(
+        (name) => !manifest.internal.some((route) => name.startsWith(route.path.slice(1, -1))),
+      ),
     },
   };
 }

@@ -403,6 +403,14 @@ A rota `/lab/laje/` monta uma laje pré-moldada treliçada peça por peça: esco
 - **Controles:** etapas, **Ver a montagem**, **Ver por dentro** (recua as camadas) e **De perto**. Arrastar gira e a pinça ou a roda (com o palco em foco) aproximam. No teclado, setas giram, `+`/`-` aproximam, `1`–`5` trocam a etapa e `0` volta ao início.
 - **Economia:** a lista funciona sem a cena. O chunk `laje-scene` e o modelo só chegam depois do clique, e a cena só desenha quando algo muda. Com `prefers-reduced-motion`, cada etapa aparece pronta, sem animação. Sem JavaScript, ficam a imagem e a lista de uma laje de 4 × 3 m.
 
+### Cafeína Studio (prévia interna)
+
+A rota `/lab/cafeina-studio/` abre o estúdio da [milestone 16](creative/3d/cafeina-studio/studio-ondas.md) no navegador: sete câmeras, 14 peças e a luz da hora azul assada no Cycles. É interna (`internal` em `routes.json`): não entra no Lab publicado. Para ver, rode `npm run build:integration` e `APP=integration npx vite preview`.
+
+- **Modelo:** `npm run model:build -- --only cafeina-studio` roda `scripts/blender/studio_web.py` e grava um `.glb` por ambiente e um quadro por câmera. O bake leva mais de uma hora em 4 núcleos. `--bruto <pasta>` reaproveita uma pasta já assada.
+- **Câmeras, peças e ambientes** ficam em `creative/3d/cafeina-studio/web.json`. O teto do conjunto é `bundles.sceneSets`.
+- **Medidas, limites e como publicar:** [CS14.md](creative/3d/cafeina-studio/CS14.md).
+
 ### Página pronta para agentes de IA (WebMCP)
 
 A seção `#agentes` de `/lab/html-vivo/` deixa um agente de IA mexer na caneca pelos mesmos controles que a pessoa usa. O [WebMCP](https://developer.chrome.com/docs/ai/webmcp) ainda é uma proposta em teste, no Chrome a partir do 149.

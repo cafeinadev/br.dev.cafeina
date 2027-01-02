@@ -1,0 +1,274 @@
+{
+  "versao": "0.9.0",
+  "nota": "Derivado web do Cafeína Studio (CS14). Câmeras dos sete presets em presets.json; aqui ficam os ambientes, as peças e as vistas de inspeção. Metros, Z para cima.",
+  "cameraInicial": "geral",
+  "panorama": { "centro": [6, 8.5, 2], "raio": 32, "azimute": [112, 236], "altura": [-14, 24] },
+  "copas": { "x": -2, "y": [-1.5, 18.5], "z": [-0.6, 6.2] },
+  "ambientes": {
+    "cidade": { "nome": "Cidade", "casa": "geral" },
+    "casca": { "nome": "Arquitetura", "casa": "geral", "atlas": 3072, "reflexo": 1024 },
+    "cafe": { "nome": "Café", "casa": "bancada", "atlas": 2048, "reflexo": 512 },
+    "oficina": { "nome": "Oficina", "casa": "braco", "atlas": 2048 },
+    "desenvolvimento": { "nome": "Desenvolvimento", "casa": "mesa", "atlas": 2048 },
+    "lounge": { "nome": "Lounge e jardim", "casa": "lounge", "atlas": 2048 },
+    "mezanino": { "nome": "Mezanino", "casa": "mezanino", "atlas": 2048 }
+  },
+  "cameras": {
+    "geral": ["casca", "cidade", "cafe", "oficina", "desenvolvimento", "lounge", "mezanino"],
+    "contracampo": ["casca", "cidade", "cafe", "oficina"],
+    "bancada": ["casca", "cidade", "cafe", "oficina", "desenvolvimento", "lounge", "mezanino"],
+    "mesa": ["casca", "desenvolvimento"],
+    "braco": ["casca", "cidade", "oficina", "cafe", "desenvolvimento"],
+    "lounge": ["casca", "lounge", "desenvolvimento"],
+    "mezanino": ["casca", "cidade", "mezanino"]
+  },
+  "pecas": {
+    "cafe-bancada": {
+      "nome": "Bancada de café",
+      "dados": "3,6 × 1 × 0,92 m, tampo de pedra acetinada",
+      "fonte": "CS06",
+      "objetos": ["CS06.bancada"],
+      "posicao": [6.5, 2.2, 1.75],
+      "alvo": [4.3, 4.5, 0.75],
+      "abertura": 52
+    },
+    "cafe-br01": {
+      "nome": "BR-01, o barista",
+      "dados": "Robô de bancada em pose de repouso, com reservatório de vidro",
+      "fonte": "CS10",
+      "objetos": ["CS10.barista", "cafe.barista"],
+      "posicao": [5.38, 3.4, 1.32],
+      "alvo": [5.03, 4.32, 1.07],
+      "abertura": 32
+    },
+    "cafe-caneca": {
+      "nome": "Caneca",
+      "dados": "Esmalte Amarelo Energia, com café a 117 mm da base",
+      "fonte": "CS06",
+      "objetos": ["CS06.caneca", "CS06.cafe.caneca"],
+      "posicao": [5.5, 3.75, 1.28],
+      "alvo": [5.26, 4.42, 0.98],
+      "abertura": 24
+    },
+    "cafe-koar": {
+      "nome": "Coador e jarra",
+      "dados": "Coador de cerâmica sobre jarra de vidro com parede de 2,5 mm",
+      "fonte": "CS06",
+      "objetos": ["CS06.koar", "CS06.jarra", "CS06.cafe.jarra"],
+      "posicao": [3.97, 3.5, 1.34],
+      "alvo": [3.81, 4.7, 1.03],
+      "abertura": 30
+    },
+    "cafe-chaleira": {
+      "nome": "Chaleira",
+      "dados": "Bico de ganso, 19 cm de altura",
+      "fonte": "CS06",
+      "objetos": ["CS06.chaleira"],
+      "posicao": [4.22, 3.85, 1.28],
+      "alvo": [4.09, 4.68, 1.01],
+      "abertura": 28
+    },
+    "oficina-braco": {
+      "nome": "Braço robótico",
+      "dados": "Seis eixos, alcance de trabalho de 1,35 m",
+      "fonte": "CS07",
+      "objetos": [
+        "CS07.base",
+        "CS07.torre",
+        "CS07.ombro",
+        "CS07.cotovelo",
+        "CS07.punho",
+        "CS07.superior",
+        "CS07.antebraco",
+        "CS07.cardan",
+        "CS07.ferramenta",
+        "CS07.pinca",
+        "CS07.mordente",
+        "CS07.cabo"
+      ],
+      "posicao": [6.55, 6.5, 1.7],
+      "alvo": [5.85, 8.75, 1.45],
+      "abertura": 56
+    },
+    "oficina-maquete": {
+      "nome": "Peça do gabarito",
+      "dados": "Torre de barras de madeira sobre gabarito, no eixo da garra",
+      "fonte": "CS07",
+      "objetos": ["CS07.peca"],
+      "posicao": [6.85, 7.7, 1.42],
+      "alvo": [6.45, 8.75, 1.06],
+      "abertura": 36
+    },
+    "desenvolvimento-mesa": {
+      "nome": "Mesa de desenvolvimento",
+      "dados": "5 × 1 × 0,75 m, madeira natural, dois monitores",
+      "fonte": "CS07",
+      "objetos": ["CS07.mesa", "CS07.codigo", "CS07.modelo", "CS07.teclado", "CS07.mouse"],
+      "posicao": [4.5, 14.3, 1.55],
+      "alvo": [5.45, 16.25, 0.98],
+      "abertura": 56
+    },
+    "desenvolvimento-painel": {
+      "nome": "Painel de seis telas",
+      "dados": "Três colunas e duas linhas, telas de 1,6 × 0,9 m, junta de 20 mm",
+      "fonte": "CS07",
+      "objetos": ["CS07.painel"],
+      "posicao": [5.5, 14.3, 1.75],
+      "alvo": [5.5, 17.9, 2.15],
+      "abertura": 76
+    },
+    "lounge-poltrona": {
+      "nome": "Poltrona",
+      "dados": "Couro caramelo com costura aparente, estrutura de nogueira",
+      "fonte": "CS09",
+      "objetos": ["CS05.Poltrona", "CS09.lounge.Travessa", "CS12.Poltrona"],
+      "posicao": [8.05, 9.15, 1.15],
+      "alvo": [9.1, 10.9, 0.5],
+      "abertura": 42
+    },
+    "lounge-cobogo": {
+      "nome": "Cobogó",
+      "dados": "110 blocos de terracota, 3,35 m até o mezanino",
+      "fonte": "CS05",
+      "objetos": ["CS05.Cobogo"],
+      "posicao": [9.0, 13.1, 1.55],
+      "alvo": [10.4, 17, 1.65],
+      "abertura": 62
+    },
+    "mezanino-edicao": {
+      "nome": "Ilha de edição",
+      "dados": "Mesa de madeira com duas telas, a 3,6 m do térreo",
+      "fonte": "CS09",
+      "objetos": [
+        "CS05.Edicao.Mesa",
+        "CS05.Edicao.Suporte",
+        "CS05.Edicao.Base",
+        "CS05.Edicao.Pedestal",
+        "CS05.Edicao.Tela",
+        "CS05.Edicao.Video",
+        "CS05.Edicao.Faixa",
+        "CS05.Edicao.Clipe",
+        "CS05.Edicao.Previa",
+        "CS05.Edicao.Plano",
+        "CS05.Edicao.Som",
+        "CS05.Edicao.Cone",
+        "CS05.Edicao.Calota",
+        "CS09.edicao.Tecla",
+        "CS12.Apoio.Monitores"
+      ],
+      "posicao": [3.9, 13.2, 5.05],
+      "alvo": [4.25, 14.8, 4.58],
+      "abertura": 66
+    },
+    "mezanino-audio": {
+      "nome": "Sala de áudio",
+      "dados": "4 × 4 × 3,4 m, mesa de 12 canais e nuvem acústica",
+      "fonte": "CS09",
+      "objetos": ["CS09.audio"],
+      "posicao": [6.75, 14.75, 5.15],
+      "alvo": [8.15, 16.8, 4.5],
+      "abertura": 66
+    },
+    "mezanino-biblioteca": {
+      "nome": "Biblioteca",
+      "dados": "126 livros com filete na lombada e seis réguas de luz",
+      "fonte": "CS09",
+      "objetos": ["CS09.biblioteca", "CS05.Estante.Biblioteca"],
+      "posicao": [10.75, 14.7, 5.15],
+      "alvo": [11, 17.8, 4.95],
+      "abertura": 54
+    }
+  },
+  "origens": {
+    "cafe": [
+      "CS06.",
+      "apresentador.",
+      "CS10.barista",
+      "cafe.barista",
+      "CS05.Balcao",
+      "CS05.Janela.Verde",
+      "CS05.Pote",
+      "CS05.Tampa",
+      "CS05.Xicara",
+      "CS05.Moedor",
+      "CS05.Servico"
+    ],
+    "oficina": [
+      "CS07.base",
+      "CS07.torre",
+      "CS07.ombro",
+      "CS07.cotovelo",
+      "CS07.punho",
+      "CS07.superior",
+      "CS07.antebraco",
+      "CS07.cardan",
+      "CS07.ferramenta",
+      "CS07.pinca",
+      "CS07.mordente",
+      "CS07.cabo",
+      "CS07.peca",
+      "CS07.estojo",
+      "CS07.bancada"
+    ],
+    "mezanino": [
+      "CS05.Edicao",
+      "CS09.edicao",
+      "CS09.audio",
+      "CS09.biblioteca",
+      "CS05.Estante.Biblioteca",
+      "CS12.Apoio",
+      "CS05.Audio"
+    ],
+    "lounge": [
+      "CS05.Poltrona",
+      "CS05.Mesa.Base",
+      "CS05.Mesa.Pedestal",
+      "CS05.Mesa.Tampo",
+      "CS05.Tapete",
+      "CS09.lounge",
+      "CS12.Poltrona",
+      "CS05.Cobogo",
+      "CS05.Costela",
+      "CS05.Canto",
+      "CS05.Fundo.",
+      "CS09.jardim",
+      "CS05.Simbolo"
+    ],
+    "desenvolvimento": [
+      "CS07.",
+      "CS05.Gavet",
+      "CS05.Puxador",
+      "CS05.Luminaria",
+      "CS05.Arquivo",
+      "CS05.Mesa.Verde",
+      "CS05.Cadeira",
+      "CS05.Estante",
+      "CS05.Livros",
+      "CS05.Lombada",
+      "CS05.Cadernos",
+      "CS05.Jiboia",
+      "CS05.Ramo",
+      "CS05.Pendente",
+      "CS05.Trepadeira",
+      "CS05.Painel.Sanca",
+      "CS05.Painel.Verga"
+    ],
+    "panorama": [
+      "CS05.Ceu",
+      "CS05.Agua",
+      "CS05.Silhuetas",
+      "CS05.Janelas.Distantes",
+      "CS05.Ponte",
+      "CS05.Luzes.Ponte",
+      "CS09.recife.Torre",
+      "CS09.recife.Varanda",
+      "CS09.recife.Janela",
+      "CS09.recife.Guarda",
+      "CS09.recife.Poste",
+      "CS09.recife.Lampada",
+      "CS09.recife.Margem"
+    ],
+    "copas": ["CS05.Copa", "CS09.recife.Cais"],
+    "casca": ["CS05.", "CS09.", "CS12."]
+  }
+}
