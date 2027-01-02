@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cafeína Studio · cena CS08",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "versao",
+    "ambientes",
+    "objetos",
+    "camera",
+    "iluminacao",
+    "clima",
+    "personagens",
+    "pose",
+    "natal",
+    "formato",
+    "passes",
+    "resolucao",
+    "perfil"
+  ],
+  "properties": {
+    "versao": {
+      "const": "0.6"
+    },
+    "ambientes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "cafe",
+          "robotica",
+          "lounge",
+          "jardim",
+          "fachada",
+          "escada",
+          "edicao",
+          "audio",
+          "biblioteca",
+          "recife"
+        ]
+      }
+    },
+    "objetos": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "CS06.bancada",
+          "CS06.jarra",
+          "CS06.koar",
+          "CS06.moedor",
+          "CS06.caneca",
+          "CS06.chaleira"
+        ]
+      }
+    },
+    "camera": {
+      "enum": ["A", "B", "C"]
+    },
+    "iluminacao": {
+      "const": "cafeinaStudio"
+    },
+    "clima": {
+      "const": "hora-azul"
+    },
+    "personagens": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["apresentador", "cafe.barista", "barista", "xicrinha"]
+      }
+    },
+    "pose": {
+      "enum": ["repouso", "aproximacao", "servir"]
+    },
+    "natal": {
+      "type": "boolean"
+    },
+    "formato": {
+      "enum": ["9:16", "16:9"]
+    },
+    "passes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["Combined", "Z", "Normal"]
+      },
+      "contains": {
+        "const": "Combined"
+      }
+    },
+    "resolucao": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "integer",
+        "minimum": 16,
+        "maximum": 8192
+      }
+    },
+    "perfil": {
+      "enum": ["Master", "Web"]
+    }
+  }
+}
