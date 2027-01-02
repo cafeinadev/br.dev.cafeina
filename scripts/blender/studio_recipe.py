@@ -124,13 +124,19 @@ def main(out):
             scene.render.fps = presets.catalog()['chuva']['quadrosPorSegundo']
             scene.frame_start, scene.frame_end = 1, scene.render.fps
         presets.apply([scene], profile, recipe['clima'], None if rain == 'nenhuma' else rain)
+    if recipe.get('acabamento', 'nenhum') != 'nenhum':
+        import studio_finish
+
+        # Vem por último: os presets procuram os materiais pelos nomes originais.
+        studio_finish.apply()
     scene.render.resolution_x, scene.render.resolution_y = recipe['resolucao']
     scene.render.resolution_percentage = 100
     layer = scene.view_layers[0]
     layer.use_pass_z = 'Z' in recipe['passes']
     layer.use_pass_normal = 'Normal' in recipe['passes']
+    layer.use_pass_cryptomatte_object = 'Objeto' in recipe['passes']
     suffix = 'png'
-    if layer.use_pass_z or layer.use_pass_normal:
+    if len(recipe['passes']) > 1:
         scene.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'
         scene.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'
         scene.render.image_settings.color_depth = '32'
@@ -151,6 +157,8 @@ def main(out):
         'apps/lab/media/estudio.glb',
         'scripts/studio.mjs',
     ]
+    if recipe.get('acabamento', 'nenhum') != 'nenhum':
+        inputs.append(STUDIO + 'acabamento.json')
     if task['rooms']:
         inputs.append(STUDIO + 'ambientes.json')
     if task['cast']:

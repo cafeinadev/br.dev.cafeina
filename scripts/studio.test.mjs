@@ -130,3 +130,53 @@ test('CS11 · o catálogo cobre o esquema e mantém a hora azul como referência
     if (hora.sol) assert.ok(finite(hora.sol.para) && hora.sol.para[2] > 0, id);
   }
 });
+
+test('CS12 · acabamento e máscara de objeto só valem na receita 0.8', () => {
+  const receita = load('acabamento');
+  assert.equal(validate(receita).rooms.length, 8);
+  assert.deepEqual(receita.passes, ['Combined', 'Z', 'Normal', 'Objeto']);
+  // Os campos novos são opcionais: uma receita antiga sobe de versão sem mudar de cena.
+  validate({ ...bancada, versao: '0.8' });
+  validate({ ...bancada, acabamento: 'nenhum' });
+  for (const change of [
+    { versao: '0.7' },
+    { versao: '0.7', acabamento: 'nenhum' },
+    { versao: '0.7', passes: ['Combined'] },
+    { acabamento: 'brilhante' },
+    { passes: ['Objeto'] },
+  ])
+    assert.throws(() => validate({ ...receita, ...change }), JSON.stringify(change));
+  assert.throws(() => validate({ ...bancada, acabamento: 'arquitetonico' }), /0\.8/);
+  const p = spawnSync(
+    process.execPath,
+    ['scripts/studio.mjs', 'export', recipes + 'acabamento.json', '--out', tmpdir()],
+    { encoding: 'utf8', env: { ...process.env, BLENDER: 'ausente' } },
+  );
+  assert.equal(p.status, 1);
+  assert.match(p.stderr, /não vão para o GLB/);
+});
+test('CS12 · o catálogo de acabamento é completo e não toca na composição', () => {
+  const acabamento = JSON.parse(readFileSync('creative/3d/cafeina-studio/acabamento.json', 'utf8'));
+  const script = readFileSync('scripts/blender/studio_finish.py', 'utf8');
+  const cor = /^#[0-9a-f]{6}$/;
+  for (const [nome, material] of Object.entries(acabamento.materiais)) {
+    assert.match(nome, /^CS\d\d\./);
+    const tipo = acabamento.tipos[material.tipo];
+    assert.ok(tipo, nome);
+    assert.ok(script.includes(`'${material.tipo}': _`), material.tipo);
+    for (const chave of ['claro', 'escuro', 'poro', 'agregado'])
+      if (chave in material) assert.match(material[chave], cor, nome);
+    // Nenhum relevo de superfície passa de 3 mm.
+    const relevo = material.relevoM ?? tipo.relevoM ?? 0;
+    assert.ok(relevo >= 0 && relevo <= 0.003, nome);
+  }
+  // Os presets de CS11 procuram estes materiais pelo nome, e o acabamento não os troca.
+  for (const nome of ['CS05.Difusor', 'CS05.Horizonte', 'CS07.panorama', 'CS09.recife.Cais'])
+    assert.ok(!(nome in acabamento.materiais), nome);
+  for (const apoio of acabamento.apoios) {
+    assert.ok(apoio.motivo && apoio.raioM > 0 && apoio.raioM < 0.02, apoio.nome);
+    assert.notDeepEqual(apoio.de, apoio.ate);
+  }
+  const { vedacao } = acabamento;
+  assert.ok(vedacao.recuoM > 0 && vedacao.abaM > vedacao.recuoM);
+});

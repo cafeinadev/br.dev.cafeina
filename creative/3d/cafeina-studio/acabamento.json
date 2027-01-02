@@ -1,0 +1,356 @@
+{
+  "versao": "0.8.0",
+  "unidade": "m",
+  "tipos": {
+    "madeira": {
+      "anelM": 0.011,
+      "relevoM": 0.00022,
+      "rugosidade": 0.4,
+      "variacao": 0.16
+    },
+    "concreto": {
+      "relevoM": 0.0022,
+      "rugosidade": 0.7,
+      "variacao": 0.05
+    },
+    "piso": {
+      "relevoM": 0.0003,
+      "rugosidade": 0.24,
+      "variacao": 0.05
+    },
+    "couro": {
+      "graoPorM": 620,
+      "relevoM": 0.00025,
+      "rugosidade": 0.4,
+      "variacao": 0.05
+    },
+    "trama": {
+      "fiosPorM": 300,
+      "relevoM": 0.0007,
+      "rugosidade": 0.85,
+      "variacao": 0.05
+    },
+    "ceramica": {
+      "relevoM": 0.0002,
+      "rugosidade": 0.22,
+      "variacao": 0.03
+    },
+    "pedra": {
+      "relevoM": 8e-5,
+      "rugosidade": 0.28,
+      "variacao": 0.02
+    },
+    "uso": {
+      "rugosidade": 0.06,
+      "relevoM": 3e-5,
+      "cor": 0.05,
+      "variacao": 0.04
+    },
+    "folha": {
+      "variacao": 0.16,
+      "luz": 0.28
+    }
+  },
+  "materiais": {
+    "CS05.Nogueira": {
+      "tipo": "madeira",
+      "claro": "#95623f",
+      "escuro": "#4d2a18",
+      "poro": "#22100a"
+    },
+    "CS05.Freijó": {
+      "tipo": "madeira",
+      "claro": "#c58a58",
+      "escuro": "#7a4a2b",
+      "poro": "#3b2013"
+    },
+    "CS05.Marcenaria": {
+      "tipo": "madeira",
+      "claro": "#80472a",
+      "escuro": "#3f2114",
+      "poro": "#1e0f09"
+    },
+    "CS06.Nogueira": {
+      "tipo": "madeira",
+      "claro": "#a5683e",
+      "escuro": "#56301a",
+      "poro": "#26130b"
+    },
+    "CS07.madeira": {
+      "tipo": "madeira",
+      "claro": "#8b593d",
+      "escuro": "#4b2a1a",
+      "poro": "#22110a"
+    },
+    "CS05.Concreto aparente": {
+      "tipo": "concreto",
+      "claro": "#c0bbb2",
+      "escuro": "#8b8780",
+      "poro": "#4a4742"
+    },
+    "CS05.Concreto polido": {
+      "tipo": "piso",
+      "claro": "#8d857c",
+      "escuro": "#57534e",
+      "agregado": "#b3aa9d"
+    },
+    "CS05.Couro caramelo": {
+      "tipo": "couro",
+      "claro": "#b8693d",
+      "escuro": "#8c4a28",
+      "poro": "#4f2512"
+    },
+    "CS05.Juta": {
+      "tipo": "trama",
+      "claro": "#d8ba8b",
+      "escuro": "#8a6a4c",
+      "fiosPorM": 190,
+      "relevoM": 0.0014
+    },
+    "CS08.Camiseta": {
+      "tipo": "trama",
+      "claro": "#333531",
+      "escuro": "#2b2d2a",
+      "fiosPorM": 1400,
+      "relevoM": 4e-5,
+      "penugem": 0.08
+    },
+    "CS05.Terracota 0": {
+      "tipo": "ceramica",
+      "claro": "#b56039",
+      "escuro": "#8f4727",
+      "poro": "#5c2b17",
+      "pinta": 0.5,
+      "poroso": true,
+      "rugosidade": 0.7,
+      "variacao": 0.13
+    },
+    "CS05.Terracota 1": {
+      "tipo": "ceramica",
+      "claro": "#be683e",
+      "escuro": "#984c2a",
+      "poro": "#5c2b17",
+      "pinta": 0.5,
+      "poroso": true,
+      "rugosidade": 0.7,
+      "variacao": 0.13
+    },
+    "CS05.Terracota 2": {
+      "tipo": "ceramica",
+      "claro": "#c36f46",
+      "escuro": "#9c5330",
+      "poro": "#5c2b17",
+      "pinta": 0.5,
+      "poroso": true,
+      "rugosidade": 0.7,
+      "variacao": 0.13
+    },
+    "CS05.Terracota 3": {
+      "tipo": "ceramica",
+      "claro": "#c47147",
+      "escuro": "#9e5531",
+      "poro": "#5c2b17",
+      "pinta": 0.5,
+      "poroso": true,
+      "rugosidade": 0.7,
+      "variacao": 0.13
+    },
+    "CS06.Barro vidrado": {
+      "tipo": "ceramica",
+      "claro": "#cf7a3c",
+      "escuro": "#ad5526",
+      "poro": "#6e3315",
+      "pinta": 0.35
+    },
+    "CS10.Barro": {
+      "tipo": "ceramica",
+      "claro": "#cb663f",
+      "escuro": "#b85835",
+      "poro": "#7a3620",
+      "pinta": 0.2,
+      "rugosidade": 0.38,
+      "unidade": 0.001
+    },
+    "CS06.Basalto": {
+      "tipo": "pedra",
+      "claro": "#4f4c4d",
+      "escuro": "#252527",
+      "poro": "#a29c93"
+    },
+    "CS05.Pedra": {
+      "tipo": "pedra",
+      "claro": "#4a433b",
+      "escuro": "#211f1d",
+      "poro": "#a29c93",
+      "rugosidade": 0.22
+    },
+    "CS05.Aço oxidado": {
+      "tipo": "uso",
+      "rugosidade": 0.09
+    },
+    "CS05.Latão escovado": {
+      "tipo": "uso",
+      "rugosidade": 0.08
+    },
+    "CS05.Inox": {
+      "tipo": "uso"
+    },
+    "CS05.Grafite": {
+      "tipo": "uso"
+    },
+    "CS05.Marfim": {
+      "tipo": "uso",
+      "cor": 0.06,
+      "variacao": 0.07
+    },
+    "CS05.Cerâmica vidrada": {
+      "tipo": "uso"
+    },
+    "CS06.Aço fosco": {
+      "tipo": "uso"
+    },
+    "CS06.Latão": {
+      "tipo": "uso"
+    },
+    "CS06.Inox": {
+      "tipo": "uso",
+      "rugosidade": 0.04,
+      "cor": 0.02
+    },
+    "CS07.ceramica": {
+      "tipo": "uso",
+      "cor": 0.05,
+      "rugosidade": 0.05,
+      "variacao": 0.01,
+      "relevoM": 6e-6
+    },
+    "CS07.inox": {
+      "tipo": "uso",
+      "cor": 0.015,
+      "rugosidade": 0.035,
+      "variacao": 0.015,
+      "relevoM": 6e-6
+    },
+    "CS07.perfil": {
+      "tipo": "uso",
+      "cor": 0.015,
+      "rugosidade": 0.035,
+      "variacao": 0.015,
+      "relevoM": 6e-6
+    },
+    "CS07.junta": {
+      "tipo": "uso",
+      "cor": 0.015,
+      "rugosidade": 0.035,
+      "variacao": 0.015,
+      "relevoM": 6e-6
+    },
+    "CS07.borracha": {
+      "tipo": "uso",
+      "cor": 0.015,
+      "rugosidade": 0.035,
+      "variacao": 0.015,
+      "relevoM": 6e-6
+    },
+    "CS07.titanio": {
+      "tipo": "uso",
+      "cor": 0.015,
+      "rugosidade": 0.035,
+      "variacao": 0.015,
+      "relevoM": 6e-6
+    },
+    "CS05.Folha 0": {
+      "tipo": "folha"
+    },
+    "CS05.Folha 1": {
+      "tipo": "folha"
+    },
+    "CS05.Folha 2": {
+      "tipo": "folha"
+    },
+    "CS05.Folha 3": {
+      "tipo": "folha"
+    }
+  },
+  "costura": {
+    "pecas": ["CS05.Poltrona.Almofada", "CS05.Poltrona.Encosto"],
+    "vivoM": 0.0035,
+    "linhaM": 0.0007,
+    "pontoM": 0.006,
+    "passoM": 0.0085,
+    "afastamentoGraus": 11,
+    "cor": "#e5c79a"
+  },
+  "apoios": [
+    {
+      "nome": "Nuvem",
+      "peca": "CS09.audio.Nuvem",
+      "motivo": "A nuvem acústica estava a 35 cm da cobertura, sem nada que a segurasse.",
+      "material": "CS05.Grafite",
+      "raioM": 0.004,
+      "de": [6.9, 15.3, 6.59],
+      "ate": [6.9, 15.3, 6.96],
+      "repeticoes": [
+        [0, 0, 0],
+        [2.2, 0, 0],
+        [0, 1.4, 0],
+        [2.2, 1.4, 0]
+      ]
+    },
+    {
+      "nome": "Sanca",
+      "peca": "CS05.Edicao.Sanca",
+      "motivo": "O perfil de luz ficava a 1 cm do painel.",
+      "material": "CS05.Grafite",
+      "raioM": 0.008,
+      "de": [0.6, 17.9, 6.72],
+      "ate": [0.6, 17.93, 6.72],
+      "repeticoes": [
+        [0.0, 0, 0],
+        [1.22, 0, 0],
+        [2.44, 0, 0],
+        [3.66, 0, 0],
+        [4.88, 0, 0]
+      ]
+    },
+    {
+      "nome": "Puxador",
+      "peca": "CS05.Audio.Puxador",
+      "motivo": "O puxador ficava a 1,5 cm da porta.",
+      "material": "CS05.Latão escovado",
+      "raioM": 0.007,
+      "de": [7.12, 13.95, 4.45],
+      "ate": [7.12, 13.98, 4.45],
+      "repeticoes": [
+        [0, 0, 0],
+        [0, 0, 0.34]
+      ]
+    },
+    {
+      "nome": "Monitores",
+      "peca": "CS05.Edicao.Tela.1",
+      "motivo": "As telas ficavam a 9 mm do pedestal.",
+      "material": "CS05.Grafite",
+      "raioM": 0.018,
+      "de": [4.677, 14.78, 4.7],
+      "ate": [4.677, 14.8, 4.7],
+      "repeticoes": [
+        [0, 0, 0],
+        [-0.854, 0, 0]
+      ]
+    }
+  ],
+  "vedacao": {
+    "motivo": "As paredes se encontram só na aresta, e o chanfro abria uma fresta nos cantos.",
+    "material": "CS05.Grafite",
+    "recuoM": 0.02,
+    "abaM": 0.12,
+    "encaixeM": 0.04
+  },
+  "substitui": ["CS09.lounge.Costura.0", "CS09.lounge.Costura.1"],
+  "arredondar": [
+    "CS09.edicao.Banco.Assento",
+    "CS09.audio.Banco.Assento",
+    "CS09.biblioteca.Banco.Assento"
+  ]
+}
