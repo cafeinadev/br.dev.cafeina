@@ -174,6 +174,45 @@
       "durationSeconds": 4.444,
       "contentType": "video/mp4",
       "hosted": "r2"
+    },
+    {
+      "id": "uso-recife-outlet",
+      "localPath": "inputs/videos/uso-recife-outlet.mp4",
+      "key": "videos/uso-recife-outlet.179fb89ee205.mp4",
+      "url": "https://media.cafeina.dev.br/videos/uso-recife-outlet.179fb89ee205.mp4",
+      "bytes": 396937,
+      "sha256": "179fb89ee2059e2ed07878c25b42eb12392cc2ecc12c746e07efdad4b415e4f3",
+      "width": 1280,
+      "height": 658,
+      "durationSeconds": 9.0,
+      "contentType": "video/mp4",
+      "hosted": "r2"
+    },
+    {
+      "id": "uso-cleydson",
+      "localPath": "inputs/videos/uso-cleydson.mp4",
+      "key": "videos/uso-cleydson.870b41404340.mp4",
+      "url": "https://media.cafeina.dev.br/videos/uso-cleydson.870b41404340.mp4",
+      "bytes": 700611,
+      "sha256": "870b4140434016364c3c46e4aab89e83582fdfbf1a9ed854943abba718ca3d49",
+      "width": 1280,
+      "height": 800,
+      "durationSeconds": 9.208,
+      "contentType": "video/mp4",
+      "hosted": "r2"
+    },
+    {
+      "id": "uso-luiza",
+      "localPath": "inputs/videos/uso-luiza.mp4",
+      "key": "videos/uso-luiza.13c3ee5b1f9f.mp4",
+      "url": "https://media.cafeina.dev.br/videos/uso-luiza.13c3ee5b1f9f.mp4",
+      "bytes": 1236835,
+      "sha256": "13c3ee5b1f9ffa38abeed12b229e41db0cea8ec2cdcf542b57a9796ba390b4a7",
+      "width": 1280,
+      "height": 800,
+      "durationSeconds": 9.333,
+      "contentType": "video/mp4",
+      "hosted": "r2"
     }
   ]
 }
