@@ -77,21 +77,52 @@ def look(scene):
     return state
 
 
+def timeline(scene):
+    return [
+        scene.render.fps,
+        scene.render.fps_base,
+        scene.frame_start,
+        scene.frame_end,
+        scene.frame_current,
+    ]
+
+
+def set_timeline(scene, values):
+    scene.render.fps, scene.render.fps_base, scene.frame_start, scene.frame_end = values[:4]
+    scene.frame_set(values[4])
+
+
 def sweep(scenes, profile, data, reference):
     """Passa por todos os horários e modos de chuva e volta à hora azul."""
-    count = 0
+    count, actions = 0, len(bpy.data.actions)
+    # Uma produção com outra duração e taxa de quadros não pode ser alterada pela chuva.
+    saved = [timeline(scene) for scene in scenes]
+    production = [30, 1.0, 1, 300, 40]
+    for scene in scenes:
+        set_timeline(scene, production)
     for hour in data['horarios']:
         for rain in (None, *data['chuva']['modos']):
             presets.apply(scenes, profile, hour, rain, data)
+            assert all(timeline(scene) == production for scene in scenes), (hour, rain)
+            # Chuva e filetes têm uma animação cada. Trocar de preset não deixa sobras.
+            assert len(bpy.data.actions) == actions + 2 * (rain == 'animada'), (hour, rain)
             if rain == 'animada':
+                presets.apply(scenes, profile, hour, rain, data)
+                assert len(bpy.data.actions) == actions + 2
                 for scene in scenes:
-                    scene.frame_set(13)
-                assert abs(bpy.data.objects['CS11.Chuva'].location.z) > 1
+                    scene.frame_set(16)
+                # Meio segundo a 30 quadros: metade da queda.
+                half = data['chuva']['velocidadeMs'] / 2
+                assert abs(bpy.data.objects['CS11.Chuva'].location.z + half) < 1e-4
             assert fixed() == reference, (hour, rain)
             count += 1
             for scene in scenes:
-                scene.frame_set(1)
+                scene.frame_set(production[4])
     presets.apply(scenes, profile, data['referencia'], None, data)
+    assert all(timeline(scene) == production for scene in scenes)
+    assert len(bpy.data.actions) == actions
+    for scene, values in zip(scenes, saved):
+        set_timeline(scene, values)
     return count
 
 
