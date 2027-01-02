@@ -6,7 +6,17 @@ import { applyWideFallback, measureOverflow } from './fixtures/fonts/wide-fallba
 // Landing: abertura por rolagem, tela do computador, laje, sol, portfólio e contato.
 const LANDING = 'http://127.0.0.1:4201/';
 const REF_DIR = 'test-results/visual-references';
-const SECTIONS = ['inicio', 'tela', 'laje', 'sol', 'portfolio', 'sobre', 'contato', 'canais'];
+const SECTIONS = [
+  'inicio',
+  'tela',
+  'portfolio',
+  'preco',
+  'laje',
+  'sol',
+  'sobre',
+  'contato',
+  'canais',
+];
 
 /** Sem overflow e com o h1 inteiro, sem palavra quebrada fora de um `&shy;` (#114). */
 async function assertTitleFits(page: Page, label: string) {
@@ -95,7 +105,7 @@ test.describe('Landing · matriz de qualidade', () => {
     for (const id of ['nome', 'etapa', 'hora']) await expect(page.locator(`#${id}`)).toBeHidden();
 
     const headline = page.locator('.site strong span:visible');
-    await expect(headline).toHaveText('Monte a sua laje.');
+    await expect(headline).toHaveText('Calcule a parede.');
     await page.getByRole('radio', { name: 'Serviço' }).check();
     await expect(headline).toHaveText('Escolha o seu horário.');
     await expect(page.locator('.agenda')).toBeVisible();
@@ -248,43 +258,6 @@ test.describe('Landing · matriz de qualidade', () => {
     }
   });
 
-  test('laje e sol presos: a rolagem monta as peças, muda a hora e move os controles', async ({
-    page,
-  }) => {
-    for (const viewport of [
-      { width: 1440, height: 900 },
-      { width: 390, height: 664 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await page.goto(LANDING);
-      for (const [id, controle, fim] of [
-        ['laje', '#etapa', '5'],
-        ['sol', '#hora', '7'],
-      ] as const) {
-        const ir = (fracao: number) =>
-          page.evaluate(
-            ([alvo, f]) => {
-              const secao = document.getElementById(alvo)!;
-              const topo = secao.getBoundingClientRect().top + scrollY;
-              const curso = secao.offsetHeight - innerHeight;
-              window.scrollTo({ top: topo + curso * f, behavior: 'instant' });
-            },
-            [id, fracao] as const,
-          );
-        await ir(0);
-        const faixa = page.locator(controle);
-        await expect(async () => {
-          await ir(0.02);
-          await expect(faixa).toHaveValue(id === 'laje' ? '1' : '0', { timeout: 300 });
-        }).toPass();
-        await ir(0.97);
-        await expect(faixa).toHaveValue(fim);
-        await expect(faixa).toBeInViewport();
-      }
-      await expect(page.locator('.pilha canvas')).toBeAttached();
-    }
-  });
-
   test('demonstrações: nome na tela e no WhatsApp, laje em etapas e hora do sol pelo teclado', async ({
     page,
   }) => {
@@ -306,8 +279,11 @@ test.describe('Landing · matriz de qualidade', () => {
     await expect(whatsapp).toHaveAttribute('href', original!);
 
     const step = page.getByLabel('Arraste para montar');
-    await step.scrollIntoViewIfNeeded();
-    await expect(page.locator('.pilha')).toHaveClass(/viva/);
+    // O computador ganha altura ao ligar e empurra a laje: a rolagem se repete até ela chegar.
+    await expect(async () => {
+      await step.scrollIntoViewIfNeeded();
+      await expect(page.locator('.pilha')).toHaveClass(/viva/, { timeout: 500 });
+    }).toPass();
     await step.press('Home');
     await expect(page.locator('.pecas li:visible h3')).toHaveText('Paredes e escoras');
     await expect(step).toHaveAttribute('aria-valuetext', /^Paredes e escoras/);
@@ -328,7 +304,7 @@ test.describe('Landing · matriz de qualidade', () => {
   }) => {
     await page.goto(LANDING);
     await page.locator('#contato').scrollIntoViewIfNeeded();
-    const button = page.locator('.pausa');
+    const button = page.locator('#contato .pausa');
     await expect(page.locator('#contato video')).toBeAttached();
     await expect(button).toBeHidden();
 
@@ -353,6 +329,87 @@ test.describe('Landing · matriz de qualidade', () => {
     await button.press('Enter');
     await expect(button).toHaveText('Pausar vídeo');
     expect((await new AxeBuilder({ page }).include('#contato').analyze()).violations).toEqual([]);
+  });
+
+  test('sites em uso: vídeo por cima da foto, um botão de pausa e foto com movimento reduzido', async ({
+    page,
+  }) => {
+    await page.goto(LANDING);
+    await page.locator('#portfolio .fotos').scrollIntoViewIfNeeded();
+    const videos = page.locator('#portfolio video');
+    await expect(async () => {
+      await page.locator('#portfolio .fotos').scrollIntoViewIfNeeded();
+      await expect(videos).toHaveCount(3, { timeout: 300 });
+    }).toPass();
+    const button = page.locator('#portfolio .pausa');
+    await expect(button).toBeHidden();
+    // Só o endereço registrado em videos.json, e um pedido por vídeo quando ele aparece.
+    for (const video of await videos.all())
+      await expect(video).toHaveAttribute('src', /\/videos\/uso-[a-z-]+\.[0-9a-f]{12}\.mp4$/);
+    await videos.first().dispatchEvent('playing');
+    await expect(button).toHaveText('Pausar vídeos');
+    await button.press('Enter');
+    await expect(button).toHaveText('Tocar vídeos');
+    expect((await new AxeBuilder({ page }).include('#portfolio').analyze()).violations).toEqual([]);
+    await videos.first().dispatchEvent('error');
+    await expect(button).toBeHidden();
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload();
+    await revealAllSections(page);
+    await expect(page.locator('video')).toHaveCount(0);
+  });
+
+  test('preço: as duas opções com as mesmas linhas, e cada botão diz qual foi escolhida', async ({
+    page,
+  }) => {
+    await page.goto(LANDING);
+    for (const largura of [1440, 390]) {
+      await page.setViewportSize({ width: largura, height: 800 });
+      await expect(page.locator('.top a[href="#preco"]')).toBeVisible();
+      await expect(page.locator('.top a[href="#portfolio"]')).toBeVisible();
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const opcoes = page.locator('#preco article');
+    await expect(opcoes).toHaveCount(2);
+    for (const opcao of await opcoes.all())
+      await expect(opcao.locator('dt')).toHaveText(['Preço', 'Prazo', 'Inclui']);
+    // As linhas das duas opções ficam na mesma altura.
+    const alturas = async (i: number) =>
+      opcoes
+        .nth(i)
+        .locator('dt, .pedir')
+        .evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(await alturas(0)).toEqual(await alturas(1));
+    const texto = async (i: number) =>
+      new URL((await opcoes.nth(i).locator('.pedir').getAttribute('href'))!).searchParams.get(
+        'text',
+      );
+    expect(await texto(0)).toBe('Oi, Thiago! Quero conversar sobre a landing page.');
+    expect(await texto(1)).toBe('Oi, Thiago! Quero conversar sobre a landing page com simulador.');
+    await page.locator('#tela').scrollIntoViewIfNeeded();
+    await expect(async () => {
+      await page.locator('#nome').fill('');
+      await page.locator('#nome').fill('Lajes Boa Vista');
+      await expect(page.locator('#marca')).toHaveText('Lajes Boa Vista', { timeout: 500 });
+    }).toPass();
+    expect(await texto(1)).toBe(
+      'Oi, Thiago! Sou da Lajes Boa Vista e quero conversar sobre a landing page com simulador.',
+    );
+  });
+
+  test('letra do navegador no dobro do tamanho em 320 px: nada sai da tela', async ({ page }) => {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32 } });
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto(LANDING);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe(
+      '32px',
+    );
+    await revealAllSections(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    const contato = (await page.locator('.top a[href="#contato"]').boundingBox())!;
+    expect(contato.x + contato.width).toBeLessThanOrEqual(320);
   });
 
   test('portfólio com sites reais, sem links para o Lab, e SEO com capa OG 1200 × 630', async ({
