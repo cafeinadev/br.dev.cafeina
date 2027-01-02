@@ -31,7 +31,7 @@ rect,path,line,circle,polygon{fill:none;stroke:#ffffff;stroke-width:2}
 <pattern id="trama" width="11" height="11" patternUnits="userSpaceOnUse"><path class="thin" d="M0 11L11 0"/></pattern>
 </defs>
 <rect x="0" y="0" width="1600" height="1200" class="paper"/>
-<text x="70" y="55" class="kicker" text-anchor="start">CAFEÍNA STUDIO    /    CS03     ·     0.2</text>
+<text x="70" y="55" class="kicker" text-anchor="start">CAFEÍNA STUDIO    /    CS04     ·     0.3</text>
 <text x="70" y="111" class="title" text-anchor="start">Câmeras e iluminação</text>
 <text x="1530" y="56" class="sub" text-anchor="end">CENOGRAFIA VIRTUAL</text>
 <text x="1530" y="109" class="h" text-anchor="end">08    /    08</text>
@@ -47,6 +47,10 @@ rect,path,line,circle,polygon{fill:none;stroke:#ffffff;stroke-width:2}
 <line x1="186" y1="988" x2="186" y2="298" class="yellow"/>
 <line x1="180" y1="482" x2="667.6" y2="482" class="dash"/>
 <rect x="667.6" y="482" width="55.2" height="262.2" class="solid"/><line x1="667.6" y1="482" x2="722.8" y2="482" class="thin"/><line x1="667.6" y1="495.8" x2="722.8" y2="495.8" class="thin"/><line x1="667.6" y1="509.6" x2="722.8" y2="509.6" class="thin"/><line x1="667.6" y1="523.4" x2="722.8" y2="523.4" class="thin"/><line x1="667.6" y1="537.2" x2="722.8" y2="537.2" class="thin"/><line x1="667.6" y1="551" x2="722.8" y2="551" class="thin"/><line x1="667.6" y1="564.8" x2="722.8" y2="564.8" class="thin"/><line x1="667.6" y1="578.6" x2="722.8" y2="578.6" class="thin"/><line x1="667.6" y1="592.4" x2="722.8" y2="592.4" class="thin"/><line x1="667.6" y1="606.2" x2="722.8" y2="606.2" class="thin"/><line x1="667.6" y1="620" x2="722.8" y2="620" class="thin"/><line x1="667.6" y1="633.8" x2="722.8" y2="633.8" class="thin"/><line x1="667.6" y1="647.6" x2="722.8" y2="647.6" class="thin"/><line x1="667.6" y1="661.4" x2="722.8" y2="661.4" class="thin"/><line x1="667.6" y1="675.2" x2="722.8" y2="675.2" class="thin"/><line x1="667.6" y1="689" x2="722.8" y2="689" class="thin"/><line x1="667.6" y1="702.8" x2="722.8" y2="702.8" class="thin"/><line x1="667.6" y1="716.6" x2="722.8" y2="716.6" class="thin"/><line x1="667.6" y1="730.4" x2="722.8" y2="730.4" class="thin"/><line x1="667.6" y1="744.2" x2="722.8" y2="744.2" class="thin"/><line x1="695.2" y1="497" x2="695.2" y2="734.2" class="yellow"/><polygon class="filled" points="695.2,490 689.2,503 701.2,503"/>
+<g id="pilares">
+<rect x="292.7" y="470.5" width="23" height="23" class="hatch"/>
+<rect x="559.5" y="219.8" width="23" height="23" class="hatch"/>
+</g>
 </g>
 <g id="mobiliario">
 <g id="cafe" data-material="pedra"><title>Café</title><rect x="272" y="804" width="165.6" height="46" class="solid"/></g>
@@ -57,7 +61,7 @@ rect,path,line,circle,polygon{fill:none;stroke:#ffffff;stroke-width:2}
 <circle cx="428.4" cy="631.5" r="62.1" class="dash"/>
 <circle cx="428.4" cy="631.5" r="8" class="filled"/>
 <circle cx="476.7" cy="631.5" r="6" class="yellow"/>
-<circle cx="347.9" cy="781" r="13.8" class="solid"/>
+<circle cx="393.44" cy="788.36" r="13.8" class="solid"/>
 </g>
 <g id="cotas">
 <g transform="translate(180 179)"><line x1="0" y1="0" x2="552" y2="0" class="dim"/><line x1="-5" y1="5" x2="5" y2="-5" class="dim"/><line x1="547" y1="5" x2="557" y2="-5" class="dim"/><text x="276" y="-9" class="measure halo" text-anchor="middle">12,00</text></g>
@@ -69,24 +73,24 @@ rect,path,line,circle,polygon{fill:none;stroke:#ffffff;stroke-width:2}
 <g id="cameras">
 <g clip-path="url(#limite)">
 <g id="cone-A">
-<polygon class="cone" points="354.8,942 649.572,-53.132 60.028,-53.132"/>
-<line x1="354.8" y1="942" x2="354.8" y2="781" class="cut"/>
+<polygon class="cone" points="414.6,885.88 639.097,-156.142 -115.815,-38.711"/>
+<line x1="414.6" y1="885.88" x2="401.72" y2="803.08" class="cut"/>
 </g>
 <g id="cone-B">
-<polygon class="cone" points="548,942 984.284,-225.165 -453.695,200.903"/>
-<line x1="548" y1="942" x2="456" y2="631.5" class="cut"/>
+<polygon class="cone" points="468.88,946.14 1176.371,-143.353 -481.207,60.209"/>
+<line x1="468.88" y1="946.14" x2="430.24" y2="631.5" class="cut"/>
 </g>
 <g id="cone-C">
-<polygon class="cone" points="345.6,735 1382.078,441.899 871.246,-205.154"/>
-<line x1="345.6" y1="735" x2="476.7" y2="631.5" class="cut"/>
+<polygon class="cone" points="456.92,767.2 1054.358,-170.63 67.483,-274.335"/>
+<line x1="456.92" y1="767.2" x2="471.18" y2="631.5" class="cut"/>
 </g>
 </g>
-<circle cx="354.8" cy="781" r="6" class="solid yellow"/>
-<circle cx="354.8" cy="942" r="15" class="filled"/><text x="354.8" y="948" class="pin" text-anchor="middle">A</text>
-<circle cx="456" cy="631.5" r="6" class="solid yellow"/>
-<circle cx="548" cy="942" r="15" class="filled"/><text x="548" y="948" class="pin" text-anchor="middle">B</text>
-<circle cx="476.7" cy="631.5" r="6" class="solid yellow"/>
-<circle cx="345.6" cy="735" r="15" class="filled"/><text x="345.6" y="741" class="pin" text-anchor="middle">C</text>
+<circle cx="401.72" cy="803.08" r="6" class="solid yellow"/>
+<circle cx="414.6" cy="885.88" r="15" class="filled"/><text x="414.6" y="891.88" class="pin" text-anchor="middle">A</text>
+<circle cx="430.24" cy="631.5" r="6" class="solid yellow"/>
+<circle cx="468.88" cy="946.14" r="15" class="filled"/><text x="468.88" y="952.14" class="pin" text-anchor="middle">B</text>
+<circle cx="471.18" cy="631.5" r="6" class="solid yellow"/>
+<circle cx="456.92" cy="767.2" r="15" class="filled"/><text x="456.92" y="773.2" class="pin" text-anchor="middle">C</text>
 </g>
 <g id="luzes">
 <g id="L1">
@@ -96,10 +100,10 @@ rect,path,line,circle,polygon{fill:none;stroke:#ffffff;stroke-width:2}
 <text x="162" y="628" class="label halo" text-anchor="end">L1</text>
 </g>
 <g id="L2">
-<circle cx="290.4" cy="896" r="11" class="solid yellow"/>
-<line x1="273.4" y1="896" x2="307.4" y2="896" class="yellow"/>
-<line x1="290.4" y1="879" x2="290.4" y2="913" class="yellow"/>
-<text x="272.4" y="881" class="label halo" text-anchor="end">L2</text>
+<circle cx="334.1" cy="896" r="11" class="solid yellow"/>
+<line x1="317.1" y1="896" x2="351.1" y2="896" class="yellow"/>
+<line x1="334.1" y1="879" x2="334.1" y2="913" class="yellow"/>
+<text x="316.1" y="881" class="label halo" text-anchor="end">L2</text>
 </g>
 <g id="L3">
 <circle cx="543.4" cy="583.2" r="11" class="solid yellow"/>
@@ -116,27 +120,27 @@ rect,path,line,circle,polygon{fill:none;stroke:#ffffff;stroke-width:2}
 </g>
 <text x="900" y="201" class="kicker" text-anchor="start">CÂMERAS    /    ABERTURA HORIZONTAL</text>
 <text x="900" y="254" class="h" text-anchor="start">A    /    Bancada</text>
-<text x="1530" y="254" class="measure" text-anchor="end">9:16     ·     33°</text>
-<text x="900" y="288" class="sub" text-anchor="start">Origem     3,80  ·  2,00  ·  1,50</text>
-<text x="900" y="318" class="sub" text-anchor="start">Alvo          3,80  ·  5,50  ·  1,28</text>
+<text x="1530" y="254" class="measure" text-anchor="end">9:16     ·     42°</text>
+<text x="900" y="288" class="sub" text-anchor="start">Origem     5,10  ·  3,22  ·  1,55</text>
+<text x="900" y="318" class="sub" text-anchor="start">Alvo          4,82  ·  5,02  ·  1,26</text>
 <text x="900" y="385" class="h" text-anchor="start">B    /    Geral</text>
-<text x="1530" y="385" class="measure" text-anchor="end">16:9     ·     74°</text>
-<text x="900" y="419" class="sub" text-anchor="start">Origem     8,00  ·  2,00  ·  1,80</text>
-<text x="900" y="449" class="sub" text-anchor="start">Alvo          6,00  ·  8,75  ·  1,45</text>
+<text x="1530" y="385" class="measure" text-anchor="end">16:9     ·     80°</text>
+<text x="900" y="419" class="sub" text-anchor="start">Origem     6,28  ·  1,91  ·  2,18</text>
+<text x="900" y="449" class="sub" text-anchor="start">Alvo          5,44  ·  8,75  ·  1,64</text>
 <text x="900" y="516" class="h" text-anchor="start">C    /    Oficina</text>
-<text x="1530" y="516" class="measure" text-anchor="end">16:9     ·     45°</text>
-<text x="900" y="550" class="sub" text-anchor="start">Origem     3,60  ·  6,50  ·  1,50</text>
-<text x="900" y="580" class="sub" text-anchor="start">Alvo          6,45  ·  8,75  ·  1,20</text>
+<text x="1530" y="516" class="measure" text-anchor="end">16:9     ·     53°</text>
+<text x="900" y="550" class="sub" text-anchor="start">Origem     6,02  ·  5,80  ·  1,68</text>
+<text x="900" y="580" class="sub" text-anchor="start">Alvo          6,33  ·  8,75  ·  1,46</text>
 <text x="900" y="651" class="kicker" text-anchor="start">LUZES    /    CENTROS EM X, Y, Z</text>
 <text x="900" y="699" class="" text-anchor="start">L1    Janela do rio</text>
 <text x="1530" y="699" class="sub" text-anchor="end">0,00  ·  8,50  ·  3,50</text>
 <text x="900" y="745" class="" text-anchor="start">L2    Bancada</text>
-<text x="1530" y="745" class="sub" text-anchor="end">2,40  ·  3,00  ·  3,10</text>
+<text x="1530" y="745" class="sub" text-anchor="end">3,35  ·  3,00  ·  3,10</text>
 <text x="900" y="791" class="" text-anchor="start">L3    Oficina</text>
 <text x="1530" y="791" class="sub" text-anchor="end">7,90  ·  9,80  ·  4,20</text>
 <text x="900" y="837" class="" text-anchor="start">L4    Sob o mezanino</text>
 <text x="1530" y="837" class="sub" text-anchor="end">5,50  ·  12,50  ·  3,30</text>
-<text x="900" y="936" class="kicker" text-anchor="start">REVISÃO    /    CS04</text><text x="900" y="975" class="sub" text-anchor="start">Cruzes indicam luzes. Os círculos vazios marcam alvos.</text><text x="900" y="1005" class="sub" text-anchor="start">Em C, o jardim aparece à esquerda da peça.</text><text x="900" y="1035" class="sub" text-anchor="start">Testar a segunda posição prevista no memorial.</text>
+<text x="900" y="936" class="kicker" text-anchor="start">REVISÃO    /    CS04</text><text x="900" y="975" class="sub" text-anchor="start">Cruzes indicam luzes. Os círculos vazios marcam alvos.</text><text x="900" y="1005" class="sub" text-anchor="start">Em C, a garra e o cabo ficam dentro do quadro.</text><text x="900" y="1035" class="sub" text-anchor="start">O jardim aparece à direita da peça. Sensor horizontal de 36 mm.</text>
 <line x1="70" y1="1116" x2="1530" y2="1116" class="thin"/>
 <rect x="72" y="1142" width="46" height="9" class="filled"/><rect x="118" y="1142" width="46" height="9" class="dim"/><rect x="164" y="1142" width="46" height="9" class="filled"/><rect x="210" y="1142" width="46" height="9" class="dim"/><text x="72" y="1177" class="sub" text-anchor="start">0</text><text x="256" y="1177" class="sub" text-anchor="middle">4 m</text>
 <text x="405" y="1162" class="sub" text-anchor="start">+X direita     /     +Y fundo     /     +Z acima</text>

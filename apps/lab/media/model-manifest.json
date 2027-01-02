@@ -5,7 +5,7 @@
     "script": "scripts/model-build.mjs",
     "sha256": "c6b6a810bbc6e11cca72bf90dbcce2f80cf6961edcf374dde6bcff35fcc32639"
   },
-  "generatedAt": "2026-12-31T15:40:47Z",
+  "generatedAt": "2026-12-31T21:17:31Z",
   "tools": {
     "blender": "5.3.1",
     "gltfpack": "1.3.0",
@@ -190,8 +190,8 @@
       "path": "creative/3d/blueprint.json",
       "license": "projeto Cafeína Dev (medidas das cenas)",
       "note": "medidas, câmera e sol das cenas",
-      "bytes": 12992,
-      "sha256": "69ef986aeda3ae7c8da9fc7c7906d7ae16db4eb284a4542bcc0788f7f7787da4"
+      "bytes": 14175,
+      "sha256": "eb4e81f4b3659e7aa15b03396dba8a2f7c1beda836c85384840758d008d7d01c"
     },
     {
       "path": "creative/3d/html-vivo-pagina.png",
